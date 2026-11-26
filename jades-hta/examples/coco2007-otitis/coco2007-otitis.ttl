@@ -1,0 +1,1173 @@
+@prefix : <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix osdi: <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/ontologies-ULL/OSDi/examples/coco2007-otitis> .
+
+<https://w3id.org/ontologies-ULL/OSDi/examples/coco2007-otitis> rdf:type owl:Ontology ;
+    owl:versionIRI <https://w3id.org/ontologies-ULL/OSDi/1.3/examples/coco2007-otitis> ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.3> ;
+    rdfs:comment "Validation example of OSDi: Coco AS. Cost-effectiveness analysis of treatment options for acute otitis media. Ann Fam Med. 2007;5(1):29-38. doi:10.1370/afm.626. Decision tree of an episode of acute otitis media in children managed with watchful waiting, a delayed prescription, or routine amoxicillin for 5 or 7 to 10 days, with clinical failure, adverse effects of antibiotics and mastoiditis. See README.md."@en ;
+    rdfs:label "OSDi validation example: Coco (2007), treatment options for acute otitis media"@en .
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_NonattendanceRisk_WatchfulWaiting
+osdi:COCO_NonattendanceRisk_WatchfulWaiting rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.203"^^xsd:double ;
+    osdi:hasDescription "Probability that the parents do not take the child to a consultation, with watchful waiting" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 35" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_NonattendanceRisk_DelayedPrescription
+osdi:COCO_NonattendanceRisk_DelayedPrescription rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.37"^^xsd:double ;
+    osdi:hasDescription "Probability that the parents do not take the child to a consultation, with a delayed prescription" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 23" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_NonattendanceRisk_RoutineAmoxicillin
+osdi:COCO_NonattendanceRisk_RoutineAmoxicillin rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.06"^^xsd:double ;
+    osdi:hasDescription "Probability that the parents do not take the child to a consultation, with routine amoxicillin" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 27" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FailureRisk_Nonattendance
+osdi:COCO_FailureRisk_Nonattendance rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.077"^^xsd:double ;
+    osdi:hasDescription "Probability of clinical failure of a child not taken to a consultation (any strategy)" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 28" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FailureRisk_DelayedPrescription
+osdi:COCO_FailureRisk_DelayedPrescription rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.24"^^xsd:double ;
+    osdi:hasDescription "Probability of clinical failure with a delayed prescription: the prescription is redeemed" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 21" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FailureRisk_WatchfulWaiting
+osdi:COCO_FailureRisk_WatchfulWaiting rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.175"^^xsd:double ;
+    osdi:hasDescription "Probability of clinical failure with watchful waiting, within 3 days" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 27" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FailureRisk_RoutineAmoxicillin
+osdi:COCO_FailureRisk_RoutineAmoxicillin rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.061"^^xsd:double ;
+    osdi:hasDescription "Probability of clinical failure with routine amoxicillin (7 to 10 days)" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 28" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FiveDaysFailureOddsRatio
+osdi:COCO_FiveDaysFailureOddsRatio rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_OddsRatio ;
+    osdi:hasExpectedValue "1.52"^^xsd:double ;
+    osdi:hasDescription "Odds ratio of clinical failure (8 to 19 days) of 5 days of amoxicillin compared with 7 to 10 days" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Methods, reference 29" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_GIAdverseEffects_Risk
+osdi:COCO_GIAdverseEffects_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.099"^^xsd:double ;
+    osdi:hasDescription "Probability of gastrointestinal adverse effects of a course of antibiotics" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, references 21, 30, 31" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Rash_Risk
+osdi:COCO_Rash_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.02"^^xsd:double ;
+    osdi:hasDescription "Probability of rash (dermatologic adverse effects) of a course of antibiotics" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 32" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_Risk
+osdi:COCO_Mastoiditis_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "1.9e-05"^^xsd:double ;
+    osdi:hasDescription "Probability of mastoiditis without routine antibiotics (watchful waiting and delayed prescription): half of the rate of the Netherlands, since only half of the cases follow an acute otitis media" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, references 1, 34" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_RiskRoutineAmoxicillin
+osdi:COCO_Mastoiditis_RiskRoutineAmoxicillin rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "1e-05"^^xsd:double ;
+    osdi:hasDescription "Probability of mastoiditis with routine amoxicillin: half of the rate of the United States" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, references 1, 34" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_AmoxicillinCost
+osdi:COCO_AmoxicillinCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "9.4"^^xsd:double ;
+    osdi:hasDescription "Cost of a course of amoxicillin of 8.5 days (average of 7 and 10 days; 45 mg/kg/day for a child of 12.25 kg), 2001 US dollars" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 36" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_AmoxicillinClavulanateCost
+osdi:COCO_AmoxicillinClavulanateCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "47.8"^^xsd:double ;
+    osdi:hasDescription "Cost of a course of amoxicillin-clavulanate of 10 days (90 mg/kg/day, ES suspension 600 mg/5 mL), 2001 US dollars" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 36" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_HospitalizationCost
+osdi:COCO_Mastoiditis_HospitalizationCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "5340.0"^^xsd:double ;
+    osdi:hasDescription "Cost of the hospitalization for mastoiditis (average stay of 3.7 days, with intravenous antibiotics), 2001 US dollars" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 33" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_HomeIVCost
+osdi:COCO_Mastoiditis_HomeIVCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "305.0"^^xsd:double ;
+    osdi:hasDescription "Cost of the home intravenous antibiotics for mastoiditis (3.3 days of ceftriaxone, including home nurse visits), 2001 US dollars" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, references 36, 37" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_ConsultationCost
+osdi:COCO_ConsultationCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "34.23"^^xsd:double ;
+    osdi:hasDescription "Cost of an office consultation, 2001 US dollars" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, references 37, 38" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_NonHealthCareCost
+osdi:COCO_NonHealthCareCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "15.08"^^xsd:double ;
+    osdi:hasDescription "Non-health care costs of a simple episode of acute otitis media (80% of them, transportation), 2001 US dollars. Input of other costs, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 39" ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WorkLossCost
+osdi:COCO_WorkLossCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "91.0"^^xsd:double ;
+    osdi:hasDescription "Parental work loss of a simple episode of acute otitis media (5.6 hours), 2001 US dollars. Applied again at each clinical failure, which doubles the work loss" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 39" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_HourlyWage
+osdi:COCO_HourlyWage rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpectedValue "16.23"^^xsd:double ;
+    osdi:hasDescription "Hourly wage (Bureau of Labor Statistics, 2001), 2001 US dollars. Input of other costs, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Methods" ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_UtilityDayAOM
+osdi:COCO_UtilityDayAOM rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpectedValue "0.79"^^xsd:double ;
+    osdi:hasDescription "Utility of a day of acute otitis media (visual analogue scale, pediatricians rating a 2-year-old). Input of the QALY losses, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 40" ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_UtilityDaySuccess
+osdi:COCO_UtilityDaySuccess rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpectedValue "0.96"^^xsd:double ;
+    osdi:hasDescription "Utility of a day of treatment success (visual analogue scale, pediatricians rating a 2-year-old). Input of the QALY losses, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 40" ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_UtilityDayFailure
+osdi:COCO_UtilityDayFailure rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpectedValue "0.72"^^xsd:double ;
+    osdi:hasDescription "Utility of a day of treatment failure (visual analogue scale, pediatricians rating a 2-year-old). Input of the QALY losses, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 40" ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_UtilityDayGIAdverseEffects
+osdi:COCO_UtilityDayGIAdverseEffects rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpectedValue "0.7"^^xsd:double ;
+    osdi:hasDescription "Utility of a day of gastrointestinal adverse effects of antibiotics (visual analogue scale, pediatricians rating a 2-year-old). Input of the QALY losses, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 40" ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_UtilityDayRash
+osdi:COCO_UtilityDayRash rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpectedValue "0.77"^^xsd:double ;
+    osdi:hasDescription "Utility of a day of rash from antibiotics (visual analogue scale, pediatricians rating a 2-year-old). Input of the QALY losses, not applied by itself" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 1, reference 40" ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DaysAOM
+osdi:COCO_DaysAOM rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "2.7"^^xsd:double ;
+    osdi:hasDescription "Days of acute otitis media before the resolution or the clinical failure" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 2" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DaysFailure
+osdi:COCO_DaysFailure rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "7.0"^^xsd:double ;
+    osdi:hasDescription "Days of treatment failure of a clinical failure" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 2" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DaysAdverseEffect
+osdi:COCO_DaysAdverseEffect rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:hasDescription "Days of an adverse effect (gastrointestinal or rash) of a course of antibiotics" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 2" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DaysWindow
+osdi:COCO_DaysWindow rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:hasDescription "Days of the analysis (time horizon), over which the QALY losses are measured" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Table 2" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_ObservationTime
+osdi:COCO_ObservationTime rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "0.00821917808219178"^^xsd:double ;
+    osdi:hasDescription "Time (3 days, in years) when watchful waiting or a delayed prescription is assessed: the child returns if symptoms persist after 72 hours" ;
+    osdi:hasSource "Coco AS. Ann Fam Med. 2007;5(1):29-38, Methods" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FollowUpConsultationCost
+osdi:COCO_FollowUpConsultationCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_ConsultationCost*0.76" ;
+    osdi:dependsOn osdi:COCO_ConsultationCost ;
+    osdi:hasDescription "Cost of a follow-up consultation: 0.76 times an initial one (CMS code 99212 versus 99213)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysCost
+osdi:COCO_Amoxicillin5DaysCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_AmoxicillinCost*5/8.5" ;
+    osdi:dependsOn osdi:COCO_AmoxicillinCost ;
+    osdi:hasDescription "Cost of a course of amoxicillin of 5 days. Assumption: proportional to the course of 8.5 days, whose cost the article reports" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_ConsultationWorkLoss
+osdi:COCO_ConsultationWorkLoss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_HourlyWage*2" ;
+    osdi:dependsOn osdi:COCO_HourlyWage ;
+    osdi:hasDescription "Parental work loss of a consultation and the trip to the pharmacy (2 hours)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_CaringWorkLoss
+osdi:COCO_CaringWorkLoss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_WorkLossCost-COCO_ConsultationWorkLoss" ;
+    osdi:dependsOn osdi:COCO_WorkLossCost, osdi:COCO_ConsultationWorkLoss ;
+    osdi:hasDescription "Parental work loss of an episode without the consultation (3.6 of its 5.6 hours). Assumption reconstructed from Table 3: a child not taken to a consultation still costs these hours" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_TransportCost
+osdi:COCO_TransportCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_NonHealthCareCost*0.8" ;
+    osdi:dependsOn osdi:COCO_NonHealthCareCost ;
+    osdi:hasDescription "Transportation (80% of the non-health care costs of an episode). Applied with each consultation and again at each clinical failure. Assumption reconstructed from Table 3" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_OtherNonHealthCareCost
+osdi:COCO_OtherNonHealthCareCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_NonHealthCareCost-COCO_TransportCost" ;
+    osdi:dependsOn osdi:COCO_NonHealthCareCost, osdi:COCO_TransportCost ;
+    osdi:hasDescription "Non-health care costs of an episode other than transportation (e.g., over-the-counter supplies), for every child" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_FollowUpConsultationsCost
+osdi:COCO_Mastoiditis_FollowUpConsultationsCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_FollowUpConsultationCost*2" ;
+    osdi:dependsOn osdi:COCO_FollowUpConsultationCost ;
+    osdi:hasDescription "Two outpatient consultations after the discharge for mastoiditis" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_OralAntibioticCost
+osdi:COCO_Mastoiditis_OralAntibioticCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_AmoxicillinClavulanateCost*7/10" ;
+    osdi:dependsOn osdi:COCO_AmoxicillinClavulanateCost ;
+    osdi:hasDescription "Seven days of oral second-line antibiotics after mastoiditis. Assumption: amoxicillin-clavulanate, proportional to its 10-day course (the article does not name the drug)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_ExtraWorkLoss
+osdi:COCO_Mastoiditis_ExtraWorkLoss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_WorkLossCost*2" ;
+    osdi:dependsOn osdi:COCO_WorkLossCost ;
+    osdi:hasDescription "Extra parental work loss of mastoiditis: the baseline work loss is tripled" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_ExtraNonHealthCareCost
+osdi:COCO_Mastoiditis_ExtraNonHealthCareCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Dollar ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_NonHealthCareCost*2" ;
+    osdi:dependsOn osdi:COCO_NonHealthCareCost ;
+    osdi:hasDescription "Extra non-health care costs of mastoiditis: the baseline is tripled" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2001"^^xsd:short ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_EpisodeLoss
+osdi:COCO_EpisodeLoss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "(COCO_DaysAOM*(1-COCO_UtilityDayAOM)+(COCO_DaysWindow-COCO_DaysAOM)*(1-COCO_UtilityDaySuccess))/365" ;
+    osdi:dependsOn osdi:COCO_DaysAOM, osdi:COCO_UtilityDayAOM, osdi:COCO_DaysWindow, osdi:COCO_UtilityDaySuccess ;
+    osdi:hasDescription "QALY loss of an episode that resolves: 2.7 days of acute otitis media and the rest of the 30 days of treatment success, compared with perfect health (1.6590 quality-adjusted life-days, Table 2)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_FailureLoss
+osdi:COCO_FailureLoss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_DaysFailure*(COCO_UtilityDaySuccess-COCO_UtilityDayFailure)/365" ;
+    osdi:dependsOn osdi:COCO_DaysFailure, osdi:COCO_UtilityDaySuccess, osdi:COCO_UtilityDayFailure ;
+    osdi:hasDescription "Extra QALY loss of a clinical failure: 7 days of treatment failure instead of treatment success (1.68 quality-adjusted life-days)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_GIAdverseEffects_Loss
+osdi:COCO_GIAdverseEffects_Loss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_DaysAdverseEffect*(COCO_UtilityDaySuccess-COCO_UtilityDayGIAdverseEffects)/365" ;
+    osdi:dependsOn osdi:COCO_DaysAdverseEffect, osdi:COCO_UtilityDaySuccess, osdi:COCO_UtilityDayGIAdverseEffects ;
+    osdi:hasDescription "QALY loss of gastrointestinal adverse effects: 2 days instead of treatment success (0.52 quality-adjusted life-days)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Rash_Loss
+osdi:COCO_Rash_Loss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "COCO_DaysAdverseEffect*(COCO_UtilityDaySuccess-COCO_UtilityDayRash)/365" ;
+    osdi:dependsOn osdi:COCO_DaysAdverseEffect, osdi:COCO_UtilityDaySuccess, osdi:COCO_UtilityDayRash ;
+    osdi:hasDescription "QALY loss of a rash: 2 days instead of treatment success (0.38 quality-adjusted life-days)" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_Loss
+osdi:COCO_Mastoiditis_Loss rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "2*(COCO_EpisodeLoss+COCO_FailureLoss+2*(COCO_GIAdverseEffects_Risk*COCO_GIAdverseEffects_Loss+COCO_Rash_Risk*COCO_Rash_Loss))" ;
+    osdi:dependsOn osdi:COCO_EpisodeLoss, osdi:COCO_FailureLoss, osdi:COCO_GIAdverseEffects_Risk, osdi:COCO_GIAdverseEffects_Loss, osdi:COCO_Rash_Risk, osdi:COCO_Rash_Loss ;
+    osdi:hasDescription "QALY loss of mastoiditis: twice the loss of a clinical failure with routine amoxicillin followed by amoxicillin-clavulanate (3.4572 quality-adjusted life-days, Table 2). The article gives no value. Assumption: it is added to the loss of the pathway of the child" ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_GIAdverseEffects
+osdi:COCO_GIAdverseEffects rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:COCO_GIAdverseEffects_Risk ;
+    osdi:hasUtility osdi:COCO_GIAdverseEffects_Loss ;
+    osdi:hasDescription "Gastrointestinal adverse effects (e.g., diarrhoea) of a course of antibiotics, without costs" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Rash
+osdi:COCO_Rash rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:COCO_Rash_Risk ;
+    osdi:hasUtility osdi:COCO_Rash_Loss ;
+    osdi:hasDescription "Rash (dermatologic adverse effects) of a course of antibiotics, without costs" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_LateConsultationAmoxicillin
+osdi:COCO_LateConsultationAmoxicillin rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_ConsultationCost, osdi:COCO_AmoxicillinCost ;
+    osdi:hasAdverseEvent osdi:COCO_GIAdverseEffects, osdi:COCO_Rash ;
+    osdi:hasDescription "Consultation and 7 to 10 days of amoxicillin after the clinical failure of a child not taken to a consultation. Assumption of the article: the episode then resolves (no outcomes)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_HomeObservation_Failure
+osdi:COCO_HomeObservation_Failure rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_FailureRisk_Nonattendance ;
+    osdi:followedByStrategy osdi:COCO_LateConsultationAmoxicillin ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasCost osdi:COCO_WorkLossCost, osdi:COCO_TransportCost ;
+    osdi:hasUtility osdi:COCO_FailureLoss ;
+    osdi:hasDescription "Clinical failure of a child not taken to a consultation: the child is brought in and treated with amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_HomeObservation_Resolution
+osdi:COCO_HomeObservation_Resolution rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasDescription "Spontaneous resolution of a child not taken to a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_HomeObservation
+osdi:COCO_HomeObservation rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasStrategyOutcome osdi:COCO_HomeObservation_Failure, osdi:COCO_HomeObservation_Resolution ;
+    osdi:hasDescription "Observation by the parents of a child not taken to a consultation. Assumption of the article: these children have a mild episode, with the same risk of clinical failure in any strategy" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_SecondVisitAmoxicillin
+osdi:COCO_SecondVisitAmoxicillin rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_FollowUpConsultationCost, osdi:COCO_AmoxicillinCost ;
+    osdi:hasAdverseEvent osdi:COCO_GIAdverseEffects, osdi:COCO_Rash ;
+    osdi:hasDescription "Follow-up consultation and 7 to 10 days of amoxicillin after the clinical failure of watchful waiting. Assumption of the article: the episode then resolves (no outcomes)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaiting_Failure
+osdi:COCO_WatchfulWaiting_Failure rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_FailureRisk_WatchfulWaiting ;
+    osdi:hasEvaluationTime osdi:COCO_ObservationTime ;
+    osdi:followedByStrategy osdi:COCO_SecondVisitAmoxicillin ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasCost osdi:COCO_WorkLossCost, osdi:COCO_TransportCost ;
+    osdi:hasUtility osdi:COCO_FailureLoss ;
+    osdi:hasDescription "Clinical failure of watchful waiting within 3 days: the child returns and is treated with amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaiting_Resolution
+osdi:COCO_WatchfulWaiting_Resolution rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:hasEvaluationTime osdi:COCO_ObservationTime ;
+    osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasDescription "Spontaneous resolution during watchful waiting" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaiting
+osdi:COCO_WatchfulWaiting rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:COCO_ConsultationCost, osdi:COCO_ConsultationWorkLoss, osdi:COCO_TransportCost ;
+    osdi:hasStrategyOutcome osdi:COCO_WatchfulWaiting_Failure, osdi:COCO_WatchfulWaiting_Resolution ;
+    osdi:hasDescription "Watchful waiting after the consultation: 72 hours of observation before starting amoxicillin, as practiced in the Netherlands" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaitingPolicy_Nonattendance
+osdi:COCO_WatchfulWaitingPolicy_Nonattendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_NonattendanceRisk_WatchfulWaiting ;
+    osdi:followedByStrategy osdi:COCO_HomeObservation ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The parents do not take the child to a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaitingPolicy_Attendance
+osdi:COCO_WatchfulWaitingPolicy_Attendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:followedByStrategy osdi:COCO_WatchfulWaiting ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The child is seen in a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaitingPolicy
+osdi:COCO_WatchfulWaitingPolicy rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasStrategyOutcome osdi:COCO_WatchfulWaitingPolicy_Nonattendance, osdi:COCO_WatchfulWaitingPolicy_Attendance ;
+    osdi:hasDescription "Watchful waiting as a care policy: whether the child is taken to a consultation, and the watchful waiting if so" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_RedeemedPrescriptionAmoxicillin
+osdi:COCO_RedeemedPrescriptionAmoxicillin rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_AmoxicillinCost ;
+    osdi:hasAdverseEvent osdi:COCO_GIAdverseEffects, osdi:COCO_Rash ;
+    osdi:hasDescription "7 to 10 days of amoxicillin when the delayed prescription is redeemed, without another consultation. Assumption of the article: the episode then resolves (no outcomes)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescription_Failure
+osdi:COCO_DelayedPrescription_Failure rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_FailureRisk_DelayedPrescription ;
+    osdi:hasEvaluationTime osdi:COCO_ObservationTime ;
+    osdi:followedByStrategy osdi:COCO_RedeemedPrescriptionAmoxicillin ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasCost osdi:COCO_WorkLossCost, osdi:COCO_TransportCost ;
+    osdi:hasUtility osdi:COCO_FailureLoss ;
+    osdi:hasDescription "Clinical failure with a delayed prescription: symptoms persist after 48 to 72 hours and the prescription is redeemed" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescription_Resolution
+osdi:COCO_DelayedPrescription_Resolution rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:hasEvaluationTime osdi:COCO_ObservationTime ;
+    osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasDescription "Spontaneous resolution with a delayed prescription that is not redeemed" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescription
+osdi:COCO_DelayedPrescription rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:COCO_ConsultationCost, osdi:COCO_ConsultationWorkLoss, osdi:COCO_TransportCost ;
+    osdi:hasStrategyOutcome osdi:COCO_DelayedPrescription_Failure, osdi:COCO_DelayedPrescription_Resolution ;
+    osdi:hasDescription "Delayed prescription after the consultation: a prescription of 7 to 10 days of amoxicillin to collect if symptoms persist 48 to 72 hours" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescriptionPolicy_Nonattendance
+osdi:COCO_DelayedPrescriptionPolicy_Nonattendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_NonattendanceRisk_DelayedPrescription ;
+    osdi:followedByStrategy osdi:COCO_HomeObservation ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The parents do not take the child to a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescriptionPolicy_Attendance
+osdi:COCO_DelayedPrescriptionPolicy_Attendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:followedByStrategy osdi:COCO_DelayedPrescription ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The child is seen in a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescriptionPolicy
+osdi:COCO_DelayedPrescriptionPolicy rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasStrategyOutcome osdi:COCO_DelayedPrescriptionPolicy_Nonattendance, osdi:COCO_DelayedPrescriptionPolicy_Attendance ;
+    osdi:hasDescription "Delayed prescription as a care policy: whether the child is taken to a consultation, and the delayed prescription if so" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_AmoxicillinClavulanate
+osdi:COCO_AmoxicillinClavulanate rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_FollowUpConsultationCost, osdi:COCO_AmoxicillinClavulanateCost ;
+    osdi:hasAdverseEvent osdi:COCO_GIAdverseEffects, osdi:COCO_Rash ;
+    osdi:hasDescription "Follow-up consultation and 10 days of amoxicillin-clavulanate after the clinical failure of routine amoxicillin. Assumption of the article: the episode then resolves (no outcomes)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10Days_Failure
+osdi:COCO_Amoxicillin7to10Days_Failure rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_FailureRisk_RoutineAmoxicillin ;
+    osdi:followedByStrategy osdi:COCO_AmoxicillinClavulanate ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasCost osdi:COCO_WorkLossCost, osdi:COCO_TransportCost ;
+    osdi:hasUtility osdi:COCO_FailureLoss ;
+    osdi:hasDescription "Clinical failure of 7 to 10 days of amoxicillin: second consultation and amoxicillin-clavulanate." ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10Days_Resolution
+osdi:COCO_Amoxicillin7to10Days_Resolution rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasDescription "Resolution with 7 to 10 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10Days
+osdi:COCO_Amoxicillin7to10Days rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_ConsultationCost, osdi:COCO_ConsultationWorkLoss, osdi:COCO_TransportCost, osdi:COCO_AmoxicillinCost ;
+    osdi:hasAdverseEvent osdi:COCO_GIAdverseEffects, osdi:COCO_Rash ;
+    osdi:hasStrategyOutcome osdi:COCO_Amoxicillin7to10Days_Failure, osdi:COCO_Amoxicillin7to10Days_Resolution ;
+    osdi:hasDescription "Consultation and routine treatment with 7 to 10 days of amoxicillin (costed as 8.5 days, with the efficacy of 10 days)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10DaysPolicy_Nonattendance
+osdi:COCO_Amoxicillin7to10DaysPolicy_Nonattendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_NonattendanceRisk_RoutineAmoxicillin ;
+    osdi:followedByStrategy osdi:COCO_HomeObservation ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The parents do not take the child to a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10DaysPolicy_Attendance
+osdi:COCO_Amoxicillin7to10DaysPolicy_Attendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:followedByStrategy osdi:COCO_Amoxicillin7to10Days ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The child is seen in a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10DaysPolicy
+osdi:COCO_Amoxicillin7to10DaysPolicy rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasStrategyOutcome osdi:COCO_Amoxicillin7to10DaysPolicy_Nonattendance, osdi:COCO_Amoxicillin7to10DaysPolicy_Attendance ;
+    osdi:hasDescription "Routine treatment with 7 to 10 days of amoxicillin as a care policy: whether the child is taken to a consultation, and the treatment if so" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5Days_Failure
+osdi:COCO_Amoxicillin5Days_Failure rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_FailureRisk_RoutineAmoxicillin ;
+    osdi:followedByStrategy osdi:COCO_AmoxicillinClavulanate ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasCost osdi:COCO_WorkLossCost, osdi:COCO_TransportCost ;
+    osdi:hasUtility osdi:COCO_FailureLoss ;
+    osdi:hasDescription "Clinical failure of 5 days of amoxicillin: second consultation and amoxicillin-clavulanate. Its risk of clinical failure is that of 7 to 10 days, modified by the odds ratio of 5 days (an effect of the intervention)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5Days_Resolution
+osdi:COCO_Amoxicillin5Days_Resolution rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasDescription "Resolution with 5 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5Days
+osdi:COCO_Amoxicillin5Days rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_ConsultationCost, osdi:COCO_ConsultationWorkLoss, osdi:COCO_TransportCost, osdi:COCO_Amoxicillin5DaysCost ;
+    osdi:hasAdverseEvent osdi:COCO_GIAdverseEffects, osdi:COCO_Rash ;
+    osdi:hasStrategyOutcome osdi:COCO_Amoxicillin5Days_Failure, osdi:COCO_Amoxicillin5Days_Resolution ;
+    osdi:hasDescription "Consultation and routine treatment with 5 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysPolicy_Nonattendance
+osdi:COCO_Amoxicillin5DaysPolicy_Nonattendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:hasOutcomeRisk osdi:COCO_NonattendanceRisk_RoutineAmoxicillin ;
+    osdi:followedByStrategy osdi:COCO_HomeObservation ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The parents do not take the child to a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysPolicy_Attendance
+osdi:COCO_Amoxicillin5DaysPolicy_Attendance rdf:type owl:NamedIndividual ,
+        osdi:TreatmentOutcome ;
+    osdi:followedByStrategy osdi:COCO_Amoxicillin5Days ;
+    osdi:resolvesHealthCondition "false"^^xsd:boolean ;
+    osdi:hasDescription "The child is seen in a consultation" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysPolicy
+osdi:COCO_Amoxicillin5DaysPolicy rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasStrategyOutcome osdi:COCO_Amoxicillin5DaysPolicy_Nonattendance, osdi:COCO_Amoxicillin5DaysPolicy_Attendance ;
+    osdi:hasDescription "Routine treatment with 5 days of amoxicillin as a care policy: whether the child is taken to a consultation, and the treatment if so" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_MastoiditisTreatment
+osdi:COCO_MastoiditisTreatment rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:COCO_Mastoiditis_HospitalizationCost, osdi:COCO_Mastoiditis_HomeIVCost, osdi:COCO_Mastoiditis_OralAntibioticCost, osdi:COCO_Mastoiditis_FollowUpConsultationsCost ;
+    osdi:hasDescription "Treatment of mastoiditis: hospitalization (7 days of intravenous antibiotics, 3.7 of them in hospital), home intravenous ceftriaxone, 7 days of oral second-line antibiotics and two consultations after the discharge" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis_Pathway
+osdi:COCO_Mastoiditis_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:COCO_Mastoiditis_Risk ;
+    osdi:requires osdi:COCO_AOM ;
+    osdi:hasDescription "Mastoiditis follows an episode of acute otitis media: it requires the episode, with the risk of the article" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Mastoiditis
+osdi:COCO_Mastoiditis rdf:type owl:NamedIndividual ,
+        osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:COCO_Mastoiditis_Pathway ;
+    osdi:hasStrategy osdi:COCO_MastoiditisTreatment ;
+    osdi:hasCost osdi:COCO_Mastoiditis_ExtraWorkLoss, osdi:COCO_Mastoiditis_ExtraNonHealthCareCost ;
+    osdi:hasUtility osdi:COCO_Mastoiditis_Loss ;
+    osdi:hasDescription "Acute mastoiditis, a complication of the episode of acute otitis media" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_AOM
+osdi:COCO_AOM rdf:type owl:NamedIndividual ,
+        osdi:AcuteManifestation ;
+    osdi:hasCost osdi:COCO_CaringWorkLoss, osdi:COCO_OtherNonHealthCareCost ;
+    osdi:hasUtility osdi:COCO_EpisodeLoss ;
+    osdi:hasDescription "Uncomplicated, sporadic episode of acute otitis media: target of the four interventions, so every child starts with an episode" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_OtitisMedia
+osdi:COCO_OtitisMedia rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:COCO_AOM, osdi:COCO_Mastoiditis ;
+    osdi:hasDescription "Otitis media" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_BaseUtility
+osdi:COCO_BaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility: the QALY losses of the article are measured against perfect health" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Population
+osdi:COCO_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasUtility osdi:COCO_BaseUtility ;
+    osdi:hasMinAge "0.5"^^xsd:double ;
+    osdi:hasMaxAge "12.0"^^xsd:double ;
+    osdi:hasDescription "Children aged 6 months to 12 years seen in primary care with an uncomplicated, sporadic acute otitis media, who had not received antibiotics in the previous month (Coco, 2007). Mean age and sex are not reported; the utilities and doses refer to a child of 2 years and 12.25 kg" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_WatchfulWaitingReplacement
+osdi:COCO_WatchfulWaitingReplacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:COCO_AOM ;
+    osdi:hasReplacementStrategy osdi:COCO_WatchfulWaitingPolicy ;
+    osdi:hasDescription "The episode is managed with the policy of the intervention: watchful waiting (72 hours of observation before starting amoxicillin)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_InterventionWatchfulWaiting
+osdi:COCO_InterventionWatchfulWaiting rdf:type owl:NamedIndividual ,
+        osdi:Intervention ;
+    osdi:hasEffect osdi:COCO_WatchfulWaitingReplacement ;
+    osdi:isInterventionOf osdi:COCO_AOM ;
+    osdi:hasDescription "Watchful waiting (72 hours of observation before starting amoxicillin)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_DelayedPrescriptionReplacement
+osdi:COCO_DelayedPrescriptionReplacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:COCO_AOM ;
+    osdi:hasReplacementStrategy osdi:COCO_DelayedPrescriptionPolicy ;
+    osdi:hasDescription "The episode is managed with the policy of the intervention: delayed prescription of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_InterventionDelayedPrescription
+osdi:COCO_InterventionDelayedPrescription rdf:type owl:NamedIndividual ,
+        osdi:Intervention ;
+    osdi:hasEffect osdi:COCO_DelayedPrescriptionReplacement ;
+    osdi:isInterventionOf osdi:COCO_AOM ;
+    osdi:hasDescription "Delayed prescription of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10DaysReplacement
+osdi:COCO_Amoxicillin7to10DaysReplacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:COCO_AOM ;
+    osdi:hasReplacementStrategy osdi:COCO_Amoxicillin7to10DaysPolicy ;
+    osdi:hasDescription "The episode is managed with the policy of the intervention: routine treatment with 7 to 10 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin7to10DaysMastoiditisRisk
+osdi:COCO_Amoxicillin7to10DaysMastoiditisRisk rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:COCO_Mastoiditis_Risk ;
+    osdi:hasEffectMagnitude osdi:COCO_Mastoiditis_RiskRoutineAmoxicillin ;
+    osdi:hasDescription "With routine amoxicillin, the risk of mastoiditis is that of the United States (the magnitude is a probability, so it replaces the risk)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_InterventionAmoxicillin7to10Days
+osdi:COCO_InterventionAmoxicillin7to10Days rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:COCO_Amoxicillin7to10DaysReplacement, osdi:COCO_Amoxicillin7to10DaysMastoiditisRisk ;
+    osdi:isInterventionOf osdi:COCO_AOM ;
+    osdi:hasDescription "Routine treatment with 7 to 10 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysReplacement
+osdi:COCO_Amoxicillin5DaysReplacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:COCO_AOM ;
+    osdi:hasReplacementStrategy osdi:COCO_Amoxicillin5DaysPolicy ;
+    osdi:hasDescription "The episode is managed with the policy of the intervention: routine treatment with 5 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysMastoiditisRisk
+osdi:COCO_Amoxicillin5DaysMastoiditisRisk rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:COCO_Mastoiditis_Risk ;
+    osdi:hasEffectMagnitude osdi:COCO_Mastoiditis_RiskRoutineAmoxicillin ;
+    osdi:hasDescription "With routine amoxicillin, the risk of mastoiditis is that of the United States (the magnitude is a probability, so it replaces the risk)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Amoxicillin5DaysFailureOddsRatio
+osdi:COCO_Amoxicillin5DaysFailureOddsRatio rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:COCO_FailureRisk_RoutineAmoxicillin ;
+    osdi:hasEffectMagnitude osdi:COCO_FiveDaysFailureOddsRatio ;
+    osdi:hasDescription "Five days of amoxicillin increase the odds of clinical failure compared with 7 to 10 days (odds ratio 1.52)" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_InterventionAmoxicillin5Days
+osdi:COCO_InterventionAmoxicillin5Days rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:COCO_Amoxicillin5DaysReplacement, osdi:COCO_Amoxicillin5DaysMastoiditisRisk, osdi:COCO_Amoxicillin5DaysFailureOddsRatio ;
+    osdi:isInterventionOf osdi:COCO_AOM ;
+    osdi:hasDescription "Routine treatment with 5 days of amoxicillin" ;
+    osdi:includedByModel osdi:COCO_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Experiment
+osdi:COCO_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:COCO_Model ;
+    osdi:hasDescription "Coco (2007): watchful waiting, delayed prescription and routine amoxicillin (5 or 7 to 10 days) for acute otitis media in children, societal perspective, 30 days, 2001 US dollars." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasTimeHorizon "0.0821917808219178"^^xsd:double ;
+    osdi:hasYear "2001"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#COCO_Model
+osdi:COCO_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:COCO_InterventionAmoxicillin7to10Days ;
+    osdi:hasComparatorIntervention osdi:COCO_InterventionDelayedPrescription, osdi:COCO_InterventionWatchfulWaiting, osdi:COCO_InterventionAmoxicillin5Days ;
+    osdi:hasDescription "Coco (2007): decision tree of the management of an episode of acute otitis media in children, with four strategies." ;
+    osdi:includesModelItem
+        osdi:COCO_NonattendanceRisk_WatchfulWaiting ,
+        osdi:COCO_NonattendanceRisk_DelayedPrescription ,
+        osdi:COCO_NonattendanceRisk_RoutineAmoxicillin ,
+        osdi:COCO_FailureRisk_Nonattendance ,
+        osdi:COCO_FailureRisk_DelayedPrescription ,
+        osdi:COCO_FailureRisk_WatchfulWaiting ,
+        osdi:COCO_FailureRisk_RoutineAmoxicillin ,
+        osdi:COCO_FiveDaysFailureOddsRatio ,
+        osdi:COCO_GIAdverseEffects_Risk ,
+        osdi:COCO_Rash_Risk ,
+        osdi:COCO_Mastoiditis_Risk ,
+        osdi:COCO_Mastoiditis_RiskRoutineAmoxicillin ,
+        osdi:COCO_AmoxicillinCost ,
+        osdi:COCO_AmoxicillinClavulanateCost ,
+        osdi:COCO_Mastoiditis_HospitalizationCost ,
+        osdi:COCO_Mastoiditis_HomeIVCost ,
+        osdi:COCO_ConsultationCost ,
+        osdi:COCO_NonHealthCareCost ,
+        osdi:COCO_WorkLossCost ,
+        osdi:COCO_HourlyWage ,
+        osdi:COCO_UtilityDayAOM ,
+        osdi:COCO_UtilityDaySuccess ,
+        osdi:COCO_UtilityDayFailure ,
+        osdi:COCO_UtilityDayGIAdverseEffects ,
+        osdi:COCO_UtilityDayRash ,
+        osdi:COCO_DaysAOM ,
+        osdi:COCO_DaysFailure ,
+        osdi:COCO_DaysAdverseEffect ,
+        osdi:COCO_DaysWindow ,
+        osdi:COCO_ObservationTime ,
+        osdi:COCO_FollowUpConsultationCost ,
+        osdi:COCO_Amoxicillin5DaysCost ,
+        osdi:COCO_ConsultationWorkLoss ,
+        osdi:COCO_CaringWorkLoss ,
+        osdi:COCO_TransportCost ,
+        osdi:COCO_OtherNonHealthCareCost ,
+        osdi:COCO_Mastoiditis_FollowUpConsultationsCost ,
+        osdi:COCO_Mastoiditis_OralAntibioticCost ,
+        osdi:COCO_Mastoiditis_ExtraWorkLoss ,
+        osdi:COCO_Mastoiditis_ExtraNonHealthCareCost ,
+        osdi:COCO_EpisodeLoss ,
+        osdi:COCO_FailureLoss ,
+        osdi:COCO_GIAdverseEffects_Loss ,
+        osdi:COCO_Rash_Loss ,
+        osdi:COCO_Mastoiditis_Loss ,
+        osdi:COCO_GIAdverseEffects ,
+        osdi:COCO_Rash ,
+        osdi:COCO_LateConsultationAmoxicillin ,
+        osdi:COCO_HomeObservation_Failure ,
+        osdi:COCO_HomeObservation_Resolution ,
+        osdi:COCO_HomeObservation ,
+        osdi:COCO_SecondVisitAmoxicillin ,
+        osdi:COCO_WatchfulWaiting_Failure ,
+        osdi:COCO_WatchfulWaiting_Resolution ,
+        osdi:COCO_WatchfulWaiting ,
+        osdi:COCO_WatchfulWaitingPolicy_Nonattendance ,
+        osdi:COCO_WatchfulWaitingPolicy_Attendance ,
+        osdi:COCO_WatchfulWaitingPolicy ,
+        osdi:COCO_RedeemedPrescriptionAmoxicillin ,
+        osdi:COCO_DelayedPrescription_Failure ,
+        osdi:COCO_DelayedPrescription_Resolution ,
+        osdi:COCO_DelayedPrescription ,
+        osdi:COCO_DelayedPrescriptionPolicy_Nonattendance ,
+        osdi:COCO_DelayedPrescriptionPolicy_Attendance ,
+        osdi:COCO_DelayedPrescriptionPolicy ,
+        osdi:COCO_AmoxicillinClavulanate ,
+        osdi:COCO_Amoxicillin7to10Days_Failure ,
+        osdi:COCO_Amoxicillin7to10Days_Resolution ,
+        osdi:COCO_Amoxicillin7to10Days ,
+        osdi:COCO_Amoxicillin7to10DaysPolicy_Nonattendance ,
+        osdi:COCO_Amoxicillin7to10DaysPolicy_Attendance ,
+        osdi:COCO_Amoxicillin7to10DaysPolicy ,
+        osdi:COCO_Amoxicillin5Days_Failure ,
+        osdi:COCO_Amoxicillin5Days_Resolution ,
+        osdi:COCO_Amoxicillin5Days ,
+        osdi:COCO_Amoxicillin5DaysPolicy_Nonattendance ,
+        osdi:COCO_Amoxicillin5DaysPolicy_Attendance ,
+        osdi:COCO_Amoxicillin5DaysPolicy ,
+        osdi:COCO_MastoiditisTreatment ,
+        osdi:COCO_Mastoiditis_Pathway ,
+        osdi:COCO_Mastoiditis ,
+        osdi:COCO_AOM ,
+        osdi:COCO_OtitisMedia ,
+        osdi:COCO_BaseUtility ,
+        osdi:COCO_Population ,
+        osdi:COCO_WatchfulWaitingReplacement ,
+        osdi:COCO_InterventionWatchfulWaiting ,
+        osdi:COCO_DelayedPrescriptionReplacement ,
+        osdi:COCO_InterventionDelayedPrescription ,
+        osdi:COCO_Amoxicillin7to10DaysReplacement ,
+        osdi:COCO_Amoxicillin7to10DaysMastoiditisRisk ,
+        osdi:COCO_InterventionAmoxicillin7to10Days ,
+        osdi:COCO_Amoxicillin5DaysReplacement ,
+        osdi:COCO_Amoxicillin5DaysMastoiditisRisk ,
+        osdi:COCO_Amoxicillin5DaysFailureOddsRatio ,
+        osdi:COCO_InterventionAmoxicillin5Days .
+

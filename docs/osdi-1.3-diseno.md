@@ -25,7 +25,6 @@ Las decisiones tal como quedaron al implementarlas, según el registro hasta la 
 
 - Qué ocurre con los falsos negativos del cribado: diagnóstico clínico tardío, muerte sin diagnóstico o falsa sensación de seguridad. Hoy no pagan diagnóstico. Bloquea la fase 23.
 - Las siete decisiones de la detección en el DES (fase 23), descritas en «Fases pendientes».
-- Si se añade otro caso de validación además de Evans (fase 18); el candidato natural es la otitis de Coco (2007), esbozada en P47.
 - Los cribados de varias enfermedades (paneles), que no caben porque cada intervención tiene un solo objetivo.
 - El objetivo en una manifestación propia de uno o varios desarrollos: qué desarrollos presenta el paciente.
 
@@ -681,4 +680,32 @@ Bloqueada hasta decidir qué les ocurre a los falsos negativos (véase «Pendien
     - las cuatro naturalezas (`DeterministicParameter`, `CalculatedParameter` y las dos de incertidumbre) son subclases de `ParameterNature`, no de `Parameter`: quitar sus flechas de subclase desde `Parameter`.
   - `osdi_disease.png`: opcional, `Disease` como subclase de `HealthCondition`, junto a `AdverseEvent`.
   - `osdi_population.png`: sin cambios.
+
+### Fase 24: ejemplo de validación de Coco (2007), representación en OSDi (2026-11-26)
+
+**Hecho:**
+- Nuevo ejemplo `jades-hta/examples/coco2007-otitis/`: `coco2007-otitis.ttl` (98 individuos `COCO_`), `README.md`, `expected-results.json` y `catalog-v001.xml`. Fuente: Coco AS, Ann Fam Med 2007;5(1):29-38 (PMC1783919), tablas 1 a 3.
+- Representación fiel a la semántica de OSDi, sin adaptarla al árbol:
+  - el episodio de otitis es una `AcuteManifestation`, objetivo de las cuatro intervenciones;
+  - cada intervención sustituye la gestión del episodio por su política, una estrategia con dos `TreatmentOutcome`: no se lleva al niño a consulta (observación por los padres, común a los cuatro brazos) o se le ve;
+  - la observación y la receta diferida son `FollowUpStrategy` evaluadas a los 3 días; las pautas de amoxicilina, `LineOfTherapy`;
+  - dos `AdverseEvent` compartidos por las cinco estrategias con antibiótico;
+  - la odds ratio de 5 días es un `Effect` con magnitud `DI_OddsRatio` sobre el riesgo de fracaso de 7 a 10 días;
+  - la mastoiditis es una `AcuteManifestation` cuyo riesgo es una `Pathway` que requiere el episodio, y las pautas sistemáticas la sustituyen por su probabilidad;
+  - las pérdidas de AVAC y algunos costes son `CalculatedParameter` (`Exp_Excel`) construidos con las utilidades por día y los días de las tablas 1 y 2.
+- Encontrado por HermiT: OSDi no admite subprogresiones de una manifestación (`Manifestation`: `hasSubProgression max 0`). La mastoiditis como subprogresión del episodio hacía la ontología incoherente; de ahí la `Pathway`. `TestOntologyConsistency` comprueba el ejemplo: coherente.
+- Reparto de costes reconstruido a partir de la tabla 3, porque el artículo no lo detalla: trabajo perdido de 3,6 h por episodio más 2 h por consulta, y otras 5,6 h por fracaso; transporte (80 % de los costes no sanitarios) por consulta y por fracaso.
+- Valores calculados a mano con el modelo representado:
+  - receta diferida, observación y 7 a 10 días coinciden con la tabla 3 en torno al 0,1 % por componente;
+  - RCEI de 7 a 10 días frente a receta diferida: 55 831 $/AVAC frente a 55 853 publicados (0,04 %);
+  - 5 días se desvía un 0,3 %, porque la odds ratio da un fracaso de 0,0899 y la tabla implica 0,093.
+- `expected-results.json` amplía el formato a cuatro brazos y comparaciones (`arm`/`versus`) y lleva `"status": "pending"`. `TestValidationExamples` omite los ejemplos pendientes con su motivo.
+- Suite: 376 tests en `jades-hta`, 0 fallos, 1 omitido; validación: Evans pasa y Coco queda omitido.
+
+**Pendiente:**
+- Decisiones de representación planteadas en esta fase (asistencia como resultado, mastoiditis como `Pathway`, reparto de costes, odds ratio de 5 días, un modelo con cuatro brazos).
+- Generar el modelo con JaDES:
+  - el árbol no admite `Pathway`;
+  - la suite de validación debe leer cuatro brazos;
+  - hay que comprobar los parámetros calculados de utilidades y costes, los efectos de una intervención sobre el riesgo de un resultado y los efectos adversos compartidos por varias estrategias.
 

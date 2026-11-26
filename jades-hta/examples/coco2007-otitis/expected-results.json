@@ -1,0 +1,215 @@
+{
+  "case": "coco2007-otitis",
+  "ontology": "coco2007-otitis.ttl",
+  "experiment": "COCO_Experiment",
+  "modelType": "decisionTree",
+  "currency": "USD",
+  "year": 2001,
+  "status": "pending",
+  "statusNote": "Represented in OSDi, not yet generated with JaDES: the validation suite skips it. The arms and the comparisons (arm versus another arm) extend the format of evans1997-migraine, which has only an assessed and a comparator arm.",
+  "arms": {
+    "delayedPrescription": "COCO_InterventionDelayedPrescription",
+    "watchfulWaiting": "COCO_InterventionWatchfulWaiting",
+    "amoxicillin7to10": "COCO_InterventionAmoxicillin7to10Days",
+    "amoxicillin5": "COCO_InterventionAmoxicillin5Days"
+  },
+  "values": [
+    {
+      "arm": "delayedPrescription",
+      "measure": "cost",
+      "value": 132.4677992024,
+      "source": "hand",
+      "note": "Office consultation 22.540113 + antibiotic 1.689086 + work loss 95.345048 + non-health care 12.784673 + mastoiditis 0.108879 (see README.md)"
+    },
+    {
+      "arm": "delayedPrescription",
+      "measure": "lifeYears",
+      "value": 0.0821917808219178,
+      "source": "hand",
+      "note": "Time horizon of 30 days (30/365 years), without deaths"
+    },
+    {
+      "arm": "delayedPrescription",
+      "measure": "qalys",
+      "value": 0.07679006395265753,
+      "source": "hand",
+      "note": "(30 - 1.97162666) / 365: 30 days of perfect health minus the expected quality-adjusted life-days lost"
+    },
+    {
+      "arm": "watchfulWaiting",
+      "measure": "cost",
+      "value": 146.04315288639998,
+      "source": "hand",
+      "note": "Office consultation 31.444773 + antibiotic 1.457996 + work loss 98.528724 + non-health care 14.502780 + mastoiditis 0.108879 (see README.md)"
+    },
+    {
+      "arm": "watchfulWaiting",
+      "measure": "lifeYears",
+      "value": 0.0821917808219178,
+      "source": "hand",
+      "note": "Time horizon of 30 days (30/365 years), without deaths"
+    },
+    {
+      "arm": "watchfulWaiting",
+      "measure": "qalys",
+      "value": 0.07690719694641096,
+      "source": "hand",
+      "note": "(30 - 1.92887311) / 365: 30 days of perfect health minus the expected quality-adjusted life-days lost"
+    },
+    {
+      "arm": "amoxicillin7to10",
+      "measure": "cost",
+      "value": 155.300143168,
+      "source": "hand",
+      "note": "Office consultation 33.826031 + antibiotic 11.620280 + work loss 94.692580 + non-health care 15.103947 + mastoiditis 0.057305 (see README.md)"
+    },
+    {
+      "arm": "amoxicillin7to10",
+      "measure": "lifeYears",
+      "value": 0.0821917808219178,
+      "source": "hand",
+      "note": "Time horizon of 30 days (30/365 years), without deaths"
+    },
+    {
+      "arm": "amoxicillin7to10",
+      "measure": "qalys",
+      "value": 0.07719901989041096,
+      "source": "hand",
+      "note": "(30 - 1.82235774) / 365: 30 days of perfect health minus the expected quality-adjusted life-days lost"
+    },
+    {
+      "arm": "amoxicillin5",
+      "measure": "cost",
+      "value": 156.4617827207228,
+      "source": "hand",
+      "note": "Office consultation 34.532000 + antibiotic 9.279084 + work loss 97.162064 + non-health care 15.431330 + mastoiditis 0.057305 (see README.md)"
+    },
+    {
+      "arm": "amoxicillin5",
+      "measure": "lifeYears",
+      "value": 0.0821917808219178,
+      "source": "hand",
+      "note": "Time horizon of 30 days (30/365 years), without deaths"
+    },
+    {
+      "arm": "amoxicillin5",
+      "measure": "qalys",
+      "value": 0.07706972199045292,
+      "source": "hand",
+      "note": "(30 - 1.86955147) / 365: 30 days of perfect health minus the expected quality-adjusted life-days lost"
+    },
+    {
+      "arm": "delayedPrescription",
+      "measure": "cost",
+      "value": 132.4,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.005
+      },
+      "where": "Coco (2007), Table 3, total cost ($)"
+    },
+    {
+      "arm": "delayedPrescription",
+      "measure": "qaldLost",
+      "value": 1.971,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.002
+      },
+      "where": "Coco (2007), Table 3, effectiveness (QALYs) 0.9946, reported as 1 - quality-adjusted life-days lost / 365; the tolerance covers its 5 decimals"
+    },
+    {
+      "arm": "watchfulWaiting",
+      "measure": "cost",
+      "value": 146.0,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.005
+      },
+      "where": "Coco (2007), Table 3, total cost ($)"
+    },
+    {
+      "arm": "watchfulWaiting",
+      "measure": "qaldLost",
+      "value": 1.9272,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.002
+      },
+      "where": "Coco (2007), Table 3, effectiveness (QALYs) 0.99472, reported as 1 - quality-adjusted life-days lost / 365; the tolerance covers its 5 decimals"
+    },
+    {
+      "arm": "amoxicillin7to10",
+      "measure": "cost",
+      "value": 155.3,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.005
+      },
+      "where": "Coco (2007), Table 3, total cost ($)"
+    },
+    {
+      "arm": "amoxicillin7to10",
+      "measure": "qaldLost",
+      "value": 1.82135,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.002
+      },
+      "where": "Coco (2007), Table 3, effectiveness (QALYs) 0.99501, reported as 1 - quality-adjusted life-days lost / 365; the tolerance covers its 5 decimals"
+    },
+    {
+      "arm": "amoxicillin5",
+      "measure": "cost",
+      "value": 156.9,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.005
+      },
+      "where": "Coco (2007), Table 3, total cost ($)"
+    },
+    {
+      "arm": "amoxicillin5",
+      "measure": "qaldLost",
+      "value": 1.87245,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.002
+      },
+      "where": "Coco (2007), Table 3, effectiveness (QALYs) 0.99487, reported as 1 - quality-adjusted life-days lost / 365; the tolerance covers its 5 decimals"
+    },
+    {
+      "measure": "incrementalCost",
+      "arm": "amoxicillin7to10",
+      "versus": "delayedPrescription",
+      "value": 22.832343965600018,
+      "source": "hand"
+    },
+    {
+      "measure": "incrementalQalys",
+      "arm": "amoxicillin7to10",
+      "versus": "delayedPrescription",
+      "value": 0.000408955937753433,
+      "source": "hand"
+    },
+    {
+      "measure": "icer",
+      "arm": "amoxicillin7to10",
+      "versus": "delayedPrescription",
+      "value": 55830.816618112185,
+      "source": "hand"
+    },
+    {
+      "measure": "icer",
+      "arm": "amoxicillin7to10",
+      "versus": "delayedPrescription",
+      "value": 55853,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.001
+      },
+      "where": "Coco (2007), Table 3, incremental cost utility ratio of 7 to 10 days of amoxicillin versus delayed prescription ($ per QALY)",
+      "note": "The hand value is 55831: the difference comes from the rounding of the published inputs and of Table 3"
+    }
+  ]
+}

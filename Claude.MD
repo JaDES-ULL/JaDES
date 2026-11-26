@@ -48,6 +48,7 @@ La copia de OSDi de `jades-hta` y el código que la lee evolucionan por fases ha
 | Ejemplo | Contenido |
 |---|---|
 | `evans1997-migraine` | Evans et al. (1997), sumatriptán frente a cafeína/ergotamina para la crisis de migraña (antes I05) |
+| `coco2007-otitis` | Coco (2007), otitis media aguda en niños: observación, receta diferida y amoxicilina de 5 o de 7 a 10 días (cuatro brazos). Representado en OSDi; pendiente de generar con JaDES (`"status": "pending"` en `expected-results.json`, que `TestValidationExamples` omite) |
 
 ## Tests de árboles de decisión
  

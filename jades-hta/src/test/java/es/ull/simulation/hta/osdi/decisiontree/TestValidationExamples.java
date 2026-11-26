@@ -68,6 +68,9 @@ public class TestValidationExamples {
     void reproducesExpectedResults(Path example) throws Exception {
         final JsonNode expected = new ObjectMapper().readTree(example.resolve("expected-results.json").toFile());
         final String name = example.getFileName().toString();
+        // An example represented in OSDi but not generated with JaDES yet (e.g., a format of results that the suite does not read yet)
+        org.junit.jupiter.api.Assumptions.assumeFalse(expected.has("status") && "pending".equals(expected.get("status").asText()),
+            () -> name + " is pending: " + (expected.has("statusNote") ? expected.get("statusNote").asText() : "not generated with JaDES yet"));
         final Path ontology = example.resolve(expected.get("ontology").asText());
         final SingleDiseaseAndPopulationModel model = DecisionTreeTestSupport.loadModelFromFile(ontology, expected.get("experiment").asText());
         final double[] outcomes = DecisionTreeTestSupport.readExcelOutcomes(model, Paths.get("target", "validation", name + ".xlsm"));
