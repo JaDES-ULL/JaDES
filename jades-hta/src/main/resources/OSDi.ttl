@@ -881,6 +881,7 @@ osdi:hasSubGuidelineCombination rdf:type owl:ObjectProperty ,
 ###  https://w3id.org/ontologies-ULL/OSDi#hasSubProgression
 osdi:hasSubProgression rdf:type owl:ObjectProperty ;
                        rdfs:subPropertyOf <http://purl.obolibrary.org/obo/BFO_0000051> ;
+                       owl:inverseOf osdi:isSubProgressionOf ;
                        rdfs:domain osdi:ClinicalProgressionElement ;
                        rdfs:range osdi:ClinicalProgressionElement ;
                        rdfs:comment "Defines a relationship between a clinical progression element and its sub-element, indicating that the sub-element only appear as a part of the clinical progression."@en ,
@@ -1229,8 +1230,8 @@ osdi:isSubProgressionOf rdf:type owl:ObjectProperty ;
                         rdfs:subPropertyOf <http://purl.obolibrary.org/obo/BFO_0000050> ;
                         rdfs:domain osdi:ClinicalProgressionElement ;
                         rdfs:range osdi:ClinicalProgressionElement ;
-                        rdfs:comment "Defines a relationship between two clinical progression elements, indicating that the domain element is a subelement of the range element."@en ,
-                                     "Define una relación entre dos elementos de progresión clínica, indicando que el elemento del dominio es un subelemento del elemento del rango."@es ;
+                        rdfs:comment "Defines a relationship between two clinical progression elements, indicating that the domain element is a subelement of the range element. Inverse of hasSubProgression."@en ,
+                                     "Define una relación entre dos elementos de progresión clínica, indicando que el elemento del dominio es un subelemento del elemento del rango. Inversa de hasSubProgression."@es ;
                         rdfs:label "es subelemento de"@es ,
                                    "is subelement of"@en .
 
