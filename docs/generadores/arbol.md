@@ -1,0 +1,98 @@
+# Generación de árboles de decisión en JaDES
+
+Cómo traduce JaDES el conocimiento de OSDi a un árbol de decisión exportado a Excel: qué supuestos y aproximaciones introduce y qué no puede representar. La semántica conceptual está en `OSDi.ttl`; los supuestos comunes a todos los generadores, en [comun.md](comun.md). Los casos (S, P, I, B, N) son los de `jades-hta/src/test/resources/OSDi_test_tree_*.ttl`.
+
+## Perfil de capacidades previsto
+
+Pendiente de confirmar en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md).
+
+| Id | Característica | Árbol |
+|---|---|---|
+| F1 | Heterogeneidad inicial (alternativas, proporciones) | Soporta (hoy rechaza `hasInitialProportion`, N07) |
+| F2 | Riesgos que compiten | Aproxima (probabilidades para todo el horizonte; se pierde el orden temporal) |
+| F3 | Transiciones encadenadas (con origen) | Aproxima (ramas anidadas, sin tiempos) |
+| F4 | Transiciones hacia atrás o ciclos | No soporta |
+| F5 | Eventos agudos recurrentes (frecuencia) | Aproxima (número esperado de episodios × pagos) |
+| F6 | Dependencia de la historia | Soporta (el camino es la historia) |
+| F7 | Riesgos que dependen de la edad o del tiempo | Aproxima (ventanas) |
+| F8 | Dependencia del tiempo de permanencia | No soporta |
+| F9 | Atributos individuales continuos | Aproxima (valores medios) |
+| F10 | Muerte como transición, con mortalidad absoluta | Aproxima (reducción de la esperanza de vida) |
+
+## Estructura del árbol
+
+- **Elementos activos:** los métodos de combinación (`Experiment`) se aplican a los elementos del camino hasta cada hoja.
+- **Progresiones sin riesgo:** las que están siempre presentes en su contexto no generan nodo. En un grupo de alternativas, el miembro sin riesgo es la rama por defecto (1 − suma del resto).
+- **Árbol trivial:** una hoja que cuelga directamente de una intervención tiene probabilidad 1.
+- **Riesgo de una progresión:** se usa como la probabilidad de que el elemento aparezca en la vida de la hoja. Se admiten como probabilidad los tipos Probability, Proportion, Incidence, Prevalence, BirthPrevalence, Sensitivity y Specificity (`AbstractModelFactory.getProbabilityParameterFromProbabilityTypes`); otro tipo se rechaza (N04). Si un elemento tiene varios riesgos, se usa el primero, con aviso.
+- **Tiempo hasta el evento** T de una progresión (D6): probabilidad del evento dentro del horizonte H, 1 − e^(−H/T) (supone un tiempo exponencial; P53). Sin horizonte, la anual, 1 − e^(−1/T), con aviso (P26). Se calcula en la fórmula de cada rama con T modificado por los efectos de la ruta (`AbstractModelFactory.getTimeToEventProbability`); el parámetro sintético `P_…` no se escribe en el Excel.
+- **Rutas (`Pathway`):** se rechazan (`UnsupportedOSDiFeatureException`).
+- **Reglas secuenciales:** se tratan como coexistentes, sin aviso; no se leen `hasFirst` ni `hasNext`.
+- **`supersedesClinicalProgression`, `hasDuration` de una progresión e `hasInitialProportion`:** los dos primeros se ignoran; `hasInitialProportion` se rechaza (N07).
+
+## Edades, horizonte y pagos
+
+Con Age0 = edad inicial de la población (si no la define, ver [comun.md](comun.md)) y LY = años de vida de la hoja:
+
+- **Ventana de una hoja:** Inicio = MAX(0, Onset − Age0); Fin = MIN(LY, End − Age0); Duración = MAX(0, Fin − Inicio).
+- **Pagos anuales:** `PV(r, Duración, -x) / (1 + r) ^ Inicio`.
+- **Pagos de una vez:** en el momento 0 si no hay edad de inicio; en `Onset − Age0` si Age0 ≤ Onset ≤ Age0 + LY; si no, no se cobran.
+- **Esperanza de vida de una hoja:** MAX(0, LE / IMR − LER). Dividir la esperanza de vida por la razón de tasas combinada supone una mortalidad constante (exponencial).
+- **Horizonte temporal:** `hasTimeHorizon`, en años y sin redondear (`ExperimentWrapper.getDeclaredTimeHorizon`), se escribe en el rango `timeHorizon` del Excel (`ControlSheet`). Los años de vida de cada hoja son MIN(LE de la hoja, horizonte), y con ellos se limitan los pagos anuales, los AVAC y los pagos de una vez posteriores (P51; P52: 24 horas). Sin horizonte, la vida entera (la plantilla mantiene 150). Un horizonte no positivo es `Malformed`.
+- **Edad y sexo de la población:** la edad solo interpreta las edades de inicio y fin (P59); el sexo no se usa (solo el aviso de [comun.md](comun.md)).
+- **Excel:** anualidad vencida; actualización de costes con IPC: `ROUND(1000*CPI(estudio)/CPI(año), 0)/1000`, salvo si el año del coste es el del estudio (`ParamSheet.updateCost`). La tabla CPI de la plantilla es el IPC español de 2002 a 2026: un estudio de otro año solo funciona si todos sus costes son de ese año (P57), y actualizar costes en otra moneda es aproximado.
+
+## Muerte inmediata de una progresión (fase 16)
+
+Un `InstantDeathEffect` de un desarrollo o una manifestación ocurre en su aparición, T = MAX(0, edad de inicio − Age0), o 0 sin edad de inicio. No es un efecto del nodo: `ProgressionDeathExpander` abre bajo cada hoja donde el nodo está activo una rama de muerte con la probabilidad de la magnitud, con esperanza de vida MIN(T, la de la hoja sin la muerte), y otra de supervivencia; tras la muerte no se expande nada más (P66). Si el objetivo de las intervenciones es un desarrollo o una crónica, su muerte se ignora con aviso, como la de la enfermedad: los pacientes ya sobrevivieron a su aparición (P67). Si es agudo, su episodio ocurre en el tiempo 0 y la muerte se aplica entonces (P68). La muerte de la enfermedad ocurre en el tiempo 0.
+
+## Manifestaciones agudas
+
+- Un nodo de una aguda representa a los pacientes que la padecen, con el mismo nodo que una crónica (reglas, dependencia de un desarrollo y efectos sobre la hoja). Su riesgo es la probabilidad de padecerla; sin riesgo, siempre en su contexto.
+- **Sin frecuencia:** un único episodio entre la edad inicial y la muerte.
+- **Con frecuencia f** (episodios por año, fase 11): no cambia la estructura del árbol. Los pagos de una vez cuyo dueño es el nodo de la aguda (los suyos, los de sus estrategias y los de sus resultados y efectos adversos) se multiplican por los episodios esperados: pago anual f·x dentro de la ventana del nodo (`BranchDestinationNode.getEpisodeFrequency`, `PayoffWrapper.applyDiscount`), que se sigue sumando siempre como un pago de una vez (P30, P55, P56).
+- Una aguda con frecuencia y efectos sobre la esperanza de vida (muerte inmediata, LER, tasa de mortalidad) se rechaza (N36, `Unsupported`): no se pueden multiplicar por los episodios esperados.
+- **Pagos:** los de una vez, una vez por episodio, en el momento 0 o en la edad de inicio; una utilidad de una vez es una pérdida de AVAC. Los anuales se ignoran con aviso.
+
+## Objetivo de las intervenciones (D1)
+
+La semántica (objetivo, tiempo 0, rechazos `Malformed`) está en `OSDi.ttl` (`hasIntervention`). En el árbol:
+
+- Objetivo en la enfermedad: el árbol no cambia. Objetivo en un elemento T: el árbol empieza en los pacientes que presentan T (rama única con probabilidad 1; se ignoran su riesgo y sus reglas). Se mantienen los pagos y efectos de la enfermedad, salvo su muerte inmediata (ocurre al inicio de la enfermedad). Solo se incluye lo que depende de T: las manifestaciones propias de un desarrollo (I04); nada más si T es una manifestación (I03).
+- Si T es aguda, todos empiezan con un episodio en el tiempo 0 y el árbol evalúa ese único episodio: su frecuencia se ignora con un aviso (P64) y los pagos de una vez de la intervención se aplican una vez. Los pagos anuales de la intervención se ignoran con aviso.
+- `Unsupported`: etapas y manifestaciones propias de un desarrollo como objetivo (N16) y objetivos con edad de inicio o fin (N35). El modelo de cribado neonatal solo admite la enfermedad como objetivo.
+
+## Estrategias (D2)
+
+- Los costes y utilidades de las estrategias de seguimiento y tratamiento se suman a los del elemento (P33).
+- Coste de una estrategia: sus costes propios más los de las tecnologías que usa. La pauta de la tecnología (o, si no tiene, la de la estrategia) hace que su coste sea por aplicación (c): con r = `hasFrequency` × 8760 / `hasPeriod` (sin periodo, la frecuencia es anual), inicio = inicio del nodo + `hasStartOffset` y L = MIN(`hasDuration`, `hasCount` / r), pago anual r·c durante [inicio, inicio + L], recortado al nodo y a la vida (P36, P38, P39); sin frecuencia, N·c de una vez en el inicio, con N = `hasCount` o 1 (P37, P40). Sin pauta, los costes de la tecnología son pagos normales. Convertir las aplicaciones en un pago anual continuo es una aproximación.
+- No se leen `followedByStrategy` de estrategias sin resultados (con aviso) ni `hasConditionExpression` de la estrategia. Las pautas con subpautas, `hasConditionExpression` o edades de aplicación se rechazan (N19). `hasDose` no se usa.
+
+## Resultados de estrategias (D4–D7)
+
+- Los resultados se expanden bajo cada hoja (`StrategyOutcomeExpander`): una rama por resultado con su riesgo (el que no tiene riesgo se lleva el resto). Con `failsIf` hacia una condición, fracasa donde la condición está activa y tiene éxito donde no; el fracaso ocurre en T = MAX(inicio de la estrategia, edad de inicio de la condición − Age0) (D5, P61).
+- Momento T = inicio de la estrategia + `hasEvaluationTime`. **Sin tiempo de evaluación, el árbol supone que el resultado ocurre al inicio de la estrategia**, con aviso. Los pagos anuales de la estrategia van hasta T si el resultado tiene estrategia siguiente o resuelve; si no, hasta el final del nodo. La siguiente empieza en T. Pagos del resultado: una vez en T (anuales ignorados con aviso). «Resuelve»: los pagos anuales de la condición paran en T; sus efectos sobre la esperanza de vida se mantienen, con aviso.
+- El éxito sin riesgo propio es la rama por defecto; el árbol no usa la duración de la condición (`hasDuration`) para fecharlo.
+- Riesgo de tiempo hasta el evento T de un resultado: 1 − e^(−τ/T), con τ su `hasEvaluationTime` o, si falta, el horizonte (P54).
+- Rechazos: una cadena de estrategias que vuelve a una estrategia ya aplicada (N23) y un riesgo de tiempo hasta el evento sin tiempo de evaluación ni horizonte (N24), `Unsupported`. Volver a una estrategia es conocimiento válido (C11): es una limitación del árbol. Dos resultados sin riesgo (N25) y `failsIf` con resultados explícitos (N26), `Malformed`. Estrategias con resultados cuyos costes siguen una pauta: `Unsupported`.
+- Grupo de estrategias alternativas como estrategia siguiente (fase 12, `NextStrategy`): cada paciente recibe un miembro con su `hasProportionWithinGroup` (como mucho uno sin proporción, que se lleva el resto); una rama `STRATEGY: …` por miembro (P58). Grupo sin proporciones (N33, `Unsupported`), varios miembros sin proporción o proporciones deterministas que no suman 1 sin miembro por defecto (N34, `Malformed`). En las cadenas de detección del NBS, `Unsupported`.
+- Recaída tras la respuesta (D9): el éxito va seguido de una `FollowUpStrategy` cuyo fracaso es la recaída, seguido del tratamiento de la recaída (P50).
+
+## Efectos adversos (D8)
+
+- Se expanden bajo las hojas (`StrategyOutcomeExpander`) cada vez que una rama aplica una estrategia (con o sin resultados, tras un resultado o como estrategia de otro efecto adverso), antes de sus resultados: una rama independiente por efecto adverso con su probabilidad por aplicación y otra sin él.
+- Son independientes del resultado, salvo `failsIf` hacia el efecto adverso: entonces el fracaso ocurre donde el efecto adverso ocurrió (P48). Pagos de una vez al inicio de la estrategia (anuales ignorados con aviso); sus efectos se aplican en su rama; un `InstantDeathEffect` abre una rama de muerte en la que no se expande nada más, con la muerte al inicio de la estrategia T: esperanza de vida MIN(T, la de la hoja sin la muerte) (P49 con T = 0; P65 con T = 10).
+- Rechazos: sin riesgo, con varios o con un riesgo que no es un parámetro (N31, `Malformed`); riesgo de tiempo hasta el evento (N32, `Unsupported`); efectos adversos en las estrategias de detección del NBS (`Unsupported`).
+
+## Cribado neonatal (NBS)
+
+- Estrategias de detección de un brazo: las de la enfermedad tras la sustitución de la intervención (por tipo). La intervención de cribado suele sustituirlas por un grupo {cribado, diagnóstico}. Como mucho una de cribado y una de diagnóstico por brazo (`Unsupported`); cribado en el brazo sin cribado (N21) o `detects` hacia otra enfermedad: `Malformed`.
+- Brazo con cribado: toda la población paga los costes propios de la intervención con `ScreeningCat` más los de la estrategia de cribado; sensibilidad y especificidad de la estrategia de cribado (1 con aviso si faltan); verdaderos y falsos positivos pagan el diagnóstico (costes propios de la enfermedad con `DiagnosisCat` más la estrategia de diagnóstico del brazo). Brazo sin cribado: los enfermos pagan el diagnóstico. La sensibilidad y especificidad de la estrategia de diagnóstico no se usan. Las sustituciones del brazo llegan también al subárbol de la enfermedad (B03).
+- Resultados de detección (D6, `NBSScreeningInterventionBuilder`): enfermos y sanos se ramifican en los resultados de la estrategia de cribado con `hasRiskIfDiseased` / `hasRiskIfNotDiseased`. Sensibilidad y especificidad se expanden a positivo y negativo (B04 ≡ B01). Un positivo sin estrategia propia sigue el `followedByStrategy` de la estrategia de cribado o, si no, el diagnóstico del brazo. Resultado seguido de una estrategia de diagnóstico: confirmación perfecta (B06). Seguido de otra estrategia de detección: paga su coste y se vuelve a ramificar en el mismo estado (B05). Negativo: fin (su estrategia siguiente se ignora con aviso). Pagos del resultado una vez y sus efectos en su rama; anuales y `hasEvaluationTime` ignorados con aviso.
+- Rechazos: dos resultados sin riesgo para un estado (N27), positivo o no concluyente seguido de una estrategia que no es de detección (N28), no concluyente sin estrategia siguiente, forma abreviada con resultados explícitos: `Malformed`. Ciclos en la cadena de pruebas (N29) y estrategia de diagnóstico con resultados explícitos (N30): `Unsupported`. Fuera del NBS, una estrategia de detección con resultados explícitos: `Unsupported`.
+- Falsos negativos: no pagan diagnóstico; pendiente de decidir (diagnóstico clínico tardío o muerte sin diagnóstico, según la enfermedad).
+
+## Limitaciones
+
+- MAX aplicado a totales de toda la vida no es correcto si los elementos tienen ventanas temporales distintas.
+- `Group` no tiene wrapper: los grupos de estrategias se leen en las sustituciones (todas a la vez) y como estrategia siguiente; los demás grupos no se leen.

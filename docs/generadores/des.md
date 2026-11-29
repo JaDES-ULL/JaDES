@@ -1,0 +1,59 @@
+# Generación de simulaciones de eventos discretos (DES) en JaDES
+
+Cómo traduce JaDES el conocimiento de OSDi a una simulación de eventos discretos: qué supuestos y aproximaciones introduce y qué no puede representar. La semántica conceptual está en `OSDi.ttl`; los supuestos comunes a todos los generadores, en [comun.md](comun.md). Los casos D son los de `jades-hta/src/test/resources/OSDi_test_des.ttl`.
+
+## Perfil de capacidades previsto
+
+Pendiente de confirmar en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md). Es el perfil al que llegará el DES en la fase 8; las diferencias actuales están en «Diferencias con la semántica decidida».
+
+| Id | Característica | DES |
+|---|---|---|
+| F1–F10 | Todas | Soporta |
+
+## Estado del paciente y combinación
+
+- **Elementos activos:** los métodos de combinación (`Experiment`) se aplican al estado del paciente entre dos eventos consecutivos.
+- **Desarrollos:** no se simulan (sin riesgo, sin pagos, sin estado); sus costes, utilidades y efectos se ignoran con aviso.
+- **Reglas de combinación:** se ignoran todas, con aviso. Las manifestaciones solo se excluyen entre sí con `supersedesClinicalProgression`.
+- **`supersedesClinicalProgression`:** al aparecer E, sale del estado lo que E supera, y mientras E está en el estado lo superado no puede aparecer (`Patient.mustBeExcluded`).
+- **Manifestación sin riesgo:** solo ocurre a través de `hasInitialProportion`; si no tiene ni riesgo ni proporción inicial, no ocurre nunca (con aviso).
+- **Manifestaciones agudas:** no entran en el estado del paciente. Se simulan todos los episodios que ocurran; sus pagos anuales se ignoran con aviso, y con varios pagos de una vez se usa el primero (con aviso).
+
+## Riesgos y rutas
+
+- **Tipos de riesgo admitidos** (`TimeToEventCalculatorFactory`): `DI_Probability`, tratada como una **probabilidad anual**; `DI_Proportion`; y una probabilidad con un `DI_RelativeRisk`, que la multiplica. Otros tipos (`DI_Incidence`, `DI_TimeToEvent`…) se rechazan.
+- **Rutas (`Pathway`):** cada ruta es un proceso con su riesgo. Todos los parámetros de riesgo directos de un elemento forman otro proceso, que compite con las rutas.
+- **`requires`:** las progresiones requeridas se combinan con Y y deben estar en el estado actual (`PreviousDiseaseProgressionCondition`); las intervenciones requeridas se combinan con O; las dos partes, con Y.
+- **Efectos:** solo se aplican los efectos cuya causa es una intervención.
+- **`InstantDeathEffect`:** todavía no se lee (fase 22 de `docs/osdi-1.3-diseno.md`).
+
+## Población, mortalidad y horizonte
+
+- **Mortalidad de fondo:** no se lee `hasLifeExpectancy`; se usan tablas de mortalidad españolas fijas en el código (`OSDiPopulation.initializeDeathCharacterization` → `EmpiricalSpainDeathSubmodel`). Es una divergencia con el árbol, que usa la esperanza de vida, hasta que la 1.5 añada tablas de mortalidad a `Population`.
+- **Edad y sexo:** sin edad, edad constante de 18 años; sin sexo, Bernoulli(0,5) (D02; ver [comun.md](comun.md)). El parámetro `hasSex`, si es determinista, de segundo orden o calculado, es la proporción de mujeres p, y cada paciente se sortea con un Bernoulli(p); el segundo orden se muestrea una vez por simulación (valor esperado en el caso base). Si es de primer orden, debe ser una distribución discreta (Bernoulli). La edad todavía no distingue los dos niveles.
+- **Horizonte temporal:** se redondea a años enteros, con aviso.
+
+## Objetivo de las intervenciones (D1, `DESInterventionTarget`)
+
+- La población describe a los pacientes en el tiempo 0, cuando se aplica la intervención. Objetivo en la enfermedad: sin cambios.
+- T crónica: todos empiezan con T (proporción inicial 1, supuesta con aviso si la población no la declara); su aparición no se simula y su riesgo se ignora; sus pagos de una vez, en el tiempo 0, y los anuales desde el tiempo 0; sus progresiones se planifican desde el tiempo 0 (D04).
+- T aguda: todos tienen un episodio en el tiempo 0 (`TargetEpisodePathways`) y los siguientes salen de su frecuencia (tasa exponencial, D07) o, si no tiene, de su riesgo (D06; con las dos, el riesgo se ignora con aviso); los efectos sobre el riesgo actúan desde el principio; los pagos de una vez de la intervención se aplican en cada episodio, incluido el del tiempo 0 (`OSDiIntervention.appliesOneTimePayoffsOn`), y los anuales se ignoran con aviso.
+- Las demás progresiones del tiempo 0 son solo las declaradas con `hasInitialProportion` (aviso si a T solo se llega desde progresiones sin proporción declarada).
+- `Malformed`: proporción inicial explícita de T distinta de 1 (D05), prevalencia menor que 1, una incidencia o una progresión inicial que excluye a T. `Unsupported`: desarrollo (D08), etapa, manifestación propia de un desarrollo o T con edad de inicio o fin.
+
+## Estrategias, detección y pagos de las intervenciones
+
+- **Estrategias (D2, `DESStrategyPayoffs`):** sustitución por tipo, como en el árbol. Los pagos de las estrategias de tratamiento y seguimiento del brazo (todas) se suman a los de su condición con el calendario de la condición: enfermedad, anuales desde el tiempo 0 y de una vez en el tiempo 0 (D09); crónica, anuales mientras está y de una vez en su aparición (D11); aguda, de una vez en cada episodio y anuales ignorados con aviso (D10). Las sustituciones sobre un desarrollo se ignoran con aviso.
+- **No se simulan resultados:** estrategias con resultados (D14), efectos adversos o pautas (D15) se rechazan (`Unsupported`).
+- **Detección:** la sensibilidad y la especificidad de una intervención de detección salen de la estrategia de detección de su brazo (1 si faltan; D12); más de una del mismo tipo en un brazo se rechaza (D13, `Unsupported`); sus costes no se aplican y todavía no se programan pruebas. Una estrategia de detección con resultados explícitos se rechaza.
+- **Pagos de una vez de una intervención** (coste y utilidad, que es una pérdida de AVAC): una intervención que no es de detección los aplica una vez, al inicio de la simulación (D03), salvo con objetivo agudo, en que los aplica en cada episodio. Las de detección los aplicarían con cada prueba, pero todavía no se programan pruebas, así que no los aplican nunca.
+
+## Diferencias con la semántica decidida
+
+Se corrigen en la fase 8 del plan (cambian resultados de T1DM que ningún test fija):
+
+- C1: las intervenciones de `requires` deberían combinarse con Y, no con O.
+- C3: el parámetro de riesgo directo debería aplicarse solo si no se cumple ninguna ruta; hoy compite con ellas.
+- C5: una ruta que requiere una aguda debería evaluarse en cada episodio; hoy no se dispara nunca, porque una aguda no entra en el estado.
+- C7: en un par simétrico de `supersedes` no debería haber bloqueo; hoy solo ocurre el primer evento cardiovascular de T1DM.
+- C8: un riesgo sin referencia temporal se toma como probabilidad anual; debe declararse como aproximación (W3).
