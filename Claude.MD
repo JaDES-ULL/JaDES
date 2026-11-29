@@ -1,9 +1,26 @@
 # JaDES — guía para Claude Code
  
-JaDES es una librería Java de simulación para evaluación económica de tecnologías sanitarias. El módulo `jades-hta` genera modelos a partir de la ontología **OSDi** (OWL, Turtle, versión 1.3, IRI `https://w3id.org/ontologies-ULL/OSDi`; copia local en `jades-hta/src/main/resources/OSDi.ttl`): árboles de decisión exportados a Excel y modelos de simulación de eventos discretos (DES). La misma ontología debe servir para ambos tipos de modelo.
+JaDES es una librería Java de simulación para evaluación económica de tecnologías sanitarias. El módulo `jades-hta` genera modelos a partir de la ontología **OSDi** (OWL, Turtle, versión 1.3, IRI `https://w3id.org/ontologies-ULL/OSDi`; copia local en `jades-hta/src/main/resources/OSDi.ttl`). Hoy genera árboles de decisión exportados a Excel y modelos de simulación de eventos discretos (DES); en el futuro, también modelos de Markov. OSDi es un modelo conceptual que no depende del tipo de modelo: ver el principio rector.
  
 Responde en español pero toda la codificación y comentarios deben estar en inglés.
- 
+
+## Principio rector: OSDi es un modelo conceptual
+
+OSDi representa el **conocimiento** sobre una intervención sanitaria que se quiere evaluar (la enfermedad, su progresión, la población y las intervenciones) tal como lo describe la evidencia. No es la especificación de un árbol, de un DES ni de un modelo de Markov: esos modelos se **generan** después a partir del conocimiento.
+
+- **Tres niveles que no se mezclan:**
+  1. **Semántica conceptual**, en `OSDi.ttl` (`rdfs:comment`): qué significa cada clase y cada propiedad. No menciona árboles, DES ni Markov.
+  2. **Representación canónica**, en JaDES: una traducción única del conocimiento, independiente del tipo de modelo.
+  3. **Convenciones de cada generador**: cómo se traduce el conocimiento, qué supuestos o aproximaciones se introducen y qué no se puede representar. Van en `docs/generadores/<tipo>.md` y en el Javadoc, nunca en `rdfs:comment` de `OSDi.ttl`.
+- **Cada decisión se toma en dos pasos:** primero, qué es lo conceptualmente correcto o más preciso; después, cómo lo traduce o lo aproxima cada generador. No simplifiques ni deformes un concepto para que quepa en un generador. Si las dos cosas entran en conflicto, explícalo y pregúntame.
+- **No todo el conocimiento tiene que poder generarse con todos los tipos de modelo.** Habrá conceptos y relaciones sin sentido en un árbol, y no hay que forzarlos. Si un generador no puede representar algo, lo rechaza de forma explícita y razonada, o declara la aproximación que aplica. Nunca lo ignora en silencio.
+- **Dos tipos de diagnóstico:**
+  - **Incoherencias del conocimiento:** contradicciones en la propia base de conocimiento. Se rechazan siempre, sea cual sea el modelo.
+  - **Inadecuación de un tipo de modelo:** el conocimiento es coherente, pero ese modelo no lo representa bien. Se informa, sin tratarlo como un error del conocimiento.
+- **Objetivo a medio plazo:** una herramienta que identifique qué tipo de modelo es más adecuado para el conocimiento disponible. Por eso cada generador declara un perfil de capacidades: qué soporta, qué aproxima y con qué supuesto, y qué no soporta.
+- **Los parámetros se representan como vienen de la evidencia:** probabilidad con su periodo, tasa, tiempo hasta el evento, razón de riesgos. Convertirlos es tarea del generador, y sus supuestos se documentan.
+- **Los tests y ficheros de ejemplo describen conocimiento.** No se adaptan a un generador. Si un caso no se puede representar con un tipo de modelo, el test comprueba que se rechaza o que se informa la aproximación.
+
 ## Comandos
  
 ```bash
@@ -33,13 +50,18 @@ Los tests de árboles cargan cada ontología una sola vez (`DecisionTreeTestSupp
 4. **Un defecto por commit.** No toques nada fuera del alcance pedido; si ves otro problema, anótalo y dímelo.
 5. Tras cada cambio, ejecuta la suite completa de `jades-hta`. Si algo falla, para y explica por qué.
 6. Si investigas sin cambiar nada, dilo explícitamente y no edites ficheros.
-7. Documenta cada decisión de semántica en el Javadoc del método afectado, en el comentario de la propiedad en `OSDi.ttl` si procede (sin cambiar el número de versión) y en la nota de limitaciones de `docs/`.
+7. Documenta cada decisión de semántica según su nivel (ver el principio rector):
+   - las **conceptuales**, en el comentario de la propiedad en `OSDi.ttl`, siguiendo la «Copia de referencia» (solo en un borrador `-dev`; nunca se edita una copia publicada);
+   - las **de generación**, en el Javadoc del método afectado y en `docs/generadores/<tipo>.md`;
+   - en ambos casos, también en la nota de limitaciones de `docs/`.
 8. No hagas push salvo que te lo pida.
 ## Evolución de OSDi 1.3
 
 La copia de OSDi de `jades-hta` y el código que la lee evolucionan por fases hacia OSDi 1.3. Las decisiones, los puntos pendientes y el registro de cada fase están en [docs/osdi-1.3-diseno.md](docs/osdi-1.3-diseno.md). Las fases se aplican una a una: al terminar cada una, anota en su «Registro» qué se hizo, qué se decidió y qué quedó pendiente. Desde la fase 19, `OSDi.ttl` declara la 1.3 (`owl:versionIRI <…/OSDi/1.3>`, `owl:priorVersion <…/OSDi/1.2>`).
 
 **Copia de referencia (opción A, `docs/osdi-1.3-traslado.md`, apartado 5).** El repositorio de OSDi es la referencia: `jades-hta/src/main/resources/OSDi.ttl` es una copia idéntica de una versión publicada, y su `OSDi.ttl` se copia allí sin cambios. `TestOSDiPublishedCopy` comprueba la cabecera, compara la huella SHA-256 de la copia (con finales de línea LF) con la registrada para su versión en `PUBLISHED_SHA256` y exige que todas las ontologías de prueba y los ejemplos importen esa versión. No edites `OSDi.ttl` sin más: un cambio de la ontología se publica en el repositorio de OSDi como 1.3.x (aditivo) o 1.4 (cambia el significado de algo publicado). Si una fase necesita la ontología antes de publicarla, la copia pasa a ser un borrador con su propia versión (`owl:versionInfo "1.4-dev"`, `owl:versionIRI <…/OSDi/1.4>`), cambiando a la vez las importaciones; el test lo marca como omitido. Al publicar, se registra la huella del fichero publicado.
+
+**Hacia la 1.4.** La progresión basada en transiciones sigue el plan de [docs/plan_OSDi_1.4_transiciones.md](docs/plan_OSDi_1.4_transiciones.md), con un borrador `1.4-dev` en `jades-hta` según el párrafo anterior.
 
 ## Ejemplos de validación
 
@@ -95,13 +117,16 @@ Convenciones:
 - Defectos conocidos: se marcan en el catálogo con `knownIssue(...)` o `knownOutcomesIssue(...)` y un valor del enum `KnownIssue`; los tests correspondientes llevan `@Tag("known-issue")`. Al corregir el defecto, se quita la marca y el valor del enum.
 - Los tests que cargan OSDi llevan `@OSDiTest` (tag `osdi`).
 ## Semántica de OSDi decidida
+
+Esta sección todavía mezcla semántica conceptual y convenciones de los generadores (árbol y DES). Se separará según el principio rector en las fases 0 y 2 de `docs/plan_OSDi_1.4_transiciones.md`: lo conceptual se queda aquí y las convenciones pasan a `docs/generadores/<tipo>.md`.
  
-**Combinación de pagos y efectos** (a nivel de `Experiment`, válida para árboles y DES):
+**Combinación de pagos y efectos** (se declara en `Experiment`): se aplica al conjunto de elementos activos a la vez para un individuo.
 - `hasCostCombinationMethod`: ADD, ADD_DISTINCT.
 - `hasDisutilityCombinationMethod`: ADD, ADD_DISTINCT, MAX.
 - `hasLifeExpectancyReductionCombinationMethod`: ADD, ADD_DISTINCT, MAX (por defecto MAX).
 - `hasMortalityRateCombinationMethod`: MAX, MULT (por defecto MAX).
 - Los pagos de una vez se suman siempre; MAX solo se aplica a los pagos anuales.
+- Las tasas de mortalidad aumentadas se aplican antes que las reducciones de la esperanza de vida.
 - Esperanza de vida de una hoja: MAX(0, LE / IMR − LER).
 **Magnitud de los efectos (D3):** en un `Effect` genérico la operación depende del `DataItemType` de la magnitud y del parámetro afectado (`EffectWrapper.resolveOperation`; tabla completa en `docs/known-limitations.md`). Factor y Ratio multiplican; RelativeRisk y HazardRatio sobre una probabilidad actúan sobre la tasa equivalente, `1 − (1 − p)^m`; HazardRatio sobre un tiempo hasta el evento divide la media (exponencial, con aviso); OddsRatio multiplica las odds; MeanDifference resta; Continuous_Variable y cualquier tipo absoluto sustituyen (con aviso si el tipo no coincide). Un tipo relativo siempre opera, aunque coincida con el del parámetro. Se rechazan: OR fuera de probabilidades, HR fuera de probabilidades y tiempos, estadísticos de incertidumbre como magnitud (Malformed) y RR sobre un tiempo (Unsupported). Para multiplicar una probabilidad linealmente se usa `DI_Factor`. Varios efectos sobre un parámetro se aplican en el orden sustituir → multiplicar (factores, tasas, odds) → restar; dos sustituciones son un error. Las subclases de `Effect` mantienen su operación.
 
@@ -112,7 +137,7 @@ Convenciones:
 **Población sin edad o sexo (D10):** se avisa y se suponen 18 años y un 50 % de mujeres (`PopulationWrapper.DEFAULT_AGE` y `DEFAULT_PROPORTION_OF_WOMEN`). En el árbol, la edad solo interpreta las edades de inicio y fin (P59) y el sexo no se usa (solo el aviso); el cribado neonatal supone 0 años (`NBSModel.getDefaultInitialAge`). En el DES, edad constante de 18 y sexo Bernoulli(0,5) (D02). Sin esperanza de vida, el árbol supone 100 años con aviso (parámetro sintético `DefaultLifeExpectancy`, P60); sin utilidad basal, 1 con aviso (`DefaultBaseUtility`, P63).
 
 **Ventanas temporales:**
-- `hasOnsetAge` y `hasEndAge` son edades, no tiempos desde el inicio. Con Age0 = edad inicial de la población (si no la define, 18 con aviso, D10; 0 en el cribado neonatal) y LY = años de vida de la hoja:
+- `hasOnsetAge` y `hasEndAge` son edades, no tiempos desde el inicio, y delimitan la ventana en la que el elemento puede aparecer y tiene efecto. Con Age0 = edad inicial de la población (si no la define, 18 con aviso, D10; 0 en el cribado neonatal) y LY = años de vida de la hoja:
   - Inicio = MAX(0, Onset − Age0);
   - Fin = MIN(LY, End − Age0);
   - Duración = MAX(0, Fin − Inicio).
@@ -164,6 +189,8 @@ Convenciones:
 **Sexo de la población (DES):** el parámetro `hasSex` es la heterogeneidad del sexo (primer orden; 0 = hombre, 1 = mujer). Si es determinista, de segundo orden o calculado, es la proporción de mujeres p y cada paciente se sortea con un Bernoulli(p); el segundo orden se muestrea una vez por simulación (valor esperado en el caso base). Si es de primer orden, debe ser una distribución discreta (Bernoulli). La edad todavía no distingue los dos niveles.
 
 ## Divergencias conocidas entre árbol y DES
+
+Son limitaciones o diferencias de los generadores, no del conocimiento.
  
 - El DES no simula desarrollos (sin riesgo, sin pagos, sin estado) e ignora las reglas de combinación de progresiones; las manifestaciones solo se excluyen entre sí mediante `supersedesClinicalProgression`.
 - En el DES, una manifestación sin riesgo solo ocurre a través de `hasInitialProportion`; en el árbol está siempre activa.
@@ -188,6 +215,7 @@ Convenciones:
 - MAX aplicado a totales de toda la vida: no es correcto si los elementos tienen ventanas temporales distintas.
 - Huecos de cobertura: estrategias con utilidades, pautas con descuento o con ventanas temporales del nodo, etapas y reglas secuenciales, rechazo de `Pathway` en árboles, aserciones sobre vías y manifestaciones agudas en el DES, parámetros probabilísticos o calculados.
 - Los recursos `/OSDi.ttl`, `/skos.rdf` y `/time.owl` están en la raíz del jar; conviene moverlos a una ruta de paquete para evitar colisiones en el classpath.
+- `OSDi.ttl` todavía tiene comentarios con convenciones de generación (árboles y DES); hay que moverlos a `docs/generadores/` (ver `docs/plan_OSDi_1.4_transiciones.md`, fase 2).
 ## Notas técnicas
  
 - El proyecto compila con `release 25`: si Maven usa otro JDK, ejecutar con `JAVA_HOME` apuntando a un JDK 25.
