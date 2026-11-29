@@ -80,7 +80,9 @@ Haz un commit por punto. Muestra el diff de `OSDi.ttl` y espera la aprobación a
 4. Documenta que `affectsProgressionElement` es la única forma de declarar los miembros de una regla, y marca como desaconsejado el uso de `hasProgressionElement` con una regla como sujeto. No cambies dominios.
 5. Tras cada punto, comprueba con un razonador que `OSDi.ttl` y los TTL de prueba siguen siendo consistentes. Ejecuta la suite completa.
 
-## Fase 2: separar lo conceptual de la generación (1.3.1)
+## Fase 2: separar lo conceptual de la generación (1.3.1) — hecha
+
+Commits de JaDES `45084ad` (comentarios de `OSDi.ttl`), `1f446fb` (`docs/generadores/`), `1b79df3` (`Claude.MD`) y `8dc3428` (versión 1.3.1 y su huella). Repositorio de OSDi: rama `release-1.3.1`, commit `d7633e2` («Release OSDi 1.3.1»), sin push. Fork de w3id: rama `ontologies-ULL-OSDi-patch-versions`, commit `93c9f793` (versiones `X.Y.Z`), sin push; hasta que se acepte el PR, las IRIs `…/OSDi/1.3.1` no resuelven. El ejemplo de Coco se publica con la 1.4 (depende de C5).
 
 1. Crea `docs/generadores/arbol.md`, `docs/generadores/des.md`, `docs/generadores/markov.md` y `docs/generadores/comun.md`. El de Markov, por ahora, solo contiene el perfil de capacidades previsto. `comun.md` recoge los supuestos de JaDES que no son de un solo generador (D10, P60, P63).
 2. Mueve a esos ficheros las convenciones de generación de los 20 comentarios mixtos del apartado 3.1 del inventario. Además:
@@ -250,7 +252,7 @@ Los tests comprueban dos cosas:
 2. En `OSDi_test.ttl`, el par Severe/Normal incumple V2: quita `TEST_SevereDevelopment supersedes TEST_NormalDevelopment` y mantén las alternativas (C10). Solo lo usan tests del árbol, que ignora `supersedes`, así que no debe cambiar ningún resultado.
 3. Declara la referencia temporal de cada riesgo (C8d): los casos de árbol (`DI_Incidence`) pasan a `DI_LifetimeProbability` y no cambia ningún valor esperado; T1DM y los casos D, a `DI_Probability` con `hasReferencePeriod` de 1 año; PBD y BD, a `DI_LifetimeProbability`. En Coco, la probabilidad de mastoiditis es por episodio de OMA (C5, C8a).
 4. En T1DM: los RR dependientes de HbA1c pasan a `hasRiskModifier` (CHD, NEU, ALB1, ALB2 y la ruta ALB1 → ALB2), y la ruta ALB1 → ALB2 usa `hasOrigin ALB1` además de `ALB2 supersedes ALB1` (C7).
-5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
+5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). El ejemplo de Coco (`coco2007-otitis`) todavía no está publicado: se publica por primera vez con la 1.4. Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
 6. Haz un commit por fichero.
 
 ## Fase 11: publicación de la 1.4
