@@ -58,7 +58,8 @@ public class TestOSDiPublishedCopy {
      * new version is published, its OSDi.ttl is copied unchanged into jades-hta/src/main/resources and its fingerprint is added here.
      */
     private static final Map<String, String> PUBLISHED_SHA256 = Map.of(
-        "1.3", "bc1295056d702387c2f9bb7f02bde2c0d31c596b4e4e0942bd4e8a9faaf5e60b");
+        "1.3", "bc1295056d702387c2f9bb7f02bde2c0d31c596b4e4e0942bd4e8a9faaf5e60b",
+        "1.3.1", "fa297c24760ee369d94f129915de83017072d199f637d7b38feeb6ace933e044");
     /** The suffix of the versionInfo of a draft */
     private static final String DRAFT_SUFFIX = "-dev";
     /** The local copies of the ontologies imported by OSDi (see {@link OSDiWrapper}) */
