@@ -8,8 +8,8 @@
 @base <https://w3id.org/ontologies-ULL/OSDi/examples/coco2007-otitis> .
 
 <https://w3id.org/ontologies-ULL/OSDi/examples/coco2007-otitis> rdf:type owl:Ontology ;
-    owl:versionIRI <https://w3id.org/ontologies-ULL/OSDi/1.3/examples/coco2007-otitis> ;
-    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.3> ;
+    owl:versionIRI <https://w3id.org/ontologies-ULL/OSDi/1.3.1/examples/coco2007-otitis> ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.3.1> ;
     rdfs:comment "Validation example of OSDi: Coco AS. Cost-effectiveness analysis of treatment options for acute otitis media. Ann Fam Med. 2007;5(1):29-38. doi:10.1370/afm.626. Decision tree of an episode of acute otitis media in children managed with watchful waiting, a delayed prescription, or routine amoxicillin for 5 or 7 to 10 days, with clinical failure, adverse effects of antibiotics and mastoiditis. See README.md."@en ;
     rdfs:label "OSDi validation example: Coco (2007), treatment options for acute otitis media"@en .
 
