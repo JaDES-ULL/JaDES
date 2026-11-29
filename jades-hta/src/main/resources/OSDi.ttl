@@ -133,8 +133,8 @@ osdi:affects rdf:type owl:ObjectProperty ;
 osdi:affectsProgressionElement rdf:type owl:ObjectProperty ;
                                rdfs:domain osdi:ProgressionCombinationRule ;
                                rdfs:range osdi:ClinicalProgressionElement ;
-                               rdfs:comment "Defines the combination rule that affects certain progression element"@en ,
-                                            "Define la regla de combinación que afecta a cierto elemento de progresión"@es ;
+                               rdfs:comment "Links a progression combination rule with each of the clinical progression elements that it combines (its members). It is the only way to declare the members of a rule: hasProgressionElement must not be used for that purpose."@en ,
+                                            "Relaciona una regla de combinación de progresiones con cada uno de los elementos de progresión clínica que combina (sus miembros). Es la única forma de declarar los miembros de una regla: hasProgressionElement no debe usarse con ese fin."@es ;
                                rdfs:label "afecta al elemento de progresión"@es ,
                                           "affects progression element"@en .
 
@@ -724,8 +724,8 @@ osdi:hasProgressionElement rdf:type owl:ObjectProperty ;
                                                      )
                                        ] ;
                            rdfs:range osdi:DiseaseProgressionElement ;
-                           rdfs:comment "Defines a relationship between a disease and its progression element, indicating that an individual affected by the disease can have the progression element."@en ,
-                                        "Define una relación entre una enfermedad y su elemento de progresión, indicando que un individuo afectado por la enfermedad puede presentar el elemento de progresión."@es ;
+                           rdfs:comment "Defines a relationship between a disease and its progression element, indicating that an individual affected by the disease can have the progression element. Using it with a progression combination rule as subject is deprecated: the members of a rule are declared with affectsProgressionElement."@en ,
+                                        "Define una relación entre una enfermedad y su elemento de progresión, indicando que un individuo afectado por la enfermedad puede presentar el elemento de progresión. Su uso con una regla de combinación de progresiones como sujeto está desaconsejado: los miembros de una regla se declaran con affectsProgressionElement."@es ;
                            rdfs:label "has progression element"@en ,
                                       "has progression element"@es .
 
