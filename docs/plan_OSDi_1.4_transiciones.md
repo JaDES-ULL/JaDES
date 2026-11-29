@@ -68,7 +68,9 @@ Informe: [osdi-1.4-fase0-inventario.md](osdi-1.4-fase0-inventario.md).
 5. Comprueba cómo resuelve `OSDiWrapper` el IRI de versión y las importaciones de los TTL de prueba y de los ejemplos, que hoy importan `.../OSDi/1.3`, y qué hay que cambiar para el borrador `1.4-dev` (incluido `TestOSDiPublishedCopy`).
 6. Entrega un informe en `docs/` con el inventario, la clasificación del punto 3 y la tabla C1–C12. **Para y espera la aprobación.**
 
-## Fase 1: correcciones conceptuales (1.3.1)
+## Fase 1: correcciones conceptuales (1.3.1) — hecha
+
+Commits `47d6ad2` (borrador `1.3.1-dev`), `77e67a8` (punto 1), `b6189f9` (JaDES lee también `isSubProgressionOf`; caso S25), `b7d5e4e` (punto 2), `c178b56` (punto 3, también `hasEndAge`) y `febaf26` (punto 4). Suite completa: 378 tests, 0 fallos; HermiT, coherente.
 
 Haz un commit por punto. Muestra el diff de `OSDi.ttl` y espera la aprobación antes de aplicarlo. El primer commit convierte la copia en el borrador `1.3.1-dev` (ver «Versión»).
 
@@ -145,6 +147,7 @@ Avisos:
 - W4: un elemento es inalcanzable en todos los contextos (C4). Que dependa de otro no genera aviso.
 - W5: una ruta sin condiciones (sin `requires`, `requiresHistoryOf` ni origen) se aplica siempre y deja sin efecto el parámetro de riesgo del elemento (C3).
 - W6: un elemento con `LifeExpectancyReductionEffect` o `IncreasedMortalityRateEffect` tiene además una `DeathTransition` desde él: posible doble contabilidad (C9).
+- W7: `hasProgressionElement` con una regla de combinación como sujeto, uso desaconsejado desde la 1.3.1 (fase 1, punto 4); los miembros se declaran con `affectsProgressionElement`.
 
 ## Fase 5: representación canónica y expansión (independiente del tipo de modelo)
 
