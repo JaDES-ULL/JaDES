@@ -61,7 +61,7 @@ La copia de OSDi de `jades-hta` y el código que la lee evolucionan por fases ha
 
 **Copia de referencia (opción A, `docs/osdi-1.3-traslado.md`, apartado 5).** El repositorio de OSDi es la referencia: `jades-hta/src/main/resources/OSDi.ttl` es una copia idéntica de una versión publicada, y su `OSDi.ttl` se copia allí sin cambios. `TestOSDiPublishedCopy` comprueba la cabecera, compara la huella SHA-256 de la copia (con finales de línea LF) con la registrada para su versión en `PUBLISHED_SHA256` y exige que todas las ontologías de prueba y los ejemplos importen esa versión. No edites `OSDi.ttl` sin más: un cambio de la ontología se publica en el repositorio de OSDi como 1.3.x (aditivo) o 1.4 (cambia el significado de algo publicado). Si una fase necesita la ontología antes de publicarla, la copia pasa a ser un borrador con su propia versión (`owl:versionInfo "1.4-dev"`, `owl:versionIRI <…/OSDi/1.4>`), cambiando a la vez las importaciones; el test lo marca como omitido. Al publicar, se registra la huella del fichero publicado.
 
-**Hacia la 1.4.** La progresión basada en transiciones sigue el plan de [docs/plan_OSDi_1.4_transiciones.md](docs/plan_OSDi_1.4_transiciones.md), con un borrador `1.4-dev` en `jades-hta` según el párrafo anterior.
+**Hacia la 1.4.** La progresión basada en transiciones sigue el plan de [docs/plan_OSDi_1.4_transiciones.md](docs/plan_OSDi_1.4_transiciones.md). Sus fases 1 y 2 se publican como 1.3.1 (borrador `1.3.1-dev`), y el resto como 1.4 (borrador `1.4-dev`), según el párrafo anterior. Las decisiones conceptuales C1–C12 están en [docs/osdi-1.4-fase0-inventario.md](docs/osdi-1.4-fase0-inventario.md).
 
 ## Ejemplos de validación
 
