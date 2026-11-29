@@ -277,6 +277,11 @@ public final class DecisionTreeCatalog {
         cases.add(tc(MANIFESTATIONS, "TT_S14_Experiment", "Development with a linked manifestation",
                 leaves("TT_S14_", leaf(0.15, "DevA", "ManY"), leaf(0.15, "DevA"), leaf(0.7)),
                 outcomes(78512.5, 62.0, 50.555), outcomes(72312.5, 62.0, 50.555)));
+        // Same knowledge as S14, declared from the manifestation (ManY isSubProgressionOf DevA, the inverse of hasSubProgression): same tree
+        // and outcomes as S14.
+        cases.add(tc(MANIFESTATIONS, "TT_S25_Experiment", "Development with a linked manifestation declared with isSubProgressionOf",
+                leaves("TT_S25_", leaf(0.15, "DevA", "ManY"), leaf(0.15, "DevA"), leaf(0.7)),
+                outcomes(78512.5, 62.0, 50.555), outcomes(72312.5, 62.0, 50.555)));
         // ManY only appears with DevA and ManZ only with DevB: 9 combinations.
         cases.add(tc(MANIFESTATIONS, "TT_S15_Experiment", "Two coexistent developments, each one with its own manifestation",
                 leaves("TT_S15_", leaf(0.03, "DevA", "DevB", "ManY", "ManZ"), leaf(0.045, "DevA", "DevB", "ManY"), leaf(0.03, "DevA", "DevB", "ManZ"),

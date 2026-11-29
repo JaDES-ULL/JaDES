@@ -347,10 +347,23 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 	}
 
 	/**
-	 * Improves the consistency of the clinical progressions defined in the ontology, ensuring that all sub-progressions of a progression are included in the disease by means of the 
+	 * Improves the consistency of the clinical progressions defined in the ontology, ensuring that all sub-progressions of a progression are included in the disease by means of the
 	 * hasProgressionElement property.
+	 * <p>
+	 * A sub-progression may be declared from the parent (hasSubProgression) or from the child (isSubProgressionOf, its inverse since OSDi 1.3.1).
+	 * The structural reasoner does not infer inverse properties, so every isSubProgressionOf is first asserted as the corresponding hasSubProgression,
+	 * which is the property that the rest of JaDES reads. Otherwise, a sub-progression declared from the child would be silently treated as an
+	 * independent progression.
+	 * </p>
 	 */
 	private void improveClinicalProgressionsConsistency() {
+		for (IRI childIRI : getSubjectsForObjectProperty(OSDiObjectProperty.IS_SUB_PROGRESSION_OF)) {
+			for (IRI parentIRI : getValues(childIRI, OSDiObjectProperty.IS_SUB_PROGRESSION_OF)) {
+				if (!getValues(parentIRI, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(childIRI)) {
+					assertObjectProperty(parentIRI, OSDiObjectProperty.HAS_SUB_PROGRESSION, childIRI);
+				}
+			}
+		}
 		Set<IRI> allProgressionIRIs = getIndividualsOfClass(OSDiClass.DISEASE_PROGRESSION_ELEMENT);
 		Set<IRI> diseaseIRIs = getIndividualsOfClass(OSDiClass.DISEASE);
 		for (IRI diseaseIRI : diseaseIRIs) {

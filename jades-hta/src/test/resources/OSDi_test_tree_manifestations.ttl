@@ -30,6 +30,7 @@ osdi:TT_BaseAnnualCost rdf:type owl:NamedIndividual ,
                                             osdi:TT_S17_Model ,
                                             osdi:TT_S18_Model ,
                                             osdi:TT_S19_Model ,
+                                            osdi:TT_S25_Model ,
                                             osdi:TT_S22_Model ,
                                             osdi:TT_S23_Model ;
                        osdi:appliesOneTime "false"^^xsd:boolean ;
@@ -52,6 +53,7 @@ osdi:TT_LifeExpectancy rdf:type owl:NamedIndividual ,
                                             osdi:TT_S17_Model ,
                                             osdi:TT_S18_Model ,
                                             osdi:TT_S19_Model ,
+                                            osdi:TT_S25_Model ,
                                             osdi:TT_S22_Model ,
                                             osdi:TT_S23_Model ;
                        osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
@@ -75,6 +77,7 @@ osdi:TT_Population rdf:type owl:NamedIndividual ,
                                         osdi:TT_S17_Model ,
                                         osdi:TT_S18_Model ,
                                         osdi:TT_S19_Model ,
+                                        osdi:TT_S25_Model ,
                                         osdi:TT_S22_Model ,
                                         osdi:TT_S23_Model ;
                    osdi:hasDescription "A dummy population of 1000 individuals. Everyone starts at 20 years old, with 65 remaining years of life and a base utility of 0.85" ;
@@ -98,6 +101,7 @@ osdi:TT_PopulationAge rdf:type owl:NamedIndividual ,
                                            osdi:TT_S17_Model ,
                                            osdi:TT_S18_Model ,
                                            osdi:TT_S19_Model ,
+                                           osdi:TT_S25_Model ,
                                            osdi:TT_S22_Model ,
                                            osdi:TT_S23_Model ;
                       osdi:isValueOfAttribute osdi:Attribute_Age ;
@@ -118,6 +122,7 @@ osdi:TT_PopulationBaseUtility rdf:type owl:NamedIndividual ,
                                                    osdi:TT_S17_Model ,
                                                    osdi:TT_S18_Model ,
                                                    osdi:TT_S19_Model ,
+                                                   osdi:TT_S25_Model ,
                                                    osdi:TT_S22_Model ,
                                                    osdi:TT_S23_Model ;
                               osdi:appliesOneTime "false"^^xsd:boolean ;
@@ -140,6 +145,7 @@ osdi:TT_PopulationSex rdf:type owl:NamedIndividual ,
                                            osdi:TT_S17_Model ,
                                            osdi:TT_S18_Model ,
                                            osdi:TT_S19_Model ,
+                                           osdi:TT_S25_Model ,
                                            osdi:TT_S22_Model ,
                                            osdi:TT_S23_Model ;
                       osdi:isValueOfAttribute osdi:Attribute_Sex ;
@@ -2670,6 +2676,196 @@ osdi:TT_TreatAnnualCost rdf:type owl:NamedIndividual ,
                         osdi:hasDescription "Annual cost of the assessed intervention" ;
                         osdi:hasExpectedValue "100.0"^^xsd:double ;
                         osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_DevA
+osdi:TT_S25_DevA rdf:type owl:NamedIndividual ,
+                          osdi:Development ;
+                 osdi:hasCost osdi:TT_S25_DevA_Cost ;
+                 osdi:hasEffect osdi:TT_S25_DevA_LER ;
+                 osdi:hasRiskCharacterization osdi:TT_S25_DevA_Risk ;
+                 osdi:hasUtility osdi:TT_S25_DevA_Disutility ;
+                 osdi:includedByModel osdi:TT_S25_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_DevA_Cost
+osdi:TT_S25_DevA_Cost rdf:type owl:NamedIndividual ,
+                               osdi:Cost ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:Currency_Euro ;
+                      osdi:includedByModel osdi:TT_S25_Model ;
+                      osdi:appliesOneTime "false"^^xsd:boolean ;
+                      osdi:hasDescription "Annual cost of DevA" ;
+                      osdi:hasExpectedValue "500.0"^^xsd:double ;
+                      osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_DevA_Disutility
+osdi:TT_S25_DevA_Disutility rdf:type owl:NamedIndividual ,
+                                     osdi:DeterministicParameter ,
+                                     osdi:Utility ;
+                            osdi:hasDataItemType osdi:DI_Generic_Utility ;
+                            osdi:includedByModel osdi:TT_S25_Model ;
+                            osdi:appliesOneTime "false"^^xsd:boolean ;
+                            osdi:hasDescription "Annual disutility of DevA" ;
+                            osdi:hasExpectedValue "0.1"^^xsd:double ;
+                            osdi:isDisutility "true"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_DevA_LER
+osdi:TT_S25_DevA_LER rdf:type owl:NamedIndividual ,
+                              osdi:LifeExpectancyReductionEffect ;
+                     osdi:affects osdi:Attribute_LifeExpectancy ;
+                     osdi:hasEffectMagnitude osdi:TT_S25_DevA_LERMagnitude ;
+                     osdi:includedByModel osdi:TT_S25_Model ;
+                     osdi:hasDescription "Life expectancy reduction due to DevA" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_DevA_LERMagnitude
+osdi:TT_S25_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
+                                       osdi:DeterministicParameter ;
+                              osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+                              osdi:includedByModel osdi:TT_S25_Model ;
+                              osdi:hasDescription "Years of life lost due to DevA" ;
+                              osdi:hasExpectedValue "10.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_DevA_Risk
+osdi:TT_S25_DevA_Risk rdf:type owl:NamedIndividual ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:includedByModel osdi:TT_S25_Model ;
+                      osdi:hasDescription "Probability of DevA" ;
+                      osdi:hasExpectedValue "0.3"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_Disease
+osdi:TT_S25_Disease rdf:type owl:NamedIndividual ,
+                             osdi:Disease ;
+                    osdi:hasCost osdi:TT_BaseAnnualCost ;
+                    osdi:hasIntervention osdi:TT_S25_InterventionTreat ,
+                                         osdi:TT_S25_InterventionNone ;
+                    osdi:hasProgressionElement osdi:TT_S25_DevA ,
+                                               osdi:TT_S25_ManY ;
+                    osdi:includedByModel osdi:TT_S25_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_Experiment
+osdi:TT_S25_Experiment rdf:type owl:NamedIndividual ,
+                                osdi:Experiment ;
+                       osdi:usesModel osdi:TT_S25_Model ;
+                       osdi:hasDescription "Development with a linked manifestation, declared from the manifestation (isSubProgressionOf). Same knowledge as S14." ;
+                       osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+                       osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+                       osdi:hasDisutilityCombinationMethod "ADD" ;
+                       osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_ManY
+osdi:TT_S25_ManY rdf:type owl:NamedIndividual ,
+                          osdi:ChronicManifestation ;
+                 osdi:hasCost osdi:TT_S25_ManY_Cost ;
+                 osdi:hasEffect osdi:TT_S25_ManY_LER ;
+                 osdi:hasRiskCharacterization osdi:TT_S25_ManY_Risk ;
+                 osdi:hasUtility osdi:TT_S25_ManY_Disutility ;
+                 osdi:includedByModel osdi:TT_S25_Model ;
+                 osdi:isSubProgressionOf osdi:TT_S25_DevA .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_ManY_Cost
+osdi:TT_S25_ManY_Cost rdf:type owl:NamedIndividual ,
+                               osdi:Cost ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:Currency_Euro ;
+                      osdi:includedByModel osdi:TT_S25_Model ;
+                      osdi:appliesOneTime "false"^^xsd:boolean ;
+                      osdi:hasDescription "Annual cost of ManY" ;
+                      osdi:hasExpectedValue "250.0"^^xsd:double ;
+                      osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_ManY_Disutility
+osdi:TT_S25_ManY_Disutility rdf:type owl:NamedIndividual ,
+                                     osdi:DeterministicParameter ,
+                                     osdi:Utility ;
+                            osdi:hasDataItemType osdi:DI_Generic_Utility ;
+                            osdi:includedByModel osdi:TT_S25_Model ;
+                            osdi:appliesOneTime "false"^^xsd:boolean ;
+                            osdi:hasDescription "Annual disutility of ManY" ;
+                            osdi:hasExpectedValue "0.06"^^xsd:double ;
+                            osdi:isDisutility "true"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_ManY_LER
+osdi:TT_S25_ManY_LER rdf:type owl:NamedIndividual ,
+                              osdi:LifeExpectancyReductionEffect ;
+                     osdi:affects osdi:Attribute_LifeExpectancy ;
+                     osdi:hasEffectMagnitude osdi:TT_S25_ManY_LERMagnitude ;
+                     osdi:includedByModel osdi:TT_S25_Model ;
+                     osdi:hasDescription "Life expectancy reduction due to ManY" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_ManY_LERMagnitude
+osdi:TT_S25_ManY_LERMagnitude rdf:type owl:NamedIndividual ,
+                                       osdi:DeterministicParameter ;
+                              osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+                              osdi:includedByModel osdi:TT_S25_Model ;
+                              osdi:hasDescription "Years of life lost due to ManY" ;
+                              osdi:hasExpectedValue "2.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_ManY_Risk
+osdi:TT_S25_ManY_Risk rdf:type owl:NamedIndividual ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:includedByModel osdi:TT_S25_Model ;
+                      osdi:hasDescription "Probability of ManY" ;
+                      osdi:hasExpectedValue "0.5"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_InterventionNone
+osdi:TT_S25_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S25_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_InterventionTreat
+osdi:TT_S25_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S25_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S25_Model
+osdi:TT_S25_Model rdf:type owl:NamedIndividual ,
+                           osdi:DecisionTreeModel ;
+                  osdi:hasAssessedIntervention osdi:TT_S25_InterventionTreat ;
+                  osdi:hasComparatorIntervention osdi:TT_S25_InterventionNone ;
+                  osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+                                         osdi:TT_S25_InterventionNone ,
+                                         osdi:TT_S25_InterventionTreat ,
+                                         osdi:TT_LifeExpectancy ,
+                                         osdi:TT_Population ,
+                                         osdi:TT_PopulationAge ,
+                                         osdi:TT_PopulationBaseUtility ,
+                                         osdi:TT_PopulationSex ,
+                                         osdi:TT_S25_DevA ,
+                                         osdi:TT_S25_DevA_Cost ,
+                                         osdi:TT_S25_DevA_Disutility ,
+                                         osdi:TT_S25_DevA_LER ,
+                                         osdi:TT_S25_DevA_LERMagnitude ,
+                                         osdi:TT_S25_DevA_Risk ,
+                                         osdi:TT_S25_Disease ,
+                                         osdi:TT_S25_ManY ,
+                                         osdi:TT_S25_ManY_Cost ,
+                                         osdi:TT_S25_ManY_Disutility ,
+                                         osdi:TT_S25_ManY_LER ,
+                                         osdi:TT_S25_ManY_LERMagnitude ,
+                                         osdi:TT_S25_ManY_Risk ,
+                                         osdi:TT_TreatAnnualCost ;
+                  osdi:hasDescription "S25. Same knowledge as S14, but the sub-progression is declared from the manifestation: ManY isSubProgressionOf DevA (inverse of hasSubProgression)." .
 
 
 ###  Generated from the test specification of JaDES-HTA decision trees
