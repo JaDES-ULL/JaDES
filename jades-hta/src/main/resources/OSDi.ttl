@@ -2516,14 +2516,6 @@ osdi:Disease rdf:type owl:Class ;
                                owl:allValuesFrom osdi:DiseaseProgressionElement
                              ] ,
                              [ rdf:type owl:Restriction ;
-                               owl:onProperty osdi:hasRiskCharacterization ;
-                               owl:allValuesFrom [ rdf:type owl:Class ;
-                                                   owl:unionOf ( osdi:Parameter
-                                                                 osdi:Pathway
-                                                               )
-                                                 ]
-                             ] ,
-                             [ rdf:type owl:Restriction ;
                                owl:onProperty osdi:usesAttributeValue ;
                                owl:allValuesFrom osdi:Parameter
                              ] ,
@@ -2543,8 +2535,8 @@ osdi:Disease rdf:type owl:Class ;
                                owl:onProperty osdi:hasRefToSNOMED ;
                                owl:allValuesFrom xsd:string
                              ] ;
-             rdfs:comment "Any type of disease or health condition that a person may suffer. Since diseases may have or not costs, utilities... all of these properties has been explicitly defined with cardinality 'only' as an hint for the ontology users"@en ,
-                          "Cualquier tipo de enfermedad o condición de salud que puede sufrir una persona. Como las enfermedades pueden tener o no costes, utilidades..., todas estas propiedades se han definido explícitamente con la cardinalidad «only» como indicación para quienes usan la ontología"@es ;
+             rdfs:comment "Any type of disease or health condition that a person may suffer. Since diseases may have or not costs, utilities... all of these properties has been explicitly defined with cardinality 'only' as an hint for the ontology users. The occurrence of the disease in a population is described by its epidemiological parameters (hasEpidemiologicalParameter: incidence, prevalence, birth prevalence...), not by a risk characterization (hasRiskCharacterization), which only applies to clinical progression elements and adverse events."@en ,
+                          "Cualquier tipo de enfermedad o condición de salud que puede sufrir una persona. Como las enfermedades pueden tener o no costes, utilidades..., todas estas propiedades se han definido explícitamente con la cardinalidad «only» como indicación para quienes usan la ontología. La aparición de la enfermedad en una población se describe con sus parámetros epidemiológicos (hasEpidemiologicalParameter: incidencia, prevalencia, prevalencia al nacimiento...), no con una caracterización del riesgo (hasRiskCharacterization), que solo se aplica a los elementos de progresión clínica y a los efectos adversos."@es ;
              rdfs:label "Disease"@en ,
                         "Enfermedad"@es .
 
