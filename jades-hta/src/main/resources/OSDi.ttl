@@ -515,8 +515,8 @@ osdi:hasEndAge rdf:type owl:ObjectProperty ;
                rdfs:subPropertyOf osdi:hasParameter ;
                rdfs:domain osdi:ClinicalProgressionElement ;
                rdfs:range osdi:Parameter ;
-               rdfs:comment "Defines the age at which a certain condition or disease ends."@en ,
-                            "Define la edad a la que termina cierta condición o enfermedad."@es ;
+               rdfs:comment "Age, in years, at which a clinical progression element ends: from then on, it can no longer appear, and its effects and annual payoffs stop. Together with hasOnsetAge, it delimits the age window of the element. It is an age of the individual, not a time since the start of the model."@en ,
+                            "Edad, en años, a la que termina un elemento de progresión clínica: a partir de entonces ya no puede aparecer, y sus efectos y pagos anuales se detienen. Junto con hasOnsetAge, delimita la ventana de edades del elemento. Es una edad del individuo, no un tiempo desde el inicio del modelo."@es ;
                rdfs:label "has end age"@en ,
                           "tiene la edad de finalización"@es .
 
@@ -677,8 +677,8 @@ osdi:hasOnsetAge rdf:type owl:ObjectProperty ;
                  rdfs:subPropertyOf osdi:hasParameter ;
                  rdfs:domain osdi:ClinicalProgressionElement ;
                  rdfs:range osdi:Parameter ;
-                 rdfs:comment "Defines the age at which a certain manifestation of the disease appears. This value must be expressed in number of years."@en ,
-                              "Define la edad a la que aparece cierta manifestación de la enfermedad. Este valor debe expresarse en años."@es ;
+                 rdfs:comment "Age, in years, from which a clinical progression element can appear and have effect: together with hasEndAge, it delimits the age window of the element. An element with a risk can only appear within its window; an element without risk, which is always present in its context, appears at its onset age. It is an age of the individual, not a time since the start of the model. Only what happens between the initial age of the population and death is part of the model: an onset age below the initial age means that the element appeared before the model starts, so the payoffs that apply once upon its onset are not part of the model."@en ,
+                              "Edad, en años, a partir de la cual un elemento de progresión clínica puede aparecer y tiene efecto: junto con hasEndAge, delimita la ventana de edades del elemento. Un elemento con riesgo solo puede aparecer dentro de su ventana; un elemento sin riesgo, que está siempre presente en su contexto, aparece en su edad de inicio. Es una edad del individuo, no un tiempo desde el inicio del modelo. Solo forma parte del modelo lo que ocurre entre la edad inicial de la población y la muerte: una edad de inicio menor que la edad inicial significa que el elemento apareció antes de que empiece el modelo, así que los pagos que se aplican una vez en su aparición no forman parte del modelo."@es ;
                  rdfs:label "has onset age"@en ,
                             "tiene la edad de inicio"@es .
 
