@@ -1,0 +1,1064 @@
+@prefix : <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix osdi: <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-canonical> .
+
+<https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-canonical> rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. For each short form of the progression (phase 5 of docs/plan_OSDi_1.4_transiciones.md of JaDES), a model with the short form, TC_<case>s_Model, and a model with its canonical form written by hand, TC_<case>c_Model. Once normalized, both must have the same pathways, and the normalization of the canonical model must add nothing. The type of the models is irrelevant."@en ;
+    rdfs:label "OSDi individuals for testing the normalization of the progression to its canonical form"@en .
+
+#################################################################
+#    Individuals
+#################################################################
+
+#  A1s. Short form. The risk parameter of E is a pathway without origin towards E.
+
+osdi:TC_A1s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A1s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A1s_E_Risk .
+
+osdi:TC_A1s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A1s_E .
+
+osdi:TC_A1s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A1s. Short form. The risk parameter of E is a pathway without origin towards E." ;
+    osdi:includesModelItem osdi:TC_A1s_Disease ,
+        osdi:TC_A1s_E ,
+        osdi:TC_A1s_E_Risk .
+
+#  A1c. Canonical form. The risk parameter of E is a pathway without origin towards E.
+
+osdi:TC_A1c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A1c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A1c_E_Risk .
+
+osdi:TC_A1c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A1c_E_Pathway .
+
+osdi:TC_A1c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A1c_E .
+
+osdi:TC_A1c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A1c. Canonical form. The risk parameter of E is a pathway without origin towards E." ;
+    osdi:includesModelItem osdi:TC_A1c_Disease ,
+        osdi:TC_A1c_E ,
+        osdi:TC_A1c_E_Pathway ,
+        osdi:TC_A1c_E_Risk .
+
+#  A2s. Short form. The only parameter of a pathway, as in OSDi 1.3, is its transition risk.
+
+osdi:TC_A2s_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_A2s_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasParameter osdi:TC_A2s_E_Rate .
+
+osdi:TC_A2s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A2s_E_Pathway .
+
+osdi:TC_A2s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A2s_E .
+
+osdi:TC_A2s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A2s. Short form. The only parameter of a pathway, as in OSDi 1.3, is its transition risk." ;
+    osdi:includesModelItem osdi:TC_A2s_Disease ,
+        osdi:TC_A2s_E ,
+        osdi:TC_A2s_E_Pathway ,
+        osdi:TC_A2s_E_Rate .
+
+#  A2c. Canonical form. The only parameter of a pathway, as in OSDi 1.3, is its transition risk.
+
+osdi:TC_A2c_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_A2c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A2c_E_Rate .
+
+osdi:TC_A2c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A2c_E_Pathway .
+
+osdi:TC_A2c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A2c_E .
+
+osdi:TC_A2c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A2c. Canonical form. The only parameter of a pathway, as in OSDi 1.3, is its transition risk." ;
+    osdi:includesModelItem osdi:TC_A2c_Disease ,
+        osdi:TC_A2c_E ,
+        osdi:TC_A2c_E_Pathway ,
+        osdi:TC_A2c_E_Rate .
+
+#  A3s. Short form. The risk modifier of E modifies the risk of its pathway.
+
+osdi:TC_A3s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A3s_E_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "1.5"^^xsd:double .
+
+osdi:TC_A3s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A3s_E_Risk ;
+    osdi:hasRiskModifier osdi:TC_A3s_E_RR .
+
+osdi:TC_A3s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A3s_E .
+
+osdi:TC_A3s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A3s. Short form. The risk modifier of E modifies the risk of its pathway." ;
+    osdi:includesModelItem osdi:TC_A3s_Disease ,
+        osdi:TC_A3s_E ,
+        osdi:TC_A3s_E_RR ,
+        osdi:TC_A3s_E_Risk .
+
+#  A3c. Canonical form. The risk modifier of E modifies the risk of its pathway.
+
+osdi:TC_A3c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A3c_E_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "1.5"^^xsd:double .
+
+osdi:TC_A3c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A3c_E_Risk ;
+    osdi:hasRiskModifier osdi:TC_A3c_E_RR .
+
+osdi:TC_A3c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A3c_E_Pathway .
+
+osdi:TC_A3c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A3c_E .
+
+osdi:TC_A3c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A3c. Canonical form. The risk modifier of E modifies the risk of its pathway." ;
+    osdi:includesModelItem osdi:TC_A3c_Disease ,
+        osdi:TC_A3c_E ,
+        osdi:TC_A3c_E_Pathway ,
+        osdi:TC_A3c_E_RR ,
+        osdi:TC_A3c_E_Risk .
+
+#  A4s. Short form. E has a risk parameter and a pathway from A: the pathway overrides the risk parameter.
+
+osdi:TC_A4s_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A4s_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A4s_A_Risk .
+
+osdi:TC_A4s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A4s_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TC_A4s_E_PathwayA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A4s_A ;
+    osdi:hasTransitionRisk osdi:TC_A4s_E_Rate .
+
+osdi:TC_A4s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A4s_E_Risk , osdi:TC_A4s_E_PathwayA .
+
+osdi:TC_A4s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A4s_A , osdi:TC_A4s_E .
+
+osdi:TC_A4s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A4s. Short form. E has a risk parameter and a pathway from A: the pathway overrides the risk parameter." ;
+    osdi:includesModelItem osdi:TC_A4s_A ,
+        osdi:TC_A4s_A_Risk ,
+        osdi:TC_A4s_Disease ,
+        osdi:TC_A4s_E ,
+        osdi:TC_A4s_E_PathwayA ,
+        osdi:TC_A4s_E_Rate ,
+        osdi:TC_A4s_E_Risk .
+
+#  A4c. Canonical form. E has a risk parameter and a pathway from A: the pathway overrides the risk parameter.
+
+osdi:TC_A4c_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A4c_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A4c_A_Risk .
+
+osdi:TC_A4c_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A4c_A_Pathway .
+
+osdi:TC_A4c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A4c_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TC_A4c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A4c_E_Risk .
+
+osdi:TC_A4c_E_PathwayA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A4c_A ;
+    osdi:hasTransitionRisk osdi:TC_A4c_E_Rate ;
+    osdi:overridesPathway osdi:TC_A4c_E_Pathway .
+
+osdi:TC_A4c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A4c_E_Pathway , osdi:TC_A4c_E_PathwayA .
+
+osdi:TC_A4c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A4c_A , osdi:TC_A4c_E .
+
+osdi:TC_A4c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A4c. Canonical form. E has a risk parameter and a pathway from A: the pathway overrides the risk parameter." ;
+    osdi:includesModelItem osdi:TC_A4c_A ,
+        osdi:TC_A4c_A_Pathway ,
+        osdi:TC_A4c_A_Risk ,
+        osdi:TC_A4c_Disease ,
+        osdi:TC_A4c_E ,
+        osdi:TC_A4c_E_Pathway ,
+        osdi:TC_A4c_E_PathwayA ,
+        osdi:TC_A4c_E_Rate ,
+        osdi:TC_A4c_E_Risk .
+
+#  A5s. Short form. The pathway towards C requires the acute manifestation M: it is triggered by each episode of M.
+
+osdi:TC_A5s_M_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TC_A5s_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A5s_M_Rate .
+
+osdi:TC_A5s_C_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.05"^^xsd:double .
+
+osdi:TC_A5s_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A5s_M ;
+    osdi:hasTransitionRisk osdi:TC_A5s_C_Probability .
+
+osdi:TC_A5s_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A5s_C_Pathway .
+
+osdi:TC_A5s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A5s_M , osdi:TC_A5s_C .
+
+osdi:TC_A5s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A5s. Short form. The pathway towards C requires the acute manifestation M: it is triggered by each episode of M." ;
+    osdi:includesModelItem osdi:TC_A5s_C ,
+        osdi:TC_A5s_C_Pathway ,
+        osdi:TC_A5s_C_Probability ,
+        osdi:TC_A5s_Disease ,
+        osdi:TC_A5s_M ,
+        osdi:TC_A5s_M_Rate .
+
+#  A5c. Canonical form. The pathway towards C requires the acute manifestation M: it is triggered by each episode of M.
+
+osdi:TC_A5c_M_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TC_A5c_M_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A5c_M_Rate .
+
+osdi:TC_A5c_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A5c_M_Pathway .
+
+osdi:TC_A5c_C_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.05"^^xsd:double .
+
+osdi:TC_A5c_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A5c_M ;
+    osdi:isTriggeredBy osdi:TC_A5c_M ;
+    osdi:hasTransitionRisk osdi:TC_A5c_C_Probability .
+
+osdi:TC_A5c_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A5c_C_Pathway .
+
+osdi:TC_A5c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A5c_M , osdi:TC_A5c_C .
+
+osdi:TC_A5c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A5c. Canonical form. The pathway towards C requires the acute manifestation M: it is triggered by each episode of M." ;
+    osdi:includesModelItem osdi:TC_A5c_C ,
+        osdi:TC_A5c_C_Pathway ,
+        osdi:TC_A5c_C_Probability ,
+        osdi:TC_A5c_Disease ,
+        osdi:TC_A5c_M ,
+        osdi:TC_A5c_M_Pathway ,
+        osdi:TC_A5c_M_Rate .
+
+#  A6s. Short form. The instant death effect of E is a death transition triggered by the onset of E.
+
+osdi:TC_A6s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A6s_E_Death_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_A6s_E_Death rdf:type owl:NamedIndividual , osdi:InstantDeathEffect ;
+    osdi:hasEffectMagnitude osdi:TC_A6s_E_Death_Probability .
+
+osdi:TC_A6s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A6s_E_Risk ;
+    osdi:hasEffect osdi:TC_A6s_E_Death .
+
+osdi:TC_A6s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A6s_E .
+
+osdi:TC_A6s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A6s. Short form. The instant death effect of E is a death transition triggered by the onset of E." ;
+    osdi:includesModelItem osdi:TC_A6s_Disease ,
+        osdi:TC_A6s_E ,
+        osdi:TC_A6s_E_Death ,
+        osdi:TC_A6s_E_Death_Probability ,
+        osdi:TC_A6s_E_Risk .
+
+#  A6c. Canonical form. The instant death effect of E is a death transition triggered by the onset of E.
+
+osdi:TC_A6c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A6c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A6c_E_Risk .
+
+osdi:TC_A6c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A6c_E_Pathway .
+
+osdi:TC_A6c_E_Death_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_A6c_E_DeathTransition rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:isTriggeredBy osdi:TC_A6c_E ;
+    osdi:hasTransitionRisk osdi:TC_A6c_E_Death_Probability .
+
+osdi:TC_A6c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A6c_E ;
+    osdi:hasDeathTransition osdi:TC_A6c_E_DeathTransition .
+
+osdi:TC_A6c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A6c. Canonical form. The instant death effect of E is a death transition triggered by the onset of E." ;
+    osdi:includesModelItem osdi:TC_A6c_Disease ,
+        osdi:TC_A6c_E ,
+        osdi:TC_A6c_E_DeathTransition ,
+        osdi:TC_A6c_E_Death_Probability ,
+        osdi:TC_A6c_E_Pathway ,
+        osdi:TC_A6c_E_Risk .
+
+#  A7s. Short form. E, M (acute) and F (with an onset age) have no risk: each one appears once, as soon as its pathway applies.
+
+osdi:TC_A7s_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
+
+osdi:TC_A7s_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation .
+
+osdi:TC_A7s_F_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "50.0"^^xsd:double .
+
+osdi:TC_A7s_F rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasOnsetAge osdi:TC_A7s_F_OnsetAge .
+
+osdi:TC_A7s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A7s_E , osdi:TC_A7s_M , osdi:TC_A7s_F .
+
+osdi:TC_A7s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A7s. Short form. E, M (acute) and F (with an onset age) have no risk: each one appears once, as soon as its pathway applies." ;
+    osdi:includesModelItem osdi:TC_A7s_Disease ,
+        osdi:TC_A7s_E ,
+        osdi:TC_A7s_F ,
+        osdi:TC_A7s_F_OnsetAge ,
+        osdi:TC_A7s_M .
+
+#  A7c. Canonical form. E, M (acute) and F (with an onset age) have no risk: each one appears once, as soon as its pathway applies.
+
+osdi:TC_A7c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasDuration osdi:Constant_Duration0 ;
+    osdi:requiresNoHistoryOf osdi:TC_A7c_E .
+
+osdi:TC_A7c_M_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasDuration osdi:Constant_Duration0 ;
+    osdi:requiresNoHistoryOf osdi:TC_A7c_M .
+
+osdi:TC_A7c_F_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "50.0"^^xsd:double .
+
+osdi:TC_A7c_F_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasDuration osdi:Constant_Duration0 ;
+    osdi:requiresNoHistoryOf osdi:TC_A7c_F ;
+    osdi:hasOnsetAge osdi:TC_A7c_F_OnsetAge .
+
+osdi:TC_A7c_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A7c_E_Pathway .
+
+osdi:TC_A7c_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A7c_M_Pathway .
+
+osdi:TC_A7c_F rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A7c_F_Pathway .
+
+osdi:TC_A7c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A7c_E , osdi:TC_A7c_M , osdi:TC_A7c_F .
+
+osdi:TC_A7c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A7c. Canonical form. E, M (acute) and F (with an onset age) have no risk: each one appears once, as soon as its pathway applies." ;
+    osdi:includesModelItem osdi:TC_A7c_Disease ,
+        osdi:TC_A7c_E ,
+        osdi:TC_A7c_E_Pathway ,
+        osdi:TC_A7c_F ,
+        osdi:TC_A7c_F_OnsetAge ,
+        osdi:TC_A7c_F_Pathway ,
+        osdi:TC_A7c_M ,
+        osdi:TC_A7c_M_Pathway .
+
+#  A8s. Short form. C and D are sub-progressions of P: their pathways require P, and the pathway from P to Q ends them.
+
+osdi:TC_A8s_P_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8s_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8s_P rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8s_P_Risk ;
+    osdi:hasSubProgression osdi:TC_A8s_C , osdi:TC_A8s_D .
+
+osdi:TC_A8s_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A8s_C_Risk .
+
+osdi:TC_A8s_D rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
+
+osdi:TC_A8s_Q_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_A8s_Q_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TC_A8s_P ;
+    osdi:hasTransitionRisk osdi:TC_A8s_Q_Rate .
+
+osdi:TC_A8s_Q rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8s_Q_Pathway .
+
+osdi:TC_A8s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A8s_P , osdi:TC_A8s_C , osdi:TC_A8s_D , osdi:TC_A8s_Q .
+
+osdi:TC_A8s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A8s. Short form. C and D are sub-progressions of P: their pathways require P, and the pathway from P to Q ends them." ;
+    osdi:includesModelItem osdi:TC_A8s_C ,
+        osdi:TC_A8s_C_Risk ,
+        osdi:TC_A8s_D ,
+        osdi:TC_A8s_Disease ,
+        osdi:TC_A8s_P ,
+        osdi:TC_A8s_P_Risk ,
+        osdi:TC_A8s_Q ,
+        osdi:TC_A8s_Q_Pathway ,
+        osdi:TC_A8s_Q_Rate .
+
+#  A8c. Canonical form. C and D are sub-progressions of P: their pathways require P, and the pathway from P to Q ends them.
+
+osdi:TC_A8c_P_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8c_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8c_P_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A8c_P_Risk .
+
+osdi:TC_A8c_P rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8c_P_Pathway ;
+    osdi:hasSubProgression osdi:TC_A8c_C , osdi:TC_A8c_D .
+
+osdi:TC_A8c_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A8c_P ;
+    osdi:hasTransitionRisk osdi:TC_A8c_C_Risk .
+
+osdi:TC_A8c_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A8c_C_Pathway .
+
+osdi:TC_A8c_D_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A8c_P ;
+    osdi:hasDuration osdi:Constant_Duration0 ;
+    osdi:requiresNoHistoryOf osdi:TC_A8c_D .
+
+osdi:TC_A8c_D rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A8c_D_Pathway .
+
+osdi:TC_A8c_Q_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_A8c_Q_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TC_A8c_P ;
+    osdi:hasTransitionRisk osdi:TC_A8c_Q_Rate ;
+    osdi:endsClinicalProgression osdi:TC_A8c_C , osdi:TC_A8c_D .
+
+osdi:TC_A8c_Q rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8c_Q_Pathway .
+
+osdi:TC_A8c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A8c_P , osdi:TC_A8c_C , osdi:TC_A8c_D , osdi:TC_A8c_Q .
+
+osdi:TC_A8c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A8c. Canonical form. C and D are sub-progressions of P: their pathways require P, and the pathway from P to Q ends them." ;
+    osdi:includesModelItem osdi:TC_A8c_C ,
+        osdi:TC_A8c_C_Pathway ,
+        osdi:TC_A8c_C_Risk ,
+        osdi:TC_A8c_D ,
+        osdi:TC_A8c_D_Pathway ,
+        osdi:TC_A8c_Disease ,
+        osdi:TC_A8c_P ,
+        osdi:TC_A8c_P_Pathway ,
+        osdi:TC_A8c_P_Risk ,
+        osdi:TC_A8c_Q ,
+        osdi:TC_A8c_Q_Pathway ,
+        osdi:TC_A8c_Q_Rate .
+
+#  A9s. Short form. E supersedes F (one way), and G and H supersede each other (a symmetric pair).
+
+osdi:TC_A9s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9s_F_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9s_G_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9s_H_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9s_E_Risk ;
+    osdi:supersedesClinicalProgression osdi:TC_A9s_F .
+
+osdi:TC_A9s_F rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9s_F_Risk .
+
+osdi:TC_A9s_G rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9s_G_Risk ;
+    osdi:supersedesClinicalProgression osdi:TC_A9s_H .
+
+osdi:TC_A9s_H rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9s_H_Risk ;
+    osdi:supersedesClinicalProgression osdi:TC_A9s_G .
+
+osdi:TC_A9s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A9s_E , osdi:TC_A9s_F , osdi:TC_A9s_G , osdi:TC_A9s_H .
+
+osdi:TC_A9s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A9s. Short form. E supersedes F (one way), and G and H supersede each other (a symmetric pair)." ;
+    osdi:includesModelItem osdi:TC_A9s_Disease ,
+        osdi:TC_A9s_E ,
+        osdi:TC_A9s_E_Risk ,
+        osdi:TC_A9s_F ,
+        osdi:TC_A9s_F_Risk ,
+        osdi:TC_A9s_G ,
+        osdi:TC_A9s_G_Risk ,
+        osdi:TC_A9s_H ,
+        osdi:TC_A9s_H_Risk .
+
+#  A9c. Canonical form. E supersedes F (one way), and G and H supersede each other (a symmetric pair).
+
+osdi:TC_A9c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9c_F_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9c_G_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9c_H_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A9c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A9c_E_Risk ;
+    osdi:endsClinicalProgression osdi:TC_A9c_F .
+
+osdi:TC_A9c_F_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A9c_F_Risk ;
+    osdi:requiresAbsenceOf osdi:TC_A9c_E .
+
+osdi:TC_A9c_G_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A9c_G_Risk ;
+    osdi:endsClinicalProgression osdi:TC_A9c_H .
+
+osdi:TC_A9c_H_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A9c_H_Risk ;
+    osdi:endsClinicalProgression osdi:TC_A9c_G .
+
+osdi:TC_A9c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9c_E_Pathway .
+
+osdi:TC_A9c_F rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9c_F_Pathway .
+
+osdi:TC_A9c_G rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9c_G_Pathway .
+
+osdi:TC_A9c_H rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A9c_H_Pathway .
+
+osdi:TC_A9c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A9c_E , osdi:TC_A9c_F , osdi:TC_A9c_G , osdi:TC_A9c_H .
+
+osdi:TC_A9c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A9c. Canonical form. E supersedes F (one way), and G and H supersede each other (a symmetric pair)." ;
+    osdi:includesModelItem osdi:TC_A9c_Disease ,
+        osdi:TC_A9c_E ,
+        osdi:TC_A9c_E_Pathway ,
+        osdi:TC_A9c_E_Risk ,
+        osdi:TC_A9c_F ,
+        osdi:TC_A9c_F_Pathway ,
+        osdi:TC_A9c_F_Risk ,
+        osdi:TC_A9c_G ,
+        osdi:TC_A9c_G_Pathway ,
+        osdi:TC_A9c_G_Risk ,
+        osdi:TC_A9c_H ,
+        osdi:TC_A9c_H_Pathway ,
+        osdi:TC_A9c_H_Risk .
+
+#  A11s. Short form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence.
+
+osdi:TC_A11s_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A11s_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A11s_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A11s_S2_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "3.0"^^xsd:double .
+
+osdi:TC_A11s_S3_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "4.0"^^xsd:double .
+
+osdi:TC_A11s_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A11s_S1_Risk ;
+    osdi:hasDuration osdi:TC_A11s_S1_Duration .
+
+osdi:TC_A11s_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A11s_S2_Rate ;
+    osdi:hasDuration osdi:TC_A11s_S2_Duration .
+
+osdi:TC_A11s_S3 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasDuration osdi:TC_A11s_S3_Duration .
+
+osdi:TC_A11s_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TC_A11s_S1 , osdi:TC_A11s_S2 , osdi:TC_A11s_S3 ;
+    osdi:hasFirst osdi:TC_A11s_S1 .
+
+osdi:TC_A11s_S1 osdi:hasNext osdi:TC_A11s_S2 .
+
+osdi:TC_A11s_S2 osdi:hasNext osdi:TC_A11s_S3 .
+
+osdi:TC_A11s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A11s_S1 , osdi:TC_A11s_S2 , osdi:TC_A11s_S3 , osdi:TC_A11s_Seq .
+
+osdi:TC_A11s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A11s. Short form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence." ;
+    osdi:includesModelItem osdi:TC_A11s_Disease ,
+        osdi:TC_A11s_S1 ,
+        osdi:TC_A11s_S1_Duration ,
+        osdi:TC_A11s_S1_Risk ,
+        osdi:TC_A11s_S2 ,
+        osdi:TC_A11s_S2_Duration ,
+        osdi:TC_A11s_S2_Rate ,
+        osdi:TC_A11s_S3 ,
+        osdi:TC_A11s_S3_Duration ,
+        osdi:TC_A11s_Seq .
+
+#  A11c. Canonical form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence.
+
+osdi:TC_A11c_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A11c_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A11c_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A11c_S2_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "3.0"^^xsd:double .
+
+osdi:TC_A11c_S3_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "4.0"^^xsd:double .
+
+osdi:TC_A11c_S1_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A11c_S1_Risk .
+
+osdi:TC_A11c_S1_S2 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TC_A11c_S1 ;
+    osdi:hasTransitionRisk osdi:TC_A11c_S2_Rate .
+
+osdi:TC_A11c_S1_Exit rdf:type owl:NamedIndividual , osdi:ExitTransition ;
+    osdi:hasOrigin osdi:TC_A11c_S1 ;
+    osdi:hasDuration osdi:TC_A11c_S1_Duration .
+
+osdi:TC_A11c_S2_S3 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TC_A11c_S2 ;
+    osdi:hasDuration osdi:TC_A11c_S2_Duration .
+
+osdi:TC_A11c_S3_Exit rdf:type owl:NamedIndividual , osdi:ExitTransition ;
+    osdi:hasOrigin osdi:TC_A11c_S3 ;
+    osdi:hasDuration osdi:TC_A11c_S3_Duration .
+
+osdi:TC_A11c_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A11c_S1_Pathway .
+
+osdi:TC_A11c_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A11c_S1_S2 .
+
+osdi:TC_A11c_S3 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A11c_S2_S3 .
+
+osdi:TC_A11c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A11c_S1 , osdi:TC_A11c_S2 , osdi:TC_A11c_S3 .
+
+osdi:TC_A11c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A11c. Canonical form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence." ;
+    osdi:includesModelItem osdi:TC_A11c_Disease ,
+        osdi:TC_A11c_S1 ,
+        osdi:TC_A11c_S1_Duration ,
+        osdi:TC_A11c_S1_Exit ,
+        osdi:TC_A11c_S1_Pathway ,
+        osdi:TC_A11c_S1_Risk ,
+        osdi:TC_A11c_S1_S2 ,
+        osdi:TC_A11c_S2 ,
+        osdi:TC_A11c_S2_Duration ,
+        osdi:TC_A11c_S2_Rate ,
+        osdi:TC_A11c_S2_S3 ,
+        osdi:TC_A11c_S3 ,
+        osdi:TC_A11c_S3_Duration ,
+        osdi:TC_A11c_S3_Exit .
+
+#  A14s. Short form. E ends when its duration expires.
+
+osdi:TC_A14s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A14s_E_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TC_A14s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A14s_E_Risk ;
+    osdi:hasDuration osdi:TC_A14s_E_Duration .
+
+osdi:TC_A14s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A14s_E .
+
+osdi:TC_A14s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A14s. Short form. E ends when its duration expires." ;
+    osdi:includesModelItem osdi:TC_A14s_Disease ,
+        osdi:TC_A14s_E ,
+        osdi:TC_A14s_E_Duration ,
+        osdi:TC_A14s_E_Risk .
+
+#  A14c. Canonical form. E ends when its duration expires.
+
+osdi:TC_A14c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A14c_E_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TC_A14c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A14c_E_Risk .
+
+osdi:TC_A14c_E_Exit rdf:type owl:NamedIndividual , osdi:ExitTransition ;
+    osdi:hasOrigin osdi:TC_A14c_E ;
+    osdi:hasDuration osdi:TC_A14c_E_Duration .
+
+osdi:TC_A14c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A14c_E_Pathway .
+
+osdi:TC_A14c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A14c_E .
+
+osdi:TC_A14c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A14c. Canonical form. E ends when its duration expires." ;
+    osdi:includesModelItem osdi:TC_A14c_Disease ,
+        osdi:TC_A14c_E ,
+        osdi:TC_A14c_E_Duration ,
+        osdi:TC_A14c_E_Exit ,
+        osdi:TC_A14c_E_Pathway ,
+        osdi:TC_A14c_E_Risk .
+
+#  A15s. Short form. The acute manifestation M, without risk, has episodes with a frequency.
+
+osdi:TC_A15s_M_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A15s_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasFrequency osdi:TC_A15s_M_Frequency .
+
+osdi:TC_A15s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A15s_M .
+
+osdi:TC_A15s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A15s. Short form. The acute manifestation M, without risk, has episodes with a frequency." ;
+    osdi:includesModelItem osdi:TC_A15s_Disease ,
+        osdi:TC_A15s_M ,
+        osdi:TC_A15s_M_Frequency .
+
+#  A15c. Canonical form. The acute manifestation M, without risk, has episodes with a frequency.
+
+osdi:TC_A15c_M_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A15c_M_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasFrequency osdi:TC_A15c_M_Frequency .
+
+osdi:TC_A15c_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A15c_M_Pathway .
+
+osdi:TC_A15c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A15c_M .
+
+osdi:TC_A15c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A15c. Canonical form. The acute manifestation M, without risk, has episodes with a frequency." ;
+    osdi:includesModelItem osdi:TC_A15c_Disease ,
+        osdi:TC_A15c_M ,
+        osdi:TC_A15c_M_Frequency ,
+        osdi:TC_A15c_M_Pathway .
+
+#  A16s. Short form. The ages of E apply to its pathway.
+
+osdi:TC_A16s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A16s_E_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TC_A16s_E_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "70.0"^^xsd:double .
+
+osdi:TC_A16s_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A16s_E_Risk ;
+    osdi:hasOnsetAge osdi:TC_A16s_E_OnsetAge ;
+    osdi:hasEndAge osdi:TC_A16s_E_EndAge .
+
+osdi:TC_A16s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A16s_E .
+
+osdi:TC_A16s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A16s. Short form. The ages of E apply to its pathway." ;
+    osdi:includesModelItem osdi:TC_A16s_Disease ,
+        osdi:TC_A16s_E ,
+        osdi:TC_A16s_E_EndAge ,
+        osdi:TC_A16s_E_OnsetAge ,
+        osdi:TC_A16s_E_Risk .
+
+#  A16c. Canonical form. The ages of E apply to its pathway.
+
+osdi:TC_A16c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A16c_E_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TC_A16c_E_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "70.0"^^xsd:double .
+
+osdi:TC_A16c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A16c_E_Risk ;
+    osdi:hasOnsetAge osdi:TC_A16c_E_OnsetAge ;
+    osdi:hasEndAge osdi:TC_A16c_E_EndAge .
+
+osdi:TC_A16c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A16c_E_Pathway .
+
+osdi:TC_A16c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A16c_E .
+
+osdi:TC_A16c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A16c. Canonical form. The ages of E apply to its pathway." ;
+    osdi:includesModelItem osdi:TC_A16c_Disease ,
+        osdi:TC_A16c_E ,
+        osdi:TC_A16c_E_EndAge ,
+        osdi:TC_A16c_E_OnsetAge ,
+        osdi:TC_A16c_E_Pathway ,
+        osdi:TC_A16c_E_Risk .
+
+#  A21s. Short form. The acute manifestation M has a risk and a frequency: the first episode according to the risk, and the next ones according to the frequency.
+
+osdi:TC_A21s_M_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TC_A21s_M_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A21s_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A21s_M_Rate ;
+    osdi:hasFrequency osdi:TC_A21s_M_Frequency .
+
+osdi:TC_A21s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A21s_M .
+
+osdi:TC_A21s_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A21s. Short form. The acute manifestation M has a risk and a frequency: the first episode according to the risk, and the next ones according to the frequency." ;
+    osdi:includesModelItem osdi:TC_A21s_Disease ,
+        osdi:TC_A21s_M ,
+        osdi:TC_A21s_M_Frequency ,
+        osdi:TC_A21s_M_Rate .
+
+#  A21c. Canonical form. The acute manifestation M has a risk and a frequency: the first episode according to the risk, and the next ones according to the frequency.
+
+osdi:TC_A21c_M_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TC_A21c_M_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A21c_M_First rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requiresNoHistoryOf osdi:TC_A21c_M ;
+    osdi:hasTransitionRisk osdi:TC_A21c_M_Rate .
+
+osdi:TC_A21c_M_Next rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requiresHistoryOf osdi:TC_A21c_M ;
+    osdi:hasFrequency osdi:TC_A21c_M_Frequency .
+
+osdi:TC_A21c_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A21c_M_First , osdi:TC_A21c_M_Next .
+
+osdi:TC_A21c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A21c_M .
+
+osdi:TC_A21c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A21c. Canonical form. The acute manifestation M has a risk and a frequency: the first episode according to the risk, and the next ones according to the frequency." ;
+    osdi:includesModelItem osdi:TC_A21c_Disease ,
+        osdi:TC_A21c_M ,
+        osdi:TC_A21c_M_First ,
+        osdi:TC_A21c_M_Frequency ,
+        osdi:TC_A21c_M_Next ,
+        osdi:TC_A21c_M_Rate .
+
+#  NPs. Short forms that are not pathways: the risk parameter of a member of an alternative rule (A17), a member declared with hasProgressionElement (A19), inverse properties (A18) and initial proportions declared from one side (A20).
+
+osdi:TC_NPs_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_NPs_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_NPs_A_Risk .
+
+osdi:TC_NPs_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TC_NPs_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TC_NPs_A ;
+    osdi:hasProgressionElement osdi:TC_NPs_B .
+
+osdi:TC_NPs_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_NPs_C rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_NPs_C_Risk .
+
+osdi:TC_NPs_D rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:isSubProgressionOf osdi:TC_NPs_C .
+
+osdi:TC_NPs_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_NPs_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_NPs_E_Risk ;
+    osdi:isSupersededByClinicalProgression osdi:TC_NPs_C .
+
+osdi:TC_NPs_E_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TC_NPs_C_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_NPs_E osdi:hasInitialProportion osdi:TC_NPs_E_Initial .
+
+osdi:TC_NPs_C_Initial osdi:isParameterOf osdi:TC_NPs_C .
+
+osdi:TC_NPs_Pop rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasInitialProportion osdi:TC_NPs_C_Initial .
+
+osdi:TC_NPs_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_NPs_A , osdi:TC_NPs_B , osdi:TC_NPs_Alt , osdi:TC_NPs_C , osdi:TC_NPs_D , osdi:TC_NPs_E .
+
+osdi:TC_NPs_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "NPs. Short forms that are not pathways: the risk parameter of a member of an alternative rule (A17), a member declared with hasProgressionElement (A19), inverse properties (A18) and initial proportions declared from one side (A20)." ;
+    osdi:includesModelItem osdi:TC_NPs_A ,
+        osdi:TC_NPs_A_Risk ,
+        osdi:TC_NPs_Alt ,
+        osdi:TC_NPs_B ,
+        osdi:TC_NPs_C ,
+        osdi:TC_NPs_C_Initial ,
+        osdi:TC_NPs_C_Risk ,
+        osdi:TC_NPs_D ,
+        osdi:TC_NPs_Disease ,
+        osdi:TC_NPs_E ,
+        osdi:TC_NPs_E_Initial ,
+        osdi:TC_NPs_E_Risk ,
+        osdi:TC_NPs_Pop .
+
