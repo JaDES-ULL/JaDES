@@ -10,7 +10,7 @@ OSDi representa el **conocimiento** sobre una intervención sanitaria que se qui
 
 - **Tres niveles que no se mezclan:**
   1. **Semántica conceptual**, en `OSDi.ttl` (`rdfs:comment`): qué significa cada clase y cada propiedad. No menciona árboles, DES ni Markov.
-  2. **Representación canónica**, en JaDES: una traducción única del conocimiento, independiente del tipo de modelo.
+  2. **Forma canónica**, en la propia ontología: la `Pathway` de OSDi y su vocabulario. Las formas abreviadas, pensadas para que el usuario escriba con comodidad el caso común, se normalizan a ella en memoria (`ProgressionNormalizer`, fase 5 del plan de la 1.4). No hay un modelo intermedio con vocabulario propio.
   3. **Convenciones de cada generador**: cómo se traduce el conocimiento, qué supuestos o aproximaciones se introducen y qué no se puede representar. Van en `docs/generadores/<tipo>.md` y en el Javadoc, nunca en `rdfs:comment` de `OSDi.ttl`.
 - **Cada decisión se toma en dos pasos:** primero, qué es lo conceptualmente correcto o más preciso; después, cómo lo traduce o lo aproxima cada generador. No simplifiques ni deformes un concepto para que quepa en un generador. Si las dos cosas entran en conflicto, explícalo y pregúntame.
 - **No todo el conocimiento tiene que poder generarse con todos los tipos de modelo.** Habrá conceptos y relaciones sin sentido en un árbol, y no hay que forzarlos. Si un generador no puede representar algo, lo rechaza de forma explícita y razonada, o declara la aproximación que aplica. Nunca lo ignora en silencio.

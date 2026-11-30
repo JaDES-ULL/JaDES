@@ -9,7 +9,7 @@ Instrucciones para Claude Code. Léelas enteras antes de empezar. Este plan comp
    | Nivel | Dónde vive | Qué contiene |
    |---|---|---|
    | Conceptual | `OSDi.ttl` (`rdfs:comment`) | Qué significa el conocimiento. No menciona árboles, DES ni Markov. |
-   | Canónico | JaDES (`ProgressionGraph`) | Una única forma de representar la progresión, independiente del tipo de modelo |
+   | Canónico | `OSDi.ttl` (la `Pathway` y su vocabulario) y la normalización de JaDES (`ProgressionNormalizer`) | Una única forma de expresar la progresión, en términos de OSDi; las formas abreviadas se normalizan a ella en memoria |
    | Generación | Generadores de JaDES, `docs/generadores/<tipo>.md` y Javadoc | Cómo se traduce el conocimiento a cada tipo de modelo, qué supuestos se introducen y qué no se puede representar |
 
 2. **Cada decisión se toma en dos pasos.** Primero, qué es lo conceptualmente correcto o más preciso. Después, cómo lo traduce o lo aproxima cada generador. Nunca se deforma el concepto para que quepa en un generador.
@@ -31,7 +31,7 @@ Instrucciones para Claude Code. Léelas enteras antes de empezar. Este plan comp
 - **Durante el desarrollo**, se sigue la «Copia de referencia» de `CLAUDE.md`: la primera fase que edita `OSDi.ttl` convierte la copia de `jades-hta` en un borrador y cambia a la vez las importaciones de las ontologías de prueba y de los ejemplos (13), sus catálogos (2) y las menciones de la versión. `TestOSDiPublishedCopy` omite la comparación de la huella de un borrador. El repositorio de OSDi no se toca hasta la publicación.
 - **1.3.1 (decidido):** las fases 1 y 2 (correcciones y separación de lo conceptual y la generación) se publican como 1.3.1. La fase 1 empieza el borrador `1.3.1-dev` (`owl:versionIRI <…/OSDi/1.3.1>`, `owl:priorVersion <…/OSDi/1.3>`). Al terminar la fase 2 se publica en el repositorio de OSDi y se registra su huella en `PUBLISHED_SHA256`.
 - **1.4:** las fases de vocabulario y semántica nuevos añaden términos sin romper los modelos existentes; es un cambio **menor**. La fase 3 empieza el borrador `1.4-dev` (`owl:versionIRI <…/OSDi/1.4>`, `owl:priorVersion <…/OSDi/1.3.1>`). En la fase 11 se publica, y la copia de `jades-hta` vuelve a ser idéntica a la versión publicada.
-- **1.5 (fuera de este plan):** unidades de OWL-Time en los parámetros temporales y tablas de mortalidad por edad en `Population` (ver C8 y C9).
+- **1.5 (fuera de este plan):** unidades de OWL-Time en los parámetros temporales y tablas de mortalidad por edad en `Population` (ver C8 y C9). También, de la fase 5: una sola noción de grupo con modo explícito (`Group` solo para clasificar; subclases para alternativas, por proporción o por condición, concurrencia y secuencia) para estrategias, pautas y progresiones, que sustituya a `ProgressionCombinationRule` y `GuidelineCombinationMode` y saque las reglas de `DiseaseProgressionElement`; la prevalencia de la enfermedad enlazada con la enfermedad; y, quizá, el tiempo desde la aparición de lo presente en el tiempo 0.
 
 ## Decisiones conceptuales (C1–C12, decididas el 2026-11-29)
 
@@ -163,32 +163,123 @@ Avisos:
 - W6: un elemento con `LifeExpectancyReductionEffect` o `IncreasedMortalityRateEffect` tiene además una `DeathTransition` desde él: posible doble contabilidad (C9).
 - W7: `hasProgressionElement` con una regla de combinación como sujeto, uso desaconsejado desde la 1.3.1 (fase 1, punto 4); los miembros se declaran con `affectsProgressionElement`.
 
-## Fase 5: representación canónica y expansión (independiente del tipo de modelo)
+## Fase 5: forma canónica en la propia ontología y normalización (independiente del tipo de modelo)
 
-1. Crea `ProgressionGraph` (estados, transiciones, condiciones y tiempo de permanencia) y un `ProgressionExpander` que traduzca cada forma abreviada. Documenta la expansión conceptual en el Javadoc:
+**Replanteada el 2026-11-30.** La primera versión creaba en JaDES un modelo intermedio (`ProgressionGraph`) con vocabulario propio (estados, disparadores, aplicabilidad). Se descarta: la ontología ya es el modelo conceptual, y un segundo modelo con conceptos propios duplicaría su semántica. La forma canónica es la `Pathway` de OSDi.
 
-   | Forma abreviada | Expansión conceptual |
-   |---|---|
-   | Riesgo con un parámetro, sin rutas | Transición sin origen hacia el elemento, dentro de su contexto |
-   | Parámetro y rutas | Transición «en otro caso» (activa solo si no se cumple ninguna ruta) más una transición por ruta, que compiten entre sí (C2, C3) |
-   | `hasRiskModifier` | Riesgo de la transición = riesgo base modificado según el tipo del modificador (tabla de D3) |
-   | `requires` / `requiresHistoryOf` | Condición sobre el estado actual (en una aguda, el episodio) / sobre la historia (C5) |
-   | `hasSubProgression` | Las transiciones hacia el hijo requieren al padre; el hijo termina cuando termina el padre |
-   | `E supersedes F` | Toda llegada a E termina F; mientras E está presente, las transiciones hacia F están bloqueadas, salvo que F también supere a E (C7) |
-   | Regla secuencial | Transición del paso i al paso i+1 con el riesgo de i+1; `hasDuration` del paso i, según C6 (paso determinista si i+1 no tiene riesgo, o salida de la secuencia si compiten y gana la duración) |
-   | `InstantDeathEffect` | `DeathTransition` desde el elemento, en su aparición, con probabilidad por evento (C9) |
-   | Regla de alternativas | Heterogeneidad fijada al entrar en el contexto, no una transición |
-   | Regla de coexistencia | Procesos independientes |
-   | `hasInitialProportion` | Distribución inicial de estados |
-   | `hasOnsetAge` / `hasEndAge` | Ventana de edad en la que la transición está activa |
+**Principio.** Casi todas las formas abreviadas existen para que un usuario cree individuos con comodidad (hacer fácil el caso común). Un programa no las necesita. Además, hoy parte de la semántica no tiene tripleta propia: depende de cómo se combinan los términos, y cada generador la ha reconstruido a su manera (de ahí las divergencias de `des.md`). Esta fase:
 
-2. El grafo no contiene ninguna decisión de generación: ni conversiones de probabilidades ni aproximaciones.
-3. Haz pruebas unitarias de la expansión, comparando con grafos esperados escritos a mano.
-4. **Criterio de la fase: la suite completa pasa sin cambiar ningún valor esperado.** Si algo cambia, para y explica por qué.
+1. da a OSDi el vocabulario para expresar en tripletas todo lo que hoy es implícito;
+2. normaliza cada modelo, en memoria, a la forma canónica;
+3. hace que los generadores lean solo la forma canónica (fases 7 y 8).
+
+### 5.1. Inventario de formas abreviadas y de semántica sin tripleta
+
+| # | Forma del usuario | Qué significa (C1–C12) | Forma canónica | ¿Falta vocabulario? |
+|---|---|---|---|---|
+| A1 | Elemento con un parámetro de riesgo y sin rutas | Ruta sin origen hacia el elemento, en su contexto | `Pathway` con `hasTransitionRisk` = el parámetro | No |
+| A2 | Ruta con un único `hasParameter` (compatibilidad 1.3) | Es su riesgo | `hasTransitionRisk` | No |
+| A3 | `hasRiskModifier` en el elemento | Modifica el riesgo de cada transición hacia él | `hasRiskModifier` en cada ruta derivada | No |
+| A4 | Parámetro de riesgo y además rutas (C3) | El parámetro solo se aplica si no se cumple ninguna ruta | Ruta derivada del parámetro, superada por las demás | **Sí:** `overridesPathway` |
+| A5 | `requires` de una manifestación aguda (C5) | La ruta se evalúa en cada episodio; su riesgo es por episodio | Ruta disparada por la aguda | **Sí:** `isTriggeredBy` |
+| A6 | `InstantDeathEffect` en E (C9) | Muerte en la aparición de E, probabilidad por evento | `DeathTransition` disparada por E, con la magnitud como riesgo | `isTriggeredBy` (A5) |
+| A7 | Elemento sin riesgo ni rutas (C4) | Siempre presente en su contexto | Ruta disparada por la entrada en el contexto, sin riesgo (ocurre siempre) | `isTriggeredBy` (A5), con `Disease` en el rango |
+| A8 | `hasSubProgression` | Las transiciones hacia el hijo requieren al padre; el hijo termina con el padre | `requires` del padre en cada ruta hacia el hijo; toda ruta que termina al padre termina al hijo | `endsClinicalProgression` (A9). `hasSubProgression` se mantiene: es la relación de contexto, no una abreviatura |
+| A9 | `E supersedes F` (C7) | Llegar a E termina F; si el par es de un solo sentido, F no puede aparecer mientras E esté | Cada ruta hacia E termina F; cada ruta hacia F exige la ausencia de E (solo si el par es de un solo sentido) | **Sí:** `endsClinicalProgression` y `requiresAbsenceOf` |
+| A10 | `hasOrigin` (C7) | Exige estar en el origen y lo termina | Se mantiene como canónico (es la transición «desde»); equivale a `requires` + `endsClinicalProgression` del origen | No |
+| A11 | Regla secuencial, pasos i → i+1 (C6) | Riesgo de i+1 desde i; el primer paso, desde el contexto | Rutas con `hasOrigin` i, hacia i+1, con el riesgo de i+1; el primero, sin origen | No |
+| A12 | `hasDuration` del paso i y paso i+1 sin riesgo (C6) | Paso determinista al agotarse la duración | Ruta i → i+1 cuyo «riesgo» es la duración | **Sí:** `hasDuration` en `Pathway` |
+| A13 | `hasDuration` del paso i y paso i+1 con riesgo, o del último paso (C6) | Si se agota la duración, sale de la secuencia | Ruta con origen i y sin destino, con la duración | **Sí:** `ExitTransition` y `hasDuration` en `Pathway` |
+| A14 | `hasDuration` de un elemento fuera de una secuencia | El elemento termina al agotarse (hoy el árbol lo ignora) | `ExitTransition` con origen el elemento y la duración | Como A13. **A confirmar** |
+| A15 | `hasFrequency` de una aguda sin riesgo | Episodios recurrentes con esa frecuencia | Ruta hacia la aguda con `hasFrequency` (ya admite `Pathway` desde la fase 3) | No |
+| A16 | `hasOnsetAge` / `hasEndAge` del elemento | Ventana de edad de las transiciones hacia él | `hasOnsetAge` / `hasEndAge` en cada ruta | **Sí:** ampliar su dominio a `Pathway` |
+| A17 | Riesgo de un miembro de una regla de alternativas | Su proporción dentro del grupo, fijada al entrar en el contexto (C10); el miembro sin proporción se lleva el resto | `hasProportionWithinGroup` del miembro (decidido) | **Sí:** dominio de `hasProportionWithinGroup` = `GroupableModelItem ⊔ ClinicalProgressionElement` |
+| A18 | Inversas (`isSubProgressionOf`, `hasPrevious`, `isSupersededByClinicalProgression`) | La misma relación en el otro sentido | Se materializa el sentido directo | No |
+| A19 | `hasProgressionElement` con una regla como sujeto (desaconsejado) | Miembro de la regla | `affectsProgressionElement` | No |
+| A20 | `hasInitialProportion` en el elemento, en la población, o en la población con `isParameterOf` del elemento | Proporción del elemento E en la población Pop en el tiempo 0 (relación entre tres) | `Pop hasInitialProportion P` **y** `E hasInitialProportion P` (decidido, opción c): la normalización completa el lado que falte | No |
+
+No son abreviaturas, y se quedan como están: las reglas de alternativas (heterogeneidad fijada al entrar en el contexto, C10) y su `hasNullProgression`, las reglas de coexistencia (procesos independientes), los efectos de las intervenciones, `IncreasedMortalityRateEffect`, `LifeExpectancyReductionEffect` y la mortalidad de fondo de la población.
+
+### 5.1b. Grupos, alternativas y proporción inicial (decidido el 2026-11-30)
+
+Solapamientos encontrados: tres formas de elegir entre elementos de un contexto (regla de alternativas con el «riesgo» como proporción, `Group` con `hasProportionWithinGroup`, y rutas con una `DI_Proportion` como riesgo en T1DM, que con C8 se leería como probabilidad de por vida); `Group` sin semántica propia (alternativas como estrategia siguiente, conjunción en `hasStrategy`/`hasReplacementStrategy`, clasificación en T1DM); la proporción como propiedad del miembro y no de la pertenencia; los tres modos de combinación duplicados en `ProgressionCombinationRule` y `GuidelineCombinationMode`; `CoexistentCombinationRule` expresa el comportamiento por defecto (C2); el contexto de una regla no se declara; `ProgressionCombinationRule ⊑ DiseaseProgressionElement`.
+
+Alternativas (A17):
+
+- Una regla de alternativas solo describe heterogeneidad fijada al entrar en el contexto (C10). Riesgos que compiten y se excluyen se expresan con rutas y `requiresAbsenceOf`, sin la regla.
+- La elección entre elementos de progresión se expresa solo con `AlternativeCombinationRule`: proporción con `hasProportionWithinGroup` en el miembro (como mucho uno sin ella, que se lleva el resto, como en las estrategias), `hasNullProgression` en la regla, y contexto = padre común por `hasSubProgression` o la enfermedad. El miembro asignado aparece al entrar en el contexto o, si tiene `hasOnsetAge`, al llegar a esa edad; cambiar de miembro después es una ruta con origen.
+- La proporción sigue siendo una propiedad del miembro (decidido): un elemento con proporción en más de una regla de alternativas es un error.
+- `CoexistentCombinationRule` se mantiene, documentada como declaración explícita del comportamiento por defecto.
+
+Proporción inicial (A20):
+
+1. Forma canónica (c): el parámetro es `hasInitialProportion` de la población y del elemento. La normalización completa el elemento si `P isParameterOf` un único elemento, y la población si el modelo tiene una sola. Se corrige la definición de `ClinicalProgressionWithInitialProportion` y el comentario de `hasInitialProportion`.
+2. Es una proporción condicional al contexto: entre los individuos de la población que están en el contexto del elemento en el tiempo 0 (la enfermedad, según su prevalencia en la población, o el padre de una subprogresión).
+3. Varias proporciones iniciales son marginales, independientes dentro del contexto salvo que una regla diga otra cosa.
+4. Quien presenta un elemento en el tiempo 0 se supone que lo presenta desde el tiempo 0: supuesto de cada generador, declarado en `docs/generadores/comun.md` (OSDi no puede expresar el tiempo desde la aparición).
+5. La prevalencia de la enfermedad en la población (`hasEpidemiologicalParameter`, sin enlace a la enfermedad) no se toca en la 1.4.
+6. La diana de las intervenciones (D1) es una decisión del modelo, no del conocimiento: queda fuera de la normalización.
+
+### 5.2. Vocabulario propuesto (1.4; muestra el diff y espera la aprobación)
+
+```turtle
+:isTriggeredBy a owl:ObjectProperty , owl:FunctionalProperty ;      # A5–A7
+    rdfs:domain :Pathway ;
+    rdfs:range [ owl:unionOf ( :ClinicalProgressionElement :Disease ) ] .
+    # The pathway is evaluated once per occurrence of an event: the onset of an element, each episode of an acute
+    # manifestation, or the onset of the disease (entering its context). Its risk is a probability per event.
+    # A triggered pathway without risk always happens.
+:requiresAbsenceOf a owl:ObjectProperty ;                             # A9
+    rdfs:domain :Pathway ; rdfs:range :ClinicalProgressionElement .
+    # The pathway only applies while the individual does not present the element.
+:endsClinicalProgression a owl:ObjectProperty ;                       # A8, A9
+    rdfs:domain :Pathway ; rdfs:range :ClinicalProgressionElement .
+    # When the pathway happens, the individual stops presenting these elements (besides its origin).
+:overridesPathway a owl:ObjectProperty ;                              # A4
+    rdfs:domain :Pathway ; rdfs:range :Pathway .
+    # While the subject applies, the object does not (e.g., the specific pathways override the general risk of the element).
+:ExitTransition a owl:Class ; rdfs:subClassOf :Pathway .              # A13, A14
+    # A pathway that ends its origin without leading to another element (e.g., leaving a sequence, the end of a condition).
+```
+
+Ampliaciones de dominio: `hasDuration`, `hasOnsetAge` y `hasEndAge` admiten `Pathway`. En una ruta, `hasDuration` es el tiempo en el origen tras el cual ocurre la transición (A12, A13). El dominio de `hasProportionWithinGroup` pasa a `GroupableModelItem ⊔ ClinicalProgressionElement` (A17; no basta con los miembros de una regla, porque `GroupableModelItem` se define como miembro de algún `Group`).
+
+Consecuencias en el validador (fase 4), en commits aparte:
+
+- V7: el riesgo de una ruta es exactamente uno de `hasTransitionRisk`, `hasFrequency` o `hasDuration`. Una ruta con `isTriggeredBy` puede no tener riesgo (ocurre siempre).
+- V8 (nuevo): una ruta exige a la vez la presencia y la ausencia del mismo elemento.
+- V9 (nuevo): `overridesPathway` forma un ciclo.
+- V10 (nuevo): una ruta requiere dos manifestaciones agudas, así que no tiene un único evento que la dispare.
+- W3: una ruta con `isTriggeredBy` tiene un riesgo por evento, sin periodo, así que no avisa.
+- W4: un paso i+1 sin riesgo, con un paso i sin duración, es inalcanzable (hoy W4 lo da por alcanzable).
+- Errores nuevos de A17 y A20: los miembros de una regla de alternativas no comparten contexto; un elemento con `hasProportionWithinGroup` en más de una regla de alternativas; dos miembros de una regla de alternativas con proporción inicial (W2 pasa a ser error); un parámetro de proporción inicial de varios elementos; dos proporciones iniciales del mismo elemento en la misma población; una proporción inicial solo en el elemento con varias poblaciones en el modelo.
+- Avisos nuevos: una `DI_Proportion` como riesgo de una ruta o de un elemento fuera de una regla de alternativas (probablemente un reparto mal expresado, como en T1DM); E supera a F en un solo sentido y los dos tienen proporción inicial.
+
+Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasSubProgression`, `SequentialCombinationRule`, `InstantDeathEffect` y `hasDuration` pasan a describir cada forma abreviada con su forma canónica en estos términos, no con conceptos externos.
+
+### 5.3. Normalización
+
+1. `ProgressionNormalizer` (en `es.ull.simulation.hta.osdi.ontology`) recibe un `OSDiWrapper` y un modelo, y añade **en memoria** las tripletas canónicas de la tabla 5.1. No guarda nada en disco. Precedente: `OSDiWrapper.improveClinicalProgressionsConsistency`.
+2. Se aplica sobre conocimiento validado: antes llama a `ConceptualValidator` y lanza si hay errores. Por eso, las migraciones de `OSDi_test.ttl` (V2) y de `T1DM.ttl` (V7, `hasRiskModifier`) pasan de la fase 10 al principio de la fase 7.
+3. Las rutas derivadas tienen IRIs deterministas, derivadas de lo que las origina (p. ej., `<elemento>_Pathway`, `<regla>_<paso i>_<paso i+1>`). JaDES registra de qué individuo sale cada una, para que los mensajes citen lo que escribió el usuario.
+4. La normalización es idempotente, y una ontología ya canónica no cambia.
+5. En esta fase ningún generador la llama: hasta las fases 7 y 8 siguen leyendo las formas abreviadas.
+
+### 5.4. Pruebas y criterio
+
+1. Para cada fila de la tabla 5.1, un caso con la forma abreviada y su equivalente canónico escrito a mano (`OSDi_test_progression_canonical.ttl`). El test normaliza los dos y comprueba que dan las mismas rutas (mismo origen, destino, condiciones, riesgo, disparador y terminaciones).
+2. Casos de los errores nuevos del validador en `OSDi_test_progression_malformed.ttl`.
+3. HermiT: `OSDi.ttl` y los TTL de prueba siguen siendo consistentes.
+4. **Criterio: la suite completa pasa sin cambiar ningún valor esperado.** Como ningún generador usa todavía la normalización, la comprobación real de equivalencia llega en las fases 7 y 8.
+
+### 5.5. Pendiente de decidir con el usuario
+
+- A14: si `hasDuration` de un elemento fuera de una secuencia significa que el elemento termina al agotarse.
+- Los nombres de los términos nuevos.
 
 ## Fase 6: perfiles de capacidades y analizador de adecuación
 
-1. Extrae del `ProgressionGraph` las características del conocimiento:
+1. Extrae de la forma canónica normalizada las características del conocimiento:
 
    | Id | Característica |
    |---|---|
@@ -222,14 +313,15 @@ Avisos:
 4. Los generadores consultan su perfil. Cuando algo no está soportado, la excepción cita el informe, no una comprobación improvisada en el código.
 5. Revisa si el tipo de modelo debe seguir ligado a la clase del individuo `Model` o elegirse al generar (cuestión abierta de la fase 4).
 
-## Fase 7: el árbol lee del grafo expandido
+## Fase 7: el árbol lee la forma canónica
 
-1. Quita la llamada a `TransitionVocabularyGuard` de `CentralModelFactory`; el caso N37 pasa a probar el soporte o el rechazo razonado según el perfil. Haz que el generador de árboles construya los nodos a partir de `ProgressionGraph`, solo para las características de su perfil. Las conversiones (por ejemplo, de una tasa o una probabilidad con periodo a la probabilidad en la ventana de la hoja) se documentan en `docs/generadores/arbol.md` y en el Javadoc, no en `OSDi.ttl`.
+0. Antes de nada, migra `OSDi_test.ttl` (V2) y `T1DM.ttl` (`hasRiskModifier` y `hasOrigin`), adelantados de la fase 10 (puntos 2 y 4), porque la normalización exige conocimiento sin errores. En T1DM, además, el reparto de los eventos coronarios (A17): `T1DM_Stage_CHD hasSubProgression` angina, IAM, IC e ictus con una regla de alternativas y sus `hasProportionWithinGroup`, sin las cuatro rutas con `DI_Proportion` ni el `isGroupItemOf` de los parámetros; explica antes cómo cambia el DES.
+1. Quita la llamada a `TransitionVocabularyGuard` de `CentralModelFactory`; el caso N37 pasa a probar el soporte o el rechazo razonado según el perfil. Haz que el generador de árboles normalice el modelo y construya los nodos a partir de la forma canónica, solo para las características de su perfil. Las conversiones (por ejemplo, de una tasa o una probabilidad con periodo a la probabilidad en la ventana de la hoja) se documentan en `docs/generadores/arbol.md` y en el Javadoc, no en `OSDi.ttl`.
 2. Para cada caso nuevo, calcula a mano los valores esperados antes de implementar y muestra el cálculo. Para los riesgos que compiten (C2) y el parámetro "en otro caso" (C3), usa un subagente que no haya visto la implementación.
 
-## Fase 8: el DES lee del grafo expandido
+## Fase 8: el DES lee la forma canónica
 
-1. Quita la llamada a `TransitionVocabularyGuard` de `OSDiDESModel`; el caso D16 pasa a probar el soporte. Haz que el DES programe un tiempo hasta el evento por cada transición activa desde el estado actual. Gana la primera, y al dispararse una se recalculan las activas. Documenta las conversiones en `docs/generadores/des.md`.
+1. Quita la llamada a `TransitionVocabularyGuard` de `OSDiDESModel`; el caso D16 pasa a probar el soporte. Haz que el DES normalice el modelo y programe un tiempo hasta el evento por cada ruta canónica activa desde el estado actual. Gana la primera, y al dispararse una se recalculan las activas. Documenta las conversiones en `docs/generadores/des.md`.
 2. Corrige las diferencias del DES actual con lo decidido (apartado «Decisiones tomadas» del inventario). Cada una cambia resultados de T1DM que ningún test fija; para cada una, explica el cambio antes de aplicarlo:
    - C1: las intervenciones de `requires` se combinan con Y, no con O (`DiseaseProgressionRiskFactory.createCondition`);
    - C3: el parámetro de riesgo solo se aplica si no se cumple ninguna ruta;
@@ -244,7 +336,7 @@ Avisos:
 Crea `jades-hta/src/test/resources/OSDi_test_progression_examples.ttl`, con prefijo `TP_<caso>_` y un experimento por caso.
 
 - Cada caso se escribe **una sola vez, como conocimiento**, sin adaptarlo a ningún generador.
-- Las variantes abreviada y canónica solo sirven para comprobar que la expansión es equivalente.
+- Las variantes abreviada y canónica solo sirven para comprobar que la normalización es equivalente.
 
 | Caso | Enfermedad | Qué pone a prueba | Adecuación esperada (que hay que confirmar) |
 |---|---|---|---|
@@ -262,9 +354,9 @@ Los tests comprueban dos cosas:
 ## Fase 10: migración de los ficheros existentes
 
 1. Revisa con el validador conceptual todas las ontologías de prueba de `jades-hta/src/test/resources/` y los ejemplos de validación de `jades-hta/examples/` (`evans1997-migraine` y `coco2007-otitis`).
-2. En `OSDi_test.ttl`, el par Severe/Normal incumple V2: quita `TEST_SevereDevelopment supersedes TEST_NormalDevelopment` y mantén las alternativas (C10). Solo lo usan tests del árbol, que ignora `supersedes`, así que no debe cambiar ningún resultado.
+2. (Hecho al principio de la fase 7.) En `OSDi_test.ttl`, el par Severe/Normal incumple V2: quita `TEST_SevereDevelopment supersedes TEST_NormalDevelopment` y mantén las alternativas (C10). Solo lo usan tests del árbol, que ignora `supersedes`, así que no debe cambiar ningún resultado.
 3. Declara la referencia temporal de cada riesgo (C8d): los casos de árbol (`DI_Incidence`) pasan a `DI_LifetimeProbability` y no cambia ningún valor esperado; T1DM y los casos D, a `DI_Probability` con `hasReferencePeriod` de 1 año; PBD y BD, a `DI_LifetimeProbability`. En Coco, la probabilidad de mastoiditis es por episodio de OMA (C5, C8a).
-4. En T1DM: los RR dependientes de HbA1c pasan a `hasRiskModifier` (CHD, NEU, ALB1, ALB2 y la ruta ALB1 → ALB2), y la ruta ALB1 → ALB2 usa `hasOrigin ALB1` además de `ALB2 supersedes ALB1` (C7).
+4. (Hecho al principio de la fase 7.) En T1DM: los RR dependientes de HbA1c pasan a `hasRiskModifier` (CHD, NEU, ALB1, ALB2 y la ruta ALB1 → ALB2), y la ruta ALB1 → ALB2 usa `hasOrigin ALB1` además de `ALB2 supersedes ALB1` (C7).
 5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). El ejemplo de Coco (`coco2007-otitis`) todavía no está publicado: se publica por primera vez con la 1.4. Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
 6. Haz un commit por fichero.
 7. Conecta el validador conceptual a la generación: antes de generar, `ConceptualValidator.validate(...).throwIfErrors()`, y los avisos al log. Actualiza `TestConceptualValidator.inventoryOfCurrentOntologies`, que ya no debe encontrar errores.
@@ -272,5 +364,5 @@ Los tests comprueban dos cosas:
 ## Fase 11: publicación de la 1.4
 
 1. Quita la marca de borrador (`owl:versionInfo "1.4"`; `owl:versionIRI .../OSDi/1.4` y `owl:priorVersion .../1.3.1` ya están desde el borrador) y añade una nota de cambios en `docs/`. Prepara la publicación en el repositorio de OSDi (ontología y ejemplos) y, tras publicarla, registra la huella de la 1.4 en `PUBLISHED_SHA256`.
-2. Actualiza `CLAUDE.md`: versión, semántica conceptual (C1–C12 y la expansión), convenciones de cada generador, perfiles y limitaciones.
+2. Actualiza `CLAUDE.md`: versión, semántica conceptual (C1–C12 y la forma canónica), convenciones de cada generador, perfiles y limitaciones.
 3. Ejecuta la suite completa. No hagas push.
