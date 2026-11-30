@@ -112,6 +112,7 @@ public enum OSDiObjectProperty implements IOSDiComponentWrapper {
 	REQUIRES("requires"),
 	REQUIRES_ABSENCE_OF("requiresAbsenceOf"),
 	REQUIRES_HISTORY_OF("requiresHistoryOf"),
+	REQUIRES_NO_HISTORY_OF("requiresNoHistoryOf"),
 	SUPERSEDES_CLINICAL_PROGRESSION("supersedesClinicalProgression"),
 	TOP_CONCEPT_OF("topConceptOf", false),
 	USES_ATTRIBUTE_VALUE("usesAttributeValue"),

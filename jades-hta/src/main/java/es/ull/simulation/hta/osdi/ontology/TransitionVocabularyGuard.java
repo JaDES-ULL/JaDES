@@ -19,7 +19,7 @@ public final class TransitionVocabularyGuard {
 	/** Properties of pathways and clinical progression elements that the generators do not read yet */
 	private static final OSDiObjectProperty[] PROPERTIES = { OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.HAS_TRANSITION_RISK,
 		OSDiObjectProperty.REQUIRES_HISTORY_OF, OSDiObjectProperty.HAS_RISK_MODIFIER, OSDiObjectProperty.HAS_DEATH_TRANSITION,
-		OSDiObjectProperty.HAS_REFERENCE_PERIOD, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.REQUIRES_ABSENCE_OF,
+		OSDiObjectProperty.HAS_REFERENCE_PERIOD, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.REQUIRES_ABSENCE_OF, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF,
 		OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, OSDiObjectProperty.OVERRIDES_PATHWAY };
 	/** Properties that the generators already read for other subjects, but not for pathways */
 	private static final OSDiObjectProperty[] PATHWAY_PROPERTIES = { OSDiObjectProperty.HAS_FREQUENCY, OSDiObjectProperty.HAS_DURATION,
