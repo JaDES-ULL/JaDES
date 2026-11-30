@@ -19,7 +19,11 @@ public final class TransitionVocabularyGuard {
 	/** Properties of pathways and clinical progression elements that the generators do not read yet */
 	private static final OSDiObjectProperty[] PROPERTIES = { OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.HAS_TRANSITION_RISK,
 		OSDiObjectProperty.REQUIRES_HISTORY_OF, OSDiObjectProperty.HAS_RISK_MODIFIER, OSDiObjectProperty.HAS_DEATH_TRANSITION,
-		OSDiObjectProperty.HAS_REFERENCE_PERIOD };
+		OSDiObjectProperty.HAS_REFERENCE_PERIOD, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.REQUIRES_ABSENCE_OF,
+		OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, OSDiObjectProperty.OVERRIDES_PATHWAY };
+	/** Properties that the generators already read for other subjects, but not for pathways */
+	private static final OSDiObjectProperty[] PATHWAY_PROPERTIES = { OSDiObjectProperty.HAS_FREQUENCY, OSDiObjectProperty.HAS_DURATION,
+		OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE };
 
 	private TransitionVocabularyGuard() {
 	}
@@ -46,11 +50,21 @@ public final class TransitionVocabularyGuard {
 					uses.add(property.getShortName() + " (" + item.getShortForm() + ")");
 				}
 			}
-			if (wrap.isInstanceOf(item, OSDiClass.DEATH_TRANSITION)) {
-				uses.add(OSDiClass.DEATH_TRANSITION.getShortName() + " (" + item.getShortForm() + ")");
+			for (OSDiClass clazz : new OSDiClass[] { OSDiClass.DEATH_TRANSITION, OSDiClass.EXIT_TRANSITION }) {
+				if (wrap.isInstanceOf(item, clazz)) {
+					uses.add(clazz.getShortName() + " (" + item.getShortForm() + ")");
+				}
 			}
-			if (wrap.isInstanceOf(item, OSDiClass.PATHWAY) && !wrap.getValues(item, OSDiObjectProperty.HAS_FREQUENCY).isEmpty()) {
-				uses.add(OSDiObjectProperty.HAS_FREQUENCY.getShortName() + " of a pathway (" + item.getShortForm() + ")");
+			if (wrap.isInstanceOf(item, OSDiClass.PATHWAY)) {
+				for (OSDiObjectProperty property : PATHWAY_PROPERTIES) {
+					if (!wrap.getValues(item, property).isEmpty()) {
+						uses.add(property.getShortName() + " of a pathway (" + item.getShortForm() + ")");
+					}
+				}
+			}
+			// The proportion of a member of an alternative combination rule (until 1.4, its risk parameter)
+			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT) && !wrap.getValues(item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
+				uses.add(OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP.getShortName() + " of a clinical progression element (" + item.getShortForm() + ")");
 			}
 			for (IRI type : wrap.getValues(item, OSDiObjectProperty.HAS_DATA_ITEM_TYPE)) {
 				final OSDiDataItemType dataItemType = OSDiDataItemType.fromIndividualIRI(type);
