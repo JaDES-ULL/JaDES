@@ -31,6 +31,12 @@ public enum ConceptualRule {
 	V10(Severity.ERROR, "Pathway with several triggering events"),
 	/** The members of an alternative combination rule do not share their context: the same parents (hasSubProgression), or none (the disease) */
 	V11(Severity.ERROR, "Members of an alternative combination rule in different contexts"),
+	/**
+	 * The proportions within an alternative combination rule do not define how the individuals are distributed: a proportion within group of an
+	 * element that is not a member of exactly one alternative rule; a member with two proportions (hasProportionWithinGroup and a risk parameter,
+	 * its short form); several members without proportion; or a member without proportion in a rule with a null progression
+	 */
+	V12(Severity.ERROR, "Proportions of an alternative combination rule that do not define a distribution"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */

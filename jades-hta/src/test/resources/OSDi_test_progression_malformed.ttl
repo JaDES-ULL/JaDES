@@ -1159,3 +1159,138 @@ osdi:TV_V11_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V11_P ,
         osdi:TV_V11_P_Risk .
 
+#  OK4. Alternatives with their proportions within the rule (hasProportionWithinGroup) and a null progression, without breaking any rule.
+
+osdi:TV_OK4_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_OK4_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_OK4_A_Proportion .
+
+osdi:TV_OK4_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_OK4_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_OK4_B_Proportion .
+
+osdi:TV_OK4_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_OK4_A , osdi:TV_OK4_B ;
+    osdi:hasNullProgression "true"^^xsd:boolean .
+
+osdi:TV_OK4_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK4_A , osdi:TV_OK4_B , osdi:TV_OK4_Alt .
+
+osdi:TV_OK4_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK4. Alternatives with their proportions within the rule (hasProportionWithinGroup) and a null progression, without breaking any rule." ;
+    osdi:includesModelItem osdi:TV_OK4_A ,
+        osdi:TV_OK4_A_Proportion ,
+        osdi:TV_OK4_Alt ,
+        osdi:TV_OK4_B ,
+        osdi:TV_OK4_B_Proportion ,
+        osdi:TV_OK4_Disease .
+
+#  V12a. A declares a proportion within group, but it is not a member of any alternative rule.
+
+osdi:TV_V12a_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V12a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V12a_A_Proportion .
+
+osdi:TV_V12a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V12a_A .
+
+osdi:TV_V12a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V12a. A declares a proportion within group, but it is not a member of any alternative rule." ;
+    osdi:includesModelItem osdi:TV_V12a_A ,
+        osdi:TV_V12a_A_Proportion ,
+        osdi:TV_V12a_Disease .
+
+#  V12b. A, member of an alternative rule, declares a proportion within group and a risk parameter, its short form.
+
+osdi:TV_V12b_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V12b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V12b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V12b_A_Proportion ;
+    osdi:hasRiskCharacterization osdi:TV_V12b_A_Risk .
+
+osdi:TV_V12b_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V12b_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V12b_A , osdi:TV_V12b_B .
+
+osdi:TV_V12b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V12b_A , osdi:TV_V12b_B , osdi:TV_V12b_Alt .
+
+osdi:TV_V12b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V12b. A, member of an alternative rule, declares a proportion within group and a risk parameter, its short form." ;
+    osdi:includesModelItem osdi:TV_V12b_A ,
+        osdi:TV_V12b_A_Proportion ,
+        osdi:TV_V12b_A_Risk ,
+        osdi:TV_V12b_Alt ,
+        osdi:TV_V12b_B ,
+        osdi:TV_V12b_Disease .
+
+#  V12c. Two members of an alternative rule, A and B, declare no proportion.
+
+osdi:TV_V12c_A rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V12c_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V12c_C_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V12c_C rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V12c_C_Proportion .
+
+osdi:TV_V12c_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V12c_A , osdi:TV_V12c_B , osdi:TV_V12c_C .
+
+osdi:TV_V12c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V12c_A , osdi:TV_V12c_B , osdi:TV_V12c_C , osdi:TV_V12c_Alt .
+
+osdi:TV_V12c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V12c. Two members of an alternative rule, A and B, declare no proportion." ;
+    osdi:includesModelItem osdi:TV_V12c_A ,
+        osdi:TV_V12c_Alt ,
+        osdi:TV_V12c_B ,
+        osdi:TV_V12c_C ,
+        osdi:TV_V12c_C_Proportion ,
+        osdi:TV_V12c_Disease .
+
+#  V12d. B declares no proportion in an alternative rule with a null progression.
+
+osdi:TV_V12d_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V12d_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V12d_A_Proportion .
+
+osdi:TV_V12d_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V12d_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V12d_A , osdi:TV_V12d_B ;
+    osdi:hasNullProgression "true"^^xsd:boolean .
+
+osdi:TV_V12d_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V12d_A , osdi:TV_V12d_B , osdi:TV_V12d_Alt .
+
+osdi:TV_V12d_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V12d. B declares no proportion in an alternative rule with a null progression." ;
+    osdi:includesModelItem osdi:TV_V12d_A ,
+        osdi:TV_V12d_A_Proportion ,
+        osdi:TV_V12d_Alt ,
+        osdi:TV_V12d_B ,
+        osdi:TV_V12d_Disease .
+

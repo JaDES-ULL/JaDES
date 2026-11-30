@@ -87,7 +87,12 @@ public class TestConceptualValidator {
 			Arguments.of("TV_V9", Map.of(ConceptualRule.V9, 1)),
 			Arguments.of("TV_V10a", Map.of(ConceptualRule.V10, 1)),
 			Arguments.of("TV_V10b", Map.of(ConceptualRule.V10, 1)),
-			Arguments.of("TV_V11", Map.of(ConceptualRule.V11, 1)));
+			Arguments.of("TV_V11", Map.of(ConceptualRule.V11, 1)),
+			Arguments.of("TV_OK4", Map.of()),
+			Arguments.of("TV_V12a", Map.of(ConceptualRule.V12, 1)),
+			Arguments.of("TV_V12b", Map.of(ConceptualRule.V12, 1)),
+			Arguments.of("TV_V12c", Map.of(ConceptualRule.V12, 1)),
+			Arguments.of("TV_V12d", Map.of(ConceptualRule.V12, 1)));
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -136,7 +141,9 @@ public class TestConceptualValidator {
 			Arguments.of("/OSDi_test_tree_payoffs.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/OSDi_test_tree_scenarios.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/OSDi_test_tree_nbs.ttl", EnumSet.noneOf(ConceptualRule.class)),
-			Arguments.of("/OSDi_test_tree_malformed.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			// N01 (two alternative developments without risk) and N02 (a null progression and a development without risk) are malformed knowledge
+			// that the decision trees already rejected, and V12 now detects
+			Arguments.of("/OSDi_test_tree_malformed.ttl", EnumSet.of(ConceptualRule.V12)),
 			Arguments.of("/PBD.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/BD.ttl", EnumSet.noneOf(ConceptualRule.class)));
 	}

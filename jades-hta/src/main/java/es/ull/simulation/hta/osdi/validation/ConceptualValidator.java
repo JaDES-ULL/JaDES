@@ -13,6 +13,7 @@ import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -87,6 +88,7 @@ public final class ConceptualValidator {
 		validator.checkOverrideCycles();
 		validator.checkTriggeringEvents();
 		validator.checkAlternativeContexts();
+		validator.checkAlternativeProportions();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -479,6 +481,44 @@ public final class ConceptualValidator {
 				involved.addAll(members(rule));
 				add(ConceptualRule.V11, "The members of the alternative combination rule " + name(rule) + " are in different contexts: " + String.join("; ", description)
 					+ ". The context of a rule is the common parent of its members (hasSubProgression) or, if they have none, the disease.", involved.toArray(IRI[]::new));
+			}
+		}
+	}
+
+	/** V12 */
+	private void checkAlternativeProportions() {
+		final Set<IRI> alternatives = rulesOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE);
+		for (IRI element : elements) {
+			if (!wrap.getValues(element, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
+				final List<IRI> rules = alternatives.stream().filter(rule -> members(rule).contains(element)).toList();
+				if (rules.size() != 1) {
+					add(ConceptualRule.V12, name(element) + " declares a proportion within group (hasProportionWithinGroup), but it is a member of "
+						+ (rules.isEmpty() ? "no alternative combination rule" : "several alternative combination rules " + rules.stream().map(ConceptualValidator::name).toList())
+						+ ". The proportion of an element is that of the single alternative rule it belongs to.", element);
+				}
+			}
+		}
+		for (IRI rule : alternatives) {
+			final List<IRI> withoutProportion = new ArrayList<>();
+			for (IRI member : members(rule)) {
+				final Set<IRI> proportions = new TreeSet<>(wrap.getValues(member, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP));
+				proportions.addAll(riskParameters(member));
+				if (proportions.isEmpty()) {
+					withoutProportion.add(member);
+				}
+				else if (proportions.size() > 1) {
+					add(ConceptualRule.V12, "The member " + name(member) + " of the alternative combination rule " + name(rule) + " declares several proportions "
+						+ proportions.stream().map(ConceptualValidator::name).toList() + " (hasProportionWithinGroup, or a risk parameter, which is its short form).", rule, member);
+				}
+			}
+			final boolean nullProgression = wrap.getBooleanValue(rule, OSDiDataProperty.HAS_NULL_PROGRESSION).orElse(false);
+			if (withoutProportion.size() > 1) {
+				add(ConceptualRule.V12, "Several members of the alternative combination rule " + name(rule) + " declare no proportion: "
+					+ withoutProportion.stream().map(ConceptualValidator::name).toList() + ". At most one member may lack it, and takes the rest.", rule);
+			}
+			else if (withoutProportion.size() == 1 && nullProgression) {
+				add(ConceptualRule.V12, "The member " + name(withoutProportion.get(0)) + " of the alternative combination rule " + name(rule) + " declares no proportion, but the"
+					+ " rule has a null progression (hasNullProgression), which already takes the rest.", rule, withoutProportion.get(0));
 			}
 		}
 	}
