@@ -1041,3 +1041,86 @@ osdi:TV_V9_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V9_Z_RateA ,
         osdi:TV_V9_Z_RateB .
 
+#  V10a. The pathway towards C requires two acute manifestations, E1 and E2.
+
+osdi:TV_V10a_E1_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_V10a_E1 rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V10a_E1_Rate .
+
+osdi:TV_V10a_E2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V10a_E2 rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V10a_E2_Rate .
+
+osdi:TV_V10a_C_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.05"^^xsd:double .
+
+osdi:TV_V10a_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_V10a_E1 , osdi:TV_V10a_E2 ;
+    osdi:hasTransitionRisk osdi:TV_V10a_C_Probability .
+
+osdi:TV_V10a_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V10a_C_Pathway .
+
+osdi:TV_V10a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V10a_E1 , osdi:TV_V10a_E2 , osdi:TV_V10a_C .
+
+osdi:TV_V10a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V10a. The pathway towards C requires two acute manifestations, E1 and E2." ;
+    osdi:includesModelItem osdi:TV_V10a_C ,
+        osdi:TV_V10a_C_Pathway ,
+        osdi:TV_V10a_C_Probability ,
+        osdi:TV_V10a_Disease ,
+        osdi:TV_V10a_E1 ,
+        osdi:TV_V10a_E1_Rate ,
+        osdi:TV_V10a_E2 ,
+        osdi:TV_V10a_E2_Rate .
+
+#  V10b. The pathway towards C is triggered by the onset of A and requires the acute manifestation E.
+
+osdi:TV_V10b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V10b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V10b_A_Risk .
+
+osdi:TV_V10b_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_V10b_E rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V10b_E_Rate .
+
+osdi:TV_V10b_C_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.05"^^xsd:double .
+
+osdi:TV_V10b_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TV_V10b_A ;
+    osdi:requires osdi:TV_V10b_E ;
+    osdi:hasTransitionRisk osdi:TV_V10b_C_Probability .
+
+osdi:TV_V10b_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V10b_C_Pathway .
+
+osdi:TV_V10b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V10b_A , osdi:TV_V10b_E , osdi:TV_V10b_C .
+
+osdi:TV_V10b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V10b. The pathway towards C is triggered by the onset of A and requires the acute manifestation E." ;
+    osdi:includesModelItem osdi:TV_V10b_A ,
+        osdi:TV_V10b_A_Risk ,
+        osdi:TV_V10b_C ,
+        osdi:TV_V10b_C_Pathway ,
+        osdi:TV_V10b_C_Probability ,
+        osdi:TV_V10b_Disease ,
+        osdi:TV_V10b_E ,
+        osdi:TV_V10b_E_Rate .
+

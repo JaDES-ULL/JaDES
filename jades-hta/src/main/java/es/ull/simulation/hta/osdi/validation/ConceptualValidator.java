@@ -85,6 +85,7 @@ public final class ConceptualValidator {
 		validator.checkBaseRisks();
 		validator.checkAbsenceContradictions();
 		validator.checkOverrideCycles();
+		validator.checkTriggeringEvents();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -436,6 +437,26 @@ public final class ConceptualValidator {
 			}
 		}
 		return null;
+	}
+
+	/** V10 */
+	private void checkTriggeringEvents() {
+		for (IRI pathway : pathways) {
+			final Set<IRI> events = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+				if (wrap.isInstanceOf(required, OSDiClass.ACUTE_MANIFESTATION)) {
+					events.add(required);
+				}
+			}
+			if (events.size() > 1) {
+				final List<IRI> involved = new ArrayList<>();
+				involved.add(pathway);
+				involved.addAll(events);
+				add(ConceptualRule.V10, "The pathway " + name(pathway) + " has several triggering events " + events.stream().map(ConceptualValidator::name).toList()
+					+ " (isTriggeredBy, and requiring an acute manifestation, which is a short form of it). A pathway is evaluated once per occurrence of a single event.",
+					involved.toArray(IRI[]::new));
+			}
+		}
 	}
 
 	/** W1 */

@@ -27,6 +27,8 @@ public enum ConceptualRule {
 	V8(Severity.ERROR, "Pathway that requires the presence and the absence of the same element"),
 	/** A cycle of precedences between pathways (overridesPathway) */
 	V9(Severity.ERROR, "Cycle of precedences between pathways"),
+	/** A pathway has several triggering events: isTriggeredBy and the acute manifestations it requires (requiring one is a short form of being triggered by it) */
+	V10(Severity.ERROR, "Pathway with several triggering events"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */
