@@ -9,7 +9,7 @@
 
 <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-malformed> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Individuals for OSDi ontology, version 1.4. One model per rule of the conceptual validator of the progression (V1-V7, W1-W7; phase 4 of docs/plan_OSDi_1.4_transiciones.md of JaDES), plus TV_OK, which uses the new vocabulary without breaking any rule. Each model TV_<case>_Model includes the individuals with prefix TV_<case>_. The type of the models is irrelevant: the validator ignores it."@en ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. One model per rule of the conceptual validator of the progression (V1-V14 and W1-W10, without V5 and W2; phases 4 and 5 of docs/plan_OSDi_1.4_transiciones.md of JaDES), plus TV_OK and TV_OK2-TV_OK7, which use the new vocabulary without breaking any rule. Each model TV_<case>_Model includes the individuals with prefix TV_<case>_. The type of the models is irrelevant: the validator ignores it."@en ;
     rdfs:label "OSDi individuals for testing the conceptual validator of the progression"@en .
 
 #################################################################
@@ -1708,4 +1708,28 @@ osdi:TV_V13b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V13b_B ,
         osdi:TV_V13b_B_Proportion ,
         osdi:TV_V13b_Disease .
+
+#  W10. The initial proportion of A is declared as a probability, not as a prevalence.
+
+osdi:TV_W10_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W10_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W10_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W10_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_W10_A_Initial .
+
+osdi:TV_W10_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W10_A .
+
+osdi:TV_W10_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W10. The initial proportion of A is declared as a probability, not as a prevalence." ;
+    osdi:includesModelItem osdi:TV_W10_A ,
+        osdi:TV_W10_A_Initial ,
+        osdi:TV_W10_A_Risk ,
+        osdi:TV_W10_Disease .
 

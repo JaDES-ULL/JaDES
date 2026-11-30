@@ -100,6 +100,7 @@ public final class ConceptualValidator {
 		validator.checkDeprecatedRuleMembers();
 		validator.checkProportionsAsRisks();
 		validator.checkExclusiveInitialProportions();
+		validator.checkInitialProportionTypes();
 		return validator.report;
 	}
 
@@ -856,6 +857,24 @@ public final class ConceptualValidator {
 						+ " independent within their context, so some individuals would start with both. If they exclude each other at the start, declare it with an"
 						+ " alternative combination rule.", superseding, superseded);
 				}
+			}
+		}
+	}
+
+	/** W10 */
+	private void checkInitialProportionTypes() {
+		final Set<IRI> params = new TreeSet<>();
+		for (IRI element : elements) {
+			params.addAll(wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
+		}
+		for (IRI population : rulesOfClass(OSDiClass.POPULATION)) {
+			params.addAll(wrap.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
+		}
+		for (IRI param : params) {
+			final OSDiDataItemType type = dataItemType(param);
+			if (!OSDiDataItemType.DI_PREVALENCE.equals(type) && !OSDiDataItemType.DI_PROPORTION.equals(type)) {
+				add(ConceptualRule.W10, "The initial proportion " + name(param) + " is not a prevalence (" + type.getShortName() + "). An initial proportion is the point"
+					+ " prevalence at the start: declare it as DI_Prevalence.", param);
 			}
 		}
 	}

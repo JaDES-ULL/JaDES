@@ -71,7 +71,9 @@ public enum ConceptualRule {
 	 * E supersedes F in a single direction, and both have an initial proportion: the initial proportions are independent within their context
 	 * (decision A20), so some individuals would start with both
 	 */
-	W9(Severity.WARNING, "Initial proportions of elements that exclude each other");
+	W9(Severity.WARNING, "Initial proportions of elements that exclude each other"),
+	/** An initial proportion is not a point prevalence (DI_Prevalence); DI_Proportion is accepted for compatibility */
+	W10(Severity.WARNING, "Initial proportion that is not a prevalence");
 
 	/** The severity of a rule */
 	public enum Severity {
