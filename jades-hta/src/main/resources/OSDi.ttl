@@ -3487,7 +3487,6 @@ osdi:ModelItemWithTemporalConstraints rdf:type owl:Class ;
                                                           ] ;
                                       rdfs:subClassOf osdi:ModelItem ;
                                       owl:disjointWith osdi:Parameter ,
-                                                       osdi:Pathway ,
                                                        osdi:Population ,
                                                        osdi:ProbabilityDistributionExpression ;
                                       rdfs:comment "A model item that has temporal constraints, i.e., duration, onset age, and end age"@en ,
