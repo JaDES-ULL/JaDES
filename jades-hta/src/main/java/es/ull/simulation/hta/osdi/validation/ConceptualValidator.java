@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 import org.semanticweb.owlapi.model.IRI;
@@ -89,6 +90,7 @@ public final class ConceptualValidator {
 		validator.checkTriggeringEvents();
 		validator.checkAlternativeContexts();
 		validator.checkAlternativeProportions();
+		validator.checkInitialProportionRelations();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -519,6 +521,72 @@ public final class ConceptualValidator {
 			else if (withoutProportion.size() == 1 && nullProgression) {
 				add(ConceptualRule.V12, "The member " + name(withoutProportion.get(0)) + " of the alternative combination rule " + name(rule) + " declares no proportion, but the"
 					+ " rule has a null progression (hasNullProgression), which already takes the rest.", rule, withoutProportion.get(0));
+			}
+		}
+	}
+
+	/** V14 */
+	private void checkInitialProportionRelations() {
+		final Set<IRI> populations = rulesOfClass(OSDiClass.POPULATION);
+		final Map<IRI, Set<IRI>> elementsOfParam = new TreeMap<>();
+		final Map<IRI, Set<IRI>> populationsOfParam = new TreeMap<>();
+		for (IRI element : elements) {
+			for (IRI param : wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+				elementsOfParam.computeIfAbsent(param, k -> new TreeSet<>()).add(element);
+			}
+		}
+		for (IRI population : populations) {
+			for (IRI param : wrap.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+				populationsOfParam.computeIfAbsent(param, k -> new TreeSet<>()).add(population);
+				final Set<IRI> owners = elementsOfParam.computeIfAbsent(param, k -> new TreeSet<>());
+				// Declared only from the population: its element is the one the parameter belongs to (isParameterOf)
+				for (IRI owner : wrap.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
+					if (elements.contains(owner)) {
+						owners.add(owner);
+					}
+				}
+			}
+		}
+		final Map<IRI, Map<IRI, Set<IRI>>> paramsOfElementAndPopulation = new TreeMap<>();
+		for (Map.Entry<IRI, Set<IRI>> entry : elementsOfParam.entrySet()) {
+			final IRI param = entry.getKey();
+			final Set<IRI> owners = entry.getValue();
+			Set<IRI> pops = populationsOfParam.getOrDefault(param, Set.of());
+			if (owners.size() > 1) {
+				final List<IRI> involved = new ArrayList<>(owners);
+				involved.add(0, param);
+				add(ConceptualRule.V14, "The parameter " + name(param) + " is the initial proportion of several elements " + owners.stream().map(ConceptualValidator::name).toList()
+					+ ". Each element needs its own initial proportion.", involved.toArray(IRI[]::new));
+			}
+			else if (owners.isEmpty()) {
+				add(ConceptualRule.V14, "The initial proportion " + name(param) + " of the population " + pops.stream().map(ConceptualValidator::name).toList()
+					+ " is not related to any clinical progression element. Declare it also from the element (hasInitialProportion).", param);
+			}
+			if (pops.isEmpty()) {
+				if (populations.size() > 1) {
+					final List<IRI> involved = new ArrayList<>(owners);
+					involved.add(0, param);
+					add(ConceptualRule.V14, "The initial proportion " + name(param) + " of " + owners.stream().map(ConceptualValidator::name).toList()
+						+ " is declared only from the element, and the model has several populations " + populations.stream().map(ConceptualValidator::name).toList()
+						+ ". Declare it also from its population (hasInitialProportion).", involved.toArray(IRI[]::new));
+				}
+				pops = populations.size() == 1 ? populations : Set.of();
+			}
+			if (owners.size() == 1) {
+				for (IRI population : pops) {
+					paramsOfElementAndPopulation.computeIfAbsent(owners.iterator().next(), k -> new TreeMap<>()).computeIfAbsent(population, k -> new TreeSet<>()).add(param);
+				}
+			}
+		}
+		for (Map.Entry<IRI, Map<IRI, Set<IRI>>> entry : paramsOfElementAndPopulation.entrySet()) {
+			for (Map.Entry<IRI, Set<IRI>> byPopulation : entry.getValue().entrySet()) {
+				if (byPopulation.getValue().size() > 1) {
+					final List<IRI> involved = new ArrayList<>(byPopulation.getValue());
+					involved.add(0, byPopulation.getKey());
+					involved.add(0, entry.getKey());
+					add(ConceptualRule.V14, name(entry.getKey()) + " has several initial proportions in the population " + name(byPopulation.getKey()) + ": "
+						+ byPopulation.getValue().stream().map(ConceptualValidator::name).toList() + ".", involved.toArray(IRI[]::new));
+				}
 			}
 		}
 	}

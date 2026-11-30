@@ -1294,3 +1294,170 @@ osdi:TV_V12d_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V12d_B ,
         osdi:TV_V12d_Disease .
 
+#  OK5. Initial proportions without breaking any rule: one declared from the population and from the element (canonical form), and one only from the population, related to its element by isParameterOf.
+
+osdi:TV_OK5_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_OK5_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK5_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK5_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_OK5_A_Initial .
+
+osdi:TV_OK5_B_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.2"^^xsd:double ;
+    osdi:isParameterOf osdi:TV_OK5_B .
+
+osdi:TV_OK5_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK5_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK5_B_Risk .
+
+osdi:TV_OK5_Pop rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasInitialProportion osdi:TV_OK5_A_Initial , osdi:TV_OK5_B_Initial .
+
+osdi:TV_OK5_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK5_A , osdi:TV_OK5_B .
+
+osdi:TV_OK5_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK5. Initial proportions without breaking any rule: one declared from the population and from the element (canonical form), and one only from the population, related to its element by isParameterOf." ;
+    osdi:includesModelItem osdi:TV_OK5_A ,
+        osdi:TV_OK5_A_Initial ,
+        osdi:TV_OK5_A_Risk ,
+        osdi:TV_OK5_B ,
+        osdi:TV_OK5_B_Initial ,
+        osdi:TV_OK5_B_Risk ,
+        osdi:TV_OK5_Disease ,
+        osdi:TV_OK5_Pop .
+
+#  V14a. The same parameter is the initial proportion of A and of B.
+
+osdi:TV_V14a_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V14a_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V14a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V14a_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_V14a_Initial .
+
+osdi:TV_V14a_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V14a_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V14a_B_Risk ;
+    osdi:hasInitialProportion osdi:TV_V14a_Initial .
+
+osdi:TV_V14a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V14a_A , osdi:TV_V14a_B .
+
+osdi:TV_V14a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V14a. The same parameter is the initial proportion of A and of B." ;
+    osdi:includesModelItem osdi:TV_V14a_A ,
+        osdi:TV_V14a_A_Risk ,
+        osdi:TV_V14a_B ,
+        osdi:TV_V14a_B_Risk ,
+        osdi:TV_V14a_Disease ,
+        osdi:TV_V14a_Initial .
+
+#  V14b. The population declares an initial proportion that is not related to any element.
+
+osdi:TV_V14b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V14b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V14b_A_Risk .
+
+osdi:TV_V14b_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V14b_Pop rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasInitialProportion osdi:TV_V14b_Initial .
+
+osdi:TV_V14b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V14b_A .
+
+osdi:TV_V14b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V14b. The population declares an initial proportion that is not related to any element." ;
+    osdi:includesModelItem osdi:TV_V14b_A ,
+        osdi:TV_V14b_A_Risk ,
+        osdi:TV_V14b_Disease ,
+        osdi:TV_V14b_Initial ,
+        osdi:TV_V14b_Pop .
+
+#  V14c. A has two initial proportions in the same population.
+
+osdi:TV_V14c_A_Initial1 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V14c_A_Initial2 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V14c_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V14c_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V14c_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_V14c_A_Initial1 , osdi:TV_V14c_A_Initial2 .
+
+osdi:TV_V14c_Pop rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasInitialProportion osdi:TV_V14c_A_Initial1 , osdi:TV_V14c_A_Initial2 .
+
+osdi:TV_V14c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V14c_A .
+
+osdi:TV_V14c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V14c. A has two initial proportions in the same population." ;
+    osdi:includesModelItem osdi:TV_V14c_A ,
+        osdi:TV_V14c_A_Initial1 ,
+        osdi:TV_V14c_A_Initial2 ,
+        osdi:TV_V14c_A_Risk ,
+        osdi:TV_V14c_Disease ,
+        osdi:TV_V14c_Pop .
+
+#  V14d. The initial proportion of A is declared only from A, and the model has two populations.
+
+osdi:TV_V14d_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V14d_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V14d_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V14d_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_V14d_A_Initial .
+
+osdi:TV_V14d_Pop1 rdf:type owl:NamedIndividual , osdi:Population .
+
+osdi:TV_V14d_Pop2 rdf:type owl:NamedIndividual , osdi:Population .
+
+osdi:TV_V14d_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V14d_A .
+
+osdi:TV_V14d_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V14d. The initial proportion of A is declared only from A, and the model has two populations." ;
+    osdi:includesModelItem osdi:TV_V14d_A ,
+        osdi:TV_V14d_A_Initial ,
+        osdi:TV_V14d_A_Risk ,
+        osdi:TV_V14d_Disease ,
+        osdi:TV_V14d_Pop1 ,
+        osdi:TV_V14d_Pop2 .
+

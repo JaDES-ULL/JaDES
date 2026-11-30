@@ -37,6 +37,12 @@ public enum ConceptualRule {
 	 * its short form); several members without proportion; or a member without proportion in a rule with a null progression
 	 */
 	V12(Severity.ERROR, "Proportions of an alternative combination rule that do not define a distribution"),
+	/**
+	 * An initial proportion does not relate a single element with a single population: the parameter is the initial proportion of several
+	 * elements, or of none; it is declared only from the element, and the model has several populations; or an element has two initial
+	 * proportions in the same population
+	 */
+	V14(Severity.ERROR, "Initial proportion not related to a single element and a single population"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */
