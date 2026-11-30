@@ -713,7 +713,7 @@ public final class ConceptualValidator {
 		for (IRI element : elements) {
 			if (!reachable.contains(element)) {
 				add(ConceptualRule.W4, name(element) + " cannot appear in any context: the conditions of all its pathways depend on elements that cannot appear,"
-					+ " or on interventions that the model does not include.", element);
+					+ " or on interventions that the model does not include; or it is a step of a sequence without risk whose previous step has no duration.", element);
 			}
 		}
 	}
@@ -723,12 +723,15 @@ public final class ConceptualValidator {
 		if (!parents.isEmpty() && parents.stream().noneMatch(parent -> reachable.contains(parent))) {
 			return false;
 		}
-		if (withProportion.contains(element)) {
+		// An initial proportion, or a proportion within an alternative combination rule
+		if (withProportion.contains(element) || !wrap.getValues(element, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
 			return true;
 		}
-		// A step of a sequence after the first one is entered from the previous step: its risk is that of the transition (C6)
+		// A step of a sequence after the first one is entered from the previous step: with its own risk, which is that of the transition, or,
+		// without risk, when the duration of the previous step expires (C6)
 		final Set<IRI> previous = previousSteps.getOrDefault(element, Set.of());
-		if (!previous.isEmpty() && previous.stream().anyMatch(step -> reachable.contains(step))) {
+		final boolean ownRisk = !riskParameters(element).isEmpty();
+		if (previous.stream().anyMatch(step -> reachable.contains(step) && (ownRisk || !wrap.getValues(step, OSDiObjectProperty.HAS_DURATION).isEmpty()))) {
 			return true;
 		}
 		if (previous.isEmpty() && !riskParameters(element).isEmpty()) {

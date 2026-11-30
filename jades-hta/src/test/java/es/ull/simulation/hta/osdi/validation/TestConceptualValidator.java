@@ -100,7 +100,10 @@ public class TestConceptualValidator {
 			Arguments.of("TV_V14d", Map.of(ConceptualRule.V14, 1)),
 			Arguments.of("TV_W8a", Map.of(ConceptualRule.W8, 1)),
 			Arguments.of("TV_W8b", Map.of(ConceptualRule.W8, 1)),
-			Arguments.of("TV_W9", Map.of(ConceptualRule.W9, 1)));
+			Arguments.of("TV_W9", Map.of(ConceptualRule.W9, 1)),
+			Arguments.of("TV_OK6", Map.of()),
+			// S2 has no risk, and S1 has no duration
+			Arguments.of("TV_W4b", Map.of(ConceptualRule.W4, 1)));
 	}
 
 	@ParameterizedTest(name = "{0}")

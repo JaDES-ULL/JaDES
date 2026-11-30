@@ -232,12 +232,17 @@ osdi:TV_V3_Model rdf:type owl:NamedIndividual , osdi:Model ;
 
 #  V4a. A sequence that branches: S1 has two next steps.
 
+osdi:TV_V4a_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
 osdi:TV_V4a_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
 osdi:TV_V4a_S1 rdf:type owl:NamedIndividual , osdi:Development ;
-    osdi:hasRiskCharacterization osdi:TV_V4a_S1_Risk .
+    osdi:hasRiskCharacterization osdi:TV_V4a_S1_Risk ;
+    osdi:hasDuration osdi:TV_V4a_S1_Duration .
 
 osdi:TV_V4a_S2 rdf:type owl:NamedIndividual , osdi:Development .
 
@@ -256,6 +261,7 @@ osdi:TV_V4a_Model rdf:type owl:NamedIndividual , osdi:Model ;
     osdi:hasDescription "V4a. A sequence that branches: S1 has two next steps." ;
     osdi:includesModelItem osdi:TV_V4a_Disease ,
         osdi:TV_V4a_S1 ,
+        osdi:TV_V4a_S1_Duration ,
         osdi:TV_V4a_S1_Risk ,
         osdi:TV_V4a_S2 ,
         osdi:TV_V4a_S3 ,
@@ -263,12 +269,17 @@ osdi:TV_V4a_Model rdf:type owl:NamedIndividual , osdi:Model ;
 
 #  V4b. A sequence without its first step (hasFirst).
 
+osdi:TV_V4b_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
 osdi:TV_V4b_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
 osdi:TV_V4b_S1 rdf:type owl:NamedIndividual , osdi:Development ;
-    osdi:hasRiskCharacterization osdi:TV_V4b_S1_Risk .
+    osdi:hasRiskCharacterization osdi:TV_V4b_S1_Risk ;
+    osdi:hasDuration osdi:TV_V4b_S1_Duration .
 
 osdi:TV_V4b_S2 rdf:type owl:NamedIndividual , osdi:Development .
 
@@ -284,11 +295,16 @@ osdi:TV_V4b_Model rdf:type owl:NamedIndividual , osdi:Model ;
     osdi:hasDescription "V4b. A sequence without its first step (hasFirst)." ;
     osdi:includesModelItem osdi:TV_V4b_Disease ,
         osdi:TV_V4b_S1 ,
+        osdi:TV_V4b_S1_Duration ,
         osdi:TV_V4b_S1_Risk ,
         osdi:TV_V4b_S2 ,
         osdi:TV_V4b_Seq .
 
 #  V4c. S2 follows S1 in a sequence, but S1 supersedes S2 (one way).
+
+osdi:TV_V4c_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
 
 osdi:TV_V4c_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
@@ -296,6 +312,7 @@ osdi:TV_V4c_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
 
 osdi:TV_V4c_S1 rdf:type owl:NamedIndividual , osdi:Development ;
     osdi:hasRiskCharacterization osdi:TV_V4c_S1_Risk ;
+    osdi:hasDuration osdi:TV_V4c_S1_Duration ;
     osdi:supersedesClinicalProgression osdi:TV_V4c_S2 .
 
 osdi:TV_V4c_S2 rdf:type owl:NamedIndividual , osdi:Development .
@@ -313,6 +330,7 @@ osdi:TV_V4c_Model rdf:type owl:NamedIndividual , osdi:Model ;
     osdi:hasDescription "V4c. S2 follows S1 in a sequence, but S1 supersedes S2 (one way)." ;
     osdi:includesModelItem osdi:TV_V4c_Disease ,
         osdi:TV_V4c_S1 ,
+        osdi:TV_V4c_S1_Duration ,
         osdi:TV_V4c_S1_Risk ,
         osdi:TV_V4c_S2 ,
         osdi:TV_V4c_Seq .
@@ -1550,4 +1568,66 @@ osdi:TV_W9_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_W9_B_Initial ,
         osdi:TV_W9_B_Risk ,
         osdi:TV_W9_Disease .
+
+#  OK6. A sequence whose second step has no risk: the individual moves to it when the duration of the first step expires, without breaking any rule.
+
+osdi:TV_OK6_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TV_OK6_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK6_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK6_S1_Risk ;
+    osdi:hasDuration osdi:TV_OK6_S1_Duration .
+
+osdi:TV_OK6_S2 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_OK6_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_OK6_S1 , osdi:TV_OK6_S2 ;
+    osdi:hasFirst osdi:TV_OK6_S1 .
+
+osdi:TV_OK6_S1 osdi:hasNext osdi:TV_OK6_S2 .
+
+osdi:TV_OK6_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK6_S1 , osdi:TV_OK6_S2 , osdi:TV_OK6_Seq .
+
+osdi:TV_OK6_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK6. A sequence whose second step has no risk: the individual moves to it when the duration of the first step expires, without breaking any rule." ;
+    osdi:includesModelItem osdi:TV_OK6_Disease ,
+        osdi:TV_OK6_S1 ,
+        osdi:TV_OK6_S1_Duration ,
+        osdi:TV_OK6_S1_Risk ,
+        osdi:TV_OK6_S2 ,
+        osdi:TV_OK6_Seq .
+
+#  W4b. The second step of a sequence has no risk, and the first step has no duration: the individual never moves to it.
+
+osdi:TV_W4b_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W4b_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W4b_S1_Risk .
+
+osdi:TV_W4b_S2 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_W4b_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_W4b_S1 , osdi:TV_W4b_S2 ;
+    osdi:hasFirst osdi:TV_W4b_S1 .
+
+osdi:TV_W4b_S1 osdi:hasNext osdi:TV_W4b_S2 .
+
+osdi:TV_W4b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W4b_S1 , osdi:TV_W4b_S2 , osdi:TV_W4b_Seq .
+
+osdi:TV_W4b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W4b. The second step of a sequence has no risk, and the first step has no duration: the individual never moves to it." ;
+    osdi:includesModelItem osdi:TV_W4b_Disease ,
+        osdi:TV_W4b_S1 ,
+        osdi:TV_W4b_S1_Risk ,
+        osdi:TV_W4b_S2 ,
+        osdi:TV_W4b_Seq .
 
