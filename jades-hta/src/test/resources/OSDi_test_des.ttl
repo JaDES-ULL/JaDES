@@ -2229,3 +2229,177 @@ osdi:TD_D15_Guideline_Count rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:TD_D15_Model ;
     osdi:hasDescription "Number of applications" ;
     osdi:hasExpectedValue "3.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_Experiment
+osdi:TD_D16_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D16_Model ;
+    osdi:hasDescription "D16. As D04, but the pathway from ManX to ManY declares its risk with hasTransitionRisk (OSDi 1.4). Discrete event simulation models reject the vocabulary of OSDi 1.4 until they support it (phase 8 of docs/plan_OSDi_1.4_transiciones.md of JaDES)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_Model
+osdi:TD_D16_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D16_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D16_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D16_Disease ,
+        osdi:TD_D16_InterventionNone ,
+        osdi:TD_D16_InterventionTreat ,
+        osdi:TD_D16_InterventionTreat_AnnualCost ,
+        osdi:TD_D16_ManX ,
+        osdi:TD_D16_ManX_AnnualCost ,
+        osdi:TD_D16_ManX_OneTimeCost ,
+        osdi:TD_D16_ManX_Risk ,
+        osdi:TD_D16_ManY ,
+        osdi:TD_D16_ManY_Pathway ,
+        osdi:TD_D16_ManY_Risk ,
+        osdi:TD_D16_Population ,
+        osdi:TD_D16_PopulationAge ,
+        osdi:TD_D16_PopulationBaseUtility ,
+        osdi:TD_D16_PopulationSex ;
+    osdi:hasDescription "D16. As D04, but the pathway from ManX to ManY declares its risk with hasTransitionRisk (OSDi 1.4). Discrete event simulation models reject the vocabulary of OSDi 1.4 until they support it (phase 8 of docs/plan_OSDi_1.4_transiciones.md of JaDES)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_Population
+osdi:TD_D16_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D16_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D16_PopulationSex ;
+    osdi:hasUtility osdi:TD_D16_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_PopulationAge
+osdi:TD_D16_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_PopulationSex
+osdi:TD_D16_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_PopulationBaseUtility
+osdi:TD_D16_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_Disease
+osdi:TD_D16_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:TD_D16_ManX ,
+        osdi:TD_D16_ManY ;
+    osdi:includedByModel osdi:TD_D16_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_InterventionNone
+osdi:TD_D16_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:isInterventionOf osdi:TD_D16_ManX ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_InterventionTreat
+osdi:TD_D16_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TD_D16_InterventionTreat_AnnualCost ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:isInterventionOf osdi:TD_D16_ManX ;
+    osdi:hasDescription "Treatment of ManX with an annual cost" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_InterventionTreat_AnnualCost
+osdi:TD_D16_InterventionTreat_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the treatment" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManX
+osdi:TD_D16_ManX rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasCost osdi:TD_D16_ManX_AnnualCost ,
+        osdi:TD_D16_ManX_OneTimeCost ;
+    osdi:hasRiskCharacterization osdi:TD_D16_ManX_Risk ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:hasDescription "Chronic manifestation X, the target of the interventions" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManX_AnnualCost
+osdi:TD_D16_ManX_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManX" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManX_OneTimeCost
+osdi:TD_D16_ManX_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of ManX" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManX_Risk
+osdi:TD_D16_ManX_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:hasDescription "Annual probability of ManX (ignored, since ManX is the target of the interventions)" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManY
+osdi:TD_D16_ManY rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D16_ManY_Pathway ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:hasDescription "Chronic manifestation Y, which requires ManX" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManY_Pathway
+osdi:TD_D16_ManY_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TD_D16_ManY_Risk ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:requires osdi:TD_D16_ManX ;
+    osdi:hasDescription "Path from ManX to ManY" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_ManY_Risk
+osdi:TD_D16_ManY_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:includedByModel osdi:TD_D16_Model ;
+    osdi:hasDescription "Annual probability of ManY among the patients with ManX" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+

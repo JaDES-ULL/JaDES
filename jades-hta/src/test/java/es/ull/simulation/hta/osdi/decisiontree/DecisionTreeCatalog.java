@@ -831,7 +831,10 @@ public final class DecisionTreeCatalog {
                 "The interventions of the model target TT_N35_ManX, which defines a temporal constraint (onset or end age)"),
             // The effects of an acute manifestation on the life expectancy are not multiplied by its expected number of episodes (phase 16).
             new MalformedCase(MALFORMED, "TT_N36_Experiment", "Acute manifestation with a frequency and a life expectancy reduction", UnsupportedOSDiFeatureException.class,
-                "The acute manifestation TT_N36_ManA defines a frequency (TT_N36_ManA_Frequency) and an effect on the life expectancy (TT_N36_ManA_LER)")
+                "The acute manifestation TT_N36_ManA defines a frequency (TT_N36_ManA_Frequency) and an effect on the life expectancy (TT_N36_ManA_LER)"),
+            // Decision trees reject the vocabulary of transitions of OSDi 1.4 until they support it (phase 7 of docs/plan_OSDi_1.4_transiciones.md).
+            new MalformedCase(MALFORMED, "TT_N37_Experiment", "Risk characterized by a lifetime probability (OSDi 1.4)", UnsupportedOSDiFeatureException.class,
+                "uses vocabulary of OSDi 1.4 that decision trees do not support yet: DI_LifetimeProbability (TT_N37_DevA_Risk)")
         );
     }
 }

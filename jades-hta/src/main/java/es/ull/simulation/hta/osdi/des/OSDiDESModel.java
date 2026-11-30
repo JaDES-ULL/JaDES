@@ -24,6 +24,7 @@ import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
+import es.ull.simulation.hta.osdi.ontology.TransitionVocabularyGuard;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 import es.ull.simulation.hta.params.Parameter;
@@ -63,6 +64,8 @@ public class OSDiDESModel extends HTAModel {
 		final ExperimentWrapper experimentWrapper = ((OSDiExperimentConfigurationProvider)experiment.getConfigProvider()).getExperimentWrapper();
 		this.wrap = experimentWrapper.getOSDiWrapper();
 		this.modelWrapper = experimentWrapper.getModelWrapper();
+		// TODO: Remove when discrete event simulations read the vocabulary of transitions of OSDi 1.4 (phase 8 of docs/plan_OSDi_1.4_transiciones.md)
+		TransitionVocabularyGuard.rejectIfUsed(modelWrapper, "discrete event simulation models");
 		PopulationWrapper populationWrapper = modelWrapper.getPopulationIndividuals().iterator().next();
 		DiseaseWrapper diseaseWrapper = modelWrapper.getDiseaseIndividuals().iterator().next();
 		// The target must be known before building the disease, since it changes how its progressions start (D1)

@@ -169,4 +169,11 @@ public class TestDESInterventionTarget {
     public void rejectsDevelopmentAsTarget() throws Exception {
         DESTestSupport.assertRejected("D08", UnsupportedOSDiFeatureException.class, "target the development TD_D08_DevA");
     }
+
+    @Test
+    @DisplayName("D16. The vocabulary of transitions of OSDi 1.4 is rejected until discrete event simulation models support it (phase 8 of the plan)")
+    public void rejectsTransitionVocabulary() throws Exception {
+        DESTestSupport.assertRejected("D16", UnsupportedOSDiFeatureException.class,
+            "uses vocabulary of OSDi 1.4 that discrete event simulation models do not support yet: hasTransitionRisk (TD_D16_ManY_Pathway)");
+    }
 }

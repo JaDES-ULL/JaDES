@@ -13,6 +13,7 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelType;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.TransitionVocabularyGuard;
 
 /**
  * A factory class for creating decision tree models. It analyzes the provided OSDiWrapper
@@ -56,6 +57,8 @@ public class CentralModelFactory {
         // Checks if the provided model is a valid decision tree model
         if (!ModelType.DECISION_TREE.equals(experiment.getModelType()))
             throw new MalformedOSDiModelException("According to the ontology, the provided model is not a valid decision tree model. Decision trees must be of type " + OSDiClass.DECISION_TREE_MODEL.getShortName());
+        // TODO: Remove when decision trees read the vocabulary of transitions of OSDi 1.4 (phase 7 of docs/plan_OSDi_1.4_transiciones.md)
+        TransitionVocabularyGuard.rejectIfUsed(experiment.getModelWrapper(), "decision trees");
         // Factories with score 0 are not considered
         int maxScore = 0;
         AbstractModelFactory chosenFactory = null;

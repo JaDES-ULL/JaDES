@@ -25,6 +25,7 @@ osdi:TT_BaseAnnualCost rdf:type owl:NamedIndividual ,
                                             osdi:TT_N02_Model ,
                                             osdi:TT_N03_Model ,
                                             osdi:TT_N04_Model ,
+                                            osdi:TT_N37_Model ,
                                             osdi:TT_N05_Model ,
                                             osdi:TT_N07_Model ;
                        osdi:appliesOneTime "false"^^xsd:boolean ;
@@ -42,6 +43,7 @@ osdi:TT_LifeExpectancy rdf:type owl:NamedIndividual ,
                                             osdi:TT_N02_Model ,
                                             osdi:TT_N03_Model ,
                                             osdi:TT_N04_Model ,
+                                            osdi:TT_N37_Model ,
                                             osdi:TT_N07_Model ;
                        osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
                        osdi:hasExpectedValue "65.0"^^xsd:double .
@@ -5076,6 +5078,127 @@ osdi:TT_N36_Model rdf:type owl:NamedIndividual ,
         osdi:TT_N36_ManA ,
         osdi:TT_N36_Disease ;
     osdi:hasDescription "N36. Acute manifestation with a frequency (2 episodes per year) and a life expectancy reduction. The tree multiplies the one-time payoffs of an acute manifestation by the expected number of episodes, but there is no reasonable semantics for its effects on the life expectancy (instant death, life expectancy reduction, increased mortality rate), so the generation of the tree must fail." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_DevA
+osdi:TT_N37_DevA rdf:type owl:NamedIndividual ,
+                          osdi:Development ;
+                 osdi:hasCost osdi:TT_N37_DevA_Cost ;
+                 osdi:hasEffect osdi:TT_N37_DevA_LER ;
+                 osdi:hasRiskCharacterization osdi:TT_N37_DevA_Risk ;
+                 osdi:hasUtility osdi:TT_N37_DevA_Disutility ;
+                 osdi:includedByModel osdi:TT_N37_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_DevA_Cost
+osdi:TT_N37_DevA_Cost rdf:type owl:NamedIndividual ,
+                               osdi:Cost ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:Currency_Euro ;
+                      osdi:includedByModel osdi:TT_N37_Model ;
+                      osdi:appliesOneTime "false"^^xsd:boolean ;
+                      osdi:hasDescription "Annual cost of DevA" ;
+                      osdi:hasExpectedValue "500.0"^^xsd:double ;
+                      osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_DevA_Disutility
+osdi:TT_N37_DevA_Disutility rdf:type owl:NamedIndividual ,
+                                     osdi:DeterministicParameter ,
+                                     osdi:Utility ;
+                            osdi:hasDataItemType osdi:DI_Generic_Utility ;
+                            osdi:includedByModel osdi:TT_N37_Model ;
+                            osdi:appliesOneTime "false"^^xsd:boolean ;
+                            osdi:hasDescription "Annual disutility of DevA" ;
+                            osdi:hasExpectedValue "0.1"^^xsd:double ;
+                            osdi:isDisutility "true"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_DevA_LER
+osdi:TT_N37_DevA_LER rdf:type owl:NamedIndividual ,
+                              osdi:LifeExpectancyReductionEffect ;
+                     osdi:affects osdi:Attribute_LifeExpectancy ;
+                     osdi:hasEffectMagnitude osdi:TT_N37_DevA_LERMagnitude ;
+                     osdi:includedByModel osdi:TT_N37_Model ;
+                     osdi:hasDescription "Life expectancy reduction due to DevA" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_DevA_LERMagnitude
+osdi:TT_N37_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
+                                       osdi:DeterministicParameter ;
+                              osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+                              osdi:includedByModel osdi:TT_N37_Model ;
+                              osdi:hasDescription "Years of life lost due to DevA" ;
+                              osdi:hasExpectedValue "10.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_DevA_Risk
+osdi:TT_N37_DevA_Risk rdf:type owl:NamedIndividual ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+                      osdi:includedByModel osdi:TT_N37_Model ;
+                      osdi:hasDescription "A lifetime probability (OSDi 1.4), not supported yet by the generators" ;
+                      osdi:hasExpectedValue "0.3"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_Disease
+osdi:TT_N37_Disease rdf:type owl:NamedIndividual ,
+                             osdi:Disease ;
+                    osdi:hasCost osdi:TT_BaseAnnualCost ;
+                    osdi:hasIntervention osdi:TT_N37_InterventionTreat ,
+                                         osdi:TT_N37_InterventionNone ;
+                    osdi:hasProgressionElement osdi:TT_N37_DevA ;
+                    osdi:includedByModel osdi:TT_N37_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_Experiment
+osdi:TT_N37_Experiment rdf:type owl:NamedIndividual ,
+                                osdi:Experiment ;
+                       osdi:usesModel osdi:TT_N37_Model ;
+                       osdi:hasDescription "Risk of a development characterized by a lifetime probability (OSDi 1.4)." ;
+                       osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+                       osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+                       osdi:hasDisutilityCombinationMethod "ADD" ;
+                       osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_InterventionNone
+osdi:TT_N37_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_N37_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_InterventionTreat
+osdi:TT_N37_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_N37_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N37_Model
+osdi:TT_N37_Model rdf:type owl:NamedIndividual ,
+                           osdi:DecisionTreeModel ;
+                  osdi:hasAssessedIntervention osdi:TT_N37_InterventionTreat ;
+                  osdi:hasComparatorIntervention osdi:TT_N37_InterventionNone ;
+                  osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+                                         osdi:TT_N37_InterventionNone ,
+                                         osdi:TT_N37_InterventionTreat ,
+                                         osdi:TT_LifeExpectancy ,
+                                         osdi:TT_N37_DevA ,
+                                         osdi:TT_N37_DevA_Cost ,
+                                         osdi:TT_N37_DevA_Disutility ,
+                                         osdi:TT_N37_DevA_LER ,
+                                         osdi:TT_N37_DevA_LERMagnitude ,
+                                         osdi:TT_N37_DevA_Risk ,
+                                         osdi:TT_N37_Disease ,
+                                         osdi:TT_Population ,
+                                         osdi:TT_PopulationAge ,
+                                         osdi:TT_PopulationBaseUtility ,
+                                         osdi:TT_PopulationSex ,
+                                         osdi:TT_TreatAnnualCost ;
+                  osdi:hasDescription "N37. Risk of a development characterized by a lifetime probability (DI_LifetimeProbability, OSDi 1.4). Decision trees reject the vocabulary of OSDi 1.4 until they support it (phase 7 of docs/plan_OSDi_1.4_transiciones.md of JaDES)." .
 
 
 ###  Generated from the test specification of JaDES-HTA decision trees
