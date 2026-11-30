@@ -1,0 +1,734 @@
+@prefix : <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix osdi: <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-malformed> .
+
+<https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-malformed> rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. One model per rule of the conceptual validator of the progression (V1-V7, W1-W7; phase 4 of docs/plan_OSDi_1.4_transiciones.md of JaDES), plus TV_OK, which uses the new vocabulary without breaking any rule. Each model TV_<case>_Model includes the individuals with prefix TV_<case>_. The type of the models is irrelevant: the validator ignores it."@en ;
+    rdfs:label "OSDi individuals for testing the conceptual validator of the progression"@en .
+
+#################################################################
+#    Individuals
+#################################################################
+
+#  OK. Uses the new vocabulary without breaking any rule: risks with time reference, a pathway with origin, transition risk and modifier, an alternative rule, a sub-progression, a sequence, a complication of an acute manifestation and a death transition.
+
+osdi:TV_OK_Period rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "1.0"^^xsd:double .
+
+osdi:TV_OK_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:hasReferencePeriod osdi:TV_OK_Period .
+
+osdi:TV_OK_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK_A_Risk ;
+    osdi:hasSubProgression osdi:TV_OK_M .
+
+osdi:TV_OK_M rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
+
+osdi:TV_OK_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK_B_Risk .
+
+osdi:TV_OK_C rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_OK_BC rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_OK_B , osdi:TV_OK_C .
+
+osdi:TV_OK_X_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.05"^^xsd:double .
+
+osdi:TV_OK_X_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "1.5"^^xsd:double .
+
+osdi:TV_OK_X_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_OK_A ;
+    osdi:hasTransitionRisk osdi:TV_OK_X_Rate ;
+    osdi:hasRiskModifier osdi:TV_OK_X_RR .
+
+osdi:TV_OK_X rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK_X_Pathway .
+
+osdi:TV_OK_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK_S1_Risk .
+
+osdi:TV_OK_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_OK_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK_S2_Rate .
+
+osdi:TV_OK_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_OK_S1 , osdi:TV_OK_S2 ;
+    osdi:hasFirst osdi:TV_OK_S1 .
+
+osdi:TV_OK_S1 osdi:hasNext osdi:TV_OK_S2 .
+
+osdi:TV_OK_Acute_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_OK_Acute rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK_Acute_Risk .
+
+osdi:TV_OK_Complication_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TV_OK_Complication_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_OK_Acute ;
+    osdi:hasTransitionRisk osdi:TV_OK_Complication_Risk .
+
+osdi:TV_OK_Complication rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK_Complication_Pathway .
+
+osdi:TV_OK_Death_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.15"^^xsd:double .
+
+osdi:TV_OK_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:hasOrigin osdi:TV_OK_X ;
+    osdi:hasTransitionRisk osdi:TV_OK_Death_Rate .
+
+osdi:TV_OK_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK_A , osdi:TV_OK_M , osdi:TV_OK_B , osdi:TV_OK_C , osdi:TV_OK_BC , osdi:TV_OK_X , osdi:TV_OK_S1 , osdi:TV_OK_S2 , osdi:TV_OK_Seq , osdi:TV_OK_Acute , osdi:TV_OK_Complication ;
+    osdi:hasDeathTransition osdi:TV_OK_Death .
+
+osdi:TV_OK_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK. Uses the new vocabulary without breaking any rule: risks with time reference, a pathway with origin, transition risk and modifier, an alternative rule, a sub-progression, a sequence, a complication of an acute manifestation and a death transition." ;
+    osdi:includesModelItem osdi:TV_OK_A ,
+        osdi:TV_OK_A_Risk ,
+        osdi:TV_OK_Acute ,
+        osdi:TV_OK_Acute_Risk ,
+        osdi:TV_OK_B ,
+        osdi:TV_OK_BC ,
+        osdi:TV_OK_B_Risk ,
+        osdi:TV_OK_C ,
+        osdi:TV_OK_Complication ,
+        osdi:TV_OK_Complication_Pathway ,
+        osdi:TV_OK_Complication_Risk ,
+        osdi:TV_OK_Death ,
+        osdi:TV_OK_Death_Rate ,
+        osdi:TV_OK_Disease ,
+        osdi:TV_OK_M ,
+        osdi:TV_OK_Period ,
+        osdi:TV_OK_S1 ,
+        osdi:TV_OK_S1_Risk ,
+        osdi:TV_OK_S2 ,
+        osdi:TV_OK_S2_Rate ,
+        osdi:TV_OK_Seq ,
+        osdi:TV_OK_X ,
+        osdi:TV_OK_X_Pathway ,
+        osdi:TV_OK_X_RR ,
+        osdi:TV_OK_X_Rate .
+
+#  V1. A and B are alternatives and coexist at the same time.
+
+osdi:TV_V1_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V1_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V1_A_Risk .
+
+osdi:TV_V1_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V1_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V1_B_Risk .
+
+osdi:TV_V1_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V1_A , osdi:TV_V1_B .
+
+osdi:TV_V1_Coex rdf:type owl:NamedIndividual , osdi:CoexistentCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V1_A , osdi:TV_V1_B .
+
+osdi:TV_V1_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V1_A , osdi:TV_V1_B , osdi:TV_V1_Alt , osdi:TV_V1_Coex .
+
+osdi:TV_V1_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V1. A and B are alternatives and coexist at the same time." ;
+    osdi:includesModelItem osdi:TV_V1_A ,
+        osdi:TV_V1_A_Risk ,
+        osdi:TV_V1_Alt ,
+        osdi:TV_V1_B ,
+        osdi:TV_V1_B_Risk ,
+        osdi:TV_V1_Coex ,
+        osdi:TV_V1_Disease .
+
+#  V2. A supersedes B, but both are members of the same alternative rule.
+
+osdi:TV_V2_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V2_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V2_A_Risk ;
+    osdi:supersedesClinicalProgression osdi:TV_V2_B .
+
+osdi:TV_V2_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V2_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V2_A , osdi:TV_V2_B .
+
+osdi:TV_V2_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V2_A , osdi:TV_V2_B , osdi:TV_V2_Alt .
+
+osdi:TV_V2_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V2. A supersedes B, but both are members of the same alternative rule." ;
+    osdi:includesModelItem osdi:TV_V2_A ,
+        osdi:TV_V2_A_Risk ,
+        osdi:TV_V2_Alt ,
+        osdi:TV_V2_B ,
+        osdi:TV_V2_Disease .
+
+#  V3. A is a sub-progression of B (declared with isSubProgressionOf) and B a sub-progression of A: a cycle. Neither can appear (W4).
+
+osdi:TV_V3_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V3_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V3_A_Risk ;
+    osdi:isSubProgressionOf osdi:TV_V3_B .
+
+osdi:TV_V3_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V3_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V3_B_Risk ;
+    osdi:hasSubProgression osdi:TV_V3_A ;
+    osdi:isSubProgressionOf osdi:TV_V3_A .
+
+osdi:TV_V3_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V3_A , osdi:TV_V3_B .
+
+osdi:TV_V3_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V3. A is a sub-progression of B (declared with isSubProgressionOf) and B a sub-progression of A: a cycle. Neither can appear (W4)." ;
+    osdi:includesModelItem osdi:TV_V3_A ,
+        osdi:TV_V3_A_Risk ,
+        osdi:TV_V3_B ,
+        osdi:TV_V3_B_Risk ,
+        osdi:TV_V3_Disease .
+
+#  V4a. A sequence that branches: S1 has two next steps.
+
+osdi:TV_V4a_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V4a_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V4a_S1_Risk .
+
+osdi:TV_V4a_S2 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V4a_S3 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V4a_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V4a_S1 , osdi:TV_V4a_S2 , osdi:TV_V4a_S3 ;
+    osdi:hasFirst osdi:TV_V4a_S1 .
+
+osdi:TV_V4a_S1 osdi:hasNext osdi:TV_V4a_S2 , osdi:TV_V4a_S3 .
+
+osdi:TV_V4a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V4a_S1 , osdi:TV_V4a_S2 , osdi:TV_V4a_S3 , osdi:TV_V4a_Seq .
+
+osdi:TV_V4a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V4a. A sequence that branches: S1 has two next steps." ;
+    osdi:includesModelItem osdi:TV_V4a_Disease ,
+        osdi:TV_V4a_S1 ,
+        osdi:TV_V4a_S1_Risk ,
+        osdi:TV_V4a_S2 ,
+        osdi:TV_V4a_S3 ,
+        osdi:TV_V4a_Seq .
+
+#  V4b. A sequence without its first step (hasFirst).
+
+osdi:TV_V4b_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V4b_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V4b_S1_Risk .
+
+osdi:TV_V4b_S2 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V4b_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V4b_S1 , osdi:TV_V4b_S2 .
+
+osdi:TV_V4b_S1 osdi:hasNext osdi:TV_V4b_S2 .
+
+osdi:TV_V4b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V4b_S1 , osdi:TV_V4b_S2 , osdi:TV_V4b_Seq .
+
+osdi:TV_V4b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V4b. A sequence without its first step (hasFirst)." ;
+    osdi:includesModelItem osdi:TV_V4b_Disease ,
+        osdi:TV_V4b_S1 ,
+        osdi:TV_V4b_S1_Risk ,
+        osdi:TV_V4b_S2 ,
+        osdi:TV_V4b_Seq .
+
+#  V4c. S2 follows S1 in a sequence, but S1 supersedes S2 (one way).
+
+osdi:TV_V4c_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V4c_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V4c_S1_Risk ;
+    osdi:supersedesClinicalProgression osdi:TV_V4c_S2 .
+
+osdi:TV_V4c_S2 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V4c_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V4c_S1 , osdi:TV_V4c_S2 ;
+    osdi:hasFirst osdi:TV_V4c_S1 .
+
+osdi:TV_V4c_S1 osdi:hasNext osdi:TV_V4c_S2 .
+
+osdi:TV_V4c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V4c_S1 , osdi:TV_V4c_S2 , osdi:TV_V4c_Seq .
+
+osdi:TV_V4c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V4c. S2 follows S1 in a sequence, but S1 supersedes S2 (one way)." ;
+    osdi:includesModelItem osdi:TV_V4c_Disease ,
+        osdi:TV_V4c_S1 ,
+        osdi:TV_V4c_S1_Risk ,
+        osdi:TV_V4c_S2 ,
+        osdi:TV_V4c_Seq .
+
+#  V6. The transition from S1 to S2 is declared by a sequential rule and by a pathway with origin S1.
+
+osdi:TV_V6_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V6_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V6_S1_Risk .
+
+osdi:TV_V6_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V6_S2_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_V6_S1 ;
+    osdi:hasTransitionRisk osdi:TV_V6_S2_Rate .
+
+osdi:TV_V6_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V6_S2_Pathway .
+
+osdi:TV_V6_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V6_S1 , osdi:TV_V6_S2 ;
+    osdi:hasFirst osdi:TV_V6_S1 .
+
+osdi:TV_V6_S1 osdi:hasNext osdi:TV_V6_S2 .
+
+osdi:TV_V6_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V6_S1 , osdi:TV_V6_S2 , osdi:TV_V6_Seq .
+
+osdi:TV_V6_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V6. The transition from S1 to S2 is declared by a sequential rule and by a pathway with origin S1." ;
+    osdi:includesModelItem osdi:TV_V6_Disease ,
+        osdi:TV_V6_S1 ,
+        osdi:TV_V6_S1_Risk ,
+        osdi:TV_V6_S2 ,
+        osdi:TV_V6_S2_Pathway ,
+        osdi:TV_V6_S2_Rate ,
+        osdi:TV_V6_Seq .
+
+#  V7a. An element with two risk parameters: a probability and a relative risk.
+
+osdi:TV_V7a_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7a_A_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TV_V7a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7a_A_Risk , osdi:TV_V7a_A_RR .
+
+osdi:TV_V7a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7a_A .
+
+osdi:TV_V7a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7a. An element with two risk parameters: a probability and a relative risk." ;
+    osdi:includesModelItem osdi:TV_V7a_A ,
+        osdi:TV_V7a_A_RR ,
+        osdi:TV_V7a_A_Risk ,
+        osdi:TV_V7a_Disease .
+
+#  V7b. A pathway with two parameters and no transition risk.
+
+osdi:TV_V7b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7b_A_Risk .
+
+osdi:TV_V7b_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V7b_B_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TV_V7b_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_V7b_A ;
+    osdi:hasParameter osdi:TV_V7b_B_Rate , osdi:TV_V7b_B_RR .
+
+osdi:TV_V7b_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7b_B_Pathway .
+
+osdi:TV_V7b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7b_A , osdi:TV_V7b_B .
+
+osdi:TV_V7b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7b. A pathway with two parameters and no transition risk." ;
+    osdi:includesModelItem osdi:TV_V7b_A ,
+        osdi:TV_V7b_A_Risk ,
+        osdi:TV_V7b_B ,
+        osdi:TV_V7b_B_Pathway ,
+        osdi:TV_V7b_B_RR ,
+        osdi:TV_V7b_B_Rate ,
+        osdi:TV_V7b_Disease .
+
+#  V7c. A pathway whose risk modifier is not relative (a rate).
+
+osdi:TV_V7c_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7c_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7c_A_Risk .
+
+osdi:TV_V7c_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V7c_B_Modifier rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7c_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_V7c_A ;
+    osdi:hasTransitionRisk osdi:TV_V7c_B_Rate ;
+    osdi:hasRiskModifier osdi:TV_V7c_B_Modifier .
+
+osdi:TV_V7c_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7c_B_Pathway .
+
+osdi:TV_V7c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7c_A , osdi:TV_V7c_B .
+
+osdi:TV_V7c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7c. A pathway whose risk modifier is not relative (a rate)." ;
+    osdi:includesModelItem osdi:TV_V7c_A ,
+        osdi:TV_V7c_A_Risk ,
+        osdi:TV_V7c_B ,
+        osdi:TV_V7c_B_Modifier ,
+        osdi:TV_V7c_B_Pathway ,
+        osdi:TV_V7c_B_Rate ,
+        osdi:TV_V7c_Disease .
+
+#  V7d. An element with a risk modifier and no base risk.
+
+osdi:TV_V7d_A_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TV_V7d_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskModifier osdi:TV_V7d_A_RR .
+
+osdi:TV_V7d_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7d_A .
+
+osdi:TV_V7d_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7d. An element with a risk modifier and no base risk." ;
+    osdi:includesModelItem osdi:TV_V7d_A ,
+        osdi:TV_V7d_A_RR ,
+        osdi:TV_V7d_Disease .
+
+#  V7e. A pathway without risk.
+
+osdi:TV_V7e_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7e_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7e_A_Risk .
+
+osdi:TV_V7e_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_V7e_A .
+
+osdi:TV_V7e_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7e_B_Pathway .
+
+osdi:TV_V7e_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7e_A , osdi:TV_V7e_B .
+
+osdi:TV_V7e_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7e. A pathway without risk." ;
+    osdi:includesModelItem osdi:TV_V7e_A ,
+        osdi:TV_V7e_A_Risk ,
+        osdi:TV_V7e_B ,
+        osdi:TV_V7e_B_Pathway ,
+        osdi:TV_V7e_Disease .
+
+#  W1. A pathway towards A requires the intervention, which also has an effect on the risk of A.
+
+osdi:TV_W1_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W1_A_TreatedRate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TV_W1_Effect rdf:type owl:NamedIndividual , osdi:Effect ;
+    osdi:affects osdi:TV_W1_A_Risk .
+
+osdi:TV_W1_Intervention rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:TV_W1_Effect .
+
+osdi:TV_W1_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_W1_Intervention ;
+    osdi:hasTransitionRisk osdi:TV_W1_A_TreatedRate .
+
+osdi:TV_W1_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W1_A_Risk , osdi:TV_W1_A_Pathway .
+
+osdi:TV_W1_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W1_A .
+
+osdi:TV_W1_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W1. A pathway towards A requires the intervention, which also has an effect on the risk of A." ;
+    osdi:includesModelItem osdi:TV_W1_A ,
+        osdi:TV_W1_A_Pathway ,
+        osdi:TV_W1_A_Risk ,
+        osdi:TV_W1_A_TreatedRate ,
+        osdi:TV_W1_Disease ,
+        osdi:TV_W1_Effect ,
+        osdi:TV_W1_Intervention .
+
+#  W2. A has an initial proportion and a risk as a member of an alternative rule.
+
+osdi:TV_W2_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_W2_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W2_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W2_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_W2_A_Initial .
+
+osdi:TV_W2_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_W2_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_W2_A , osdi:TV_W2_B .
+
+osdi:TV_W2_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W2_A , osdi:TV_W2_B , osdi:TV_W2_Alt .
+
+osdi:TV_W2_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W2. A has an initial proportion and a risk as a member of an alternative rule." ;
+    osdi:includesModelItem osdi:TV_W2_A ,
+        osdi:TV_W2_A_Initial ,
+        osdi:TV_W2_A_Risk ,
+        osdi:TV_W2_Alt ,
+        osdi:TV_W2_B ,
+        osdi:TV_W2_Disease .
+
+#  W3. Risks without time reference: a probability and an incidence without period, and a prevalence used as a risk.
+
+osdi:TV_W3_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W3_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W3_A_Risk .
+
+osdi:TV_W3_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W3_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W3_B_Risk .
+
+osdi:TV_W3_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W3_C rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W3_C_Risk .
+
+osdi:TV_W3_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W3_A , osdi:TV_W3_B , osdi:TV_W3_C .
+
+osdi:TV_W3_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W3. Risks without time reference: a probability and an incidence without period, and a prevalence used as a risk." ;
+    osdi:includesModelItem osdi:TV_W3_A ,
+        osdi:TV_W3_A_Risk ,
+        osdi:TV_W3_B ,
+        osdi:TV_W3_B_Risk ,
+        osdi:TV_W3_C ,
+        osdi:TV_W3_C_Risk ,
+        osdi:TV_W3_Disease .
+
+#  W4. A can only appear through an intervention that the model does not include, and B only from A.
+
+osdi:TV_W4_OtherIntervention rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention .
+
+osdi:TV_W4_A_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W4_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_W4_OtherIntervention ;
+    osdi:hasTransitionRisk osdi:TV_W4_A_Rate .
+
+osdi:TV_W4_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W4_A_Pathway .
+
+osdi:TV_W4_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W4_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_W4_A ;
+    osdi:hasTransitionRisk osdi:TV_W4_B_Rate .
+
+osdi:TV_W4_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W4_B_Pathway .
+
+osdi:TV_W4_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W4_A , osdi:TV_W4_B .
+
+osdi:TV_W4_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W4. A can only appear through an intervention that the model does not include, and B only from A." ;
+    osdi:includesModelItem osdi:TV_W4_A ,
+        osdi:TV_W4_A_Pathway ,
+        osdi:TV_W4_A_Rate ,
+        osdi:TV_W4_B ,
+        osdi:TV_W4_B_Pathway ,
+        osdi:TV_W4_B_Rate ,
+        osdi:TV_W4_Disease .
+
+#  W5. A pathway without conditions towards A, which also has a risk parameter.
+
+osdi:TV_W5_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W5_A_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W5_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TV_W5_A_Rate .
+
+osdi:TV_W5_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W5_A_Risk , osdi:TV_W5_A_Pathway .
+
+osdi:TV_W5_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W5_A .
+
+osdi:TV_W5_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W5. A pathway without conditions towards A, which also has a risk parameter." ;
+    osdi:includesModelItem osdi:TV_W5_A ,
+        osdi:TV_W5_A_Pathway ,
+        osdi:TV_W5_A_Rate ,
+        osdi:TV_W5_A_Risk ,
+        osdi:TV_W5_Disease .
+
+#  W6. A reduces the life expectancy and has a death transition from it.
+
+osdi:TV_W6_A_LERMagnitude rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TV_W6_A_LER rdf:type owl:NamedIndividual , osdi:LifeExpectancyReductionEffect ;
+    osdi:hasEffectMagnitude osdi:TV_W6_A_LERMagnitude .
+
+osdi:TV_W6_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W6_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W6_A_Risk ;
+    osdi:hasEffect osdi:TV_W6_A_LER .
+
+osdi:TV_W6_Death_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.15"^^xsd:double .
+
+osdi:TV_W6_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:hasOrigin osdi:TV_W6_A ;
+    osdi:hasTransitionRisk osdi:TV_W6_Death_Rate .
+
+osdi:TV_W6_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W6_A ;
+    osdi:hasDeathTransition osdi:TV_W6_Death .
+
+osdi:TV_W6_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W6. A reduces the life expectancy and has a death transition from it." ;
+    osdi:includesModelItem osdi:TV_W6_A ,
+        osdi:TV_W6_A_LER ,
+        osdi:TV_W6_A_LERMagnitude ,
+        osdi:TV_W6_A_Risk ,
+        osdi:TV_W6_Death ,
+        osdi:TV_W6_Death_Rate ,
+        osdi:TV_W6_Disease .
+
+#  W7. The alternative rule also declares a member with hasProgressionElement (deprecated).
+
+osdi:TV_W7_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W7_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W7_A_Risk .
+
+osdi:TV_W7_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_W7_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_W7_A , osdi:TV_W7_B ;
+    osdi:hasProgressionElement osdi:TV_W7_A .
+
+osdi:TV_W7_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W7_A , osdi:TV_W7_B , osdi:TV_W7_Alt .
+
+osdi:TV_W7_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W7. The alternative rule also declares a member with hasProgressionElement (deprecated)." ;
+    osdi:includesModelItem osdi:TV_W7_A ,
+        osdi:TV_W7_A_Risk ,
+        osdi:TV_W7_Alt ,
+        osdi:TV_W7_B ,
+        osdi:TV_W7_Disease .
+

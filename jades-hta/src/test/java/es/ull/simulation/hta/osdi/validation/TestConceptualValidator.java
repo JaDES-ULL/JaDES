@@ -1,0 +1,146 @@
+package es.ull.simulation.hta.osdi.validation;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.semanticweb.owlapi.io.StreamDocumentSource;
+import org.semanticweb.owlapi.model.IRI;
+
+import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiTest;
+import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
+
+/**
+ * Tests of the conceptual validator of the progression (phase 4 of docs/plan_OSDi_1.4_transiciones.md). Each model of
+ * OSDi_test_progression_malformed.ttl breaks one rule (or none, TV_OK); the expected rules were derived from the definition of each rule, not
+ * from the output of the validator. The inventory test records the diagnostics of the current test ontologies, to be migrated in phase 10.
+ */
+@OSDiTest
+public class TestConceptualValidator {
+	private static final String MALFORMED = "/OSDi_test_progression_malformed.ttl";
+	private static final Map<String, OSDiWrapper> LOADED = new HashMap<>();
+
+	private static OSDiWrapper load(String resource) {
+		return LOADED.computeIfAbsent(resource, r -> {
+			try {
+				return new OSDiWrapper.Builder().build(new StreamDocumentSource(Objects.requireNonNull(TestConceptualValidator.class.getResourceAsStream(r), r)));
+			} catch (Exception e) {
+				throw new IllegalStateException("The ontology " + r + " cannot be loaded", e);
+			}
+		});
+	}
+
+	private static ValidationReport validate(String resource, String model) {
+		final OSDiWrapper wrap = load(resource);
+		return ConceptualValidator.validate(wrap, wrap.toIRI(model));
+	}
+
+	static Stream<Arguments> cases() {
+		return Stream.of(
+			Arguments.of("TV_OK", Map.of()),
+			Arguments.of("TV_V1", Map.of(ConceptualRule.V1, 1)),
+			Arguments.of("TV_V2", Map.of(ConceptualRule.V2, 1)),
+			// With the cycle, neither element can appear
+			Arguments.of("TV_V3", Map.of(ConceptualRule.V3, 1, ConceptualRule.W4, 2)),
+			Arguments.of("TV_V4a", Map.of(ConceptualRule.V4, 1)),
+			Arguments.of("TV_V4b", Map.of(ConceptualRule.V4, 1)),
+			Arguments.of("TV_V4c", Map.of(ConceptualRule.V4, 1)),
+			Arguments.of("TV_V6", Map.of(ConceptualRule.V6, 1)),
+			Arguments.of("TV_V7a", Map.of(ConceptualRule.V7, 1)),
+			Arguments.of("TV_V7b", Map.of(ConceptualRule.V7, 1)),
+			Arguments.of("TV_V7c", Map.of(ConceptualRule.V7, 1)),
+			Arguments.of("TV_V7d", Map.of(ConceptualRule.V7, 1)),
+			Arguments.of("TV_V7e", Map.of(ConceptualRule.V7, 1)),
+			Arguments.of("TV_W1", Map.of(ConceptualRule.W1, 1)),
+			Arguments.of("TV_W2", Map.of(ConceptualRule.W2, 1)),
+			// A probability and an incidence without period, and a prevalence as a risk
+			Arguments.of("TV_W3", Map.of(ConceptualRule.W3, 3)),
+			// A depends on an intervention that the model does not include, and B on A
+			Arguments.of("TV_W4", Map.of(ConceptualRule.W4, 2)),
+			Arguments.of("TV_W5", Map.of(ConceptualRule.W5, 1)),
+			Arguments.of("TV_W6", Map.of(ConceptualRule.W6, 1)),
+			Arguments.of("TV_W7", Map.of(ConceptualRule.W7, 1)));
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("cases")
+	@DisplayName("Each model breaks exactly the expected rules")
+	void detectsTheExpectedRules(String caseId, Map<ConceptualRule, Integer> expected) {
+		final ValidationReport report = validate(MALFORMED, caseId + "_Model");
+		final Map<ConceptualRule, Integer> found = new TreeMap<>();
+		for (Diagnostic diagnostic : report.getDiagnostics()) {
+			found.merge(diagnostic.rule(), 1, Integer::sum);
+		}
+		assertEquals(new TreeMap<>(expected), found, "Unexpected diagnostics for " + caseId + ":" + System.lineSeparator() + report);
+	}
+
+	@Test
+	@DisplayName("Errors are rejected with all of them in the message; warnings alone are not")
+	void throwsOnlyOnErrors() throws MalformedOSDiModelException {
+		final ValidationReport error = validate(MALFORMED, "TV_V2_Model");
+		final MalformedOSDiModelException exception = assertThrows(MalformedOSDiModelException.class, () -> error.throwIfErrors());
+		assertTrue(exception.getMessage().contains("V2"), exception.getMessage());
+		final ValidationReport warning = validate(MALFORMED, "TV_W5_Model");
+		assertFalse(warning.hasErrors(), warning.toString());
+		warning.throwIfErrors();
+	}
+
+	@Test
+	@DisplayName("The class of the model is ignored")
+	void ignoresTheTypeOfModel() {
+		final OSDiWrapper wrap = load(MALFORMED);
+		final IRI model = wrap.toIRI("TV_V2_Model");
+		final ValidationReport asIs = ConceptualValidator.validate(wrap, model);
+		wrap.createIndividual(OSDiClass.DISCRETE_EVENT_SIMULATION_MODEL, model);
+		final ValidationReport asDES = ConceptualValidator.validate(wrap, model);
+		assertEquals(asIs.getDiagnostics(), asDES.getDiagnostics());
+	}
+
+	static Stream<Arguments> inventory() {
+		// Errors expected today in the existing test ontologies (phase 0 of the plan): V2 in OSDi_test.ttl (C10) and V7 in T1DM.ttl (a probability
+		// and a relative risk as risk characterizations). Both files are migrated in phase 10
+		return Stream.of(
+			Arguments.of("/OSDi_test.ttl", EnumSet.of(ConceptualRule.V2)),
+			Arguments.of("/T1DM.ttl", EnumSet.of(ConceptualRule.V7)),
+			Arguments.of("/OSDi_test_des.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_tree_developments.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_tree_manifestations.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_tree_payoffs.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_tree_scenarios.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_tree_nbs.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_tree_malformed.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/PBD.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/BD.ttl", EnumSet.noneOf(ConceptualRule.class)));
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("inventory")
+	@DisplayName("Inventory: errors of the current test ontologies")
+	void inventoryOfCurrentOntologies(String resource, Set<ConceptualRule> expectedErrors) {
+		final OSDiWrapper wrap = load(resource);
+		final Set<ConceptualRule> errors = EnumSet.noneOf(ConceptualRule.class);
+		final StringBuilder all = new StringBuilder();
+		for (IRI model : wrap.getIndividualsOfClass(OSDiClass.MODEL)) {
+			final ValidationReport report = ConceptualValidator.validate(wrap, model);
+			report.errors().forEach(d -> errors.add(d.rule()));
+			all.append(report).append(System.lineSeparator());
+		}
+		assertEquals(expectedErrors, errors, "Unexpected errors in " + resource + ":" + System.lineSeparator() + all);
+	}
+}

@@ -1,0 +1,69 @@
+package es.ull.simulation.hta.osdi.validation;
+
+/**
+ * The rules of the conceptual validator of OSDi ({@link ConceptualValidator}), as defined in phase 4 of docs/plan_OSDi_1.4_transiciones.md.
+ * Errors (V) are incoherences of the knowledge, which are always rejected, whatever the type of model to generate. Warnings (W) point to
+ * knowledge that is probably incomplete or redundant. None of them depends on a type of model. V5 of the plan was removed: since OSDi 1.3.1,
+ * isSubProgressionOf is the inverse of hasSubProgression, so the only possible contradiction is a cycle (V3).
+ * @author Iván Castilla Rodríguez
+ */
+public enum ConceptualRule {
+	/** The same pair of elements belongs to an alternative and to a coexistent combination rule */
+	V1(Severity.ERROR, "The same pair of elements belongs to an alternative and to a coexistent combination rule"),
+	/** Two members of an alternative combination rule supersede each other (decision C10) */
+	V2(Severity.ERROR, "Two members of an alternative combination rule supersede one another"),
+	/** A cycle of sub-progressions (hasSubProgression or isSubProgressionOf) */
+	V3(Severity.ERROR, "Cycle of sub-progressions"),
+	/** A sequential combination rule is not a sequence: hasNext branches, hasFirst is missing or is not a member, or a one-way supersedes goes against hasNext */
+	V4(Severity.ERROR, "Malformed sequential combination rule"),
+	/** The same transition is declared twice: as consecutive steps of a sequential rule and as a pathway with origin */
+	V6(Severity.ERROR, "Transition declared both by a sequential combination rule and by a pathway with origin"),
+	/** An element or a pathway does not have exactly one base risk, or a risk modifier is not relative or has no base risk */
+	V7(Severity.ERROR, "Base risk not uniquely defined, or invalid risk modifier"),
+	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
+	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
+	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */
+	W2(Severity.WARNING, "Initial proportion declared twice"),
+	/** A risk does not declare its time reference (decision C8) */
+	W3(Severity.WARNING, "Risk without time reference"),
+	/** An element cannot appear in any context (decision C4) */
+	W4(Severity.WARNING, "Unreachable element"),
+	/** A pathway without conditions always applies, so the risk parameter of its element never applies (decision C3) */
+	W5(Severity.WARNING, "Pathway without conditions hides the risk parameter of its element"),
+	/** An element with a life expectancy reduction or an increased mortality rate also has a death transition from it (decision C9) */
+	W6(Severity.WARNING, "Mortality possibly counted twice"),
+	/** hasProgressionElement with a progression combination rule as subject, deprecated since OSDi 1.3.1 */
+	W7(Severity.WARNING, "Members of a combination rule declared with hasProgressionElement");
+
+	/** The severity of a rule */
+	public enum Severity {
+		/** An incoherence of the knowledge: always rejected */
+		ERROR,
+		/** Knowledge that is probably incomplete or redundant: reported */
+		WARNING
+	}
+
+	private final Severity severity;
+	private final String description;
+
+	private ConceptualRule(Severity severity, String description) {
+		this.severity = severity;
+		this.description = description;
+	}
+
+	/**
+	 * Returns the severity of the rule
+	 * @return the severity of the rule
+	 */
+	public Severity getSeverity() {
+		return severity;
+	}
+
+	/**
+	 * Returns a short description of the rule
+	 * @return a short description of the rule
+	 */
+	public String getDescription() {
+		return description;
+	}
+}
