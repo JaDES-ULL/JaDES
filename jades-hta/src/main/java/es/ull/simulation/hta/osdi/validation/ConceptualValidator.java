@@ -84,6 +84,7 @@ public final class ConceptualValidator {
 		validator.checkSequentialRules();
 		validator.checkBaseRisks();
 		validator.checkAbsenceContradictions();
+		validator.checkOverrideCycles();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -404,6 +405,37 @@ public final class ConceptualValidator {
 					+ " (requiresAbsenceOf), so it can never apply.", pathway, element);
 			}
 		}
+	}
+
+	/** V9 */
+	private void checkOverrideCycles() {
+		final Set<IRI> reported = new HashSet<>();
+		for (IRI start : pathways) {
+			final List<IRI> path = findOverridePath(start, start, new HashSet<>());
+			if (path != null && !reported.contains(start)) {
+				reported.addAll(path);
+				add(ConceptualRule.V9, "The precedences between pathways (overridesPathway) form a cycle: " + path.stream().map(ConceptualValidator::name).toList()
+					+ ". A pathway cannot take precedence over itself.", path.toArray(IRI[]::new));
+			}
+		}
+	}
+
+	private List<IRI> findOverridePath(IRI from, IRI target, Set<IRI> visited) {
+		for (IRI overridden : new TreeSet<>(wrap.getValues(from, OSDiObjectProperty.OVERRIDES_PATHWAY))) {
+			if (overridden.equals(target)) {
+				final List<IRI> path = new ArrayList<>();
+				path.add(from);
+				return path;
+			}
+			if (visited.add(overridden)) {
+				final List<IRI> rest = findOverridePath(overridden, target, visited);
+				if (rest != null) {
+					rest.add(0, from);
+					return rest;
+				}
+			}
+		}
+		return null;
 	}
 
 	/** W1 */

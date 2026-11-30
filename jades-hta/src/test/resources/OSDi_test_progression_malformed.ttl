@@ -988,3 +988,56 @@ osdi:TV_V8_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V8_B_Rate ,
         osdi:TV_V8_Disease .
 
+#  V9. The two pathways towards Z, from A and from B, take precedence over each other.
+
+osdi:TV_V9_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V9_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V9_A_Risk .
+
+osdi:TV_V9_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V9_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V9_B_Risk .
+
+osdi:TV_V9_Z_RateA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V9_Z_RateB rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V9_Z_PathwayA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_V9_A ;
+    osdi:hasTransitionRisk osdi:TV_V9_Z_RateA ;
+    osdi:overridesPathway osdi:TV_V9_Z_PathwayB .
+
+osdi:TV_V9_Z_PathwayB rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_V9_B ;
+    osdi:hasTransitionRisk osdi:TV_V9_Z_RateB ;
+    osdi:overridesPathway osdi:TV_V9_Z_PathwayA .
+
+osdi:TV_V9_Z rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V9_Z_PathwayA , osdi:TV_V9_Z_PathwayB .
+
+osdi:TV_V9_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V9_A , osdi:TV_V9_B , osdi:TV_V9_Z .
+
+osdi:TV_V9_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V9. The two pathways towards Z, from A and from B, take precedence over each other." ;
+    osdi:includesModelItem osdi:TV_V9_A ,
+        osdi:TV_V9_A_Risk ,
+        osdi:TV_V9_B ,
+        osdi:TV_V9_B_Risk ,
+        osdi:TV_V9_Disease ,
+        osdi:TV_V9_Z ,
+        osdi:TV_V9_Z_PathwayA ,
+        osdi:TV_V9_Z_PathwayB ,
+        osdi:TV_V9_Z_RateA ,
+        osdi:TV_V9_Z_RateB .
+
