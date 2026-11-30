@@ -732,3 +732,116 @@ osdi:TV_W7_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_W7_B ,
         osdi:TV_W7_Disease .
 
+#  OK2. Uses the vocabulary of the canonical form without breaking any rule: a pathway whose only condition is the absence of an element, pathways triggered by an acute manifestation and by the onset of the disease, with a probability per event.
+
+osdi:TV_OK2_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK2_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK2_A_Risk .
+
+osdi:TV_OK2_C_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_OK2_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requiresAbsenceOf osdi:TV_OK2_A ;
+    osdi:hasTransitionRisk osdi:TV_OK2_C_Rate .
+
+osdi:TV_OK2_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK2_C_Risk , osdi:TV_OK2_C_Pathway .
+
+osdi:TV_OK2_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_OK2_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_OK2_E rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK2_E_Rate .
+
+osdi:TV_OK2_D_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.05"^^xsd:double .
+
+osdi:TV_OK2_D_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TV_OK2_E ;
+    osdi:hasTransitionRisk osdi:TV_OK2_D_Probability .
+
+osdi:TV_OK2_D rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK2_D_Pathway .
+
+osdi:TV_OK2_G_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_OK2_G_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TV_OK2_Disease ;
+    osdi:hasTransitionRisk osdi:TV_OK2_G_Probability .
+
+osdi:TV_OK2_G rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK2_G_Pathway .
+
+osdi:TV_OK2_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK2_A , osdi:TV_OK2_C , osdi:TV_OK2_E , osdi:TV_OK2_D , osdi:TV_OK2_G .
+
+osdi:TV_OK2_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK2. Uses the vocabulary of the canonical form without breaking any rule: a pathway whose only condition is the absence of an element, pathways triggered by an acute manifestation and by the onset of the disease, with a probability per event." ;
+    osdi:includesModelItem osdi:TV_OK2_A ,
+        osdi:TV_OK2_A_Risk ,
+        osdi:TV_OK2_C ,
+        osdi:TV_OK2_C_Pathway ,
+        osdi:TV_OK2_C_Rate ,
+        osdi:TV_OK2_C_Risk ,
+        osdi:TV_OK2_D ,
+        osdi:TV_OK2_D_Pathway ,
+        osdi:TV_OK2_D_Probability ,
+        osdi:TV_OK2_Disease ,
+        osdi:TV_OK2_E ,
+        osdi:TV_OK2_E_Rate ,
+        osdi:TV_OK2_G ,
+        osdi:TV_OK2_G_Pathway ,
+        osdi:TV_OK2_G_Probability .
+
+#  W6b. A reduces the life expectancy and has a death transition triggered by its onset.
+
+osdi:TV_W6b_A_LERMagnitude rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TV_W6b_A_LER rdf:type owl:NamedIndividual , osdi:LifeExpectancyReductionEffect ;
+    osdi:hasEffectMagnitude osdi:TV_W6b_A_LERMagnitude .
+
+osdi:TV_W6b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W6b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W6b_A_Risk ;
+    osdi:hasEffect osdi:TV_W6b_A_LER .
+
+osdi:TV_W6b_Death_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W6b_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:isTriggeredBy osdi:TV_W6b_A ;
+    osdi:hasTransitionRisk osdi:TV_W6b_Death_Probability .
+
+osdi:TV_W6b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W6b_A ;
+    osdi:hasDeathTransition osdi:TV_W6b_Death .
+
+osdi:TV_W6b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W6b. A reduces the life expectancy and has a death transition triggered by its onset." ;
+    osdi:includesModelItem osdi:TV_W6b_A ,
+        osdi:TV_W6b_A_LER ,
+        osdi:TV_W6b_A_LERMagnitude ,
+        osdi:TV_W6b_A_Risk ,
+        osdi:TV_W6b_Death ,
+        osdi:TV_W6b_Death_Probability ,
+        osdi:TV_W6b_Disease .
+

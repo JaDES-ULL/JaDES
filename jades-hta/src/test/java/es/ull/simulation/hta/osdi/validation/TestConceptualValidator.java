@@ -75,7 +75,10 @@ public class TestConceptualValidator {
 			Arguments.of("TV_W4", Map.of(ConceptualRule.W4, 2)),
 			Arguments.of("TV_W5", Map.of(ConceptualRule.W5, 1)),
 			Arguments.of("TV_W6", Map.of(ConceptualRule.W6, 1)),
-			Arguments.of("TV_W7", Map.of(ConceptualRule.W7, 1)));
+			Arguments.of("TV_W7", Map.of(ConceptualRule.W7, 1)),
+			// Phase 5: the conditions of the canonical form
+			Arguments.of("TV_OK2", Map.of()),
+			Arguments.of("TV_W6b", Map.of(ConceptualRule.W6, 1)));
 	}
 
 	@ParameterizedTest(name = "{0}")

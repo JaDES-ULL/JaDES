@@ -193,11 +193,19 @@ public final class ConceptualValidator {
 		return types.isEmpty() ? OSDiDataItemType.DI_UNDEFINED : OSDiDataItemType.fromIndividualIRI(types.iterator().next());
 	}
 
-	/** The conditions of a pathway: required elements and interventions, origin and history */
-	private Set<IRI> conditions(IRI pathway) {
+	/** The conditions of a pathway that require something present or past: required elements and interventions, origin, history and triggering event */
+	private Set<IRI> positiveConditions(IRI pathway) {
 		final Set<IRI> result = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
 		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
 		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
+		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+		return result;
+	}
+
+	/** All the conditions of a pathway: the positive ones and the absence of elements */
+	private Set<IRI> conditions(IRI pathway) {
+		final Set<IRI> result = positiveConditions(pathway);
+		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
 		return result;
 	}
 
@@ -432,7 +440,8 @@ public final class ConceptualValidator {
 			}
 		}
 		for (IRI pathway : pathways) {
-			boolean perEpisode = false;
+			// A pathway triggered by an event has a probability per event (isTriggeredBy)
+			boolean perEpisode = !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty();
 			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
 				perEpisode |= wrap.isInstanceOf(required, OSDiClass.ACUTE_MANIFESTATION);
 			}
@@ -510,8 +519,13 @@ public final class ConceptualValidator {
 		}
 		for (IRI pathway : towards) {
 			boolean applicable = true;
-			for (IRI condition : conditions(pathway)) {
+			// The absence of an element does not prevent a pathway from applying in some context
+			for (IRI condition : positiveConditions(pathway)) {
 				if (wrap.isInstanceOf(condition, OSDiClass.INTERVENTION)) {
+					applicable &= items.contains(condition);
+				}
+				else if (wrap.isInstanceOf(condition, OSDiClass.DISEASE)) {
+					// Triggered by the onset of the disease, i.e., by entering its context
 					applicable &= items.contains(condition);
 				}
 				else {
@@ -533,7 +547,7 @@ public final class ConceptualValidator {
 			}
 			for (IRI pathway : pathwaysTowards(element)) {
 				if (conditions(pathway).isEmpty()) {
-					add(ConceptualRule.W5, "The pathway " + name(pathway) + " towards " + name(element) + " has no conditions (requires, requiresHistoryOf, hasOrigin), so it always"
+					add(ConceptualRule.W5, "The pathway " + name(pathway) + " towards " + name(element) + " has no conditions (requires, requiresHistoryOf, requiresAbsenceOf, hasOrigin, isTriggeredBy), so it always"
 						+ " applies and the risk parameter of " + name(element) + " never applies.", pathway, element);
 				}
 			}
@@ -548,6 +562,7 @@ public final class ConceptualValidator {
 			}
 			final Set<IRI> from = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
 			from.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
+			from.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
 			for (IRI element : from) {
 				for (IRI effect : wrap.getValues(element, OSDiObjectProperty.HAS_EFFECT)) {
 					if (wrap.isInstanceOf(effect, OSDiClass.LIFE_EXPECTANCY_REDUCTION_EFFECT) || wrap.isInstanceOf(effect, OSDiClass.INCREASED_MORTALITY_RATE_EFFECT)) {
