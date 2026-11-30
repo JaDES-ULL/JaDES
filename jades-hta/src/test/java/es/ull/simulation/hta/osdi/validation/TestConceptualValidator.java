@@ -86,7 +86,8 @@ public class TestConceptualValidator {
 			Arguments.of("TV_V8", Map.of(ConceptualRule.V8, 1)),
 			Arguments.of("TV_V9", Map.of(ConceptualRule.V9, 1)),
 			Arguments.of("TV_V10a", Map.of(ConceptualRule.V10, 1)),
-			Arguments.of("TV_V10b", Map.of(ConceptualRule.V10, 1)));
+			Arguments.of("TV_V10b", Map.of(ConceptualRule.V10, 1)),
+			Arguments.of("TV_V11", Map.of(ConceptualRule.V11, 1)));
 	}
 
 	@ParameterizedTest(name = "{0}")

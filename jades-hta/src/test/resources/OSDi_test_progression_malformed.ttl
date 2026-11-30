@@ -1124,3 +1124,38 @@ osdi:TV_V10b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V10b_E ,
         osdi:TV_V10b_E_Rate .
 
+#  V11. A, a sub-progression of P, and B, without parent, are members of the same alternative rule.
+
+osdi:TV_V11_P_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V11_P rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V11_P_Risk ;
+    osdi:hasSubProgression osdi:TV_V11_A .
+
+osdi:TV_V11_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V11_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V11_A_Risk .
+
+osdi:TV_V11_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
+
+osdi:TV_V11_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V11_A , osdi:TV_V11_B .
+
+osdi:TV_V11_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V11_P , osdi:TV_V11_A , osdi:TV_V11_B , osdi:TV_V11_Alt .
+
+osdi:TV_V11_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V11. A, a sub-progression of P, and B, without parent, are members of the same alternative rule." ;
+    osdi:includesModelItem osdi:TV_V11_A ,
+        osdi:TV_V11_A_Risk ,
+        osdi:TV_V11_Alt ,
+        osdi:TV_V11_B ,
+        osdi:TV_V11_Disease ,
+        osdi:TV_V11_P ,
+        osdi:TV_V11_P_Risk .
+

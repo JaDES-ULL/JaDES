@@ -86,6 +86,7 @@ public final class ConceptualValidator {
 		validator.checkAbsenceContradictions();
 		validator.checkOverrideCycles();
 		validator.checkTriggeringEvents();
+		validator.checkAlternativeContexts();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -455,6 +456,29 @@ public final class ConceptualValidator {
 				add(ConceptualRule.V10, "The pathway " + name(pathway) + " has several triggering events " + events.stream().map(ConceptualValidator::name).toList()
 					+ " (isTriggeredBy, and requiring an acute manifestation, which is a short form of it). A pathway is evaluated once per occurrence of a single event.",
 					involved.toArray(IRI[]::new));
+			}
+		}
+	}
+
+	/** V11 */
+	private void checkAlternativeContexts() {
+		for (IRI rule : rulesOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+			final Map<Set<IRI>, Set<IRI>> byContext = new HashMap<>();
+			for (IRI member : members(rule)) {
+				byContext.computeIfAbsent(parents(member), k -> new TreeSet<>()).add(member);
+			}
+			if (byContext.size() > 1) {
+				final List<String> description = new ArrayList<>();
+				for (Map.Entry<Set<IRI>, Set<IRI>> entry : byContext.entrySet()) {
+					description.add(entry.getValue().stream().map(ConceptualValidator::name).toList() + " in "
+						+ (entry.getKey().isEmpty() ? "the disease" : entry.getKey().stream().map(ConceptualValidator::name).toList().toString()));
+				}
+				description.sort(null);
+				final List<IRI> involved = new ArrayList<>();
+				involved.add(rule);
+				involved.addAll(members(rule));
+				add(ConceptualRule.V11, "The members of the alternative combination rule " + name(rule) + " are in different contexts: " + String.join("; ", description)
+					+ ". The context of a rule is the common parent of its members (hasSubProgression) or, if they have none, the disease.", involved.toArray(IRI[]::new));
 			}
 		}
 	}

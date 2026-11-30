@@ -29,6 +29,8 @@ public enum ConceptualRule {
 	V9(Severity.ERROR, "Cycle of precedences between pathways"),
 	/** A pathway has several triggering events: isTriggeredBy and the acute manifestations it requires (requiring one is a short form of being triggered by it) */
 	V10(Severity.ERROR, "Pathway with several triggering events"),
+	/** The members of an alternative combination rule do not share their context: the same parents (hasSubProgression), or none (the disease) */
+	V11(Severity.ERROR, "Members of an alternative combination rule in different contexts"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */
