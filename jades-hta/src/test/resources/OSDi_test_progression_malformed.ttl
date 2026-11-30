@@ -1511,3 +1511,43 @@ osdi:TV_W8b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_W8b_B_Proportion ,
         osdi:TV_W8b_Disease .
 
+#  W9. A supersedes B in a single direction, and both have an initial proportion.
+
+osdi:TV_W9_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_W9_B_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W9_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W9_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W9_B_Risk ;
+    osdi:hasInitialProportion osdi:TV_W9_B_Initial .
+
+osdi:TV_W9_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W9_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W9_A_Risk ;
+    osdi:hasInitialProportion osdi:TV_W9_A_Initial ;
+    osdi:supersedesClinicalProgression osdi:TV_W9_B .
+
+osdi:TV_W9_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W9_B , osdi:TV_W9_A .
+
+osdi:TV_W9_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W9. A supersedes B in a single direction, and both have an initial proportion." ;
+    osdi:includesModelItem osdi:TV_W9_A ,
+        osdi:TV_W9_A_Initial ,
+        osdi:TV_W9_A_Risk ,
+        osdi:TV_W9_B ,
+        osdi:TV_W9_B_Initial ,
+        osdi:TV_W9_B_Risk ,
+        osdi:TV_W9_Disease .
+

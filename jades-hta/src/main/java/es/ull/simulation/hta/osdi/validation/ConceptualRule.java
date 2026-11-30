@@ -61,7 +61,12 @@ public enum ConceptualRule {
 	 * A proportion (DI_Proportion) is the risk of a pathway, or of an element that is not a member of an alternative combination rule: it is
 	 * probably a distribution among alternatives expressed as risks (decision A17)
 	 */
-	W8(Severity.WARNING, "Proportion used as a risk outside an alternative combination rule");
+	W8(Severity.WARNING, "Proportion used as a risk outside an alternative combination rule"),
+	/**
+	 * E supersedes F in a single direction, and both have an initial proportion: the initial proportions are independent within their context
+	 * (decision A20), so some individuals would start with both
+	 */
+	W9(Severity.WARNING, "Initial proportions of elements that exclude each other");
 
 	/** The severity of a rule */
 	public enum Severity {

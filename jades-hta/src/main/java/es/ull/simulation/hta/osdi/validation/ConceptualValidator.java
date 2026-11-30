@@ -99,6 +99,7 @@ public final class ConceptualValidator {
 		validator.checkDeathTransitions();
 		validator.checkDeprecatedRuleMembers();
 		validator.checkProportionsAsRisks();
+		validator.checkExclusiveInitialProportions();
 		return validator.report;
 	}
 
@@ -830,6 +831,20 @@ public final class ConceptualValidator {
 			add(ConceptualRule.W8, "The risk " + name(param) + " of " + name(owner) + " is a proportion (DI_Proportion), which as a risk means a lifetime probability."
 				+ " If it distributes the individuals among alternatives (e.g., the kind of an event), declare an alternative combination rule with hasProportionWithinGroup;"
 				+ " if it is a lifetime probability, use DI_LifetimeProbability.", owner, param);
+		}
+	}
+
+	/** W9 */
+	private void checkExclusiveInitialProportions() {
+		final Set<IRI> withProportion = elementsWithInitialProportion();
+		for (IRI superseding : withProportion) {
+			for (IRI superseded : withProportion) {
+				if (!superseding.equals(superseded) && supersedes(superseding, superseded) && !supersedes(superseded, superseding)) {
+					add(ConceptualRule.W9, name(superseding) + " supersedes " + name(superseded) + ", and both have an initial proportion. The initial proportions are"
+						+ " independent within their context, so some individuals would start with both. If they exclude each other at the start, declare it with an"
+						+ " alternative combination rule.", superseding, superseded);
+				}
+			}
 		}
 	}
 
