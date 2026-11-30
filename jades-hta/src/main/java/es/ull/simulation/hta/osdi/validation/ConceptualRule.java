@@ -4,7 +4,9 @@ package es.ull.simulation.hta.osdi.validation;
  * The rules of the conceptual validator of OSDi ({@link ConceptualValidator}), as defined in phase 4 of docs/plan_OSDi_1.4_transiciones.md.
  * Errors (V) are incoherences of the knowledge, which are always rejected, whatever the type of model to generate. Warnings (W) point to
  * knowledge that is probably incomplete or redundant. None of them depends on a type of model. V5 of the plan was removed: since OSDi 1.3.1,
- * isSubProgressionOf is the inverse of hasSubProgression, so the only possible contradiction is a cycle (V3).
+ * isSubProgressionOf is the inverse of hasSubProgression, so the only possible contradiction is a cycle (V3). W2 was replaced by V13 in phase 5:
+ * the initial proportions of the members of an alternative combination rule (prevalent cases) may differ from their proportions within the rule
+ * (incident cases), so declaring both is not redundant.
  * @author Iván Castilla Rodríguez
  */
 public enum ConceptualRule {
@@ -38,6 +40,11 @@ public enum ConceptualRule {
 	 */
 	V12(Severity.ERROR, "Proportions of an alternative combination rule that do not define a distribution"),
 	/**
+	 * The initial proportions of the members of an alternative combination rule do not define how the individuals already in the context at
+	 * the start are distributed: some members declare them, and several do not, or one does not in a rule with a null progression
+	 */
+	V13(Severity.ERROR, "Initial proportions of an alternative combination rule that do not define a distribution"),
+	/**
 	 * An initial proportion does not relate a single element with a single population: the parameter is the initial proportion of several
 	 * elements, or of none; it is declared only from the element, and the model has several populations; or an element has two initial
 	 * proportions in the same population
@@ -45,8 +52,6 @@ public enum ConceptualRule {
 	V14(Severity.ERROR, "Initial proportion not related to a single element and a single population"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
-	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */
-	W2(Severity.WARNING, "Initial proportion declared twice"),
 	/** A risk does not declare its time reference (decision C8) */
 	W3(Severity.WARNING, "Risk without time reference"),
 	/** An element cannot appear in any context (decision C4) */

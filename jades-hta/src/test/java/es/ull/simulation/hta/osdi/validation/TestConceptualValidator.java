@@ -68,7 +68,6 @@ public class TestConceptualValidator {
 			Arguments.of("TV_V7d", Map.of(ConceptualRule.V7, 1)),
 			Arguments.of("TV_V7e", Map.of(ConceptualRule.V7, 1)),
 			Arguments.of("TV_W1", Map.of(ConceptualRule.W1, 1)),
-			Arguments.of("TV_W2", Map.of(ConceptualRule.W2, 1)),
 			// A probability and an incidence without period, and a prevalence as a risk
 			Arguments.of("TV_W3", Map.of(ConceptualRule.W3, 3)),
 			// A depends on an intervention that the model does not include, and B on A
@@ -103,7 +102,10 @@ public class TestConceptualValidator {
 			Arguments.of("TV_W9", Map.of(ConceptualRule.W9, 1)),
 			Arguments.of("TV_OK6", Map.of()),
 			// S2 has no risk, and S1 has no duration
-			Arguments.of("TV_W4b", Map.of(ConceptualRule.W4, 1)));
+			Arguments.of("TV_W4b", Map.of(ConceptualRule.W4, 1)),
+			Arguments.of("TV_OK7", Map.of()),
+			Arguments.of("TV_V13a", Map.of(ConceptualRule.V13, 1)),
+			Arguments.of("TV_V13b", Map.of(ConceptualRule.V13, 1)));
 	}
 
 	@ParameterizedTest(name = "{0}")

@@ -641,15 +641,24 @@ public final class ConceptualValidator {
 		return result;
 	}
 
-	/** W2 */
+	/** V13 */
 	private void checkInitialProportions() {
 		final Set<IRI> withProportion = elementsWithInitialProportion();
 		for (IRI rule : rulesOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
-			for (IRI member : members(rule)) {
-				if (withProportion.contains(member) && !riskParameters(member).isEmpty()) {
-					add(ConceptualRule.W2, name(member) + " has an initial proportion and a risk as a member of the alternative combination rule " + name(rule)
-						+ ". Both describe the initial distribution of the individuals: declare it only once.", member, rule);
-				}
+			final Set<IRI> members = members(rule);
+			final List<IRI> without = members.stream().filter(member -> !withProportion.contains(member)).toList();
+			// Without initial proportions, the individuals already in the context are distributed by the proportions within the rule
+			if (without.size() == members.size()) {
+				continue;
+			}
+			final boolean nullProgression = wrap.getBooleanValue(rule, OSDiDataProperty.HAS_NULL_PROGRESSION).orElse(false);
+			if (without.size() > 1) {
+				add(ConceptualRule.V13, "Some members of the alternative combination rule " + name(rule) + " declare an initial proportion, but several do not: "
+					+ without.stream().map(ConceptualValidator::name).toList() + ". At most one member may lack it, and takes the rest.", rule);
+			}
+			else if (without.size() == 1 && nullProgression) {
+				add(ConceptualRule.V13, "The member " + name(without.get(0)) + " of the alternative combination rule " + name(rule) + " declares no initial proportion, but"
+					+ " the other members do and the rule has a null progression (hasNullProgression), which already takes the rest.", rule, without.get(0));
 			}
 		}
 	}

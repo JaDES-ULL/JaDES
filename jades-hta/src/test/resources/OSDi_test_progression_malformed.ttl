@@ -552,37 +552,6 @@ osdi:TV_W1_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_W1_Effect ,
         osdi:TV_W1_Intervention .
 
-#  W2. A has an initial proportion and a risk as a member of an alternative rule.
-
-osdi:TV_W2_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Proportion ;
-    osdi:hasExpectedValue "0.3"^^xsd:double .
-
-osdi:TV_W2_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
-    osdi:hasExpectedValue "0.2"^^xsd:double .
-
-osdi:TV_W2_A rdf:type owl:NamedIndividual , osdi:Development ;
-    osdi:hasRiskCharacterization osdi:TV_W2_A_Risk ;
-    osdi:hasInitialProportion osdi:TV_W2_A_Initial .
-
-osdi:TV_W2_B rdf:type owl:NamedIndividual , osdi:Development .
-
-osdi:TV_W2_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
-    osdi:affectsProgressionElement osdi:TV_W2_A , osdi:TV_W2_B .
-
-osdi:TV_W2_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
-    osdi:hasProgressionElement osdi:TV_W2_A , osdi:TV_W2_B , osdi:TV_W2_Alt .
-
-osdi:TV_W2_Model rdf:type owl:NamedIndividual , osdi:Model ;
-    osdi:hasDescription "W2. A has an initial proportion and a risk as a member of an alternative rule." ;
-    osdi:includesModelItem osdi:TV_W2_A ,
-        osdi:TV_W2_A_Initial ,
-        osdi:TV_W2_A_Risk ,
-        osdi:TV_W2_Alt ,
-        osdi:TV_W2_B ,
-        osdi:TV_W2_Disease .
-
 #  W3. Risks without time reference: a probability and an incidence without period, and a prevalence used as a risk.
 
 osdi:TV_W3_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
@@ -1630,4 +1599,113 @@ osdi:TV_W4b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_W4b_S1_Risk ,
         osdi:TV_W4b_S2 ,
         osdi:TV_W4b_Seq .
+
+#  OK7. Alternatives whose prevalent cases are distributed differently from the incident ones, without breaking any rule: A and B have proportions within the rule and A an initial proportion; B, without it, takes the rest of the individuals already in the context.
+
+osdi:TV_OK7_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_OK7_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK7_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_OK7_A_Proportion ;
+    osdi:hasInitialProportion osdi:TV_OK7_A_Initial .
+
+osdi:TV_OK7_B rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_OK7_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_OK7_A , osdi:TV_OK7_B .
+
+osdi:TV_OK7_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK7_A , osdi:TV_OK7_B , osdi:TV_OK7_Alt .
+
+osdi:TV_OK7_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK7. Alternatives whose prevalent cases are distributed differently from the incident ones, without breaking any rule: A and B have proportions within the rule and A an initial proportion; B, without it, takes the rest of the individuals already in the context." ;
+    osdi:includesModelItem osdi:TV_OK7_A ,
+        osdi:TV_OK7_A_Initial ,
+        osdi:TV_OK7_A_Proportion ,
+        osdi:TV_OK7_Alt ,
+        osdi:TV_OK7_B ,
+        osdi:TV_OK7_Disease .
+
+#  V13a. A declares an initial proportion, but two other members of its alternative rule, B and C, do not.
+
+osdi:TV_V13a_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V13a_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V13a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V13a_A_Proportion ;
+    osdi:hasInitialProportion osdi:TV_V13a_A_Initial .
+
+osdi:TV_V13a_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_V13a_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V13a_B_Proportion .
+
+osdi:TV_V13a_C rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V13a_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V13a_A , osdi:TV_V13a_B , osdi:TV_V13a_C .
+
+osdi:TV_V13a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V13a_A , osdi:TV_V13a_B , osdi:TV_V13a_C , osdi:TV_V13a_Alt .
+
+osdi:TV_V13a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V13a. A declares an initial proportion, but two other members of its alternative rule, B and C, do not." ;
+    osdi:includesModelItem osdi:TV_V13a_A ,
+        osdi:TV_V13a_A_Initial ,
+        osdi:TV_V13a_A_Proportion ,
+        osdi:TV_V13a_Alt ,
+        osdi:TV_V13a_B ,
+        osdi:TV_V13a_B_Proportion ,
+        osdi:TV_V13a_C ,
+        osdi:TV_V13a_Disease .
+
+#  V13b. A declares an initial proportion, B does not, and the alternative rule has a null progression.
+
+osdi:TV_V13b_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V13b_A_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V13b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V13b_A_Proportion ;
+    osdi:hasInitialProportion osdi:TV_V13b_A_Initial .
+
+osdi:TV_V13b_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_V13b_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TV_V13b_B_Proportion .
+
+osdi:TV_V13b_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V13b_A , osdi:TV_V13b_B ;
+    osdi:hasNullProgression "true"^^xsd:boolean .
+
+osdi:TV_V13b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V13b_A , osdi:TV_V13b_B , osdi:TV_V13b_Alt .
+
+osdi:TV_V13b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V13b. A declares an initial proportion, B does not, and the alternative rule has a null progression." ;
+    osdi:includesModelItem osdi:TV_V13b_A ,
+        osdi:TV_V13b_A_Initial ,
+        osdi:TV_V13b_A_Proportion ,
+        osdi:TV_V13b_Alt ,
+        osdi:TV_V13b_B ,
+        osdi:TV_V13b_B_Proportion ,
+        osdi:TV_V13b_Disease .
 
