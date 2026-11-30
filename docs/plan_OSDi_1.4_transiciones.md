@@ -163,7 +163,9 @@ Avisos:
 - W6: un elemento con `LifeExpectancyReductionEffect` o `IncreasedMortalityRateEffect` tiene además una `DeathTransition` desde él: posible doble contabilidad (C9).
 - W7: `hasProgressionElement` con una regla de combinación como sujeto, uso desaconsejado desde la 1.3.1 (fase 1, punto 4); los miembros se declaran con `affectsProgressionElement`.
 
-## Fase 5: forma canónica en la propia ontología y normalización (independiente del tipo de modelo)
+## Fase 5: forma canónica en la propia ontología y normalización (independiente del tipo de modelo) — hecha
+
+Commits: vocabulario `9c67fc3`, `cbe7cfa`, `fecd3d3`, `f92a792` y `f8382b3`; rechazo en los generadores `3c3e6c9`; validador `515cfb9`–`1d601a0`, `f18ec1b` y `61d152e`; normalizador `9f8da05`. Suite completa: 478 tests, 0 fallos. Lo decidido al aplicarla está en el apartado 5.5.
 
 **Replanteada el 2026-11-30.** La primera versión creaba en JaDES un modelo intermedio (`ProgressionGraph`) con vocabulario propio (estados, disparadores, aplicabilidad). Se descarta: la ontología ya es el modelo conceptual, y un segundo modelo con conceptos propios duplicaría su semántica. La forma canónica es la `Pathway` de OSDi.
 
@@ -183,7 +185,7 @@ Avisos:
 | A4 | Parámetro de riesgo y además rutas (C3) | El parámetro solo se aplica si no se cumple ninguna ruta | Ruta derivada del parámetro, superada por las demás | **Sí:** `overridesPathway` |
 | A5 | `requires` de una manifestación aguda (C5) | La ruta se evalúa en cada episodio; su riesgo es por episodio | Ruta disparada por la aguda | **Sí:** `isTriggeredBy` |
 | A6 | `InstantDeathEffect` en E (C9) | Muerte en la aparición de E, probabilidad por evento | `DeathTransition` disparada por E, con la magnitud como riesgo | `isTriggeredBy` (A5) |
-| A7 | Elemento sin riesgo ni rutas (C4) | Siempre presente en su contexto | Ruta disparada por la entrada en el contexto, sin riesgo (ocurre siempre) | `isTriggeredBy` (A5), con `Disease` en el rango |
+| A7 | Elemento sin riesgo ni rutas (C4) | Siempre presente en su contexto: aparece una vez, al entrar en el contexto o al llegar a su edad de inicio | Ruta con duración 0 (`Constant_Duration0`) que requiere no tener el antecedente del elemento; también para una aguda (un episodio) | **Sí:** `requiresNoHistoryOf` y `Constant_Duration0` (decidido en la fase 5) |
 | A8 | `hasSubProgression` | Las transiciones hacia el hijo requieren al padre; el hijo termina con el padre | `requires` del padre en cada ruta hacia el hijo; toda ruta que termina al padre termina al hijo | `endsClinicalProgression` (A9). `hasSubProgression` se mantiene: es la relación de contexto, no una abreviatura |
 | A9 | `E supersedes F` (C7) | Llegar a E termina F; si el par es de un solo sentido, F no puede aparecer mientras E esté | Cada ruta hacia E termina F; cada ruta hacia F exige la ausencia de E (solo si el par es de un solo sentido) | **Sí:** `endsClinicalProgression` y `requiresAbsenceOf` |
 | A10 | `hasOrigin` (C7) | Exige estar en el origen y lo termina | Se mantiene como canónico (es la transición «desde»); equivale a `requires` + `endsClinicalProgression` del origen | No |
@@ -197,6 +199,7 @@ Avisos:
 | A18 | Inversas (`isSubProgressionOf`, `hasPrevious`, `isSupersededByClinicalProgression`) | La misma relación en el otro sentido | Se materializa el sentido directo | No |
 | A19 | `hasProgressionElement` con una regla como sujeto (desaconsejado) | Miembro de la regla | `affectsProgressionElement` | No |
 | A20 | `hasInitialProportion` en el elemento, en la población, o en la población con `isParameterOf` del elemento | Proporción del elemento E en la población Pop en el tiempo 0 (relación entre tres) | `Pop hasInitialProportion P` **y** `E hasInitialProportion P` (decidido, opción c): la normalización completa el lado que falte | No |
+| A21 | Aguda con riesgo y frecuencia | Primer episodio según el riesgo y los siguientes según la frecuencia (decisión 3b) | Ruta con el riesgo que requiere no tener el antecedente, y ruta con la frecuencia que requiere el antecedente | `requiresNoHistoryOf` |
 
 No son abreviaturas, y se quedan como están: las reglas de alternativas (heterogeneidad fijada al entrar en el contexto, C10) y su `hasNullProgression`, las reglas de coexistencia (procesos independientes), los efectos de las intervenciones, `IncreasedMortalityRateEffect`, `LifeExpectancyReductionEffect` y la mortalidad de fondo de la población.
 
@@ -264,7 +267,7 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
 
 ### 5.3. Normalización
 
-1. `ProgressionNormalizer` (en `es.ull.simulation.hta.osdi.ontology`) recibe un `OSDiWrapper` y un modelo, y añade **en memoria** las tripletas canónicas de la tabla 5.1. No guarda nada en disco. Precedente: `OSDiWrapper.improveClinicalProgressionsConsistency`.
+1. `ProgressionNormalizer` (en `es.ull.simulation.hta.osdi.canonical`, para no crear una dependencia circular entre `osdi.ontology` y `osdi.validation`) recibe un `OSDiWrapper` y un modelo, y añade **en memoria** las tripletas canónicas de la tabla 5.1. No guarda nada en disco. Precedente: `OSDiWrapper.improveClinicalProgressionsConsistency`.
 2. Se aplica sobre conocimiento validado: antes llama a `ConceptualValidator` y lanza si hay errores. Por eso, las migraciones de `OSDi_test.ttl` (V2) y de `T1DM.ttl` (V7, `hasRiskModifier`) pasan de la fase 10 al principio de la fase 7.
 3. Las rutas derivadas tienen IRIs deterministas, derivadas de lo que las origina (p. ej., `<elemento>_Pathway`, `<regla>_<paso i>_<paso i+1>`). JaDES registra de qué individuo sale cada una, para que los mensajes citen lo que escribió el usuario.
 4. La normalización es idempotente, y una ontología ya canónica no cambia.
@@ -283,6 +286,11 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
 - A14: `hasDuration` de un elemento fuera de una secuencia significa que el elemento termina al agotarse (forma abreviada de una `ExitTransition`).
 - `ExitTransition` exige un origen (`hasOrigin some ClinicalProgressionElement`).
 - `ModelItemWithTemporalConstraints` deja de ser disjunta de `Pathway` (`cbe7cfa`): con la ampliación de dominios, una ruta con duración o edades era incoherente. HermiT lo detectó con los casos del validador.
+- A7: «siempre presente» es «aparece una vez». Una ruta con duración 0 sola volvería a producirse cada vez que el elemento terminara (p. ej., el primer paso de una secuencia sin riesgo), y una disparada por la entrada en el contexto fallaba con la edad de inicio: se añade `requiresNoHistoryOf` (contraria de `requiresHistoryOf`) y `Constant_Duration0` (`f92a792`, `f8382b3`). V8 detecta también una ruta que exige el antecedente y la falta de antecedente del mismo elemento (`61d152e`).
+- A21 (decisión 3b): una aguda con riesgo y frecuencia tiene el primer episodio según el riesgo (sin antecedente) y los siguientes según la frecuencia (con antecedente).
+- A16: la edad de un elemento se copia a las rutas hacia él; si una de ellas declara la misma edad, error V15 (`f18ec1b`).
+- El normalizador solo añade (las formas abreviadas se conservan) y registra la procedencia de cada adición (`Normalization`). Como el modelo normalizado contiene a la vez las formas abreviadas y sus copias canónicas, el validador lo vería como doble declaración (V6, V15): el normalizador recuerda los modelos ya normalizados en cada ontología y no vuelve a validarlos. **Los generadores deben validar antes de normalizar, no después** (fases 7, 8 y 10).
+- Una subprogresión con varios padres requiere a todos ellos (Y, como C1). Un `InstantDeathEffect` cuyo elemento no pertenece a una enfermedad identificable del modelo no se normaliza.
 - La proporción inicial es una prevalencia puntual (`DI_Prevalence`, aviso W10). En las alternativas, las proporciones iniciales son el reparto de los casos prevalentes y pueden diferir de las proporciones dentro de la regla (casos incidentes): W2 se sustituye por V13 (`fecd3d3`, `d2cd0d8`).
 
 ## Fase 6: perfiles de capacidades y analizador de adecuación
