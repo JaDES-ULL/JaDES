@@ -50,6 +50,11 @@ public enum ConceptualRule {
 	 * proportions in the same population
 	 */
 	V14(Severity.ERROR, "Initial proportion not related to a single element and a single population"),
+	/**
+	 * An element and a pathway towards it declare the same age (hasOnsetAge or hasEndAge): the age window of an element applies to every pathway
+	 * towards it, so the effective window would be ambiguous
+	 */
+	V15(Severity.ERROR, "Age window declared both by an element and by a pathway towards it"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** A risk does not declare its time reference (decision C8) */

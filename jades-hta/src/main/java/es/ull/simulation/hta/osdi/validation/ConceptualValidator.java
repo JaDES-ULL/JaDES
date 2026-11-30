@@ -91,6 +91,7 @@ public final class ConceptualValidator {
 		validator.checkAlternativeContexts();
 		validator.checkAlternativeProportions();
 		validator.checkInitialProportionRelations();
+		validator.checkAgeWindows();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -589,6 +590,23 @@ public final class ConceptualValidator {
 					involved.add(0, entry.getKey());
 					add(ConceptualRule.V14, name(entry.getKey()) + " has several initial proportions in the population " + name(byPopulation.getKey()) + ": "
 						+ byPopulation.getValue().stream().map(ConceptualValidator::name).toList() + ".", involved.toArray(IRI[]::new));
+				}
+			}
+		}
+	}
+
+	/** V15 */
+	private void checkAgeWindows() {
+		for (IRI element : elements) {
+			for (OSDiObjectProperty age : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE }) {
+				if (wrap.getValues(element, age).isEmpty()) {
+					continue;
+				}
+				for (IRI pathway : pathwaysTowards(element)) {
+					if (!wrap.getValues(pathway, age).isEmpty()) {
+						add(ConceptualRule.V15, name(element) + " and the pathway " + name(pathway) + " towards it both declare " + age.getShortName()
+							+ ". The ages of an element apply to every pathway towards it: declare the age in only one of them.", element, pathway);
+					}
 				}
 			}
 		}
