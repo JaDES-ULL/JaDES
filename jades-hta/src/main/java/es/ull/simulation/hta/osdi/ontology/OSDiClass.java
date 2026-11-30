@@ -46,6 +46,7 @@ public enum OSDiClass implements IOSDiComponentWrapper {
 	DETECTION_OUTCOME("DetectionOutcome", StrategyOutcomeWrapper::new),
 	EFFECT("Effect", EffectWrapper::new),
 	EPIDEMIOLOGICAL_PARAMETER("EpidemiologicalParameter", ParameterWrapper::new),
+	EXIT_TRANSITION("ExitTransition", PathwayWrapper::new),
 	EXPERIMENT("Experiment", null),
 	EXPONENTIAL_DISTRIBUTION_EXPRESSION("ExponentialDistributionExpression", ProbabilisticExpressionWrapper::new),
 	EXPRESSION_LANGUAGE("ExpressionLanguage", null),

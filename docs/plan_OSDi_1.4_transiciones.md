@@ -272,10 +272,11 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
 3. HermiT: `OSDi.ttl` y los TTL de prueba siguen siendo consistentes.
 4. **Criterio: la suite completa pasa sin cambiar ningún valor esperado.** Como ningún generador usa todavía la normalización, la comprobación real de equivalencia llega en las fases 7 y 8.
 
-### 5.5. Pendiente de decidir con el usuario
+### 5.5. Decidido al aplicarla (2026-11-30)
 
-- A14: si `hasDuration` de un elemento fuera de una secuencia significa que el elemento termina al agotarse.
-- Los nombres de los términos nuevos.
+- Se aprueban los cinco términos nuevos con sus nombres (`isTriggeredBy`, `requiresAbsenceOf`, `endsClinicalProgression`, `overridesPathway`, `ExitTransition`).
+- A14: `hasDuration` de un elemento fuera de una secuencia significa que el elemento termina al agotarse (forma abreviada de una `ExitTransition`).
+- `ExitTransition` exige un origen (`hasOrigin some ClinicalProgressionElement`).
 
 ## Fase 6: perfiles de capacidades y analizador de adecuación
 
