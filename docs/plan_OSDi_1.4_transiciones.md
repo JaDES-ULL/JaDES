@@ -156,7 +156,7 @@ Errores:
 Avisos:
 
 - W1: el efecto de la intervención se cuenta dos veces: una ruta requiere I hacia E, y además I tiene un `Effect` sobre un riesgo de E.
-- W2: la proporción inicial se declara de dos formas: `hasInitialProportion` y riesgo dentro de una regla de alternativas.
+- W2: la proporción inicial se declara de dos formas: `hasInitialProportion` y riesgo dentro de una regla de alternativas. (Sustituida por V13 en la fase 5.)
 - W3: un riesgo no tiene referencia temporal (C8c). No se aplica a una probabilidad cuyo contexto es un evento (C8a). Un `DI_Prevalence` usado como riesgo también avisa (C8b).
 - W4: un elemento es inalcanzable en todos los contextos (C4). Que dependa de otro no genera aviso.
 - W5: una ruta sin condiciones (sin `requires`, `requiresHistoryOf` ni origen) se aplica siempre y deja sin efecto el parámetro de riesgo del elemento (C3).
@@ -214,8 +214,8 @@ Alternativas (A17):
 Proporción inicial (A20):
 
 1. Forma canónica (c): el parámetro es `hasInitialProportion` de la población y del elemento. La normalización completa el elemento si `P isParameterOf` un único elemento, y la población si el modelo tiene una sola. Se corrige la definición de `ClinicalProgressionWithInitialProportion` y el comentario de `hasInitialProportion`.
-2. Es una proporción condicional al contexto: entre los individuos de la población que están en el contexto del elemento en el tiempo 0 (la enfermedad, según su prevalencia en la población, o el padre de una subprogresión).
-3. Varias proporciones iniciales son marginales, independientes dentro del contexto salvo que una regla diga otra cosa.
+2. Es una prevalencia puntual al inicio (`DI_Prevalence`; W10 avisa de otro tipo, y `DI_Proportion` se acepta por compatibilidad), condicional al contexto: entre los individuos de la población que están en el contexto del elemento en el tiempo 0 (la enfermedad, según su prevalencia en la población, o el padre de una subprogresión). Una prevalencia de periodo o de por vida no es una proporción inicial.
+3. Varias proporciones iniciales son marginales, independientes dentro del contexto salvo que una regla diga otra cosa. En los miembros de una regla de alternativas, las proporciones iniciales son el reparto de los casos prevalentes, que puede ser distinto del de los incidentes (las proporciones dentro de la regla), p. ej., por una supervivencia distinta; deben formar una distribución (V13) y, sin ellas, los casos prevalentes se reparten según las proporciones dentro de la regla.
 4. Quien presenta un elemento en el tiempo 0 se supone que lo presenta desde el tiempo 0: supuesto de cada generador, declarado en `docs/generadores/comun.md` (OSDi no puede expresar el tiempo desde la aparición).
 5. La prevalencia de la enfermedad en la población (`hasEpidemiologicalParameter`, sin enlace a la enfermedad) no se toca en la 1.4.
 6. La diana de las intervenciones (D1) es una decisión del modelo, no del conocimiento: queda fuera de la normalización.
@@ -244,16 +244,21 @@ Proporción inicial (A20):
 
 Ampliaciones de dominio: `hasDuration`, `hasOnsetAge` y `hasEndAge` admiten `Pathway`. En una ruta, `hasDuration` es el tiempo en el origen tras el cual ocurre la transición (A12, A13). El dominio de `hasProportionWithinGroup` pasa a `GroupableModelItem ⊔ ClinicalProgressionElement` (A17; no basta con los miembros de una regla, porque `GroupableModelItem` se define como miembro de algún `Group`).
 
-Consecuencias en el validador (fase 4), en commits aparte:
+Consecuencias en el validador (fase 4) — hechas, un commit por regla, cada una con su caso en `OSDi_test_progression_malformed.ttl` (`515cfb9`–`1d601a0`):
 
+- W3, W4, W5 y W6 leen las condiciones nuevas: `isTriggeredBy` es una condición (también la aparición de la enfermedad) y hace que el riesgo sea por evento, así que W3 no avisa; `requiresAbsenceOf` cuenta para W5 pero no limita la alcanzabilidad (W4).
 - V7: el riesgo de una ruta es exactamente uno de `hasTransitionRisk`, `hasFrequency` o `hasDuration`. Una ruta con `isTriggeredBy` puede no tener riesgo (ocurre siempre).
-- V8 (nuevo): una ruta exige a la vez la presencia y la ausencia del mismo elemento.
-- V9 (nuevo): `overridesPathway` forma un ciclo.
-- V10 (nuevo): una ruta requiere dos manifestaciones agudas, así que no tiene un único evento que la dispare.
-- W3: una ruta con `isTriggeredBy` tiene un riesgo por evento, sin periodo, así que no avisa.
-- W4: un paso i+1 sin riesgo, con un paso i sin duración, es inalcanzable (hoy W4 lo da por alcanzable).
-- Errores nuevos de A17 y A20: los miembros de una regla de alternativas no comparten contexto; un elemento con `hasProportionWithinGroup` en más de una regla de alternativas; dos miembros de una regla de alternativas con proporción inicial (W2 pasa a ser error); un parámetro de proporción inicial de varios elementos; dos proporciones iniciales del mismo elemento en la misma población; una proporción inicial solo en el elemento con varias poblaciones en el modelo.
-- Avisos nuevos: una `DI_Proportion` como riesgo de una ruta o de un elemento fuera de una regla de alternativas (probablemente un reparto mal expresado, como en T1DM); E supera a F en un solo sentido y los dos tienen proporción inicial.
+- V8: una ruta exige a la vez la presencia (`requires`, `hasOrigin` o `isTriggeredBy`) y la ausencia del mismo elemento.
+- V9: `overridesPathway` forma un ciclo.
+- V10: una ruta tiene varios eventos que la disparan (`isTriggeredBy` y las agudas que requiere, o dos agudas).
+- V11: los miembros de una regla de alternativas no comparten contexto (los mismos padres, o ninguno).
+- V12: las proporciones dentro de una regla de alternativas no forman una distribución (una proporción de un elemento que no es miembro de exactamente una regla; un miembro con dos proporciones, `hasProportionWithinGroup` y un parámetro de riesgo; varios miembros sin proporción; un miembro sin proporción con progresión nula). Detecta N01 y N02 de `OSDi_test_tree_malformed.ttl`, que el árbol ya rechazaba.
+- V13 (sustituye a W2): si algún miembro de una regla de alternativas declara proporción inicial, deben formar una distribución (como mucho uno sin ella, y solo sin progresión nula).
+- V14: una proporción inicial no relaciona un solo elemento con una sola población (parámetro de varios elementos o de ninguno; solo desde el elemento con varias poblaciones; dos del mismo elemento en la misma población).
+- W4: un paso i+1 sin riesgo, con un paso i sin duración, es inalcanzable; un miembro con proporción dentro del grupo es alcanzable.
+- W8: una `DI_Proportion` como riesgo de una ruta o de un elemento fuera de una regla de alternativas (probablemente un reparto mal expresado, como en T1DM).
+- W9: E supera a F en un solo sentido y los dos tienen proporción inicial.
+- W10: una proporción inicial que no es `DI_Prevalence` (`DI_Proportion` se acepta).
 
 Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasSubProgression`, `SequentialCombinationRule`, `InstantDeathEffect` y `hasDuration` pasan a describir cada forma abreviada con su forma canónica en estos términos, no con conceptos externos.
 
@@ -277,6 +282,8 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
 - Se aprueban los cinco términos nuevos con sus nombres (`isTriggeredBy`, `requiresAbsenceOf`, `endsClinicalProgression`, `overridesPathway`, `ExitTransition`).
 - A14: `hasDuration` de un elemento fuera de una secuencia significa que el elemento termina al agotarse (forma abreviada de una `ExitTransition`).
 - `ExitTransition` exige un origen (`hasOrigin some ClinicalProgressionElement`).
+- `ModelItemWithTemporalConstraints` deja de ser disjunta de `Pathway` (`cbe7cfa`): con la ampliación de dominios, una ruta con duración o edades era incoherente. HermiT lo detectó con los casos del validador.
+- La proporción inicial es una prevalencia puntual (`DI_Prevalence`, aviso W10). En las alternativas, las proporciones iniciales son el reparto de los casos prevalentes y pueden diferir de las proporciones dentro de la regla (casos incidentes): W2 se sustituye por V13 (`fecd3d3`, `d2cd0d8`).
 
 ## Fase 6: perfiles de capacidades y analizador de adecuación
 
@@ -356,7 +363,7 @@ Los tests comprueban dos cosas:
 
 1. Revisa con el validador conceptual todas las ontologías de prueba de `jades-hta/src/test/resources/` y los ejemplos de validación de `jades-hta/examples/` (`evans1997-migraine` y `coco2007-otitis`).
 2. (Hecho al principio de la fase 7.) En `OSDi_test.ttl`, el par Severe/Normal incumple V2: quita `TEST_SevereDevelopment supersedes TEST_NormalDevelopment` y mantén las alternativas (C10). Solo lo usan tests del árbol, que ignora `supersedes`, así que no debe cambiar ningún resultado.
-3. Declara la referencia temporal de cada riesgo (C8d): los casos de árbol (`DI_Incidence`) pasan a `DI_LifetimeProbability` y no cambia ningún valor esperado; T1DM y los casos D, a `DI_Probability` con `hasReferencePeriod` de 1 año; PBD y BD, a `DI_LifetimeProbability`. En Coco, la probabilidad de mastoiditis es por episodio de OMA (C5, C8a).
+3. Declara la referencia temporal de cada riesgo (C8d): los casos de árbol (`DI_Incidence`) pasan a `DI_LifetimeProbability` y no cambia ningún valor esperado; T1DM y los casos D, a `DI_Probability` con `hasReferencePeriod` de 1 año; PBD y BD, a `DI_LifetimeProbability`. En Coco, la probabilidad de mastoiditis es por episodio de OMA (C5, C8a). Las proporciones iniciales pasan a `DI_Prevalence` (W10).
 4. (Hecho al principio de la fase 7.) En T1DM: los RR dependientes de HbA1c pasan a `hasRiskModifier` (CHD, NEU, ALB1, ALB2 y la ruta ALB1 → ALB2), y la ruta ALB1 → ALB2 usa `hasOrigin ALB1` además de `ALB2 supersedes ALB1` (C7).
 5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). El ejemplo de Coco (`coco2007-otitis`) todavía no está publicado: se publica por primera vez con la 1.4. Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
 6. Haz un commit por fichero.
