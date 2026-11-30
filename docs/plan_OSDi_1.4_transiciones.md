@@ -95,7 +95,9 @@ Commits de JaDES `45084ad` (comentarios de `OSDi.ttl`), `1f446fb` (`docs/generad
 5. Esta fase no cambia ningún comportamiento: la suite completa debe pasar igual.
 6. Publicación de la 1.3.1: quita la marca de borrador, prepara la publicación en el repositorio de OSDi (ontología, ejemplos y nota de cambios) y, tras publicarla, registra su huella en `PUBLISHED_SHA256`. Los pasos que se hacen en el repositorio de OSDi, en `generate_doc.yml` y en w3id, los hace el usuario.
 
-## Fase 3: vocabulario conceptual nuevo (1.4)
+## Fase 3: vocabulario conceptual nuevo (1.4) — hecha
+
+Commits `5618835` (borrador `1.4-dev`, `priorVersion` 1.3.1) y `3f803bf` (vocabulario, comentarios y enums de JaDES). Decidido al aplicarla: `hasOrigin` y `hasTransitionRisk` son funcionales (varios orígenes o riesgos independientes = varias rutas; un riesgo que sale de varios parámetros = un parámetro calculado o un riesgo base con `hasRiskModifier`); `hasReferencePeriod` no es subpropiedad de `hasParameter`; `DI_LifetimeProbability` y `DI_Rate` no tienen todavía referencia a STATO. Los generadores todavía no leen el vocabulario nuevo: hasta las fases 5, 7 y 8, un modelo que lo use no se rechaza (ver la fase 4).
 
 Muestra el diff completo y espera la aprobación. Ningún comentario de este vocabulario puede mencionar un tipo de modelo. El primer commit convierte la copia en el borrador `1.4-dev`. Añade cada término nuevo a los enums de JaDES (`OSDiClass`, `OSDiObjectProperty`, `OSDiDataProperty`) en la misma fase: `TestOSDiCompliance` lo exige.
 
