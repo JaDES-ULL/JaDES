@@ -129,7 +129,17 @@ Muestra el diff completo y espera la aprobación. Ningún comentario de este voc
   - los tipos de riesgo de C8a y C8b (`DI_Probability`, `DI_Incidence`, `DI_Proportion`, `DI_Prevalence`, `hasRiskCharacterization`, `hasOutcomeRisk`, `AdverseEvent`);
   - `InstantDeathEffect`, `IncreasedMortalityRateEffect` y `LifeExpectancyReductionEffect` frente a `DeathTransition` (C9).
 
-## Fase 4: validador conceptual (independiente del tipo de modelo)
+## Fase 4: validador conceptual (independiente del tipo de modelo) — hecha
+
+Commits `8598608` (`ConceptualValidator`, `ConceptualRule`, `Diagnostic` y `ValidationReport` en `es.ull.simulation.hta.osdi.validation`; `OSDi_test_progression_malformed.ttl`; `TestConceptualValidator`) y `1f89d3d` (`TransitionVocabularyGuard`: el árbol y el DES rechazan el vocabulario de la 1.4 hasta las fases 7 y 8; casos N37 y D16). Decidido al implementarla:
+
+- El validador recibe la ontología y la IRI de un modelo, que solo delimita el conocimiento que va junto (`includesModelItem`); ignora su clase, así que el informe no depende del tipo de modelo. Lee las tripletas asertadas, no los wrappers de los generadores.
+- Devuelve un `ValidationReport` (diagnósticos con regla, mensaje e IRIs; `errors()`, `warnings()`, `throwIfErrors()`); no lanza excepciones ni escribe en el log por sí mismo.
+- **V5 se elimina:** desde la 1.3.1, `isSubProgressionOf` es la inversa de `hasSubProgression`, así que la única contradicción posible es un ciclo (V3).
+- V4 incluye la falta de `hasFirst`. V7 incluye una ruta sin riesgo, más de un riesgo base, y un modificador no relativo o sin riesgo base.
+- W4 se calcula por punto fijo: un elemento es alcanzable si no tiene riesgo ni rutas, si tiene parámetro de riesgo o proporción inicial, si alguna de sus rutas tiene todas sus condiciones alcanzables (o intervenciones del modelo), o si es un paso de una secuencia cuyo paso anterior es alcanzable; una subprogresión necesita, además, un padre alcanzable.
+- **Todavía no lo llaman los generadores:** se conecta en la fase 10, tras migrar `OSDi_test.ttl` (V2) y `T1DM.ttl` (V7).
+- Cuestión abierta para la fase 6: hoy el tipo de modelo va ligado al individuo `Model`; quizá convenga elegirlo al generar.
 
 Solo detecta incoherencias del conocimiento. **No conoce ningún generador.** Para cada regla, crea un caso en `OSDi_test_progression_malformed.ttl` y un test.
 
@@ -210,15 +220,16 @@ Avisos:
 
 3. El analizador produce, para un experimento, un informe por tipo de modelo: es adecuado, es adecuado con estas aproximaciones, o no es adecuado por tales características. Debe mostrarse junto a cada modelo generado.
 4. Los generadores consultan su perfil. Cuando algo no está soportado, la excepción cita el informe, no una comprobación improvisada en el código.
+5. Revisa si el tipo de modelo debe seguir ligado a la clase del individuo `Model` o elegirse al generar (cuestión abierta de la fase 4).
 
 ## Fase 7: el árbol lee del grafo expandido
 
-1. Haz que el generador de árboles construya los nodos a partir de `ProgressionGraph`, solo para las características de su perfil. Las conversiones (por ejemplo, de una tasa o una probabilidad con periodo a la probabilidad en la ventana de la hoja) se documentan en `docs/generadores/arbol.md` y en el Javadoc, no en `OSDi.ttl`.
+1. Quita la llamada a `TransitionVocabularyGuard` de `CentralModelFactory`; el caso N37 pasa a probar el soporte o el rechazo razonado según el perfil. Haz que el generador de árboles construya los nodos a partir de `ProgressionGraph`, solo para las características de su perfil. Las conversiones (por ejemplo, de una tasa o una probabilidad con periodo a la probabilidad en la ventana de la hoja) se documentan en `docs/generadores/arbol.md` y en el Javadoc, no en `OSDi.ttl`.
 2. Para cada caso nuevo, calcula a mano los valores esperados antes de implementar y muestra el cálculo. Para los riesgos que compiten (C2) y el parámetro "en otro caso" (C3), usa un subagente que no haya visto la implementación.
 
 ## Fase 8: el DES lee del grafo expandido
 
-1. Haz que el DES programe un tiempo hasta el evento por cada transición activa desde el estado actual. Gana la primera, y al dispararse una se recalculan las activas. Documenta las conversiones en `docs/generadores/des.md`.
+1. Quita la llamada a `TransitionVocabularyGuard` de `OSDiDESModel`; el caso D16 pasa a probar el soporte. Haz que el DES programe un tiempo hasta el evento por cada transición activa desde el estado actual. Gana la primera, y al dispararse una se recalculan las activas. Documenta las conversiones en `docs/generadores/des.md`.
 2. Corrige las diferencias del DES actual con lo decidido (apartado «Decisiones tomadas» del inventario). Cada una cambia resultados de T1DM que ningún test fija; para cada una, explica el cambio antes de aplicarlo:
    - C1: las intervenciones de `requires` se combinan con Y, no con O (`DiseaseProgressionRiskFactory.createCondition`);
    - C3: el parámetro de riesgo solo se aplica si no se cumple ninguna ruta;
@@ -256,6 +267,7 @@ Los tests comprueban dos cosas:
 4. En T1DM: los RR dependientes de HbA1c pasan a `hasRiskModifier` (CHD, NEU, ALB1, ALB2 y la ruta ALB1 → ALB2), y la ruta ALB1 → ALB2 usa `hasOrigin ALB1` además de `ALB2 supersedes ALB1` (C7).
 5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). El ejemplo de Coco (`coco2007-otitis`) todavía no está publicado: se publica por primera vez con la 1.4. Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
 6. Haz un commit por fichero.
+7. Conecta el validador conceptual a la generación: antes de generar, `ConceptualValidator.validate(...).throwIfErrors()`, y los avisos al log. Actualiza `TestConceptualValidator.inventoryOfCurrentOntologies`, que ya no debe encontrar errores.
 
 ## Fase 11: publicación de la 1.4
 
