@@ -225,10 +225,11 @@ public final class ConceptualValidator {
 		return result;
 	}
 
-	/** All the conditions of a pathway: the positive ones and the absence of elements */
+	/** All the conditions of a pathway: the positive ones, the absence of elements and the lack of history */
 	private Set<IRI> conditions(IRI pathway) {
 		final Set<IRI> result = positiveConditions(pathway);
 		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
 		return result;
 	}
 
@@ -409,6 +410,13 @@ public final class ConceptualValidator {
 			final Set<IRI> present = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
 			present.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
 			present.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+			final Set<IRI> history = new TreeSet<>(present);
+			history.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
+			history.retainAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+			for (IRI element : history) {
+				add(ConceptualRule.V8, "The pathway " + name(pathway) + " requires the history of " + name(element) + " (requiresHistoryOf, or its presence) and also no"
+					+ " history of it (requiresNoHistoryOf), so it can never apply.", pathway, element);
+			}
 			present.retainAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
 			for (IRI element : present) {
 				add(ConceptualRule.V8, "The pathway " + name(pathway) + " requires " + name(element) + " (requires, hasOrigin or isTriggeredBy) and also its absence"
@@ -772,7 +780,7 @@ public final class ConceptualValidator {
 		}
 		for (IRI pathway : towards) {
 			boolean applicable = true;
-			// The absence of an element does not prevent a pathway from applying in some context
+			// The absence of an element, or the lack of its history, does not prevent a pathway from applying in some context
 			for (IRI condition : positiveConditions(pathway)) {
 				if (wrap.isInstanceOf(condition, OSDiClass.INTERVENTION)) {
 					applicable &= items.contains(condition);
@@ -800,7 +808,7 @@ public final class ConceptualValidator {
 			}
 			for (IRI pathway : pathwaysTowards(element)) {
 				if (conditions(pathway).isEmpty()) {
-					add(ConceptualRule.W5, "The pathway " + name(pathway) + " towards " + name(element) + " has no conditions (requires, requiresHistoryOf, requiresAbsenceOf, hasOrigin, isTriggeredBy), so it always"
+					add(ConceptualRule.W5, "The pathway " + name(pathway) + " towards " + name(element) + " has no conditions (requires, requiresHistoryOf, requiresNoHistoryOf, requiresAbsenceOf, hasOrigin, isTriggeredBy), so it always"
 						+ " applies and the risk parameter of " + name(element) + " never applies.", pathway, element);
 				}
 			}

@@ -25,8 +25,11 @@ public enum ConceptualRule {
 	 * according to exactly one transition risk, frequency or duration, or to none if it is triggered by an event (isTriggeredBy)
 	 */
 	V7(Severity.ERROR, "Base risk not uniquely defined, or invalid risk modifier"),
-	/** A pathway requires an element (requires, hasOrigin or isTriggeredBy) and also its absence (requiresAbsenceOf) */
-	V8(Severity.ERROR, "Pathway that requires the presence and the absence of the same element"),
+	/**
+	 * A pathway requires an element (requires, hasOrigin or isTriggeredBy) and also its absence (requiresAbsenceOf); or it requires the history of
+	 * an element (requiresHistoryOf, or its presence) and also no history of it (requiresNoHistoryOf)
+	 */
+	V8(Severity.ERROR, "Pathway with contradictory conditions on the same element"),
 	/** A cycle of precedences between pathways (overridesPathway) */
 	V9(Severity.ERROR, "Cycle of precedences between pathways"),
 	/** A pathway has several triggering events: isTriggeredBy and the acute manifestations it requires (requiring one is a short form of being triggered by it) */
