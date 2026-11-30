@@ -23,6 +23,8 @@ public enum ConceptualRule {
 	 * according to exactly one transition risk, frequency or duration, or to none if it is triggered by an event (isTriggeredBy)
 	 */
 	V7(Severity.ERROR, "Base risk not uniquely defined, or invalid risk modifier"),
+	/** A pathway requires an element (requires, hasOrigin or isTriggeredBy) and also its absence (requiresAbsenceOf) */
+	V8(Severity.ERROR, "Pathway that requires the presence and the absence of the same element"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** The initial proportion of an element is declared twice: hasInitialProportion and a risk within an alternative combination rule */

@@ -955,3 +955,36 @@ osdi:TV_V7g_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V7g_Disease ,
         osdi:TV_V7g_X .
 
+#  V8. The pathway towards B has origin A and requires the absence of A.
+
+osdi:TV_V8_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V8_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V8_A_Risk .
+
+osdi:TV_V8_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V8_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_V8_A ;
+    osdi:requiresAbsenceOf osdi:TV_V8_A ;
+    osdi:hasTransitionRisk osdi:TV_V8_B_Rate .
+
+osdi:TV_V8_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V8_B_Pathway .
+
+osdi:TV_V8_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V8_A , osdi:TV_V8_B .
+
+osdi:TV_V8_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V8. The pathway towards B has origin A and requires the absence of A." ;
+    osdi:includesModelItem osdi:TV_V8_A ,
+        osdi:TV_V8_A_Risk ,
+        osdi:TV_V8_B ,
+        osdi:TV_V8_B_Pathway ,
+        osdi:TV_V8_B_Rate ,
+        osdi:TV_V8_Disease .
+

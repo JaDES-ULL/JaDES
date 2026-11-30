@@ -81,7 +81,9 @@ public class TestConceptualValidator {
 			Arguments.of("TV_W6b", Map.of(ConceptualRule.W6, 1)),
 			Arguments.of("TV_OK3", Map.of()),
 			Arguments.of("TV_V7f", Map.of(ConceptualRule.V7, 1)),
-			Arguments.of("TV_V7g", Map.of(ConceptualRule.V7, 1)));
+			Arguments.of("TV_V7g", Map.of(ConceptualRule.V7, 1)),
+			// W4 ignores the absence of elements, so B is still reachable: only V8
+			Arguments.of("TV_V8", Map.of(ConceptualRule.V8, 1)));
 	}
 
 	@ParameterizedTest(name = "{0}")

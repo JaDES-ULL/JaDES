@@ -83,6 +83,7 @@ public final class ConceptualValidator {
 		validator.checkSubProgressionCycles();
 		validator.checkSequentialRules();
 		validator.checkBaseRisks();
+		validator.checkAbsenceContradictions();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -387,6 +388,20 @@ public final class ConceptualValidator {
 			if (!type.isRelative()) {
 				add(ConceptualRule.V7, "The risk modifier " + name(modifier) + " of " + name(owner) + " is not relative (" + type.getShortName()
 					+ "). A modifier must be a relative risk, a hazard ratio, an odds ratio or a factor.", owner, modifier);
+			}
+		}
+	}
+
+	/** V8 */
+	private void checkAbsenceContradictions() {
+		for (IRI pathway : pathways) {
+			final Set<IRI> present = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
+			present.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			present.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+			present.retainAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+			for (IRI element : present) {
+				add(ConceptualRule.V8, "The pathway " + name(pathway) + " requires " + name(element) + " (requires, hasOrigin or isTriggeredBy) and also its absence"
+					+ " (requiresAbsenceOf), so it can never apply.", pathway, element);
 			}
 		}
 	}
