@@ -188,6 +188,17 @@ public final class ConceptualValidator {
 		return new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_PARAMETER));
 	}
 
+	/**
+	 * How a pathway happens: its base risk (see {@link #baseRisksOfPathway(IRI)}), its frequency of episodes or the time in its origin
+	 * @return the parameters found (more than one, or none in a pathway that is not triggered by an event, is reported by V7)
+	 */
+	private Set<IRI> waysOfPathway(IRI pathway) {
+		final Set<IRI> result = baseRisksOfPathway(pathway);
+		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY));
+		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION));
+		return result;
+	}
+
 	private OSDiDataItemType dataItemType(IRI parameter) {
 		final Set<IRI> types = wrap.getValues(parameter, OSDiObjectProperty.HAS_DATA_ITEM_TYPE);
 		return types.isEmpty() ? OSDiDataItemType.DI_UNDEFINED : OSDiDataItemType.fromIndividualIRI(types.iterator().next());
@@ -346,14 +357,23 @@ public final class ConceptualValidator {
 		for (IRI pathway : pathways) {
 			final Set<IRI> transitionRisks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
 			final Set<IRI> base = baseRisksOfPathway(pathway);
-			if (base.isEmpty()) {
-				add(ConceptualRule.V7, "The pathway " + name(pathway) + " has no risk. Declare it with hasTransitionRisk.", pathway);
+			final Set<IRI> ways = waysOfPathway(pathway);
+			if (ways.isEmpty()) {
+				// A pathway triggered by an event without risk always happens upon the event
+				if (wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
+					add(ConceptualRule.V7, "The pathway " + name(pathway) + " has no risk. Declare it with hasTransitionRisk, hasFrequency or hasDuration, or declare the event"
+						+ " that triggers it (isTriggeredBy).", pathway);
+				}
 			}
 			else if (base.size() > 1) {
 				add(ConceptualRule.V7, "The pathway " + name(pathway) + (transitionRisks.isEmpty() ? " has several parameters " : " has several transition risks ")
 					+ base.stream().map(ConceptualValidator::name).toList() + ". Declare a single base risk with hasTransitionRisk and the relative parameters with hasRiskModifier.", pathway);
 			}
-			checkModifiers(pathway, base);
+			else if (ways.size() > 1) {
+				add(ConceptualRule.V7, "The pathway " + name(pathway) + " declares how it happens in several ways " + ways.stream().map(ConceptualValidator::name).toList()
+					+ ". Declare only one: a transition risk (hasTransitionRisk), a frequency (hasFrequency) or a time in its origin (hasDuration); competing ways are several pathways.", pathway);
+			}
+			checkModifiers(pathway, ways);
 		}
 	}
 

@@ -845,3 +845,113 @@ osdi:TV_W6b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_W6b_Death_Probability ,
         osdi:TV_W6b_Disease .
 
+#  OK3. Pathways that happen in the other ways of the canonical form without breaking any rule: a frequency of episodes, a time in the origin (an exit transition), and a pathway triggered by an event without risk.
+
+osdi:TV_OK3_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_OK3_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK3_A_Risk .
+
+osdi:TV_OK3_F_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TV_OK3_F_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_OK3_A ;
+    osdi:hasFrequency osdi:TV_OK3_F_Frequency .
+
+osdi:TV_OK3_F rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK3_F_Pathway .
+
+osdi:TV_OK3_X_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TV_OK3_X rdf:type owl:NamedIndividual , osdi:ExitTransition ;
+    osdi:hasOrigin osdi:TV_OK3_A ;
+    osdi:hasDuration osdi:TV_OK3_X_Duration .
+
+osdi:TV_OK3_H_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TV_OK3_A .
+
+osdi:TV_OK3_H rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_OK3_H_Pathway .
+
+osdi:TV_OK3_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK3_A , osdi:TV_OK3_F , osdi:TV_OK3_H .
+
+osdi:TV_OK3_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK3. Pathways that happen in the other ways of the canonical form without breaking any rule: a frequency of episodes, a time in the origin (an exit transition), and a pathway triggered by an event without risk." ;
+    osdi:includesModelItem osdi:TV_OK3_A ,
+        osdi:TV_OK3_A_Risk ,
+        osdi:TV_OK3_Disease ,
+        osdi:TV_OK3_F ,
+        osdi:TV_OK3_F_Frequency ,
+        osdi:TV_OK3_F_Pathway ,
+        osdi:TV_OK3_H ,
+        osdi:TV_OK3_H_Pathway ,
+        osdi:TV_OK3_X ,
+        osdi:TV_OK3_X_Duration .
+
+#  V7f. The pathway towards B declares a transition risk and a duration.
+
+osdi:TV_V7f_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7f_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7f_A_Risk .
+
+osdi:TV_V7f_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V7f_B_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "3.0"^^xsd:double .
+
+osdi:TV_V7f_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_V7f_A ;
+    osdi:hasTransitionRisk osdi:TV_V7f_B_Rate ;
+    osdi:hasDuration osdi:TV_V7f_B_Duration .
+
+osdi:TV_V7f_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7f_B_Pathway .
+
+osdi:TV_V7f_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7f_A , osdi:TV_V7f_B .
+
+osdi:TV_V7f_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7f. The pathway towards B declares a transition risk and a duration." ;
+    osdi:includesModelItem osdi:TV_V7f_A ,
+        osdi:TV_V7f_A_Risk ,
+        osdi:TV_V7f_B ,
+        osdi:TV_V7f_B_Duration ,
+        osdi:TV_V7f_B_Pathway ,
+        osdi:TV_V7f_B_Rate ,
+        osdi:TV_V7f_Disease .
+
+#  V7g. An exit transition from A without risk or duration.
+
+osdi:TV_V7g_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V7g_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V7g_A_Risk .
+
+osdi:TV_V7g_X rdf:type owl:NamedIndividual , osdi:ExitTransition ;
+    osdi:hasOrigin osdi:TV_V7g_A .
+
+osdi:TV_V7g_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V7g_A .
+
+osdi:TV_V7g_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V7g. An exit transition from A without risk or duration." ;
+    osdi:includesModelItem osdi:TV_V7g_A ,
+        osdi:TV_V7g_A_Risk ,
+        osdi:TV_V7g_Disease ,
+        osdi:TV_V7g_X .
+

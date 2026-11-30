@@ -18,7 +18,10 @@ public enum ConceptualRule {
 	V4(Severity.ERROR, "Malformed sequential combination rule"),
 	/** The same transition is declared twice: as consecutive steps of a sequential rule and as a pathway with origin */
 	V6(Severity.ERROR, "Transition declared both by a sequential combination rule and by a pathway with origin"),
-	/** An element or a pathway does not have exactly one base risk, or a risk modifier is not relative or has no base risk */
+	/**
+	 * An element or a pathway does not have exactly one base risk, or a risk modifier is not relative or has no base risk. A pathway happens
+	 * according to exactly one transition risk, frequency or duration, or to none if it is triggered by an event (isTriggeredBy)
+	 */
 	V7(Severity.ERROR, "Base risk not uniquely defined, or invalid risk modifier"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
