@@ -1461,3 +1461,53 @@ osdi:TV_V14d_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V14d_Pop1 ,
         osdi:TV_V14d_Pop2 .
 
+#  W8a. The risk of A, which is not a member of an alternative rule, is a proportion.
+
+osdi:TV_W8a_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_W8a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W8a_A_Proportion .
+
+osdi:TV_W8a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W8a_A .
+
+osdi:TV_W8a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W8a. The risk of A, which is not a member of an alternative rule, is a proportion." ;
+    osdi:includesModelItem osdi:TV_W8a_A ,
+        osdi:TV_W8a_A_Proportion ,
+        osdi:TV_W8a_Disease .
+
+#  W8b. The risk of the pathway from A to B is a proportion, as the kind of an event in T1DM.
+
+osdi:TV_W8b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_W8b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W8b_A_Risk .
+
+osdi:TV_W8b_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.28"^^xsd:double .
+
+osdi:TV_W8b_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_W8b_A ;
+    osdi:hasTransitionRisk osdi:TV_W8b_B_Proportion .
+
+osdi:TV_W8b_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_W8b_B_Pathway .
+
+osdi:TV_W8b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_W8b_A , osdi:TV_W8b_B .
+
+osdi:TV_W8b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "W8b. The risk of the pathway from A to B is a proportion, as the kind of an event in T1DM." ;
+    osdi:includesModelItem osdi:TV_W8b_A ,
+        osdi:TV_W8b_A_Risk ,
+        osdi:TV_W8b_B ,
+        osdi:TV_W8b_B_Pathway ,
+        osdi:TV_W8b_B_Proportion ,
+        osdi:TV_W8b_Disease .
+

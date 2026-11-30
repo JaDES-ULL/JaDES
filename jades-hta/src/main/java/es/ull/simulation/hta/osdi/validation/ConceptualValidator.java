@@ -98,6 +98,7 @@ public final class ConceptualValidator {
 		validator.checkUnconditionalPathways();
 		validator.checkDeathTransitions();
 		validator.checkDeprecatedRuleMembers();
+		validator.checkProportionsAsRisks();
 		return validator.report;
 	}
 
@@ -801,6 +802,34 @@ public final class ConceptualValidator {
 				add(ConceptualRule.W7, "The combination rule " + name(rule) + " declares elements with hasProgressionElement, which is deprecated: declare its members with"
 					+ " affectsProgressionElement.", rule);
 			}
+		}
+	}
+
+	/** W8 */
+	private void checkProportionsAsRisks() {
+		final Set<IRI> members = new TreeSet<>();
+		for (IRI rule : rulesOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+			members.addAll(members(rule));
+		}
+		for (IRI element : elements) {
+			if (!members.contains(element)) {
+				for (IRI param : riskParameters(element)) {
+					checkProportionAsRisk(param, element);
+				}
+			}
+		}
+		for (IRI pathway : pathways) {
+			for (IRI param : baseRisksOfPathway(pathway)) {
+				checkProportionAsRisk(param, pathway);
+			}
+		}
+	}
+
+	private void checkProportionAsRisk(IRI param, IRI owner) {
+		if (OSDiDataItemType.DI_PROPORTION.equals(dataItemType(param))) {
+			add(ConceptualRule.W8, "The risk " + name(param) + " of " + name(owner) + " is a proportion (DI_Proportion), which as a risk means a lifetime probability."
+				+ " If it distributes the individuals among alternatives (e.g., the kind of an event), declare an alternative combination rule with hasProportionWithinGroup;"
+				+ " if it is a lifetime probability, use DI_LifetimeProbability.", owner, param);
 		}
 	}
 

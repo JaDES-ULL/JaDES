@@ -56,7 +56,12 @@ public enum ConceptualRule {
 	/** An element with a life expectancy reduction or an increased mortality rate also has a death transition from it (decision C9) */
 	W6(Severity.WARNING, "Mortality possibly counted twice"),
 	/** hasProgressionElement with a progression combination rule as subject, deprecated since OSDi 1.3.1 */
-	W7(Severity.WARNING, "Members of a combination rule declared with hasProgressionElement");
+	W7(Severity.WARNING, "Members of a combination rule declared with hasProgressionElement"),
+	/**
+	 * A proportion (DI_Proportion) is the risk of a pathway, or of an element that is not a member of an alternative combination rule: it is
+	 * probably a distribution among alternatives expressed as risks (decision A17)
+	 */
+	W8(Severity.WARNING, "Proportion used as a risk outside an alternative combination rule");
 
 	/** The severity of a rule */
 	public enum Severity {
