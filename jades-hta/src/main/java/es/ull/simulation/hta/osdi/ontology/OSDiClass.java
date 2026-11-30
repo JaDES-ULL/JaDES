@@ -32,6 +32,7 @@ public enum OSDiClass implements IOSDiComponentWrapper {
 	COST("Cost", ParameterWrapper::new),
 	CURRENCY("Currency", null),
 	DATA_ITEM_TYPE("DataItemType", null),
+	DEATH_TRANSITION("DeathTransition", PathwayWrapper::new),
 	DECISION_TREE_MODEL("DecisionTreeModel", null),
 	DETECTION_INTERVENTION("DetectionIntervention", DetectionInterventionWrapper::new),
 	DETECTION_STRATEGY("DetectionStrategy", DetectionStrategyWrapper::new),

@@ -243,6 +243,16 @@ osdi:followedOnSuccessBy rdf:type owl:ObjectProperty ;
                                     "seguida en caso de éxito por"@es .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#hasDeathTransition
+osdi:hasDeathTransition rdf:type owl:ObjectProperty ;
+                        rdfs:domain osdi:Disease ;
+                        rdfs:range osdi:DeathTransition ;
+                        rdfs:comment "Links a disease with a transition to death (DeathTransition) that is specific of the disease or of an element of its progression."@en ,
+                                     "Relaciona una enfermedad con una transición a la muerte (DeathTransition) propia de la enfermedad o de un elemento de su progresión."@es ;
+                        rdfs:label "has death transition"@en ,
+                                   "tiene la transición a la muerte"@es .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#hasEvaluationTime
 osdi:hasEvaluationTime rdf:type owl:ObjectProperty ;
                        rdfs:subPropertyOf osdi:hasParameter ;
@@ -254,6 +264,17 @@ osdi:hasEvaluationTime rdf:type owl:ObjectProperty ;
                                   "tiene el momento de evaluación"@es .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#hasOrigin
+osdi:hasOrigin rdf:type owl:ObjectProperty ,
+                        owl:FunctionalProperty ;
+               rdfs:domain osdi:Pathway ;
+               rdfs:range osdi:ClinicalProgressionElement ;
+               rdfs:comment "The clinical progression element from which a pathway starts: the pathway only applies while the individual is in its origin, and the origin ends when the transition happens (e.g., from liver fibrosis F2 to F3). It does not prevent the origin from appearing again by other means; to prevent it, use supersedesClinicalProgression. A pathway has at most one origin: transitions from several origins are declared as several pathways."@en ,
+                            "El elemento de progresión clínica del que parte una ruta: la ruta solo se aplica mientras el individuo está en su origen, y el origen termina cuando se produce la transición (p. ej., de la fibrosis hepática F2 a F3). No impide que el origen vuelva a aparecer por otra vía; para impedirlo, se usa supersedesClinicalProgression. Una ruta tiene como mucho un origen: las transiciones desde varios orígenes se declaran como varias rutas."@es ;
+               rdfs:label "has origin"@en ,
+                          "tiene el origen"@es .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#hasOutcomeRisk
 osdi:hasOutcomeRisk rdf:type owl:ObjectProperty ;
                     rdfs:subPropertyOf osdi:hasParameter ;
@@ -263,6 +284,16 @@ osdi:hasOutcomeRisk rdf:type owl:ObjectProperty ;
                                  "Lo probable que es un resultado de una estrategia. Lo expresa su tipo de dato: una probabilidad por aplicación de la estrategia, o un tiempo hasta el evento desde el inicio de la estrategia. El resultado sin riesgo de una estrategia (como mucho uno) es el resultado por defecto: se lleva la probabilidad restante (1 menos la suma del resto)."@es ;
                     rdfs:label "has outcome risk"@en ,
                                "tiene el riesgo del resultado"@es .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#hasReferencePeriod
+osdi:hasReferencePeriod rdf:type owl:ObjectProperty ;
+                        rdfs:domain osdi:Parameter ;
+                        rdfs:range osdi:Parameter ;
+                        rdfs:comment "The period, in years, to which a probability refers (e.g., 10 for a 10-year risk of myocardial infarction). With an incidence, it makes it a cumulative incidence over that period. It is a parameter, so it may have its own uncertainty."@en ,
+                                     "El periodo, en años, al que se refiere una probabilidad (p. ej., 10 para un riesgo de infarto de miocardio a 10 años). Con una incidencia, la convierte en una incidencia acumulada en ese periodo. Es un parámetro, así que puede tener su propia incertidumbre."@es ;
+                        rdfs:label "has reference period"@en ,
+                                   "tiene el periodo de referencia"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#hasRiskIfDiseased
@@ -287,6 +318,17 @@ osdi:hasRiskIfNotDiseased rdf:type owl:ObjectProperty ;
                                      "tiene el riesgo si no está enfermo"@es .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#hasRiskModifier
+osdi:hasRiskModifier rdf:type owl:ObjectProperty ;
+                     rdfs:subPropertyOf osdi:hasParameter ;
+                     rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( osdi:ClinicalProgressionElement osdi:Pathway ) ] ;
+                     rdfs:range osdi:Parameter ;
+                     rdfs:comment "A relative parameter (relative risk, hazard ratio, odds ratio or factor) that modifies the base risk of a clinical progression element or of a pathway, usually depending on attributes of the individual (e.g., (HbA1c / 10)^beta in type 1 diabetes). It is part of the risk equation, not an effect: it applies to every individual, according to its data item type, as the magnitude of an effect does (see hasEffectMagnitude). The base risk is declared with hasRiskCharacterization (element) or hasTransitionRisk (pathway)."@en ,
+                                  "Un parámetro relativo (riesgo relativo, hazard ratio, odds ratio o factor) que modifica el riesgo base de un elemento de progresión clínica o de una ruta, normalmente en función de atributos del individuo (p. ej., (HbA1c / 10)^beta en la diabetes tipo 1). Forma parte de la ecuación del riesgo, no es un efecto: se aplica a todos los individuos según su tipo de dato, como la magnitud de un efecto (ver hasEffectMagnitude). El riesgo base se declara con hasRiskCharacterization (elemento) o hasTransitionRisk (ruta)."@es ;
+                     rdfs:label "has risk modifier"@en ,
+                                "tiene el modificador del riesgo"@es .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#hasStrategyOutcome
 osdi:hasStrategyOutcome rdf:type owl:ObjectProperty ;
                         owl:inverseOf osdi:isStrategyOutcomeOf ;
@@ -296,6 +338,18 @@ osdi:hasStrategyOutcome rdf:type owl:ObjectProperty ;
                                      "Define los resultados mutuamente excluyentes de una estrategia (ver StrategyOutcome). No puede combinarse con las formas abreviadas failsIf (para cualquier estrategia) o hasSensitivity y hasSpecificity (para una estrategia de detección)."@es ;
                         rdfs:label "has strategy outcome"@en ,
                                    "tiene el resultado de la estrategia"@es .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#hasTransitionRisk
+osdi:hasTransitionRisk rdf:type owl:ObjectProperty ,
+                                owl:FunctionalProperty ;
+                       rdfs:subPropertyOf osdi:hasParameter ;
+                       rdfs:domain osdi:Pathway ;
+                       rdfs:range osdi:Parameter ;
+                       rdfs:comment "The risk of a pathway: how likely the transition is, as its data item type declares (see hasRiskCharacterization for the kinds of risk). A pathway has at most one; relative parameters that modify it are declared with hasRiskModifier. For compatibility, a pathway without hasTransitionRisk and with a single parameter (hasParameter) uses that parameter as its risk."@en ,
+                                    "El riesgo de una ruta: lo probable que es la transición, según declara su tipo de dato (ver hasRiskCharacterization para los tipos de riesgo). Una ruta tiene como mucho uno; los parámetros relativos que lo modifican se declaran con hasRiskModifier. Por compatibilidad, una ruta sin hasTransitionRisk y con un único parámetro (hasParameter) usa ese parámetro como riesgo."@es ;
+                       rdfs:label "has transition risk"@en ,
+                                  "tiene el riesgo de transición"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#isStrategyOutcomeOf
@@ -475,8 +529,8 @@ osdi:hasDuration rdf:type owl:ObjectProperty ;
                                            )
                              ] ;
                  rdfs:range osdi:Parameter ;
-                 rdfs:comment "Duración de un elemento de progresión clínica o de la aplicación de una pauta. Se expresa en años. En una combinación secuencial, un paso termina cuando se agota su duración. El éxito de una estrategia (SuccessOutcome) sin riesgo propio ocurre cuando se agota la duración de la condición de salud a la que se aplica la estrategia, modificada por los efectos."@es ,
-                              "Duration of a clinical progression element or of the application of a guideline. Expressed in years. In a sequential combination, a step ends when its duration expires. The success of a strategy (SuccessOutcome) without its own risk happens when the duration of the health condition to which the strategy is applied ends, modified by the effects."@en ;
+                 rdfs:comment "Duración de un elemento de progresión clínica o de la aplicación de una pauta. Se expresa en años. En una regla de combinación secuencial, la duración de un paso es el tiempo máximo en él (ver SequentialCombinationRule). El éxito de una estrategia (SuccessOutcome) sin riesgo propio ocurre cuando se agota la duración de la condición de salud a la que se aplica la estrategia, modificada por los efectos."@es ,
+                              "Duration of a clinical progression element or of the application of a guideline. Expressed in years. In a sequential combination rule, the duration of a step is the maximum time in it (see SequentialCombinationRule). The success of a strategy (SuccessOutcome) without its own risk happens when the duration of the health condition to which the strategy is applied ends, modified by the effects."@en ;
                  rdfs:label "has duration"@en ,
                             "tiene la duración"@es .
 
@@ -564,11 +618,12 @@ osdi:hasFrequency rdf:type owl:ObjectProperty ;
                   rdfs:domain [ rdf:type owl:Class ;
                                 owl:unionOf ( osdi:AcuteManifestation
                                               osdi:Guideline
+                                              osdi:Pathway
                                             )
                               ] ;
                   rdfs:range osdi:Parameter ;
-                  rdfs:comment "For a guideline: number of applications per period (see hasPeriod), e.g. 3 applications every 1 day. For an acute manifestation: number of episodes per year (see AcuteManifestation)."@en ,
-                               "Para una pauta: número de aplicaciones por periodo (ver hasPeriod), p. ej. 3 aplicaciones cada 1 día. Para una manifestación aguda: número de episodios al año (ver AcuteManifestation)."@es ;
+                  rdfs:comment "For a guideline: number of applications per period (see hasPeriod), e.g. 3 applications every 1 day. For an acute manifestation: number of episodes per year (see AcuteManifestation). For a pathway towards an acute manifestation: number of episodes per year while the pathway applies (e.g., the frequency of the exacerbations of heart failure depends on the functional class of origin)."@en ,
+                               "Para una pauta: número de aplicaciones por periodo (ver hasPeriod), p. ej. 3 aplicaciones cada 1 día. Para una manifestación aguda: número de episodios al año (ver AcuteManifestation). Para una ruta hacia una manifestación aguda: número de episodios al año mientras se aplica la ruta (p. ej., la frecuencia de las exacerbaciones de la insuficiencia cardiaca depende de la clase funcional de origen)."@es ;
                   rdfs:label "has frequency"@en ,
                              "tiene la frecuencia"@es .
 
@@ -775,8 +830,8 @@ osdi:hasRiskCharacterization rdf:type owl:ObjectProperty ;
                                                         osdi:Pathway
                                                       )
                                         ] ;
-                             rdfs:comment "Defines the risk characterization of a clinical progression element, which can be expressed as a parameter (e.g., relative risk) or as a pathway (e.g., a pathway that defines the events that lead to the occurrence of a certain manifestation). A development or chronic manifestation without risk characterization that does not belong to a group of two or more alternative progressions (i.e., not affected by any combination rule, affected by a coexistent rule, or by an alternative rule with a single member) is always active in its context: it applies from the start (or from its onset age, see hasOnsetAge), and a manifestation without risk that depends on a development (hasSubProgression) is active whenever such development is active. Within a group of two or more alternative progressions, the progression without risk (at most one, and only if the group has no null progression) takes the remaining probability (1 minus the sum of the rest). For an adverse event, the risk is mandatory and is a probability per application of the strategy that causes it, or a time to event since that application."@en ,
-                                          "Define la caracterización del riesgo de un elemento de progresión clínica, que puede expresarse como un parámetro (p. ej., un riesgo relativo) o como una vía (p. ej., una vía que define los eventos que llevan a la aparición de cierta manifestación). Un desarrollo o una manifestación crónica sin caracterización del riesgo que no pertenece a un grupo de dos o más progresiones alternativas (es decir, no afectado por ninguna regla de combinación, afectado por una regla de coexistencia, o por una regla de alternativas con un solo miembro) está siempre activo en su contexto: se aplica desde el inicio (o desde su edad de inicio, ver hasOnsetAge), y una manifestación sin riesgo que depende de un desarrollo (hasSubProgression) está activa siempre que ese desarrollo lo esté. Dentro de un grupo de dos o más progresiones alternativas, la progresión sin riesgo (como mucho una, y solo si el grupo no tiene progresión nula) se lleva la probabilidad restante (1 menos la suma del resto). Para un efecto adverso, el riesgo es obligatorio y es una probabilidad por aplicación de la estrategia que lo provoca, o un tiempo hasta el evento desde esa aplicación."@es ;
+                             rdfs:comment "Defines the risk characterization of a clinical progression element, which can be expressed as a parameter, as one or more pathways (see Pathway), or both: then, the parameter is the risk when none of the pathways applies. A risk parameter declares what it measures through its data item type: a probability over a period (DI_Probability with hasReferencePeriod), a lifetime probability (DI_LifetimeProbability), a rate (DI_Rate), a time to event (DI_TimeToEvent), or a probability per triggering event when its context is an event. Parameters that modify the risk (e.g., a relative risk that depends on an attribute) are declared with hasRiskModifier. A development or chronic manifestation without risk characterization that does not belong to a group of two or more alternative progressions (i.e., not affected by any combination rule, affected by a coexistent rule, or by an alternative rule with a single member) is always active in its context: it applies from the start (or from its onset age, see hasOnsetAge), and a manifestation without risk that depends on a development (hasSubProgression) is active whenever such development is active. Within a group of two or more alternative progressions, the progression without risk (at most one, and only if the group has no null progression) takes the remaining probability (1 minus the sum of the rest). For an adverse event, the risk is mandatory and is a probability per application of the strategy that causes it, or a time to event since that application."@en ,
+                                          "Define la caracterización del riesgo de un elemento de progresión clínica, que puede expresarse como un parámetro, como una o varias rutas (ver Pathway), o ambas cosas: entonces, el parámetro es el riesgo cuando no se aplica ninguna de las rutas. Un parámetro de riesgo declara qué mide mediante su tipo de dato: una probabilidad en un periodo (DI_Probability con hasReferencePeriod), una probabilidad de por vida (DI_LifetimeProbability), una tasa (DI_Rate), un tiempo hasta el evento (DI_TimeToEvent) o una probabilidad por evento desencadenante cuando su contexto es un evento. Los parámetros que modifican el riesgo (p. ej., un riesgo relativo que depende de un atributo) se declaran con hasRiskModifier. Un desarrollo o una manifestación crónica sin caracterización del riesgo que no pertenece a un grupo de dos o más progresiones alternativas (es decir, no afectado por ninguna regla de combinación, afectado por una regla de coexistencia, o por una regla de alternativas con un solo miembro) está siempre activo en su contexto: se aplica desde el inicio (o desde su edad de inicio, ver hasOnsetAge), y una manifestación sin riesgo que depende de un desarrollo (hasSubProgression) está activa siempre que ese desarrollo lo esté. Dentro de un grupo de dos o más progresiones alternativas, la progresión sin riesgo (como mucho una, y solo si el grupo no tiene progresión nula) se lleva la probabilidad restante (1 menos la suma del resto). Para un efecto adverso, el riesgo es obligatorio y es una probabilidad por aplicación de la estrategia que lo provoca, o un tiempo hasta el evento desde esa aplicación."@es ;
                              rdfs:label "has risk characterization"@en ,
                                         "tiene la caracterización de riesgo"@es ;
                              osdi:TODO "Check if this is the best name for the property" .
@@ -1309,18 +1364,28 @@ osdi:requires rdf:type owl:ObjectProperty ;
                                          osdi:Intervention
                                        )
                          ] ;
-              rdfs:comment "Defines that a pathway requires a certain clinical progression element or intervention. This can be useful for defining that a certain pathway requires the presence of a certain symptom or only appears when a certain intervention is applied."@en ,
-                           "Define que una ruta requiere cierto elemento de progresión clínica o intervención. Puede servir, por ejemplo, para definir que cierta ruta requiere la presencia de cierto síntoma o solo aparece cuando se aplica cierta intervención."@es ;
+              rdfs:comment "Condition of a pathway: the pathway only applies while the individual presents the clinical progression element, or receives the intervention, at that moment. For a chronic manifestation, a stage or a development, it means being in it now (one that has been superseded or cured no longer counts); for an acute manifestation, it means during an episode, so the pathway describes a complication of the episode, evaluated at each episode with a risk per episode. All the conditions of a pathway (requires, requiresHistoryOf) must hold at the same time; alternative conditions are declared as several pathways. To require that the individual has ever had an element, use requiresHistoryOf."@en ,
+                           "Condición de una ruta: la ruta solo se aplica mientras el individuo presenta el elemento de progresión clínica, o recibe la intervención, en ese momento. En una manifestación crónica, un estadio o un desarrollo, significa estar en él ahora (uno reemplazado o curado ya no cuenta); en una manifestación aguda, significa durante un episodio, así que la ruta describe una complicación del episodio, que se evalúa en cada episodio con un riesgo por episodio. Todas las condiciones de una ruta (requires, requiresHistoryOf) deben cumplirse a la vez; las condiciones alternativas se declaran como varias rutas. Para exigir que el individuo haya tenido alguna vez un elemento, se usa requiresHistoryOf."@es ;
               rdfs:label "requiere"@es ,
                          "requires"@en .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#requiresHistoryOf
+osdi:requiresHistoryOf rdf:type owl:ObjectProperty ;
+                       rdfs:domain osdi:Pathway ;
+                       rdfs:range osdi:ClinicalProgressionElement ;
+                       rdfs:comment "Condition of a pathway: the individual has had the clinical progression element at some moment before, whether or not it is still present (e.g., a previous myocardial infarction increases the risk of heart failure years later). It applies equally to acute and chronic elements, including those that have been superseded or cured. All the conditions of a pathway (requires, requiresHistoryOf) must hold at the same time."@en ,
+                                    "Condición de una ruta: el individuo ha tenido el elemento de progresión clínica en algún momento anterior, siga presente o no (p. ej., un infarto de miocardio previo aumenta el riesgo de insuficiencia cardiaca años después). Se aplica igual a elementos agudos y crónicos, también a los que han sido reemplazados o curados. Todas las condiciones de una ruta (requires, requiresHistoryOf) deben cumplirse a la vez."@es ;
+                       rdfs:label "requires history of"@en ,
+                                  "requiere el antecedente de"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#supersedesClinicalProgression
 osdi:supersedesClinicalProgression rdf:type owl:ObjectProperty ;
                                    rdfs:domain osdi:ClinicalProgressionElement ;
                                    rdfs:range osdi:ClinicalProgressionElement ;
-                                   rdfs:comment "Defines that a clinical progression element replaces another one. This can be useful for defining that a certain manifestation replaces another one in the progression of the disease, for example, to define that a certain symptom appears after the disappearance of another symptom."@en ,
-                                                "Define que un elemento de progresión clínica reemplaza a otro. Puede servir, por ejemplo, para definir que cierta manifestación reemplaza a otra en la progresión de la enfermedad, como cuando un síntoma aparece tras desaparecer otro."@es ;
+                                   rdfs:comment "Defines that a clinical progression element (E) replaces another one (F): whenever E appears, by any means, F ends; and while the individual has E, F cannot appear. If F also supersedes E (a symmetric pair), the second part does not apply, and the latest one replaces the previous one (e.g., angina, myocardial infarction and heart failure). A one-way pair is an irreversible exclusion (e.g., end-stage renal disease supersedes microalbuminuria). It cannot be used between members of the same alternative combination rule (see AlternativeCombinationRule)."@en ,
+                                                "Define que un elemento de progresión clínica (E) reemplaza a otro (F): siempre que aparece E, por cualquier vía, F termina; y mientras el individuo tiene E, F no puede aparecer. Si F también reemplaza a E (un par simétrico), la segunda parte no se aplica, y el último reemplaza al anterior (p. ej., angina, infarto de miocardio e insuficiencia cardiaca). Un par en un solo sentido es una exclusión irreversible (p. ej., la enfermedad renal terminal reemplaza a la microalbuminuria). No puede usarse entre miembros de la misma regla de combinación de alternativas (ver AlternativeCombinationRule)."@es ;
                                    rdfs:label "reemplaza la progresión clínica"@es ,
                                               "supersedes clinical progression"@en .
 
@@ -2016,8 +2081,8 @@ osdi:AlternativeCombinationRule rdf:type owl:Class ;
                                                   owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
                                                   owl:onDataRange xsd:boolean
                                                 ] ;
-                                rdfs:comment "A set of disease progressions which are treated as mutually exclusive alternatives, e.g., a mild and a severe development of certain disease"@en ,
-                                             "Un conjunto de progresiones de la enfermedad que se tratan como alternativas mutuamente excluyentes, p. ej., un desarrollo leve y uno grave de cierta enfermedad"@es ;
+                                rdfs:comment "A set of disease progressions which are mutually exclusive alternatives, e.g., a mild and a severe development of certain disease. It describes heterogeneity: each individual gets one of its members (or none of them, see hasNullProgression) when entering the context of the rule (the disease or, for the manifestations of a development, that development), and it does not change afterwards; it is not a transition. Its members cannot supersede each other (supersedesClinicalProgression); that some individuals progress from one member to another is declared with a pathway with origin."@en ,
+                                             "Un conjunto de progresiones de la enfermedad que son alternativas mutuamente excluyentes, p. ej., un desarrollo leve y uno grave de cierta enfermedad. Describe heterogeneidad: cada individuo recibe uno de sus miembros (o ninguno, ver hasNullProgression) al entrar en el contexto de la regla (la enfermedad o, para las manifestaciones de un desarrollo, ese desarrollo), y no cambia después; no es una transición. Sus miembros no pueden reemplazarse entre sí (supersedesClinicalProgression); que algunos individuos progresen de un miembro a otro se declara con una ruta con origen."@es ;
                                 rdfs:label "Alternative disease progression set"@en ,
                                            "Conjunto de progresiones de enfermedad alternativas"@es .
 
@@ -2339,6 +2404,15 @@ osdi:DataItemType rdf:type owl:Class ;
                                "El tipo que define la naturaleza de un elemento de datos, ya sea su naturaleza estadística (probabilidad, riesgo relativo...) o alguna característica (moneda, utilidad...)"@es ;
                   rdfs:label "Data item type"@en ,
                              "Tipo del elemento de datos"@es .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#DeathTransition
+osdi:DeathTransition rdf:type owl:Class ;
+                     rdfs:subClassOf osdi:Pathway ;
+                     rdfs:comment "A pathway whose destination is death, linked to its disease with hasDeathTransition. Its risk is an absolute disease-specific mortality (e.g., death with a rate of 0.15 per year in end-stage renal disease); its origin and conditions are optional, and without them it applies to every individual with the disease. It competes with the background mortality of the population and with the other pathways. InstantDeathEffect is a short form of a death transition from an element upon its onset; IncreasedMortalityRateEffect and LifeExpectancyReductionEffect modify the background mortality instead."@en ,
+                                  "Una ruta cuyo destino es la muerte, relacionada con su enfermedad mediante hasDeathTransition. Su riesgo es una mortalidad absoluta específica de la enfermedad (p. ej., muerte con una tasa de 0,15 al año en la enfermedad renal terminal); su origen y sus condiciones son opcionales, y sin ellos se aplica a todos los individuos con la enfermedad. Compite con la mortalidad de fondo de la población y con las demás rutas. InstantDeathEffect es una forma abreviada de una transición a la muerte desde un elemento en su aparición; IncreasedMortalityRateEffect y LifeExpectancyReductionEffect, en cambio, modifican la mortalidad de fondo."@es ;
+                     rdfs:label "Death transition"@en ,
+                                "Transición a la muerte"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#DecisionTreeModel
@@ -2984,8 +3058,8 @@ osdi:IncreasedMortalityRateEffect rdf:type owl:Class ;
                                                                        ) ;
                                                     rdf:type owl:Class
                                                   ] ;
-                                  rdfs:comment "An increment on the mortality rate of an individual or population."@en ,
-                                               "Un incremento de la tasa de mortalidad de un individuo o una población."@es ;
+                                  rdfs:comment "An increment on the mortality rate of an individual or population: it multiplies the background mortality. An absolute disease-specific mortality is declared with a DeathTransition."@en ,
+                                               "Un incremento de la tasa de mortalidad de un individuo o una población: multiplica la mortalidad de fondo. Una mortalidad absoluta específica de la enfermedad se declara con una DeathTransition."@es ;
                                   rdfs:label "Efecto de incremento en la tasa de mortalidad"@es ,
                                              "Increased mortality rate effect"@en .
 
@@ -3023,8 +3097,8 @@ osdi:InstantDeathEffect rdf:type owl:Class ;
                                           owl:onProperty osdi:hasCost ;
                                           owl:allValuesFrom osdi:Cost
                                         ] ;
-                        rdfs:comment "Defines an 'instantaneous' death risk, e.g., a probability of dying upon the onset of a condition"@en ,
-                                     "Define un riesgo de muerte «instantánea», p. ej., una probabilidad de morir al aparecer una condición"@es ;
+                        rdfs:comment "Defines an 'instantaneous' death risk, e.g., a probability of dying upon the onset of a condition. It is a short form of a death transition (DeathTransition) from the condition upon its onset, with a probability per event."@en ,
+                                     "Define un riesgo de muerte «instantánea», p. ej., una probabilidad de morir al aparecer una condición. Es una forma abreviada de una transición a la muerte (DeathTransition) desde la condición en su aparición, con una probabilidad por evento."@es ;
                         rdfs:label "Efecto de muerte instantánea"@es ,
                                    "Instantaneous death effect"@en .
 
@@ -3071,8 +3145,8 @@ osdi:LifeExpectancyReductionEffect rdf:type owl:Class ;
                                                                         ) ;
                                                      rdf:type owl:Class
                                                    ] ;
-                                   rdfs:comment "An effect that reduces the life expectancy of an individual or population."@en ,
-                                                "Un efecto que reduce la esperanza de vida de un individuo o una población."@es ;
+                                   rdfs:comment "An effect that reduces the life expectancy of an individual or population. It summarizes the effect on survival: if a DeathTransition describes the same mortality, it may be counted twice."@en ,
+                                                "Un efecto que reduce la esperanza de vida de un individuo o una población. Resume el efecto sobre la supervivencia: si una DeathTransition describe la misma mortalidad, puede contarse dos veces."@es ;
                                    rdfs:label "Efecto de reducción en la esperanza de vida"@es ,
                                               "Life expectancy reduction effect"@en .
 
@@ -3510,9 +3584,25 @@ osdi:Pathway rdf:type owl:Class ;
                                                                  osdi:Intervention
                                                                )
                                                  ]
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty osdi:hasOrigin ;
+                               owl:allValuesFrom osdi:ClinicalProgressionElement
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty osdi:hasRiskModifier ;
+                               owl:allValuesFrom osdi:Parameter
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty osdi:hasTransitionRisk ;
+                               owl:allValuesFrom osdi:Parameter
+                             ] ,
+                             [ rdf:type owl:Restriction ;
+                               owl:onProperty osdi:requiresHistoryOf ;
+                               owl:allValuesFrom osdi:ClinicalProgressionElement
                              ] ;
-             rdfs:comment "The way a disease, development, manifestation or stage appears, i.e., the conditions that must be met to lead to any of these."@en ,
-                          "La forma en que aparece una enfermedad, desarrollo, manifestación o estadio, es decir, las condiciones que deben cumplirse para llegar a cualquiera de ellos."@es ;
+             rdfs:comment "A transition towards a clinical progression element (the element whose risk characterization is the pathway, see hasRiskCharacterization) or towards death (DeathTransition). In its canonical form, a pathway declares its origin (hasOrigin), the conditions under which it applies (requires, requiresHistoryOf) and its risk (hasTransitionRisk, possibly modified by hasRiskModifier). All the conditions of a pathway must hold at the same time (logical AND); alternative conditions (logical OR) are declared as several pathways. Several pathways towards the same element that apply at the same time are independent competing risks: their hazards add up, and the first event happens. If the element also defines a risk parameter, that parameter is its risk when none of its pathways applies, instead of an additional risk; an element with pathways and without a risk parameter cannot appear when none of its pathways applies. Pathways may go backwards and form cycles (e.g., remission and relapse). Other mechanisms of OSDi are short forms of pathways: a risk parameter without pathways is a pathway without origin towards the element, within its context; hasSubProgression makes the pathways towards the child require the parent; supersedesClinicalProgression ends and blocks the superseded element; a sequential combination rule defines pathways from each step to the next; hasInitialProportion is the initial distribution of states; hasOnsetAge and hasEndAge delimit the ages at which the pathways towards the element are active; an InstantDeathEffect is a death transition upon the onset of its element. An alternative combination rule is not a pathway, but heterogeneity fixed when the context is entered."@en ,
+                          "Una transición hacia un elemento de progresión clínica (el elemento cuya caracterización del riesgo es la ruta, ver hasRiskCharacterization) o hacia la muerte (DeathTransition). En su forma canónica, una ruta declara su origen (hasOrigin), las condiciones en que se aplica (requires, requiresHistoryOf) y su riesgo (hasTransitionRisk, que puede modificar hasRiskModifier). Todas las condiciones de una ruta deben cumplirse a la vez (Y lógico); las condiciones alternativas (O lógico) se declaran como varias rutas. Varias rutas hacia el mismo elemento que se aplican a la vez son riesgos independientes que compiten: sus intensidades se suman y ocurre el primer evento. Si el elemento define además un parámetro de riesgo, ese parámetro es su riesgo cuando no se aplica ninguna de sus rutas, no un riesgo adicional; un elemento con rutas y sin parámetro de riesgo no puede aparecer cuando no se aplica ninguna de sus rutas. Las rutas pueden ir hacia atrás y formar ciclos (p. ej., remisión y recaída). Otros mecanismos de OSDi son formas abreviadas de rutas: un parámetro de riesgo sin rutas es una ruta sin origen hacia el elemento, dentro de su contexto; hasSubProgression hace que las rutas hacia el hijo requieran al padre; supersedesClinicalProgression termina y bloquea el elemento reemplazado; una regla de combinación secuencial define rutas de cada paso al siguiente; hasInitialProportion es la distribución inicial de estados; hasOnsetAge y hasEndAge delimitan las edades en que están activas las rutas hacia el elemento; un InstantDeathEffect es una transición a la muerte en la aparición de su elemento. Una regla de combinación de alternativas no es una ruta, sino heterogeneidad fijada al entrar en el contexto."@es ;
              rdfs:label "Pathway"@en ,
                         "Ruta"@es .
 
@@ -3820,8 +3910,8 @@ osdi:SequentialCombinationRule rdf:type owl:Class ;
                                                  owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
                                                  owl:onClass osdi:ClinicalProgressionElement
                                                ] ;
-                               rdfs:comment "A set of disease progressions that appear sequentially, e.g., the stages of a cancer. The first element is given by hasFirst and the order by hasNext/hasPrevious. Like the other combination rules, it must be asserted."@en ,
-                                            "Conjunto de progresiones de enfermedad que aparecen de forma secuencial, p. ej. los estadios de un cáncer. El primer elemento se indica con hasFirst y el orden con hasNext/hasPrevious. Como el resto de reglas de combinación, debe asertarse."@es ;
+                               rdfs:comment "A set of disease progressions that appear sequentially, e.g., the stages of a cancer. The first element is given by hasFirst and the order by hasNext/hasPrevious. Like the other combination rules, it must be asserted. The risk of each step after the first one is the risk of moving to it from the previous step, while the individual is in the previous step; the risk of the first step is that of entering the sequence from its context. The duration of a step (hasDuration) is its maximum time: when it expires, the individual moves to the next step if the next step has no risk (a deterministic change), or leaves the sequence if the next step has its own risk (both compete, and the first one wins). Without a duration, the individual stays in a step until the transition to the next one happens; the duration of the last step makes the individual leave the sequence. The rule only describes the progress forward: a transition backwards between steps (e.g., a remission) is declared with a pathway with origin."@en ,
+                                            "Conjunto de progresiones de enfermedad que aparecen de forma secuencial, p. ej. los estadios de un cáncer. El primer elemento se indica con hasFirst y el orden con hasNext/hasPrevious. Como el resto de reglas de combinación, debe asertarse. El riesgo de cada paso posterior al primero es el de pasar a él desde el paso anterior, mientras el individuo está en el paso anterior; el riesgo del primer paso es el de entrar en la secuencia desde su contexto. La duración de un paso (hasDuration) es su tiempo máximo: al agotarse, el individuo pasa al paso siguiente si este no tiene riesgo (un cambio determinista), o sale de la secuencia si el paso siguiente tiene su propio riesgo (ambos compiten y gana el primero). Sin duración, el individuo permanece en un paso hasta que se produce la transición al siguiente; la duración del último paso hace que el individuo salga de la secuencia. La regla solo describe el avance: una transición hacia atrás entre pasos (p. ej., una remisión) se declara con una ruta con origen."@es ;
                                rdfs:label "Conjunto de progresiones de enfermedad secuenciales"@es ,
                                           "Sequential disease progression set"@en .
 
@@ -4308,8 +4398,20 @@ osdi:DI_Incidence rdf:type owl:NamedIndividual ,
                            osdi:DataItemType ;
                   osdi:hasDescription "The ratio of the number of new cases of a disease/manifestation/stage divided by the number of persons at risk for the disease/manifestation/stage" ;
                   osdi:hasRefToSTATO "http://purl.obolibrary.org/obo/STATO_0000413" ;
+                  rdfs:comment "As a risk with a reference period (hasReferencePeriod), a cumulative incidence: the probability over that period. An incidence rate is declared with DI_Rate. Without a period, its time reference is not declared."@en ,
+                               "Como riesgo con un periodo de referencia (hasReferencePeriod), una incidencia acumulada: la probabilidad en ese periodo. Una tasa de incidencia se declara con DI_Rate. Sin periodo, su referencia temporal no está declarada."@es ;
                   rdfs:label "Incidence"@en ,
                              "Incidencia"@es .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#DI_LifetimeProbability
+osdi:DI_LifetimeProbability rdf:type owl:NamedIndividual ,
+                                     osdi:DataItemType ;
+                            osdi:hasDescription "Probability that an event happens at some moment of the life of an individual" ;
+                            rdfs:comment "As a risk, the probability that the event happens at some moment of the life of the individual, within its context and its age window (hasOnsetAge, hasEndAge), e.g., the penetrance of a genetic variant."@en ,
+                                         "Como riesgo, la probabilidad de que el evento ocurra en algún momento de la vida del individuo, dentro de su contexto y su ventana de edades (hasOnsetAge, hasEndAge), p. ej., la penetrancia de una variante genética."@es ;
+                            rdfs:label "Lifetime probability"@en ,
+                                       "Probabilidad de por vida"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#DI_Lower95ConfidenceLimit
@@ -4353,6 +4455,8 @@ osdi:DI_Prevalence rdf:type owl:NamedIndividual ,
                             osdi:DataItemType ;
                    osdi:hasDescription "The rratio formed by the number of subjects diagnosed with a disease or presenting certain disease progression divided by the total population size." ;
                    osdi:hasRefToSTATO "http://purl.obolibrary.org/obo/STATO_0000412" ;
+                   rdfs:comment "Proportion of individuals that present a condition at a given moment. It is not a risk: it describes an initial proportion (see hasInitialProportion)."@en ,
+                                "Proporción de individuos que presentan una condición en un momento dado. No es un riesgo: describe una proporción inicial (ver hasInitialProportion)."@es ;
                    rdfs:label "Prevalence"@en ,
                               "Prevalencia"@es .
 
@@ -4361,6 +4465,8 @@ osdi:DI_Prevalence rdf:type owl:NamedIndividual ,
 osdi:DI_Probability rdf:type owl:NamedIndividual ,
                              osdi:DataItemType ;
                     osdi:hasDescription "Probability of certain event" ;
+                    rdfs:comment "As a risk, a probability over the period declared with hasReferencePeriod. Without a period, it is a probability per triggering event when its context is an event (a pathway that requires an acute manifestation, an adverse event or a strategy outcome); otherwise, its time reference is not declared."@en ,
+                                 "Como riesgo, una probabilidad en el periodo declarado con hasReferencePeriod. Sin periodo, es una probabilidad por evento desencadenante cuando su contexto es un evento (una ruta que requiere una manifestación aguda, un efecto adverso o un resultado de una estrategia); en otro caso, su referencia temporal no está declarada."@es ;
                     rdfs:label "Probabilidad"@es ,
                                "Probability"@en .
 
@@ -4370,8 +4476,20 @@ osdi:DI_Proportion rdf:type owl:NamedIndividual ,
                             osdi:DataItemType ;
                    osdi:hasDescription "The fraction of population that has certain characteristic or event" ;
                    osdi:hasRefToSTATO "http://purl.obolibrary.org/obo/STATO_0000607" ;
+                   rdfs:comment "As a risk, the proportion of individuals that experience the event at some moment, equivalent to a lifetime probability (DI_LifetimeProbability)."@en ,
+                                "Como riesgo, la proporción de individuos que sufren el evento en algún momento, equivalente a una probabilidad de por vida (DI_LifetimeProbability)."@es ;
                    rdfs:label "Proporción"@es ,
                               "Proportion"@en .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#DI_Rate
+osdi:DI_Rate rdf:type owl:NamedIndividual ,
+                      osdi:DataItemType ;
+             osdi:hasDescription "Number of events per person and unit of time" ;
+             rdfs:comment "As a risk, the number of events per person and year (e.g., 12 cases per 1000 person-years is 0.012). An incidence rate is declared with this type."@en ,
+                          "Como riesgo, el número de eventos por persona y año (p. ej., 12 casos por 1000 personas-año es 0,012). Una tasa de incidencia se declara con este tipo."@es ;
+             rdfs:label "Rate"@en ,
+                        "Tasa"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#DI_Ratio

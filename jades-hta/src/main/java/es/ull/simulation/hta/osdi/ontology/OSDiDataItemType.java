@@ -23,12 +23,14 @@ public enum OSDiDataItemType implements IOSDiComponentWrapper {
 	DI_HAZARD_RATIO("DI_HazardRatio", 1.0),
 	DI_INCIDENCE("DI_Incidence", 1.0),
 	DI_LOWER_95_CONFIDENCE_LIMIT("DI_Lower95ConfidenceLimit", 0.0),
+	DI_LIFETIME_PROBABILITY("DI_LifetimeProbability", 0.0),
 	DI_MEAN_DIFFERENCE("DI_MeanDifference", 0.0),
 	DI_ODDS_RATIO("DI_OddsRatio", 1.0),
 	DI_OTHER("DI_Other", 0.0),
 	DI_PREVALENCE("DI_Prevalence", 1.0),
 	DI_PROBABILITY("DI_Probability", 0.0),
 	DI_PROPORTION("DI_Proportion", 0.0),
+	DI_RATE("DI_Rate", 0.0),
 	DI_RATIO("DI_Ratio", 1.0),
 	DI_RELATIVE_RISK("DI_RelativeRisk", 1.0),
 	DI_SENSITIVITY("DI_Sensitivity", 1.0),
@@ -70,13 +72,14 @@ public enum OSDiDataItemType implements IOSDiComponentWrapper {
 		return defaultValue;
 	}		
 	/**
-	 * Returns true if this type represents a probability, i.e., a value in [0, 1] that the decision trees use as the probability of a branch:
-	 * probabilities, proportions, incidences, prevalences, birth prevalences, sensitivities and specificities.
+	 * Returns true if this type represents a probability, i.e., a value in [0, 1]: probabilities (over a period or lifetime), proportions,
+	 * incidences, prevalences, birth prevalences, sensitivities and specificities. A rate (DI_RATE) is not a probability.
 	 * @return true if this type represents a probability
 	 */
 	public boolean isProbability() {
 		switch (this) {
 			case DI_PROBABILITY:
+			case DI_LIFETIME_PROBABILITY:
 			case DI_PROPORTION:
 			case DI_INCIDENCE:
 			case DI_PREVALENCE:
