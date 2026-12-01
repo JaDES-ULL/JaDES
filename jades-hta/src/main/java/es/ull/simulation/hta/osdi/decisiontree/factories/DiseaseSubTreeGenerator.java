@@ -32,7 +32,6 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForCost;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForUtility;
-import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 import es.ull.simulation.hta.osdi.ontology.ProgressionCombinationRuleType;
 import es.ull.simulation.hta.osdi.ontology.ProgressionCombinationRuleWrapper;
 import es.ull.simulation.hta.osdi.ontology.ResourceUsageSKOSCategory;
@@ -227,14 +226,6 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         }
         for (ClinicalProgressionWrapper progression : diseaseWrapper.getManifestations()) {
             checkNoStrategyReplacement(progression);
-        }
-        for (PopulationWrapper population : parentTreeModel.getExperimentWrapper().getModelWrapper().getPopulationIndividuals()) {
-            // TODO: Support initial proportions in decision trees (see docs/known-limitations.md)
-            if (!population.getInitialProportions().isEmpty()) {
-                final ClinicalProgressionWrapper progression = population.getInitialProportions().keySet().iterator().next();
-                throw new UnsupportedOSDiFeatureException("The population " + population.getShortName() + " defines an initial proportion (hasInitialProportion) for the progression " + progression.getShortName()
-                    + ". Initial proportions are not supported yet in decision trees, which assume that every patient starts without progressions.");
-            }
         }
         final BranchDestinationNode rootNode = new BranchDestinationNode(parentTreeModel, name);
         rootNode.setHealthCondition(diseaseWrapper);
@@ -557,7 +548,31 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * an element present in the branch
      */
     private CanonicalProgressionRisk.BranchRisk getBranchRisk(ClinicalProgressionWrapper progression, BranchDestinationNode parent) throws UnsupportedOSDiFeatureException {
-        return CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).evaluate(getPresentElements(parent), getHistory(parent));
+        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI());
+        if (risk.initialProportion().isPresent()) {
+            checkInitialProportionSupported(progression);
+        }
+        return risk.evaluate(getPresentElements(parent), getHistory(parent));
+    }
+
+    /**
+     * Checks that decision trees support the initial proportion of a clinical progression element (phase 7.4): the element must not be a
+     * sub-progression (its initial proportion would be conditional on its context), nor define an onset or end age (a prevalent case would
+     * start at time 0, not at its onset age)
+     * @param progression The clinical progression element, which has an initial proportion
+     * @throws UnsupportedOSDiFeatureException If decision trees do not support the initial proportion of the element
+     */
+    private void checkInitialProportionSupported(ClinicalProgressionWrapper progression) throws UnsupportedOSDiFeatureException {
+        for (IRI candidate : getOSDiWrapper().getSubjectsForObjectProperty(OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
+            if (getOSDiWrapper().getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(progression.getIndividualIRI())) {
+                throw new UnsupportedOSDiFeatureException("The sub-progression " + progression.getShortName() + " of " + candidate.getShortForm()
+                    + " has an initial proportion (hasInitialProportion), which is conditional on its context. It is not supported yet in decision trees.");
+            }
+        }
+        if (progression.getTemporalConstraintForProgression().isPresent()) {
+            throw new UnsupportedOSDiFeatureException(progression.getShortName() + " has an initial proportion (hasInitialProportion) and an onset or end age."
+                + " A prevalent case would start at time 0, not at its onset age, which is not supported yet in decision trees.");
+        }
     }
 
     /**
@@ -590,6 +605,10 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
      */
     private ParameterWrapper getAdaptedProportionWithinRule(ClinicalProgressionWrapper member) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        if (!getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
+            throw new UnsupportedOSDiFeatureException("The member " + member.getShortName() + " of an alternative combination rule has an initial proportion (hasInitialProportion),"
+                + " which is not supported yet in decision trees.");
+        }
         final Set<IRI> proportions = getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
         return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member));
     }

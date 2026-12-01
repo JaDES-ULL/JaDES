@@ -789,3 +789,124 @@ osdi:TT_R10_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R10. A sequence of three stages S1 (0.2), S2 (0.5 from S1) and S3 (0.4 from S2), with annual costs 100, 1000 and 3000: each leaf has the payoffs of its last stage (C1)." .
 
+#  R11. ManY, without risk, is present in 30% of the population at the start (initial proportion, a prevalence): it does not appear later.
+
+osdi:TT_R11_ManY_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasDescription "Probability of ManY_Initial" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R11_ManY_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManY_Cost" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R11_ManY rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasInitialProportion osdi:TT_R11_ManY_Initial ;
+    osdi:hasCost osdi:TT_R11_ManY_Cost .
+
+osdi:TT_R11_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R11_InterventionTreat , osdi:TT_R11_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R11_ManY .
+
+osdi:TT_R11_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R11_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R11_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R11_Model ;
+    osdi:hasDescription "ManY, without risk, is present in 30% of the population at the start (initial proportion, a prevalence): it does not appear later." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R11_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R11_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R11_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R11_Disease ,
+        osdi:TT_R11_InterventionNone ,
+        osdi:TT_R11_InterventionTreat ,
+        osdi:TT_R11_ManY ,
+        osdi:TT_R11_ManY_Cost ,
+        osdi:TT_R11_ManY_Initial ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R11. ManY, without risk, is present in 30% of the population at the start (initial proportion, a prevalence): it does not appear later." .
+
+#  R12. ManC, a sub-progression of DevP, has an initial proportion, which is conditional on its context: not supported yet in decision trees.
+
+osdi:TT_R12_DevP_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of DevP_Risk" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R12_DevP rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R12_DevP_Risk ;
+    osdi:hasSubProgression osdi:TT_R12_ManC .
+
+osdi:TT_R12_ManC_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasDescription "Probability of ManC_Initial" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TT_R12_ManC_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManC_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R12_ManC rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R12_ManC_Risk ;
+    osdi:hasInitialProportion osdi:TT_R12_ManC_Initial .
+
+osdi:TT_R12_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R12_InterventionTreat , osdi:TT_R12_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R12_DevP , osdi:TT_R12_ManC .
+
+osdi:TT_R12_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R12_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R12_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R12_Model ;
+    osdi:hasDescription "ManC, a sub-progression of DevP, has an initial proportion, which is conditional on its context: not supported yet in decision trees." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R12_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R12_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R12_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R12_DevP ,
+        osdi:TT_R12_DevP_Risk ,
+        osdi:TT_R12_Disease ,
+        osdi:TT_R12_InterventionNone ,
+        osdi:TT_R12_InterventionTreat ,
+        osdi:TT_R12_ManC ,
+        osdi:TT_R12_ManC_Initial ,
+        osdi:TT_R12_ManC_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R12. ManC, a sub-progression of DevP, has an initial proportion, which is conditional on its context: not supported yet in decision trees." .
+

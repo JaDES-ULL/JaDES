@@ -749,6 +749,17 @@ public final class DecisionTreeCatalog {
                 outcomes(87750.0, 65.0, 55.25), outcomes(81250.0, 65.0, 55.25)));
         // R10: sequence S1 (0.2; 100 per year), S2 (0.5 from S1; 1000) and S3 (0.4 from S2; 3000): {S1, S2, S3} 0.04: 65000 + 3000 * 65 = 260000;
         // {S1, S2} 0.06: 130000; {S1} 0.1: 71500; {} 0.8: 65000. Comparator: 10400 + 7800 + 7150 + 52000 = 77350. Assessed: + 6500
+        // Initial proportion (phase 7.4). N07 (formerly rejected): ManX (risk 0.2; 150 and 0.03 per year) is already present in 10% of the population at the
+        // start. A tree applies the payoffs of an element from the start, prevalent or incident: P(ManX) = 1 - 0.9 * 0.8 = 0.28.
+        // Comparator: 0.28 * (65000 + 150 * 65) + 0.72 * 65000 = 20930 + 46800 = 67730; QALYs 0.28 * 0.82 * 65 + 0.72 * 55.25 = 14.924 + 39.78 = 54.704. Assessed: + 6500
+        cases.add(tc(MALFORMED, "TT_N07_Experiment", "Initial proportion of a manifestation with a risk: prevalent or incident",
+                leaves("TT_N07_", leaf(0.28, "ManX"), leaf(0.72)),
+                outcomes(74230.0, 65.0, 54.704), outcomes(67730.0, 65.0, 54.704)));
+        // R11: ManY, without risk (200 per year), present in 30% at the start; it does not appear later (no pathway). P(ManY) = 0.3.
+        // Comparator: 0.3 * (65000 + 200 * 65) + 0.7 * 65000 = 23400 + 45500 = 68900. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R11_Experiment", "Initial proportion of a manifestation without risk",
+                leaves("TT_R11_", leaf(0.3, "ManY"), leaf(0.7)),
+                outcomes(75400.0, 65.0, 55.25), outcomes(68900.0, 65.0, 55.25)));
         cases.add(tc(PATHWAYS, "TT_R10_Experiment", "Sequence of stages: each leaf has the payoffs of its last stage",
                 leaves("TT_R10_", leaf(0.04, "S1", "S2", "S3"), leaf(0.06, "S1", "S2"), leaf(0.1, "S1"), leaf(0.8)),
                 outcomes(83850.0, 65.0, 55.25), outcomes(77350.0, 65.0, 55.25)));
@@ -810,9 +821,10 @@ public final class DecisionTreeCatalog {
             new MalformedCase(MALFORMED, "TT_N05_Experiment", "ADD_DISTINCT with a cost shared by manifestations with different temporal constraints", UnsupportedOSDiFeatureException.class,
                 "The cost parameter TT_N05_SharedCost is shared by several items with different temporal constraints"),
             // N06 (acute manifestation with only a frequency) became P56 when the frequency was supported in decision trees (phase 11).
-            // Decision trees assume that every patient starts without progressions.
-            new MalformedCase(MALFORMED, "TT_N07_Experiment", "Initial proportion of a manifestation (not supported yet in decision trees)", UnsupportedOSDiFeatureException.class,
-                "defines an initial proportion (hasInitialProportion) for the progression TT_N07_ManX"),
+            // N07 (initial proportion of a manifestation) is supported since phase 7.4: see its case among the cases of pathways.
+            // The initial proportion of a sub-progression is conditional on its context (phase 7.4).
+            new MalformedCase(PATHWAYS, "TT_R12_Experiment", "Initial proportion of a sub-progression (not supported yet in decision trees)", UnsupportedOSDiFeatureException.class,
+                "The sub-progression TT_R12_ManC of TT_R12_DevP has an initial proportion"),
             // Two replacements of the same parameter are ambiguous.
             new MalformedCase(MALFORMED, "TT_N08_Experiment", "Two intervention effects replace the same risk", MalformedOSDiModelException.class,
                 "modify TT_N08_Severe_Risk, and 2 of them replace its value"),

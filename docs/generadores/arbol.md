@@ -8,7 +8,7 @@ Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_tran
 
 | Id | Característica | Árbol |
 |---|---|---|
-| F1 | Heterogeneidad inicial (alternativas, proporciones) | Soporta (una rama en la raíz por cada estado inicial; hoy rechaza `hasInitialProportion`, N07) |
+| F1 | Heterogeneidad inicial (alternativas, proporciones) | Soporta (la proporción inicial compite con las rutas del elemento; desde la fase 7.4) |
 | F2 | Riesgos que compiten | Aproxima (probabilidades para todo el horizonte; se pierde el orden temporal) |
 | F3 | Transiciones encadenadas (con origen) | Aproxima (ramas anidadas, sin tiempos) |
 | F4 | Transiciones hacia atrás o ciclos | No soporta |
@@ -31,10 +31,11 @@ Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_tran
 - **Ausencia (`requiresAbsenceOf`, `supersedes` en un sentido):** se evalúa sobre toda la vida de la rama: se pierde el orden temporal (aproximación de F2; R04, R08).
 - **Subprogresión con varios padres:** aparece en el contexto de cualquiera de ellos, una vez (S18).
 - **Rutas con origen y elementos que terminan (fase 7.3):** una ruta con origen A requiere que A esté presente y termina A; `endsClinicalProgression` termina otros elementos. En la rama, «presente» excluye lo que ha terminado un nodo posterior; la historia lo sigue incluyendo (`requiresHistoryOf`, disparos). La hoja representa el estado final (opción C1): los pagos y efectos de los elementos terminados no se aplican bajo el nodo que los termina (`BranchDestinationNode.getEndedHealthConditions`, `PayoffWrapper`). Se ignora el tiempo pasado en el elemento terminado, así que es una aproximación (F3; R09, R10). Terminar un elemento con estrategias con resultados, efectos adversos o pautas: `Unsupported`.
+- **Proporción inicial (fase 7.4):** p₀ (`hasInitialProportion`, una prevalencia puntual en t₀) es la probabilidad de que el elemento ya esté al inicio. El árbol aplica los pagos de un elemento desde el inicio, sea prevalente o incidente, así que el elemento está en la rama con 1 − (1 − p₀)(1 − P), donde P es la probabilidad de las rutas aplicables: la proporción inicial actúa como un riesgo más que compite (N07, R11). `Unsupported`: proporción inicial de una subprogresión (condicionada a su contexto, R12), de un miembro de una regla de alternativas o de un elemento con edad de inicio o fin.
 - **Orden con ausencias:** un elemento que solo depende de otros pendientes por su ausencia (el primer paso de una secuencia, o un elemento sustituido por los que vienen de él) se decide antes que ellos.
 - **Todavía no se soportan** (`Unsupported`): modificadores de riesgo, duraciones distintas de 0 y rutas disparadas por una aguda con frecuencia.
 - **Reglas secuenciales:** se leen en su forma canónica (A11): una ruta hacia el primer paso y una ruta con origen de cada paso al siguiente (R10). La duración de un paso (F8) no se soporta.
-- **`supersedesClinicalProgression`, `hasDuration` de una progresión e `hasInitialProportion`:** los dos primeros se ignoran; `hasInitialProportion` se rechaza (N07).
+- **`supersedesClinicalProgression`, `hasDuration` de una progresión e `hasInitialProportion`:** los dos primeros se ignoran.
 
 ## Edades, horizonte y pagos
 

@@ -906,7 +906,7 @@ osdi:TT_N07_Disease rdf:type owl:NamedIndividual ,
 osdi:TT_N07_Experiment rdf:type owl:NamedIndividual ,
                                 osdi:Experiment ;
                        osdi:usesModel osdi:TT_N07_Model ;
-                       osdi:hasDescription "Initial proportion of a manifestation (not supported yet in decision trees)." ;
+                       osdi:hasDescription "Initial proportion of a manifestation with a risk (supported since phase 7.4 of docs/plan_OSDi_1.4_transiciones.md)." ;
                        osdi:hasDiscountForCosts "0.0"^^xsd:double ;
                        osdi:hasDiscountForEffects "0.0"^^xsd:double ;
                        osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -1002,7 +1002,7 @@ osdi:TT_N07_Model rdf:type owl:NamedIndividual ,
                                          osdi:TT_PopulationBaseUtility ,
                                          osdi:TT_PopulationSex ,
                                          osdi:TT_TreatAnnualCost ;
-                  osdi:hasDescription "N07. Initial proportion of a manifestation (not supported yet in decision trees). 10% of the population already presents ManX at the start of the model, but decision trees assume that every patient starts without progressions, so the generation of the tree must fail." .
+                  osdi:hasDescription "N07. Initial proportion of a manifestation with a risk. 10% of the population already presents ManX at the start of the model; the rest may develop it with its risk. Rejected until phase 7.4 of docs/plan_OSDi_1.4_transiciones.md, which supports it." .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N07_Population

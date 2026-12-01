@@ -35,6 +35,12 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
  * 1 - (1 - p1) * ... * (1 - pn) (decision C2). It is exact with constant risks within the same window.</li>
  * </ul>
  * <p>
+ * An initial proportion p0 of the element (hasInitialProportion, a point prevalence at the start, A20) is the probability that the element is
+ * already present at time 0. A decision tree applies the payoffs of an element from the start, whether it is prevalent or incident, so the
+ * element is present in the branch with probability p0 + (1 - p0) * P = 1 - (1 - p0) * (1 - P), with P the probability of the applicable
+ * pathways: the initial proportion acts as one more competing risk (phase 7.4).
+ * </p>
+ * <p>
  * The episodes of an acute manifestation with a frequency, after a first episode (the pathway requires the history of the element: A21, or an
  * acute member of an alternative rule), are not a way of appearing: they only multiply the payoffs of the node.
  * </p>
@@ -42,9 +48,10 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
  * @param pathways The pathways through which the element appears
  * @param frequency The parameter of the frequency of the episodes of the element, if any
  * @param recurrence True if the episodes with the frequency are the next ones, after a first episode
+ * @param initialProportion The initial proportion of the element, if any
  * @author Iván Castilla Rodríguez
  */
-record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optional<IRI> frequency, boolean recurrence) {
+record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optional<IRI> frequency, boolean recurrence, Optional<IRI> initialProportion) {
 
 	/**
 	 * A pathway through which an element appears, as a decision tree reads it
@@ -154,7 +161,9 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 				throw unsupported(pathway, element, "a pathway that does not happen by a risk, a frequency or a duration of zero");
 			}
 		}
-		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence);
+		final Set<IRI> initialProportions = wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION);
+		final Optional<IRI> initialProportion = initialProportions.isEmpty() ? Optional.empty() : Optional.of(initialProportions.iterator().next());
+		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence, initialProportion);
 	}
 
 	private static UnsupportedOSDiFeatureException unsupported(IRI pathway, IRI element, String what) {
@@ -205,14 +214,17 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 		final Set<IRI> overridden = new TreeSet<>();
 		applicable.forEach(pathway -> overridden.addAll(pathway.overrides()));
 		applicable.removeIf(pathway -> overridden.contains(pathway.iri()));
-		if (applicable.isEmpty()) {
-			return new BranchRisk(Kind.NEVER, List.of(), Set.of());
-		}
 		final Set<IRI> ends = new TreeSet<>();
 		applicable.forEach(pathway -> ends.addAll(pathway.ends()));
-		if (applicable.stream().anyMatch(TreePathway::always)) {
+		if (applicable.stream().anyMatch(pathway -> pathway.always())) {
 			return new BranchRisk(Kind.ALWAYS, List.of(), ends);
 		}
-		return new BranchRisk(Kind.CHANCE, applicable.stream().map(pathway -> pathway.risk().get()).toList(), ends);
+		final List<IRI> risks = new ArrayList<>(applicable.stream().map(pathway -> pathway.risk().get()).toList());
+		// The initial proportion: the element is already present at the start
+		initialProportion.ifPresent(risks::add);
+		if (risks.isEmpty()) {
+			return new BranchRisk(Kind.NEVER, List.of(), Set.of());
+		}
+		return new BranchRisk(Kind.CHANCE, risks, ends);
 	}
 }
