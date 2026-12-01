@@ -740,11 +740,12 @@ public final class DecisionTreeCatalog {
     public static Stream<MalformedCase> malformedCases() {
         return Stream.of(
             // Only one development of an alternative set can lack a risk (it takes the remaining probability).
+            // N01 and N02 are rejected by the conceptual validator (V12) before generating the tree (phase 7)
             new MalformedCase(MALFORMED, "TT_N01_Experiment", "Alternative developments: two of them without risk", MalformedOSDiModelException.class,
-                "Multiple developments without risk parameter are not allowed in an alternative combination rule"),
+                "V12 Several members of the alternative combination rule TT_N01_AlternativeDevs declare no proportion"),
             // The remaining probability cannot be assigned both to a default development and to the null progression.
             new MalformedCase(MALFORMED, "TT_N02_Experiment", "Alternative developments: null progression and a development without risk", MalformedOSDiModelException.class,
-                "is affected by an alternative combination rule that is supposed to include a null progression"),
+                "V12"),
             // A combination rule must affect progressions of the same type.
             new MalformedCase(MALFORMED, "TT_N03_Experiment", "Combination rule that mixes a development and a manifestation", MalformedOSDiModelException.class,
                 "TT_N03_MixedRule affects progressions of different types"),

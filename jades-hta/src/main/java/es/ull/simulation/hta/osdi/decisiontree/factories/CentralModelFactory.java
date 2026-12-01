@@ -6,6 +6,11 @@ import java.util.List;
 import org.slf4j.Logger;
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
+import es.ull.simulation.hta.osdi.adequacy.Adequacy;
+import es.ull.simulation.hta.osdi.adequacy.AdequacyAnalyzer;
+import es.ull.simulation.hta.osdi.adequacy.AdequacyReport;
+import es.ull.simulation.hta.osdi.adequacy.GeneratorProfile;
+import es.ull.simulation.hta.osdi.adequacy.ProfileAssessment;
 import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.decisiontree.nbsdecisiontree.NBSModel;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
@@ -59,6 +64,7 @@ public class CentralModelFactory {
             throw new MalformedOSDiModelException("According to the ontology, the provided model is not a valid decision tree model. Decision trees must be of type " + OSDiClass.DECISION_TREE_MODEL.getShortName());
         // TODO: Remove when decision trees read the vocabulary of transitions of OSDi 1.4 (phase 7 of docs/plan_OSDi_1.4_transiciones.md)
         TransitionVocabularyGuard.rejectIfUsed(experiment.getModelWrapper(), "decision trees");
+        checkAdequacy(experiment);
         // Factories with score 0 are not considered
         int maxScore = 0;
         AbstractModelFactory chosenFactory = null;
@@ -73,5 +79,25 @@ public class CentralModelFactory {
             throw new UnsupportedOSDiFeatureException("Could not find a suitable decision tree factory.");
         }
         return chosenFactory.createModelGenerator(experiment);
+    }
+
+    /**
+     * Normalizes the model to its canonical form, which the generators of decision trees read, and checks that a decision tree can represent its
+     * knowledge, according to the profile of decision trees (phases 6 and 7 of docs/plan_OSDi_1.4_transiciones.md). The approximations of the
+     * tree are logged as warnings.
+     * @param experiment The experiment
+     * @throws MalformedOSDiModelException If the knowledge of the model is incoherent
+     * @throws UnsupportedOSDiFeatureException If a decision tree cannot represent the knowledge of the model
+     */
+    private static void checkAdequacy(ExperimentWrapper experiment) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final AdequacyReport report = AdequacyAnalyzer.analyze(experiment.getModelWrapper().getOSDiWrapper(), experiment.getModelWrapper().getIndividualIRI(),
+            List.of(GeneratorProfile.DECISION_TREE));
+        final ProfileAssessment assessment = report.get(GeneratorProfile.DECISION_TREE);
+        if (Adequacy.NOT_ADEQUATE.equals(assessment.adequacy())) {
+            throw new UnsupportedOSDiFeatureException("A decision tree cannot represent the knowledge of the model " + report.getModelIRI().getShortForm() + ". " + assessment);
+        }
+        if (Adequacy.ADEQUATE_WITH_APPROXIMATIONS.equals(assessment.adequacy())) {
+            log.warn("The decision tree approximates the knowledge of the model " + report.getModelIRI().getShortForm() + ". " + assessment);
+        }
     }
 }

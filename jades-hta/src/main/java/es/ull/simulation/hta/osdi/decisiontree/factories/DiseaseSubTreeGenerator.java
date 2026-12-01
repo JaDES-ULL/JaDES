@@ -27,10 +27,10 @@ import es.ull.simulation.hta.osdi.ontology.InterventionTargets;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
+import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForCost;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForUtility;
-import es.ull.simulation.hta.osdi.ontology.PathwayWrapper;
 import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 import es.ull.simulation.hta.osdi.ontology.ProgressionCombinationRuleType;
 import es.ull.simulation.hta.osdi.ontology.ProgressionCombinationRuleWrapper;
@@ -393,7 +393,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If the frequency is used and the acute manifestation has an effect on the life expectancy
      */
     private Optional<ParameterWrapper> getEpisodeFrequency(ClinicalProgressionWrapper manifestation) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        final Optional<ParameterWrapper> frequency = manifestation.getModelWrapper().getWrapperForPropertyAs(manifestation.getIndividualIRI(), OSDiObjectProperty.HAS_FREQUENCY, ParameterWrapper.class);
+        final Optional<IRI> frequencyIRI = CanonicalProgressionRisk.of(getOSDiWrapper(), manifestation.getIndividualIRI()).frequency();
+        final Optional<ParameterWrapper> frequency = frequencyIRI.isEmpty() ? Optional.empty() : Optional.of(getParameter(frequencyIRI.get(), manifestation));
         if (frequency.isPresent() && targetProgression.isPresent() && targetProgression.get().getIndividualIRI().equals(manifestation.getIndividualIRI())) {
             log.warn("The acute manifestation " + manifestation.getShortName() + ", the target of the interventions, defines a frequency (" + frequency.get().getShortName()
                 + "), which is ignored: the decision tree evaluates a single episode, the one that every patient suffers at time 0 (a discrete event simulation also simulates the next episodes).");
@@ -412,31 +413,75 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         return frequency;
     }
 
+    /**
+     * Returns the wrapper of the ontology, where the model has been normalized to its canonical form (see {@link CentralModelFactory#create})
+     * @return the wrapper of the ontology
+     */
+    private OSDiWrapper getOSDiWrapper() {
+        return parentTreeModel.getExperimentWrapper().getModelWrapper().getOSDiWrapper();
+    }
+
+    /**
+     * Returns the wrapper of a parameter of the model
+     * @param parameterIRI The parameter
+     * @param progression The clinical progression element that uses the parameter, for the messages
+     * @return the wrapper of the parameter
+     * @throws MalformedOSDiModelException If the parameter is not a parameter of the model
+     * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
+     */
+    private ParameterWrapper getParameter(IRI parameterIRI, ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Optional<IModelItemWrapper> param = parentTreeModel.getExperimentWrapper().getModelWrapper().getModelItem(parameterIRI);
+        if (param.isEmpty() || !(param.get() instanceof ParameterWrapper)) {
+            throw new MalformedOSDiModelException("The parameter " + parameterIRI.getShortForm() + " of the clinical progression " + progression.getShortName() + " is not a parameter of the model.");
+        }
+        return (ParameterWrapper) param.get();
+    }
+
+    /**
+     * Returns the probability that a clinical progression element appears in the life of a leaf, from the canonical pathways towards it (see
+     * {@link CanonicalProgressionRisk}), or null if the element is always present in its context.
+     * @param progression The clinical progression element, which is not a member of an alternative combination rule
+     * @return The probability that the element appears, or null if it is always present in its context
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If a pathway towards the element is not supported in decision trees
+     */
     public ParameterWrapper getAdaptedRiskParameter(ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        if (progression.isDefaultProgression()) {
-            return null;
-        }
-        final Set<IModelItemWrapper> riskParameters = progression.getProgressionRisks();
-        if (riskParameters.size() > 1) {
-            log.warn("Clinical progression " + progression.getShortName() + " defines multiple risk characterizations: " + riskParameters + ". Currently, only one is supported. The first one found will be used, but this may lead to unexpected results.");
-        }
-        final IModelItemWrapper param = riskParameters.iterator().next();
-        if (param instanceof PathwayWrapper) {
-            throw new UnsupportedOSDiFeatureException(param.getShortName() + " is a pathway, which is not supported in the decision tree model.");
-        }
-        if (!(param instanceof ParameterWrapper)) {
-            throw new MalformedOSDiModelException("The risk characterization " + param.getShortName() + " for the clinical progression " + progression.getShortName() + " is not a parameter.");
-        }
+        final Optional<IRI> risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).risk();
+        return risk.isEmpty() ? null : adaptRiskParameter(getParameter(risk.get(), progression));
+    }
+
+    /**
+     * Returns the probability that a member of an alternative combination rule is the one that appears: its proportion within the rule
+     * (hasProportionWithinGroup, which the normalization takes from its risk parameter if needed, A17), or null if it has none (it is the
+     * default member).
+     * @param member The member of the alternative combination rule
+     * @return The probability that the member is the one that appears, or null if it is the default member
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
+     */
+    private ParameterWrapper getAdaptedProportionWithinRule(ClinicalProgressionWrapper member) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Set<IRI> proportions = getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
+        return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member));
+    }
+
+    /**
+     * Converts a risk parameter into a probability parameter for a branch of the tree
+     * @param param The risk parameter
+     * @return The probability parameter
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If the type of the parameter is not supported
+     */
+    private ParameterWrapper adaptRiskParameter(ParameterWrapper param) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         // A time to event becomes a synthetic probability 1 - e^(-1/T), whose formula in the Excel file uses the time modified by the effects of
         // the path. The operations of the effects on the time are resolved here so that unsupported ones (e.g., a relative risk) are rejected
         // when the tree is built
-        if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(((ParameterWrapper) param).getDataItemType())) {
+        if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(param.getDataItemType())) {
             for (EffectWrapper effect : parentTreeModel.getExperimentWrapper().getModelWrapper().getAndInitializeModelItemsByClassAs(OSDiClass.EFFECT, EffectWrapper.class, false)) {
                 effect.getOperation(param);
             }
         }
         // In case the original parameter was not a valid probability parameter, we need to convert it
-        return AbstractModelFactory.getProbabilityParameterFromGenericParameter((ParameterWrapper) param);
+        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(param);
     }
 
     /**
@@ -508,7 +553,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         // For each disease progression in the set, create a branch in the tree
         for (ClinicalProgressionWrapper development : alternativeDevelopments.getProgressions()) {
             final BranchDestinationNode destinationNode = generateNode(development);
-            final ParameterWrapper riskParam = getAdaptedRiskParameter(development);
+            final ParameterWrapper riskParam = getAdaptedProportionWithinRule(development);
             if (riskParam != null) {
                 rootNode.link(destinationNode, riskParam);
             }
@@ -621,7 +666,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         // Then creates the branches for each manifestation in the set
         for (ClinicalProgressionWrapper manifestation : alternativeManifestations) {
             final BranchDestinationNode destinationNode = generateNode(manifestation);
-            final ParameterWrapper riskParam = getAdaptedRiskParameter(manifestation);
+            final ParameterWrapper riskParam = getAdaptedProportionWithinRule(manifestation);
             if (riskParam != null) {
                 rootNode.link(destinationNode, riskParam);
             }

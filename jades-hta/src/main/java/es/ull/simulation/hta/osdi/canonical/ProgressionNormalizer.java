@@ -49,6 +49,8 @@ public final class ProgressionNormalizer {
 	private static final List<String> DERIVED_SUFFIXES = List.of("_RiskPathway", "_RecurrencePathway", "_FrequencyPathway", "_ContextPathway");
 	/** The models already normalized in each ontology */
 	private static final Map<OSDiWrapper, Set<IRI>> NORMALIZED = Collections.synchronizedMap(new WeakHashMap<>());
+	/** What the normalization derived in each ontology: the derived individuals and the derived triples (subject, property, object) */
+	private static final Map<OSDiWrapper, Set<List<Object>>> DERIVED = Collections.synchronizedMap(new WeakHashMap<>());
 	/** The validation of every model of each ontology, made before normalizing any of them */
 	private static final Map<OSDiWrapper, Map<IRI, ValidationReport>> VALIDATIONS = Collections.synchronizedMap(new WeakHashMap<>());
 
@@ -109,6 +111,28 @@ public final class ProgressionNormalizer {
 	}
 
 	/**
+	 * Returns true if the normalization created an individual in an ontology
+	 * @param wrap The wrapper of the ontology
+	 * @param individual The individual
+	 * @return true if the normalization created the individual
+	 */
+	public static boolean isDerived(OSDiWrapper wrap, IRI individual) {
+		return DERIVED.getOrDefault(wrap, Set.of()).contains(List.of(individual));
+	}
+
+	/**
+	 * Returns true if the normalization added a triple to an ontology
+	 * @param wrap The wrapper of the ontology
+	 * @param subject The subject of the triple
+	 * @param property The property of the triple
+	 * @param object The object of the triple
+	 * @return true if the normalization added the triple
+	 */
+	public static boolean isDerived(OSDiWrapper wrap, IRI subject, OSDiObjectProperty property, IRI object) {
+		return DERIVED.getOrDefault(wrap, Set.of()).contains(List.of(subject, property, object));
+	}
+
+	/**
 	 * Applies the steps of the normalization, without validating the knowledge first. Only for testing that the steps add nothing when they
 	 * are applied again
 	 */
@@ -139,6 +163,7 @@ public final class ProgressionNormalizer {
 		if (!wrap.getValues(subject, property).contains(object)) {
 			wrap.assertObjectProperty(subject, property, object);
 			result.add(new Normalization.DerivedTriple(subject, property, object, form, source));
+			DERIVED.computeIfAbsent(wrap, k -> Collections.synchronizedSet(new HashSet<>())).add(List.of(subject, property, object));
 		}
 	}
 
@@ -148,6 +173,7 @@ public final class ProgressionNormalizer {
 		if (!wrap.isInstanceOf(derived, clazz)) {
 			wrap.createIndividual(clazz, derived);
 			result.add(new Normalization.DerivedIndividual(derived, clazz, form, source));
+			DERIVED.computeIfAbsent(wrap, k -> Collections.synchronizedSet(new HashSet<>())).add(List.of(derived));
 		}
 		if (!items.contains(derived)) {
 			wrap.includeInModel(modelIRI, derived);

@@ -27,7 +27,7 @@ public final class GeneratorProfile {
 		FeatureSupport.approximated("age windows"),
 		FeatureSupport.unsupported(),
 		FeatureSupport.approximated("mean values"),
-		FeatureSupport.approximated("reduction of the life expectancy, with a constant rate")));
+		FeatureSupport.approximated("death transitions with a risk over time reduce the life expectancy, with a constant rate; those triggered by an event are a branch of death at the event")));
 	/** Markov models: there is no generator yet, so the profile is only informative (docs/generadores/markov.md) */
 	public static final GeneratorProfile MARKOV = new GeneratorProfile("Markov model", OSDiClass.MARKOV_MODEL, false, profile(
 		FeatureSupport.supported(),

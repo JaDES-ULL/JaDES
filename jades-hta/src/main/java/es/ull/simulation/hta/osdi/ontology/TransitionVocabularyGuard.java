@@ -7,6 +7,7 @@ import java.util.TreeSet;
 
 import org.semanticweb.owlapi.model.IRI;
 
+import es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
@@ -43,10 +44,12 @@ public final class TransitionVocabularyGuard {
 				items.addAll(wrap.getValues(item, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION));
 			}
 		}
+		// The triples and individuals derived by the normalization of the model (or of another model of the ontology) were not declared by the user
+		items.removeIf(item -> ProgressionNormalizer.isDerived(wrap, item));
 		final List<String> uses = new ArrayList<>();
 		for (IRI item : items) {
 			for (OSDiObjectProperty property : PROPERTIES) {
-				if (!wrap.getValues(item, property).isEmpty()) {
+				if (wrap.getValues(item, property).stream().anyMatch(value -> !ProgressionNormalizer.isDerived(wrap, item, property, value))) {
 					uses.add(property.getShortName() + " (" + item.getShortForm() + ")");
 				}
 			}
@@ -57,13 +60,14 @@ public final class TransitionVocabularyGuard {
 			}
 			if (wrap.isInstanceOf(item, OSDiClass.PATHWAY)) {
 				for (OSDiObjectProperty property : PATHWAY_PROPERTIES) {
-					if (!wrap.getValues(item, property).isEmpty()) {
+					if (wrap.getValues(item, property).stream().anyMatch(value -> !ProgressionNormalizer.isDerived(wrap, item, property, value))) {
 						uses.add(property.getShortName() + " of a pathway (" + item.getShortForm() + ")");
 					}
 				}
 			}
 			// The proportion of a member of an alternative combination rule (until 1.4, its risk parameter)
-			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT) && !wrap.getValues(item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
+			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT) && wrap.getValues(item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).stream()
+				.anyMatch(value -> !ProgressionNormalizer.isDerived(wrap, item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP, value))) {
 				uses.add(OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP.getShortName() + " of a clinical progression element (" + item.getShortForm() + ")");
 			}
 			for (IRI type : wrap.getValues(item, OSDiObjectProperty.HAS_DATA_ITEM_TYPE)) {
