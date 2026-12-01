@@ -255,7 +255,9 @@ public final class FeatureExtractor {
 
 	/**
 	 * F4: a chronic element that may end and appear again. A pathway towards it can happen again unless it requires no history of it, the
-	 * absence of the element reached by the pathway that ended it, or something that this pathway also ended
+	 * absence of the element reached by the pathway that ended it, or something that this pathway also ended; and, if it has an origin, the
+	 * origin must be able to be present again (e.g., in a sequence that only moves forward, a step does not appear again, because the previous
+	 * step cannot appear again while the individual is in the sequence)
 	 */
 	private void findCycles() {
 		for (CanonicalPathway p : pathways.values()) {
@@ -267,14 +269,44 @@ public final class FeatureExtractor {
 				final Set<IRI> others = new TreeSet<>(ended);
 				others.remove(element);
 				for (CanonicalPathway q : pathways.values()) {
-					if (q != p && q.destinations.contains(element) && !q.noHistories.contains(element)
-						&& !intersect(q.absences, p.destinations) && !intersect(q.presences(), others)) {
+					if (q != p && q.destinations.contains(element) && !intersect(q.presences(), others)
+						&& canHappenAgain(q, element, p.destinations, new HashSet<>())) {
 						add(KnowledgeFeature.F4, name(element) + " ends through " + name(p.iri) + " and may appear again through " + name(q.iri),
 							element, p.iri, q.iri);
 					}
 				}
 			}
 		}
+	}
+
+	/**
+	 * True if a pathway towards an element that has ended may happen again, while some elements are present: it does not require no history of
+	 * the element nor the absence of the elements present, and its origin, if any, is present or may appear again
+	 * @param q The pathway
+	 * @param element The element that has ended
+	 * @param present The elements that are present
+	 * @param visited The elements already explored, to stop at cycles
+	 */
+	private boolean canHappenAgain(CanonicalPathway q, IRI element, Set<IRI> present, Set<IRI> visited) {
+		if (q.noHistories.contains(element) || intersect(q.absences, present)) {
+			return false;
+		}
+		if (q.origins.isEmpty()) {
+			return true;
+		}
+		for (IRI origin : q.origins) {
+			if (present.contains(origin)) {
+				return true;
+			}
+			if (visited.add(origin)) {
+				for (CanonicalPathway r : pathways.values()) {
+					if (r.destinations.contains(origin) && canHappenAgain(r, origin, present, visited)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	/** F5: a pathway that is not triggered towards an acute manifestation, without requiring no history of it */

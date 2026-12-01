@@ -60,7 +60,10 @@ public class TestFeatureExtractor {
 			Arguments.of("F9b", EnumSet.of(KnowledgeFeature.F9)),
 			Arguments.of("F9c", EnumSet.noneOf(KnowledgeFeature.class)),
 			Arguments.of("F10a", EnumSet.of(KnowledgeFeature.F10)),
-			Arguments.of("F10b", EnumSet.of(KnowledgeFeature.F2, KnowledgeFeature.F10)));
+			Arguments.of("F10b", EnumSet.of(KnowledgeFeature.F2, KnowledgeFeature.F10)),
+			// A sequence that only moves forward does not go back; one that the individual leaves and enters again is a cycle
+			Arguments.of("SeqA", EnumSet.of(KnowledgeFeature.F3)),
+			Arguments.of("SeqB", EnumSet.of(KnowledgeFeature.F3, KnowledgeFeature.F4, KnowledgeFeature.F8)));
 	}
 
 	@ParameterizedTest(name = "{0}")

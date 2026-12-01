@@ -46,7 +46,10 @@ public class TestAdequacyAnalyzer {
 			Arguments.of("F6", Adequacy.ADEQUATE, set(), set(), Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(KnowledgeFeature.F6)),
 			Arguments.of("F8b", Adequacy.NOT_ADEQUATE, set(KnowledgeFeature.F4, KnowledgeFeature.F8), set(), Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(KnowledgeFeature.F8)),
 			Arguments.of("F9a", Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(), set(KnowledgeFeature.F9), Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(KnowledgeFeature.F9)),
-			Arguments.of("F10b", Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(), set(KnowledgeFeature.F2, KnowledgeFeature.F10), Adequacy.ADEQUATE, set()));
+			Arguments.of("F10b", Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(), set(KnowledgeFeature.F2, KnowledgeFeature.F10), Adequacy.ADEQUATE, set()),
+			Arguments.of("SeqA", Adequacy.ADEQUATE_WITH_APPROXIMATIONS, set(), set(KnowledgeFeature.F3), Adequacy.ADEQUATE, set()),
+			Arguments.of("SeqB", Adequacy.NOT_ADEQUATE, set(KnowledgeFeature.F4, KnowledgeFeature.F8), set(KnowledgeFeature.F3), Adequacy.ADEQUATE_WITH_APPROXIMATIONS,
+				set(KnowledgeFeature.F8)));
 	}
 
 	@ParameterizedTest(name = "{0}")

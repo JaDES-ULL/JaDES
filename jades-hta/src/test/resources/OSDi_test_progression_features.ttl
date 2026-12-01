@@ -555,3 +555,99 @@ osdi:TF_F10b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TF_F10b_E ,
         osdi:TF_F10b_E_Risk .
 
+#  SeqA. Expected features: F3
+
+osdi:TF_SeqA_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_SeqA_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_SeqA_S3_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_SeqA_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_SeqA_S1_Risk .
+
+osdi:TF_SeqA_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_SeqA_S2_Rate .
+
+osdi:TF_SeqA_S3 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_SeqA_S3_Rate .
+
+osdi:TF_SeqA_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TF_SeqA_S1 , osdi:TF_SeqA_S2 , osdi:TF_SeqA_S3 ;
+    osdi:hasFirst osdi:TF_SeqA_S1 .
+
+osdi:TF_SeqA_S1 osdi:hasNext osdi:TF_SeqA_S2 .
+
+osdi:TF_SeqA_S2 osdi:hasNext osdi:TF_SeqA_S3 .
+
+osdi:TF_SeqA_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_SeqA_S1 , osdi:TF_SeqA_S2 , osdi:TF_SeqA_S3 , osdi:TF_SeqA_Seq .
+
+osdi:TF_SeqA_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "SeqA. A sequence S1, S2, S3, each step with a risk, that only moves forward: the individual stays in S3. Expected features: F3." ;
+    osdi:includesModelItem osdi:TF_SeqA_Disease ,
+        osdi:TF_SeqA_S1 ,
+        osdi:TF_SeqA_S1_Risk ,
+        osdi:TF_SeqA_S2 ,
+        osdi:TF_SeqA_S2_Rate ,
+        osdi:TF_SeqA_S3 ,
+        osdi:TF_SeqA_S3_Rate ,
+        osdi:TF_SeqA_Seq .
+
+#  SeqB. Expected features: F3, F4, F8
+
+osdi:TF_SeqB_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_SeqB_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_SeqB_S3_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_SeqB_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_SeqB_S1_Risk .
+
+osdi:TF_SeqB_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_SeqB_S2_Rate .
+
+osdi:TF_SeqB_S3_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "4.0"^^xsd:double .
+
+osdi:TF_SeqB_S3 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_SeqB_S3_Rate ;
+    osdi:hasDuration osdi:TF_SeqB_S3_Duration .
+
+osdi:TF_SeqB_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TF_SeqB_S1 , osdi:TF_SeqB_S2 , osdi:TF_SeqB_S3 ;
+    osdi:hasFirst osdi:TF_SeqB_S1 .
+
+osdi:TF_SeqB_S1 osdi:hasNext osdi:TF_SeqB_S2 .
+
+osdi:TF_SeqB_S2 osdi:hasNext osdi:TF_SeqB_S3 .
+
+osdi:TF_SeqB_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_SeqB_S1 , osdi:TF_SeqB_S2 , osdi:TF_SeqB_S3 , osdi:TF_SeqB_Seq .
+
+osdi:TF_SeqB_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "SeqB. A sequence S1, S2, S3, each step with a risk; the individual leaves the sequence when the duration of S3 expires, and may enter it again. Expected features: F3, F4, F8." ;
+    osdi:includesModelItem osdi:TF_SeqB_Disease ,
+        osdi:TF_SeqB_S1 ,
+        osdi:TF_SeqB_S1_Risk ,
+        osdi:TF_SeqB_S2 ,
+        osdi:TF_SeqB_S2_Rate ,
+        osdi:TF_SeqB_S3 ,
+        osdi:TF_SeqB_S3_Duration ,
+        osdi:TF_SeqB_S3_Rate ,
+        osdi:TF_SeqB_Seq .
+
