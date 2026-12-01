@@ -670,6 +670,9 @@ public class PayoffWrapper {
         // It is still a one-time payoff for the combination methods (always added)
         if (appliesOneTime && entry.owner() != null && entry.owner().getEpisodeFrequency().isPresent()) {
             final String repeated = "(" + text + " * " + getParameterTextFormula(entry.owner().getEpisodeFrequency().get()) + ")";
+            if (entry.owner().isFirstEpisodeByRisk()) {
+                return applyFirstEpisodeAndRecurrence(text, repeated, discountName, entry.owner().getTemporalConstraint(), cellUndiscountedLY);
+            }
             return applyDiscountToFormula(repeated, discountName, false, entry.owner().getTemporalConstraint(), cellUndiscountedLY);
         }
         Optional<Resolution> resolution = Optional.empty();
@@ -702,6 +705,32 @@ public class PayoffWrapper {
         final String end = (ends.size() == 1) ? end0 : ExcelFormulaLibrary.MIN.getFormula(String.join(", ", ends));
         final String duration = ExcelFormulaLibrary.MAX.getFormula("0, " + end + " - " + start);
         return FormulaLibrary.FUTURE_CONT_DISCOUNT.getFormula(discountName, duration, text, start);
+    }
+
+    /**
+     * Applies the discount to a one-time payoff of an acute manifestation whose first episode happens according to its risk and the next ones
+     * according to its frequency f (option E2 of phase 7 of docs/plan_OSDi_1.4_transiciones.md). With Start = MAX(0, Onset - Age0) (or 0),
+     * End = MIN(LY, End - Age0) (or LY), W = MAX(0, End - Start) and Mid = Start + W / 2, the first episode happens at Mid, and the next ones
+     * happen with frequency f from Mid to End: x / (1 + r) ^ Mid, if W &gt; 0, plus the annual payoff f * x within [Mid, End]. The expected
+     * number of episodes is 1 + f * W / 2.
+     * @param text The text formula of the payoff of an episode.
+     * @param repeated The text formula of the payoff multiplied by the frequency.
+     * @param discountName The name of the discount parameter to use.
+     * @param constraint The time window of the acute manifestation, if any.
+     * @param cellUndiscountedLY The cell reference for the undiscounted life years.
+     * @return The text formula with the discount applied.
+     */
+    private String applyFirstEpisodeAndRecurrence(String text, String repeated, String discountName, TemporalConstraint constraint, CellReference cellUndiscountedLY) {
+        final String ly = cellUndiscountedLY.formatAsString();
+        final Optional<ParameterWrapper> onsetAge = (constraint == null) ? Optional.empty() : constraint.startTime();
+        final Optional<ParameterWrapper> endAge = (constraint == null) ? Optional.empty() : constraint.endTime();
+        final String start = onsetAge.isPresent() ? ExcelFormulaLibrary.MAX.getFormula("0, " + onsetAge.get().getShortName() + " - " + populationAgeName) : "0";
+        final String end = endAge.isPresent() ? ExcelFormulaLibrary.MIN.getFormula(ly + ", " + endAge.get().getShortName() + " - " + populationAgeName) : ly;
+        final String duration = ExcelFormulaLibrary.MAX.getFormula("0, " + end + " - " + start);
+        final String half = "(" + duration + " / 2)";
+        final String mid = "(" + start + " + " + half + ")";
+        final String first = ExcelFormulaLibrary.IF.getFormula(duration + " > 0", FormulaLibrary.PUNCTUAL_DISCOUNT.getFormula(text, discountName, mid), "0");
+        return "(" + first + " + " + FormulaLibrary.FUTURE_CONT_DISCOUNT.getFormula(discountName, half, repeated, mid) + ")";
     }
 
     /**

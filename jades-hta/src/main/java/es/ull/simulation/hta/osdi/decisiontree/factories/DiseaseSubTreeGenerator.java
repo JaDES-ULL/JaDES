@@ -726,7 +726,12 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             final String owner = "The acute manifestation " + progression.getShortName();
             removeAnnualPayoffs(owner, node.getCostParameters());
             removeAnnualPayoffs(owner, node.getDisutilityParameters());
-            getEpisodeFrequency(progression).ifPresent(node::setEpisodeFrequency);
+            final Optional<ParameterWrapper> frequency = getEpisodeFrequency(progression);
+            if (frequency.isPresent()) {
+                node.setEpisodeFrequency(frequency.get());
+                // The first episode according to the risk, and the next ones according to the frequency (decision 3b of phase 5)
+                node.setFirstEpisodeByRisk(CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).risk().isPresent());
+            }
         }
         return node;
     }

@@ -50,7 +50,9 @@ Un `InstantDeathEffect` de un desarrollo o una manifestación ocurre en su apari
 
 - Un nodo de una aguda representa a los pacientes que la padecen, con el mismo nodo que una crónica (reglas, dependencia de un desarrollo y efectos sobre la hoja). Su riesgo es la probabilidad de padecerla; sin riesgo, siempre en su contexto.
 - **Sin frecuencia:** un único episodio entre la edad inicial y la muerte.
-- **Con frecuencia f** (episodios por año, fase 11): no cambia la estructura del árbol. Los pagos de una vez cuyo dueño es el nodo de la aguda (los suyos, los de sus estrategias y los de sus resultados y efectos adversos) se multiplican por los episodios esperados: pago anual f·x dentro de la ventana del nodo (`BranchDestinationNode.getEpisodeFrequency`, `PayoffWrapper.applyDiscount`), que se sigue sumando siempre como un pago de una vez (P30, P55, P56).
+- **Con frecuencia f** (episodios por año, fase 11): no cambia la estructura del árbol. Los pagos de una vez cuyo dueño es el nodo de la aguda (los suyos, los de sus estrategias y los de sus resultados y efectos adversos) se multiplican por los episodios esperados, y se siguen sumando siempre como un pago de una vez (`BranchDestinationNode.getEpisodeFrequency`, `PayoffWrapper.applyDiscount`):
+  - Sin riesgo (siempre en su contexto): pago anual f·x dentro de la ventana W del nodo; f·W episodios (P56).
+  - Con riesgo: el primer episodio según el riesgo y los siguientes según la frecuencia (decisión 3b de la fase 5). El árbol no sabe cuándo ocurre el primero y lo supone a mitad de la ventana (opción E2 de la fase 7): x en Mid = Inicio + W/2, más el pago anual f·x en [Mid, Fin]; 1 + f·W/2 episodios (P30, P55). Es una aproximación.
 - Una aguda con frecuencia y efectos sobre la esperanza de vida (muerte inmediata, LER, tasa de mortalidad) se rechaza (N36, `Unsupported`): no se pueden multiplicar por los episodios esperados.
 - **Pagos:** los de una vez, una vez por episodio, en el momento 0 o en la edad de inicio; una utilidad de una vez es una pérdida de AVAC. Los anuales se ignoran con aviso.
 

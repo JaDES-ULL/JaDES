@@ -246,6 +246,24 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
         this.episodeFrequency = Optional.of(episodeFrequency);
     }
 
+    /** True if the first episode of the acute manifestation represented by this node happens according to its risk, and the next ones according to its frequency */
+    private boolean firstEpisodeByRisk = false;
+
+    /**
+     * Returns true if the first episode of the acute manifestation represented by this node happens according to its risk, and the next ones
+     * according to its frequency (decision 3b of phase 5 of docs/plan_OSDi_1.4_transiciones.md). The tree does not know when the first episode
+     * happens, so it assumes that it happens in the middle of the time window of the node: the expected number of episodes is 1 + f * W / 2,
+     * with W the duration of the window (option E2 of phase 7).
+     * @return true if the first episode happens according to the risk of the acute manifestation, and the next ones according to its frequency
+     */
+    public boolean isFirstEpisodeByRisk() {
+        return firstEpisodeByRisk;
+    }
+
+    public void setFirstEpisodeByRisk(boolean firstEpisodeByRisk) {
+        this.firstEpisodeByRisk = firstEpisodeByRisk;
+    }
+
     /**
      * Returns the strategies without outcomes of the health condition of this node that have adverse events. Their payoffs are added to this node,
      * and their adverse events are expanded below the leaves (see StrategyOutcomeExpander). The adverse events of the strategies with outcomes are
