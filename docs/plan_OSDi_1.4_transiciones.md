@@ -293,7 +293,9 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
 - Una subprogresión con varios padres requiere a todos ellos (Y, como C1). Un `InstantDeathEffect` cuyo elemento no pertenece a una enfermedad identificable del modelo no se normaliza.
 - La proporción inicial es una prevalencia puntual (`DI_Prevalence`, aviso W10). En las alternativas, las proporciones iniciales son el reparto de los casos prevalentes y pueden diferir de las proporciones dentro de la regla (casos incidentes): W2 se sustituye por V13 (`fecd3d3`, `d2cd0d8`).
 
-## Fase 6: perfiles de capacidades y analizador de adecuación
+## Fase 6: perfiles de capacidades y analizador de adecuación — hecha
+
+Commits: decisiones `7bda193`; características `88606e5`; perfiles y analizador `7949352`; corrección del normalizador `c43716d`. Suite completa: 514 tests, 0 fallos. Paquete `es.ull.simulation.hta.osdi.adequacy`. Lo decidido está en el apartado 6.1.
 
 1. Extrae de la forma canónica normalizada las características del conocimiento:
 
@@ -346,10 +348,12 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
   | F9 | El riesgo, la frecuencia, la duración o un modificador de una ruta depende de un atributo del individuo: es un `AttributeValueParameter` o llega a un `Attribute` por `dependsOn`; un `CalculatedParameter` sin `dependsOn` cuenta también, por prudencia |
   | F10 | Una `DeathTransition` |
 
-  Las rutas disparadas (`isTriggeredBy`) no compiten: se evalúan en el instante del evento.
+  Las rutas disparadas (`isTriggeredBy`) no compiten: se evalúan en el instante del evento. Una ruta hacia un elemento crónico solo se aplica mientras el elemento no está presente, así que no compite con las rutas que salen de él.
 - **Perfiles.** Se declaran en código (`GeneratorProfile`) y se reflejan en `docs/generadores/<tipo>.md`. Es el perfil objetivo, al que llegan el árbol en la fase 7 y el DES en la fase 8; hasta entonces `TransitionVocabularyGuard` rechaza lo que los generadores aún no leen. Se confirma la tabla de referencia: el árbol soporta F1 con proporción inicial (rama en la raíz con y sin el elemento) y aproxima F10 (reducción de la esperanza de vida, tasa constante); el DES soporta F1–F10 (la mortalidad de fondo con tablas españolas fijas, C9, es una divergencia aparte hasta la 1.5); Markov es informativo, sin generador.
 - **Analizador.** `AdequacyAnalyzer` valida, normaliza, extrae las características y da, por tipo de modelo, un veredicto: adecuado, adecuado con aproximaciones (cuáles, con su supuesto y la evidencia) o no adecuado (por qué características). No lanza excepciones por las características no soportadas, solo por conocimiento incoherente.
 - **Generadores.** Se conectan en las fases 7 y 8, al sustituir `TransitionVocabularyGuard`.
+- **Ontologías con varios modelos.** Los modelos de una ontología pueden compartir elementos (p. ej., los tres de `BD.ttl`): las ternas canónicas que añade la normalización de uno las ven los demás. La primera normalización en una ontología valida todos sus modelos antes de añadir nada (`c43716d`).
+- **Comprobación sobre las ontologías de prueba.** Ningún modelo de árbol actual sale «no adecuado» para el árbol: los de `OSDi_test_tree_*`, `PBD.ttl` y `BD.ttl` son adecuados o adecuados con aproximaciones (F5, F7, F10).
 - **Tipo de modelo.** La clase del individuo `Model` (`DecisionTreeModel`, etc.) se mantiene, pero solo como el tipo que pide el usuario por defecto; el conocimiento es independiente del tipo. El tipo puede establecerse también a posteriori, precisamente tras pasar por el analizador: el informe da el veredicto de todos los tipos, y JaDES permitirá elegir al generar (parámetro del experimento o de la API) el que convenga, por ejemplo el más sencillo de los adecuados. No hace falta cambiar la ontología; eliminar las subclases de `Model` sería más limpio, pero rompería los modelos existentes (como mucho, en la 1.5).
 
 ## Fase 7: el árbol lee la forma canónica
