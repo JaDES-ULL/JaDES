@@ -35,7 +35,8 @@ Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_tran
 - **Orden con ausencias:** un elemento que solo depende de otros pendientes por su ausencia (el primer paso de una secuencia, o un elemento sustituido por los que vienen de él) se decide antes que ellos.
 - **Todavía no se soportan** (`Unsupported`): modificadores de riesgo, duraciones distintas de 0 y rutas disparadas por una aguda con frecuencia.
 - **Reglas secuenciales:** se leen en su forma canónica (A11): una ruta hacia el primer paso y una ruta con origen de cada paso al siguiente (R10). La duración de un paso (F8) no se soporta.
-- **`supersedesClinicalProgression`, `hasDuration` de una progresión e `hasInitialProportion`:** los dos primeros se ignoran.
+- **`supersedesClinicalProgression`:** se lee en su forma canónica (A9): las rutas hacia el elemento que sustituye terminan el sustituido y, en un solo sentido, las rutas hacia el sustituido exigen la ausencia del otro (R04).
+- **`hasDuration` de una progresión:** es una transición de salida (A14), que depende del tiempo de permanencia (F8): el árbol no la soporta y el analizador lo rechaza.
 
 ## Edades, horizonte y pagos
 
