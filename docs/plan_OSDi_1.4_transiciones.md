@@ -329,6 +329,29 @@ Los comentarios de `Pathway`, `requires`, `supersedesClinicalProgression`, `hasS
 4. Los generadores consultan su perfil. Cuando algo no está soportado, la excepción cita el informe, no una comprobación improvisada en el código.
 5. Revisa si el tipo de modelo debe seguir ligado a la clase del individuo `Model` o elegirse al generar (cuestión abierta de la fase 4).
 
+### 6.1 Decisiones
+
+- **Detección en la forma canónica.** El analizador normaliza el modelo (tras validarlo) y solo lee rutas canónicas: rutas hacia elementos, transiciones de salida y transiciones de muerte. Cada característica presente lleva como evidencia las rutas o elementos que la causan.
+
+  | Id | Presente si… |
+  |---|---|
+  | F1 | Una regla de alternativas con al menos dos miembros (o uno y la progresión nula), o una proporción inicial |
+  | F2 | Dos rutas no disparadas compiten: tienen el mismo origen; o van al mismo destino sin que una tenga precedencia sobre la otra (`overridesPathway`) y sin condiciones incompatibles (presencia y ausencia, antecedente y falta de antecedente); o una impide a la otra (`requiresAbsenceOf` de su destino, o `endsClinicalProgression` de su origen o de algo que requiere). También una `DeathTransition` no disparada frente a cualquier otra ruta no disparada |
+  | F3 | Una ruta con origen hacia un elemento |
+  | F4 | Un elemento crónico que puede terminar (origen de una ruta, o elemento terminado por `endsClinicalProgression`) y vuelve a poder aparecer: una ruta hacia él sin `requiresNoHistoryOf` de él, que no exige la ausencia del destino de la ruta que lo termina ni algo que esa ruta también termina (p. ej., remisión y recaída, o un par simétrico de `supersedes`) |
+  | F5 | Una ruta no disparada hacia una aguda sin `requiresNoHistoryOf` de ella: puede producir varios episodios |
+  | F6 | `requiresHistoryOf` o `requiresNoHistoryOf` de un elemento distinto del destino de la ruta (las de A7 y A21 miran al propio destino) |
+  | F7 | Una ruta con `hasOnsetAge` o `hasEndAge` |
+  | F8 | Una ruta o `ExitTransition` con `hasDuration` distinta de `Constant_Duration0` |
+  | F9 | El riesgo, la frecuencia, la duración o un modificador de una ruta depende de un atributo del individuo: es un `AttributeValueParameter` o llega a un `Attribute` por `dependsOn`; un `CalculatedParameter` sin `dependsOn` cuenta también, por prudencia |
+  | F10 | Una `DeathTransition` |
+
+  Las rutas disparadas (`isTriggeredBy`) no compiten: se evalúan en el instante del evento.
+- **Perfiles.** Se declaran en código (`GeneratorProfile`) y se reflejan en `docs/generadores/<tipo>.md`. Es el perfil objetivo, al que llegan el árbol en la fase 7 y el DES en la fase 8; hasta entonces `TransitionVocabularyGuard` rechaza lo que los generadores aún no leen. Se confirma la tabla de referencia: el árbol soporta F1 con proporción inicial (rama en la raíz con y sin el elemento) y aproxima F10 (reducción de la esperanza de vida, tasa constante); el DES soporta F1–F10 (la mortalidad de fondo con tablas españolas fijas, C9, es una divergencia aparte hasta la 1.5); Markov es informativo, sin generador.
+- **Analizador.** `AdequacyAnalyzer` valida, normaliza, extrae las características y da, por tipo de modelo, un veredicto: adecuado, adecuado con aproximaciones (cuáles, con su supuesto y la evidencia) o no adecuado (por qué características). No lanza excepciones por las características no soportadas, solo por conocimiento incoherente.
+- **Generadores.** Se conectan en las fases 7 y 8, al sustituir `TransitionVocabularyGuard`.
+- **Tipo de modelo.** La clase del individuo `Model` (`DecisionTreeModel`, etc.) se mantiene, pero solo como el tipo que pide el usuario por defecto; el conocimiento es independiente del tipo. El tipo puede establecerse también a posteriori, precisamente tras pasar por el analizador: el informe da el veredicto de todos los tipos, y JaDES permitirá elegir al generar (parámetro del experimento o de la API) el que convenga, por ejemplo el más sencillo de los adecuados. No hace falta cambiar la ontología; eliminar las subclases de `Model` sería más limpio, pero rompería los modelos existentes (como mucho, en la 1.5).
+
 ## Fase 7: el árbol lee la forma canónica
 
 0. Antes de nada, migra `OSDi_test.ttl` (V2) y `T1DM.ttl` (`hasRiskModifier` y `hasOrigin`), adelantados de la fase 10 (puntos 2 y 4), porque la normalización exige conocimiento sin errores. En T1DM, además, el reparto de los eventos coronarios (A17): `T1DM_Stage_CHD hasSubProgression` angina, IAM, IC e ictus con una regla de alternativas y sus `hasProportionWithinGroup`, sin las cuatro rutas con `DI_Proportion` ni el `isGroupItemOf` de los parámetros; explica antes cómo cambia el DES.
