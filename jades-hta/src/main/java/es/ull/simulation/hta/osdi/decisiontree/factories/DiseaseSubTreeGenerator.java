@@ -729,8 +729,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             final Optional<ParameterWrapper> frequency = getEpisodeFrequency(progression);
             if (frequency.isPresent()) {
                 node.setEpisodeFrequency(frequency.get());
-                // The first episode according to the risk, and the next ones according to the frequency (decision 3b of phase 5)
-                node.setFirstEpisodeByRisk(CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).risk().isPresent());
+                // The first episode according to the risk (or the alternative rule), and the next ones according to the frequency (decision 3b of phase 5)
+                node.setFirstEpisodeByRisk(CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).recurrence());
             }
         }
         return node;

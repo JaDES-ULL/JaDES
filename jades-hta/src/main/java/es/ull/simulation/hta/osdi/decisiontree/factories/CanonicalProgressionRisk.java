@@ -30,9 +30,11 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
  * @param always True if the element is always present in its context
  * @param risk The parameter of the risk of the element, if any
  * @param frequency The parameter of the frequency of the episodes of the element, if any
+ * @param recurrence True if the episodes with the frequency are the next ones, after a first episode (their pathway requires the history of
+ * the element): the first episode happens according to the risk of the element, or when it is chosen in an alternative combination rule
  * @author Iván Castilla Rodríguez
  */
-record CanonicalProgressionRisk(IRI element, boolean always, Optional<IRI> risk, Optional<IRI> frequency) {
+record CanonicalProgressionRisk(IRI element, boolean always, Optional<IRI> risk, Optional<IRI> frequency, boolean recurrence) {
 
 	/**
 	 * Reads the canonical pathways towards an element
@@ -52,6 +54,7 @@ record CanonicalProgressionRisk(IRI element, boolean always, Optional<IRI> risk,
 		boolean always = false;
 		IRI risk = null;
 		IRI frequency = null;
+		boolean recurrence = false;
 		for (IRI pathway : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (!wrap.isInstanceOf(pathway, OSDiClass.PATHWAY)) {
 				continue;
@@ -74,6 +77,7 @@ record CanonicalProgressionRisk(IRI element, boolean always, Optional<IRI> risk,
 			}
 			else if (onlyOwnConditions && noHistory.isEmpty() && durations.isEmpty() && risks.isEmpty() && frequencies.size() == 1 && frequency == null) {
 				frequency = frequencies.iterator().next();
+				recurrence = history.contains(element);
 			}
 			else {
 				throw new UnsupportedOSDiFeatureException("The pathway " + pathway.getShortForm() + " towards " + element.getShortForm()
@@ -83,6 +87,6 @@ record CanonicalProgressionRisk(IRI element, boolean always, Optional<IRI> risk,
 		if (always && (risk != null || frequency != null)) {
 			throw new UnsupportedOSDiFeatureException("The element " + element.getShortForm() + " is always present in its context and has other pathways, which is not supported in decision trees yet.");
 		}
-		return new CanonicalProgressionRisk(element, always, Optional.ofNullable(risk), Optional.ofNullable(frequency));
+		return new CanonicalProgressionRisk(element, always, Optional.ofNullable(risk), Optional.ofNullable(frequency), recurrence);
 	}
 }

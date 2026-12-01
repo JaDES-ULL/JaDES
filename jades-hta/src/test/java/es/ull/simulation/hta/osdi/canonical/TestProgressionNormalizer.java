@@ -121,7 +121,7 @@ public class TestProgressionNormalizer {
 	}
 
 	@ParameterizedTest(name = "{0}")
-	@ValueSource(strings = { "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A11", "A14", "A15", "A16", "A21" })
+	@ValueSource(strings = { "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A11", "A14", "A15", "A15b", "A16", "A21" })
 	@DisplayName("The short form and its canonical form written by hand have the same pathways once normalized")
 	void shortAndCanonicalFormsAreEquivalent(String caseId) throws MalformedOSDiModelException {
 		final OSDiWrapper shortWrap = load(CANONICAL);
@@ -136,7 +136,7 @@ public class TestProgressionNormalizer {
 	}
 
 	@ParameterizedTest(name = "{0}")
-	@ValueSource(strings = { "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A11", "A14", "A15", "A16", "A21", "NP" })
+	@ValueSource(strings = { "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A11", "A14", "A15", "A15b", "A16", "A21", "NP" })
 	@DisplayName("Normalizing twice adds nothing the second time")
 	void isIdempotent(String caseId) throws MalformedOSDiModelException {
 		final OSDiWrapper wrap = load(CANONICAL);

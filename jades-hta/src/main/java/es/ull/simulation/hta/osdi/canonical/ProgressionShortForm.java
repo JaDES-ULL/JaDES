@@ -38,7 +38,10 @@ public enum ProgressionShortForm {
 	A13("Duration of a step followed by a step with risk, or of the last step"),
 	/** The duration of an element out of a sequence: an exit transition from it when the duration expires */
 	A14("Duration of an element"),
-	/** The frequency of an acute manifestation without risk: a pathway towards it with that frequency */
+	/**
+	 * The frequency of an acute manifestation without risk: a pathway towards it with that frequency. For a member of an alternative combination
+	 * rule, the first episode is the one of the rule, so the pathway requires its history (the next episodes)
+	 */
 	A15("Frequency of an acute manifestation"),
 	/** The age window of an element applies to every pathway towards it */
 	A16("Ages of an element"),

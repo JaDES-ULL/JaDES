@@ -875,6 +875,110 @@ osdi:TC_A15c_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TC_A15c_M_Frequency ,
         osdi:TC_A15c_M_Pathway .
 
+#  A15bs. Short form. When P appears, the individual has an episode of A (40%) or of B (60%), an alternative combination rule; A has a frequency: its next episodes.
+
+osdi:TC_A15bs_P_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A15bs_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TC_A15bs_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.6"^^xsd:double .
+
+osdi:TC_A15bs_A_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A15bs_A rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasProportionWithinGroup osdi:TC_A15bs_A_Proportion ;
+    osdi:hasFrequency osdi:TC_A15bs_A_Frequency .
+
+osdi:TC_A15bs_B rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasProportionWithinGroup osdi:TC_A15bs_B_Proportion .
+
+osdi:TC_A15bs_P rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A15bs_P_Risk ;
+    osdi:hasSubProgression osdi:TC_A15bs_A , osdi:TC_A15bs_B .
+
+osdi:TC_A15bs_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TC_A15bs_A , osdi:TC_A15bs_B .
+
+osdi:TC_A15bs_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A15bs_A , osdi:TC_A15bs_B , osdi:TC_A15bs_P , osdi:TC_A15bs_Alt .
+
+osdi:TC_A15bs_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A15bs. Short form. When P appears, the individual has an episode of A (40%) or of B (60%), an alternative combination rule; A has a frequency: its next episodes." ;
+    osdi:includesModelItem osdi:TC_A15bs_A ,
+        osdi:TC_A15bs_A_Frequency ,
+        osdi:TC_A15bs_A_Proportion ,
+        osdi:TC_A15bs_Alt ,
+        osdi:TC_A15bs_B ,
+        osdi:TC_A15bs_B_Proportion ,
+        osdi:TC_A15bs_Disease ,
+        osdi:TC_A15bs_P ,
+        osdi:TC_A15bs_P_Risk .
+
+#  A15bc. Canonical form. When P appears, the individual has an episode of A (40%) or of B (60%), an alternative combination rule; A has a frequency: its next episodes.
+
+osdi:TC_A15bc_P_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A15bc_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TC_A15bc_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.6"^^xsd:double .
+
+osdi:TC_A15bc_A_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TC_A15bc_A_Next rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A15bc_P ;
+    osdi:requiresHistoryOf osdi:TC_A15bc_A ;
+    osdi:hasFrequency osdi:TC_A15bc_A_Frequency .
+
+osdi:TC_A15bc_A rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasProportionWithinGroup osdi:TC_A15bc_A_Proportion ;
+    osdi:hasRiskCharacterization osdi:TC_A15bc_A_Next .
+
+osdi:TC_A15bc_B rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasProportionWithinGroup osdi:TC_A15bc_B_Proportion .
+
+osdi:TC_A15bc_P_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A15bc_P_Risk .
+
+osdi:TC_A15bc_P rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A15bc_P_Pathway ;
+    osdi:hasSubProgression osdi:TC_A15bc_A , osdi:TC_A15bc_B .
+
+osdi:TC_A15bc_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TC_A15bc_A , osdi:TC_A15bc_B .
+
+osdi:TC_A15bc_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A15bc_A , osdi:TC_A15bc_B , osdi:TC_A15bc_P , osdi:TC_A15bc_Alt .
+
+osdi:TC_A15bc_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A15bc. Canonical form. When P appears, the individual has an episode of A (40%) or of B (60%), an alternative combination rule; A has a frequency: its next episodes." ;
+    osdi:includesModelItem osdi:TC_A15bc_A ,
+        osdi:TC_A15bc_A_Frequency ,
+        osdi:TC_A15bc_A_Next ,
+        osdi:TC_A15bc_A_Proportion ,
+        osdi:TC_A15bc_Alt ,
+        osdi:TC_A15bc_B ,
+        osdi:TC_A15bc_B_Proportion ,
+        osdi:TC_A15bc_Disease ,
+        osdi:TC_A15bc_P ,
+        osdi:TC_A15bc_P_Pathway ,
+        osdi:TC_A15bc_P_Risk .
+
 #  A16s. Short form. The ages of E apply to its pathway.
 
 osdi:TC_A16s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;

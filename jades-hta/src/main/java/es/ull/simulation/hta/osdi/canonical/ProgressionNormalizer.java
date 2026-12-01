@@ -412,6 +412,14 @@ public final class ProgressionNormalizer {
 	/** A1, A4, A15 and A21: the risk parameter and the frequency of an element */
 	private void normalizeRisksOfElements() {
 		for (IRI element : elements) {
+			if (alternativeMembers.contains(element) && isAcute(element)) {
+				// The first episode of an acute member is the one of the rule, when the individual enters its context; the next ones happen with its frequency
+				single(wrap.getValues(element, OSDiObjectProperty.HAS_FREQUENCY)).ifPresent(frequency -> {
+					final IRI recurrence = derivePathwayTowards(element, element, "_RecurrencePathway", OSDiClass.PATHWAY, ProgressionShortForm.A15);
+					assertTriple(recurrence, OSDiObjectProperty.REQUIRES_HISTORY_OF, element, ProgressionShortForm.A15, element);
+					assertTriple(recurrence, OSDiObjectProperty.HAS_FREQUENCY, frequency, ProgressionShortForm.A15, element);
+				});
+			}
 			if (alternativeMembers.contains(element) || laterSteps.contains(element)) {
 				continue;
 			}
