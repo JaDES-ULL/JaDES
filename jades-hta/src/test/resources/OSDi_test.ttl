@@ -414,8 +414,7 @@ osdi:TEST_SevereDevelopment rdf:type owl:NamedIndividual ,
                             osdi:hasRiskCharacterization osdi:TEST_SevereDevelopmentIncidence ;
                             osdi:hasUtility osdi:TEST_SevereDevelopmentDisutility ;
                             osdi:includedByModel osdi:TEST_DecisionTreeModel1 ,
-                                                 osdi:TEST_DecisionTreeModel3 ;
-                            osdi:supersedesClinicalProgression osdi:TEST_NormalDevelopment .
+                                                 osdi:TEST_DecisionTreeModel3 .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TEST_SevereDevelopmentDisutility
