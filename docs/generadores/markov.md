@@ -2,9 +2,9 @@
 
 JaDES todavía no genera modelos de Markov. Este documento solo recoge el perfil de capacidades previsto, para que el analizador de adecuación (fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md)) pueda compararlo con los del árbol y el DES. Los supuestos comunes están en [comun.md](comun.md).
 
-## Perfil de capacidades previsto
+## Perfil de capacidades
 
-Pendiente de confirmar en la fase 6. Las características F1–F10 se definen en el plan.
+Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md) (apartado 6.1, donde se define cuándo está presente cada característica). Está declarado en código en `GeneratorProfile`, que el analizador de adecuación (`AdequacyAnalyzer`) usa para dar su veredicto; si cambia, hay que cambiar los dos. Es solo informativo: JaDES no tiene generador de Markov, pero el analizador da su veredicto como orientación.
 
 | Id | Característica | Markov |
 |---|---|---|

@@ -2,13 +2,15 @@
 
 Cómo traduce JaDES el conocimiento de OSDi a una simulación de eventos discretos: qué supuestos y aproximaciones introduce y qué no puede representar. La semántica conceptual está en `OSDi.ttl`; los supuestos comunes a todos los generadores, en [comun.md](comun.md). Los casos D son los de `jades-hta/src/test/resources/OSDi_test_des.ttl`.
 
-## Perfil de capacidades previsto
+## Perfil de capacidades
 
-Pendiente de confirmar en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md). Es el perfil al que llegará el DES en la fase 8; las diferencias actuales están en «Diferencias con la semántica decidida».
+Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md) (apartado 6.1, donde se define cuándo está presente cada característica). Está declarado en código en `GeneratorProfile`, que el analizador de adecuación (`AdequacyAnalyzer`) usa para dar su veredicto; si cambia, hay que cambiar los dos. Es el perfil al que llegará el DES en la fase 8; las diferencias actuales están en «Diferencias con la semántica decidida».
 
 | Id | Característica | DES |
 |---|---|---|
 | F1–F10 | Todas | Soporta |
+
+La mortalidad de fondo con tablas españolas fijas (C9) no es una de estas características: es una divergencia aparte hasta la 1.5.
 
 ## Estado del paciente y combinación
 

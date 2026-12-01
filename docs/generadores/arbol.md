@@ -2,13 +2,13 @@
 
 Cómo traduce JaDES el conocimiento de OSDi a un árbol de decisión exportado a Excel: qué supuestos y aproximaciones introduce y qué no puede representar. La semántica conceptual está en `OSDi.ttl`; los supuestos comunes a todos los generadores, en [comun.md](comun.md). Los casos (S, P, I, B, N) son los de `jades-hta/src/test/resources/OSDi_test_tree_*.ttl`.
 
-## Perfil de capacidades previsto
+## Perfil de capacidades
 
-Pendiente de confirmar en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md).
+Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_transiciones.md) (apartado 6.1, donde se define cuándo está presente cada característica). Está declarado en código en `GeneratorProfile`, que el analizador de adecuación (`AdequacyAnalyzer`) usa para dar su veredicto; si cambia, hay que cambiar los dos. Es el perfil al que llegará el árbol en la fase 7.
 
 | Id | Característica | Árbol |
 |---|---|---|
-| F1 | Heterogeneidad inicial (alternativas, proporciones) | Soporta (hoy rechaza `hasInitialProportion`, N07) |
+| F1 | Heterogeneidad inicial (alternativas, proporciones) | Soporta (una rama en la raíz por cada estado inicial; hoy rechaza `hasInitialProportion`, N07) |
 | F2 | Riesgos que compiten | Aproxima (probabilidades para todo el horizonte; se pierde el orden temporal) |
 | F3 | Transiciones encadenadas (con origen) | Aproxima (ramas anidadas, sin tiempos) |
 | F4 | Transiciones hacia atrás o ciclos | No soporta |
@@ -17,7 +17,7 @@ Pendiente de confirmar en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_O
 | F7 | Riesgos que dependen de la edad o del tiempo | Aproxima (ventanas) |
 | F8 | Dependencia del tiempo de permanencia | No soporta |
 | F9 | Atributos individuales continuos | Aproxima (valores medios) |
-| F10 | Muerte como transición, con mortalidad absoluta | Aproxima (reducción de la esperanza de vida) |
+| F10 | Muerte como transición, con mortalidad absoluta | Aproxima (reducción de la esperanza de vida, con tasa constante) |
 
 ## Estructura del árbol
 
