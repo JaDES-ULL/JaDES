@@ -1,0 +1,557 @@
+@prefix : <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix osdi: <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-features> .
+
+<https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-features> rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. Models to test the features of the knowledge (F1-F10, phase 6 of docs/plan_OSDi_1.4_transiciones.md of JaDES), found on the canonical form of the progression. Each model, TF_<case>_Model, states in its description the features expected, computed by hand. The type of the models is irrelevant."@en ;
+    rdfs:label "OSDi individuals for testing the features of the knowledge"@en .
+
+#################################################################
+#    Individuals
+#################################################################
+
+#  None. Expected features: none
+
+osdi:TF_None_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_None_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_None_E_Risk .
+
+osdi:TF_None_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_None_E .
+
+osdi:TF_None_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "None. E has a risk: a single pathway without conditions. Expected features: none." ;
+    osdi:includesModelItem osdi:TF_None_Disease ,
+        osdi:TF_None_E ,
+        osdi:TF_None_E_Risk .
+
+#  F1a. Expected features: F1
+
+osdi:TF_F1a_P_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F1a_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TF_F1a_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.7"^^xsd:double .
+
+osdi:TF_F1a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TF_F1a_A_Proportion .
+
+osdi:TF_F1a_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TF_F1a_B_Proportion .
+
+osdi:TF_F1a_P rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F1a_P_Risk ;
+    osdi:hasSubProgression osdi:TF_F1a_A , osdi:TF_F1a_B .
+
+osdi:TF_F1a_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TF_F1a_A , osdi:TF_F1a_B .
+
+osdi:TF_F1a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F1a_A , osdi:TF_F1a_B , osdi:TF_F1a_P , osdi:TF_F1a_Alt .
+
+osdi:TF_F1a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F1a. P has a risk; when P appears, it is A (30%) or B (70%), an alternative combination rule. Expected features: F1." ;
+    osdi:includesModelItem osdi:TF_F1a_A ,
+        osdi:TF_F1a_A_Proportion ,
+        osdi:TF_F1a_Alt ,
+        osdi:TF_F1a_B ,
+        osdi:TF_F1a_B_Proportion ,
+        osdi:TF_F1a_Disease ,
+        osdi:TF_F1a_P ,
+        osdi:TF_F1a_P_Risk .
+
+#  F1b. Expected features: F1
+
+osdi:TF_F1b_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F1b_E_Initial rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F1b_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F1b_E_Risk .
+
+osdi:TF_F1b_E_Initial osdi:isParameterOf osdi:TF_F1b_E .
+
+osdi:TF_F1b_Pop rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasInitialProportion osdi:TF_F1b_E_Initial .
+
+osdi:TF_F1b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F1b_E .
+
+osdi:TF_F1b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F1b. E has a risk and an initial proportion, declared from the population. Expected features: F1." ;
+    osdi:includesModelItem osdi:TF_F1b_Disease ,
+        osdi:TF_F1b_E ,
+        osdi:TF_F1b_E_Initial ,
+        osdi:TF_F1b_E_Risk ,
+        osdi:TF_F1b_Pop .
+
+#  F2a. Expected features: F2
+
+osdi:TF_F2a_E_Rate1 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F2a_E_Rate2 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F2a_E_Pathway1 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TF_F2a_E_Rate1 .
+
+osdi:TF_F2a_E_Pathway2 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TF_F2a_E_Rate2 .
+
+osdi:TF_F2a_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F2a_E_Pathway1 , osdi:TF_F2a_E_Pathway2 .
+
+osdi:TF_F2a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F2a_E .
+
+osdi:TF_F2a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F2a. Two pathways without conditions nor precedence towards E. Expected features: F2." ;
+    osdi:includesModelItem osdi:TF_F2a_Disease ,
+        osdi:TF_F2a_E ,
+        osdi:TF_F2a_E_Pathway1 ,
+        osdi:TF_F2a_E_Pathway2 ,
+        osdi:TF_F2a_E_Rate1 ,
+        osdi:TF_F2a_E_Rate2 .
+
+#  F2b. Expected features: F2
+
+osdi:TF_F2b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F2b_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F2b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F2b_A_Risk .
+
+osdi:TF_F2b_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F2b_B_Risk ;
+    osdi:supersedesClinicalProgression osdi:TF_F2b_A .
+
+osdi:TF_F2b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F2b_A , osdi:TF_F2b_B .
+
+osdi:TF_F2b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F2b. A and B have a risk, and B supersedes A (one way): once B appears, A can no longer appear. Expected features: F2." ;
+    osdi:includesModelItem osdi:TF_F2b_A ,
+        osdi:TF_F2b_A_Risk ,
+        osdi:TF_F2b_B ,
+        osdi:TF_F2b_B_Risk ,
+        osdi:TF_F2b_Disease .
+
+#  F2c. Expected features: F2, F3
+
+osdi:TF_F2c_A rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TF_F2c_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F2c_C_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F2c_B_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TF_F2c_A ;
+    osdi:hasTransitionRisk osdi:TF_F2c_B_Rate .
+
+osdi:TF_F2c_C_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TF_F2c_A ;
+    osdi:hasTransitionRisk osdi:TF_F2c_C_Rate .
+
+osdi:TF_F2c_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F2c_B_FromA .
+
+osdi:TF_F2c_C rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F2c_C_FromA .
+
+osdi:TF_F2c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F2c_A , osdi:TF_F2c_B , osdi:TF_F2c_C .
+
+osdi:TF_F2c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F2c. A, without risk, appears once; from A, to B or to C. Expected features: F2, F3." ;
+    osdi:includesModelItem osdi:TF_F2c_A ,
+        osdi:TF_F2c_B ,
+        osdi:TF_F2c_B_FromA ,
+        osdi:TF_F2c_B_Rate ,
+        osdi:TF_F2c_C ,
+        osdi:TF_F2c_C_FromA ,
+        osdi:TF_F2c_C_Rate ,
+        osdi:TF_F2c_Disease .
+
+#  F3. Expected features: F3
+
+osdi:TF_F3_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F3_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F3_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F3_A_Risk .
+
+osdi:TF_F3_B_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TF_F3_A ;
+    osdi:hasTransitionRisk osdi:TF_F3_B_Rate .
+
+osdi:TF_F3_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F3_B_FromA ;
+    osdi:supersedesClinicalProgression osdi:TF_F3_A .
+
+osdi:TF_F3_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F3_A , osdi:TF_F3_B .
+
+osdi:TF_F3_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F3. A has a risk; from A to B, and B supersedes A, so A does not appear again. Expected features: F3." ;
+    osdi:includesModelItem osdi:TF_F3_A ,
+        osdi:TF_F3_A_Risk ,
+        osdi:TF_F3_B ,
+        osdi:TF_F3_B_FromA ,
+        osdi:TF_F3_B_Rate ,
+        osdi:TF_F3_Disease .
+
+#  F4. Expected features: F3, F4
+
+osdi:TF_F4_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F4_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F4_A_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TF_F4_B_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TF_F4_A ;
+    osdi:hasTransitionRisk osdi:TF_F4_B_Rate .
+
+osdi:TF_F4_A_FromB rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TF_F4_B ;
+    osdi:hasTransitionRisk osdi:TF_F4_A_Rate .
+
+osdi:TF_F4_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F4_A_Risk , osdi:TF_F4_A_FromB .
+
+osdi:TF_F4_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F4_B_FromA .
+
+osdi:TF_F4_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F4_A , osdi:TF_F4_B .
+
+osdi:TF_F4_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F4. A has a risk; from A to B and from B back to A. Expected features: F3, F4." ;
+    osdi:includesModelItem osdi:TF_F4_A ,
+        osdi:TF_F4_A_FromB ,
+        osdi:TF_F4_A_Rate ,
+        osdi:TF_F4_A_Risk ,
+        osdi:TF_F4_B ,
+        osdi:TF_F4_B_FromA ,
+        osdi:TF_F4_B_Rate ,
+        osdi:TF_F4_Disease .
+
+#  F5a. Expected features: F5
+
+osdi:TF_F5a_M_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TF_F5a_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasFrequency osdi:TF_F5a_M_Frequency .
+
+osdi:TF_F5a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F5a_M .
+
+osdi:TF_F5a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F5a. The acute manifestation M has episodes with a frequency. Expected features: F5." ;
+    osdi:includesModelItem osdi:TF_F5a_Disease ,
+        osdi:TF_F5a_M ,
+        osdi:TF_F5a_M_Frequency .
+
+#  F5b. Expected features: F5
+
+osdi:TF_F5b_M_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TF_F5b_M_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TF_F5b_M rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TF_F5b_M_Rate ;
+    osdi:hasFrequency osdi:TF_F5b_M_Frequency .
+
+osdi:TF_F5b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F5b_M .
+
+osdi:TF_F5b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F5b. The acute manifestation M has its first episode according to a risk, and the next ones according to a frequency. Expected features: F5." ;
+    osdi:includesModelItem osdi:TF_F5b_Disease ,
+        osdi:TF_F5b_M ,
+        osdi:TF_F5b_M_Frequency ,
+        osdi:TF_F5b_M_Rate .
+
+#  F6. Expected features: F6
+
+osdi:TF_F6_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F6_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F6_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F6_A_Risk .
+
+osdi:TF_F6_B_AfterA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requiresHistoryOf osdi:TF_F6_A ;
+    osdi:hasTransitionRisk osdi:TF_F6_B_Rate .
+
+osdi:TF_F6_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F6_B_AfterA .
+
+osdi:TF_F6_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F6_A , osdi:TF_F6_B .
+
+osdi:TF_F6_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F6. A has a risk; B can only appear after having had A. Expected features: F6." ;
+    osdi:includesModelItem osdi:TF_F6_A ,
+        osdi:TF_F6_A_Risk ,
+        osdi:TF_F6_B ,
+        osdi:TF_F6_B_AfterA ,
+        osdi:TF_F6_B_Rate ,
+        osdi:TF_F6_Disease .
+
+#  F7. Expected features: F7
+
+osdi:TF_F7_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F7_E_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TF_F7_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F7_E_Risk ;
+    osdi:hasOnsetAge osdi:TF_F7_E_OnsetAge .
+
+osdi:TF_F7_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F7_E .
+
+osdi:TF_F7_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F7. E has a risk from the age of 40. Expected features: F7." ;
+    osdi:includesModelItem osdi:TF_F7_Disease ,
+        osdi:TF_F7_E ,
+        osdi:TF_F7_E_OnsetAge ,
+        osdi:TF_F7_E_Risk .
+
+#  F8. Expected features: F8
+
+osdi:TF_F8_E_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TF_F8_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasDuration osdi:TF_F8_E_Duration .
+
+osdi:TF_F8_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F8_E .
+
+osdi:TF_F8_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F8. E, without risk, appears once and lasts 5 years. Expected features: F8." ;
+    osdi:includesModelItem osdi:TF_F8_Disease ,
+        osdi:TF_F8_E ,
+        osdi:TF_F8_E_Duration .
+
+#  F8b. Expected features: F4, F8
+
+osdi:TF_F8b_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F8b_E_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TF_F8b_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F8b_E_Risk ;
+    osdi:hasDuration osdi:TF_F8b_E_Duration .
+
+osdi:TF_F8b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F8b_E .
+
+osdi:TF_F8b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F8b. E has a risk and lasts 5 years; it may appear again afterwards (remission and relapse). Expected features: F4, F8." ;
+    osdi:includesModelItem osdi:TF_F8b_Disease ,
+        osdi:TF_F8b_E ,
+        osdi:TF_F8b_E_Duration ,
+        osdi:TF_F8b_E_Risk .
+
+#  F9a. Expected features: F9
+
+osdi:TF_F9a_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F9a_Attr rdf:type owl:NamedIndividual , osdi:Attribute .
+
+osdi:TF_F9a_E_RR rdf:type owl:NamedIndividual , osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpressionValue "1.5" ;
+    osdi:dependsOn osdi:TF_F9a_Attr .
+
+osdi:TF_F9a_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F9a_E_Risk ;
+    osdi:hasRiskModifier osdi:TF_F9a_E_RR .
+
+osdi:TF_F9a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F9a_E .
+
+osdi:TF_F9a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F9a. E has a risk modified by a relative risk that depends on an attribute. Expected features: F9." ;
+    osdi:includesModelItem osdi:TF_F9a_Disease ,
+        osdi:TF_F9a_E ,
+        osdi:TF_F9a_E_RR ,
+        osdi:TF_F9a_E_Risk .
+
+#  F9b. Expected features: F9
+
+osdi:TF_F9b_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F9b_E_RR rdf:type owl:NamedIndividual , osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpressionValue "1.5" .
+
+osdi:TF_F9b_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F9b_E_Risk ;
+    osdi:hasRiskModifier osdi:TF_F9b_E_RR .
+
+osdi:TF_F9b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F9b_E .
+
+osdi:TF_F9b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F9b. E has a risk modified by a calculated relative risk that does not declare what it depends on. Expected features: F9." ;
+    osdi:includesModelItem osdi:TF_F9b_Disease ,
+        osdi:TF_F9b_E ,
+        osdi:TF_F9b_E_RR ,
+        osdi:TF_F9b_E_Risk .
+
+#  F9c. Expected features: none
+
+osdi:TF_F9c_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F9c_Beta rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "1.1"^^xsd:double .
+
+osdi:TF_F9c_E_RR rdf:type owl:NamedIndividual , osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpressionValue "1.5" ;
+    osdi:dependsOn osdi:TF_F9c_Beta .
+
+osdi:TF_F9c_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F9c_E_Risk ;
+    osdi:hasRiskModifier osdi:TF_F9c_E_RR .
+
+osdi:TF_F9c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F9c_E .
+
+osdi:TF_F9c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F9c. E has a risk modified by a relative risk calculated from another parameter only. Expected features: none." ;
+    osdi:includesModelItem osdi:TF_F9c_Beta ,
+        osdi:TF_F9c_Disease ,
+        osdi:TF_F9c_E ,
+        osdi:TF_F9c_E_RR ,
+        osdi:TF_F9c_E_Risk .
+
+#  F10a. Expected features: F10
+
+osdi:TF_F10a_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F10a_E_Death_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TF_F10a_E_Death rdf:type owl:NamedIndividual , osdi:InstantDeathEffect ;
+    osdi:hasEffectMagnitude osdi:TF_F10a_E_Death_Probability .
+
+osdi:TF_F10a_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F10a_E_Risk ;
+    osdi:hasEffect osdi:TF_F10a_E_Death .
+
+osdi:TF_F10a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F10a_E .
+
+osdi:TF_F10a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F10a. E has a risk and an instant death effect: a death transition triggered by E. Expected features: F10." ;
+    osdi:includesModelItem osdi:TF_F10a_Disease ,
+        osdi:TF_F10a_E ,
+        osdi:TF_F10a_E_Death ,
+        osdi:TF_F10a_E_Death_Probability ,
+        osdi:TF_F10a_E_Risk .
+
+#  F10b. Expected features: F2, F10
+
+osdi:TF_F10b_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TF_F10b_Death_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TF_F10b_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TF_F10b_E_Risk .
+
+osdi:TF_F10b_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:hasTransitionRisk osdi:TF_F10b_Death_Rate .
+
+osdi:TF_F10b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F10b_E ;
+    osdi:hasDeathTransition osdi:TF_F10b_Death .
+
+osdi:TF_F10b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F10b. E has a risk, and the disease has a death transition with a rate that competes with it. Expected features: F2, F10." ;
+    osdi:includesModelItem osdi:TF_F10b_Death ,
+        osdi:TF_F10b_Death_Rate ,
+        osdi:TF_F10b_Disease ,
+        osdi:TF_F10b_E ,
+        osdi:TF_F10b_E_Risk .
+

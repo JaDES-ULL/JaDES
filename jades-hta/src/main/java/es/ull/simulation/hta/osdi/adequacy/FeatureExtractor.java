@@ -1,0 +1,379 @@
+package es.ull.simulation.hta.osdi.adequacy;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import org.semanticweb.owlapi.model.IRI;
+
+import es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer;
+import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
+import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
+import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
+
+/**
+ * Finds the features of the knowledge of a model ({@link KnowledgeFeature}) on the canonical form of its progression (phase 6 of
+ * docs/plan_OSDi_1.4_transiciones.md). The model is first normalized with the {@link ProgressionNormalizer}, which validates it, and then only
+ * the canonical pathways are read: the pathways towards the elements of the model, its exit transitions and the death transitions of its
+ * diseases. Alternative combination rules and initial proportions, which are not pathways, are read too (F1). The class of the model is
+ * ignored: the features are the same whatever the type of model to generate.
+ * <p>
+ * Pathways triggered by an event (isTriggeredBy) do not compete with others: they are evaluated at the moment of the event.
+ * </p>
+ * @author Iván Castilla Rodríguez
+ */
+public final class FeatureExtractor {
+	/** What the extractor reads of a canonical pathway */
+	private static final class CanonicalPathway {
+		final IRI iri;
+		final boolean death;
+		final Set<IRI> destinations;
+		final Set<IRI> origins;
+		final Set<IRI> requires;
+		final Set<IRI> absences;
+		final Set<IRI> histories;
+		final Set<IRI> noHistories;
+		final Set<IRI> triggers;
+		final Set<IRI> ends;
+		final Set<IRI> overrides;
+		final Set<IRI> durations;
+		final Set<IRI> parameters;
+		final Set<IRI> ages;
+		/** The elements that must be absent: the ones whose absence it requires and its destinations, if they are chronic */
+		final Set<IRI> blocked;
+
+		CanonicalPathway(OSDiWrapper wrap, IRI iri, Set<IRI> destinations) {
+			this.iri = iri;
+			this.death = wrap.isInstanceOf(iri, OSDiClass.DEATH_TRANSITION);
+			this.destinations = destinations;
+			this.origins = values(wrap, iri, OSDiObjectProperty.HAS_ORIGIN);
+			this.requires = values(wrap, iri, OSDiObjectProperty.REQUIRES);
+			this.absences = values(wrap, iri, OSDiObjectProperty.REQUIRES_ABSENCE_OF);
+			this.histories = values(wrap, iri, OSDiObjectProperty.REQUIRES_HISTORY_OF);
+			this.noHistories = values(wrap, iri, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF);
+			this.triggers = values(wrap, iri, OSDiObjectProperty.IS_TRIGGERED_BY);
+			this.ends = values(wrap, iri, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION);
+			this.overrides = values(wrap, iri, OSDiObjectProperty.OVERRIDES_PATHWAY);
+			this.durations = values(wrap, iri, OSDiObjectProperty.HAS_DURATION);
+			this.parameters = values(wrap, iri, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			this.parameters.addAll(wrap.getValues(iri, OSDiObjectProperty.HAS_FREQUENCY));
+			this.parameters.addAll(durations);
+			this.parameters.addAll(wrap.getValues(iri, OSDiObjectProperty.HAS_RISK_MODIFIER));
+			this.ages = values(wrap, iri, OSDiObjectProperty.HAS_ONSET_AGE);
+			this.ages.addAll(wrap.getValues(iri, OSDiObjectProperty.HAS_END_AGE));
+			this.blocked = new TreeSet<>(absences);
+			for (IRI destination : destinations) {
+				if (!wrap.isInstanceOf(destination, OSDiClass.ACUTE_MANIFESTATION)) {
+					blocked.add(destination);
+				}
+			}
+		}
+
+		private static Set<IRI> values(OSDiWrapper wrap, IRI iri, OSDiObjectProperty property) {
+			return new TreeSet<>(wrap.getValues(iri, property));
+		}
+
+		boolean isTriggered() {
+			return !triggers.isEmpty();
+		}
+
+		/** The elements that must be present: the required ones and the origin */
+		Set<IRI> presences() {
+			final Set<IRI> result = new TreeSet<>(requires);
+			result.addAll(origins);
+			return result;
+		}
+
+		/** The elements that end when the pathway happens: its origin and the ones it ends explicitly */
+		Set<IRI> ended() {
+			final Set<IRI> result = new TreeSet<>(origins);
+			result.addAll(ends);
+			return result;
+		}
+	}
+
+	private final OSDiWrapper wrap;
+	private final FeatureReport report;
+	/** The items included in the model */
+	private final Set<IRI> items;
+	/** The clinical progression elements of the model */
+	private final Set<IRI> elements = new TreeSet<>();
+	/** The canonical pathways of the model, by IRI */
+	private final TreeMap<IRI, CanonicalPathway> pathways = new TreeMap<>();
+
+	private FeatureExtractor(OSDiWrapper wrap, IRI modelIRI) {
+		this.wrap = wrap;
+		this.report = new FeatureReport(modelIRI);
+		this.items = new TreeSet<>(wrap.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
+		final TreeMap<IRI, Set<IRI>> destinations = new TreeMap<>();
+		for (IRI item : items) {
+			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT)) {
+				elements.add(item);
+			}
+			else if (wrap.isInstanceOf(item, OSDiClass.EXIT_TRANSITION) || wrap.isInstanceOf(item, OSDiClass.DEATH_TRANSITION)) {
+				destinations.putIfAbsent(item, new TreeSet<>());
+			}
+			else if (wrap.isInstanceOf(item, OSDiClass.DISEASE)) {
+				for (IRI death : wrap.getValues(item, OSDiObjectProperty.HAS_DEATH_TRANSITION)) {
+					destinations.putIfAbsent(death, new TreeSet<>());
+				}
+			}
+		}
+		for (IRI element : elements) {
+			for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+				if (wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
+					destinations.computeIfAbsent(risk, k -> new TreeSet<>()).add(element);
+				}
+			}
+		}
+		destinations.forEach((iri, towards) -> pathways.put(iri, new CanonicalPathway(wrap, iri, towards)));
+	}
+
+	/**
+	 * Finds the features of the knowledge of a model. The model is normalized first (in memory), so its knowledge must be coherent
+	 * @param wrap The wrapper of the ontology
+	 * @param modelIRI The individual of the model, which delimits the knowledge to analyze (its class is ignored)
+	 * @return The features found, with their evidence
+	 * @throws MalformedOSDiModelException If the conceptual validator finds errors in the knowledge
+	 */
+	public static FeatureReport extract(OSDiWrapper wrap, IRI modelIRI) throws MalformedOSDiModelException {
+		ProgressionNormalizer.normalize(wrap, modelIRI);
+		final FeatureExtractor extractor = new FeatureExtractor(wrap, modelIRI);
+		extractor.findInitialHeterogeneity();
+		extractor.findCompetingRisks();
+		extractor.findChainedTransitions();
+		extractor.findCycles();
+		extractor.findRecurrentEvents();
+		extractor.findHistoryDependence();
+		extractor.findAgeDependence();
+		extractor.findTimeInState();
+		extractor.findIndividualAttributes();
+		extractor.findDeathTransitions();
+		return extractor.report;
+	}
+
+	// ------------------------------------------------------------------------------------------------ helpers
+
+	private void add(KnowledgeFeature feature, String message, IRI... individuals) {
+		report.add(new FeatureOccurrence(feature, message, List.of(individuals)));
+	}
+
+	private static String name(IRI iri) {
+		return iri.getShortForm();
+	}
+
+	private boolean isAcute(IRI element) {
+		return wrap.isInstanceOf(element, OSDiClass.ACUTE_MANIFESTATION);
+	}
+
+	private static boolean intersect(Set<IRI> a, Set<IRI> b) {
+		return !Collections.disjoint(a, b);
+	}
+
+	/**
+	 * True if the conditions of two pathways cannot hold at the same time: presence and absence, or history and no history, of an element. A
+	 * pathway towards a chronic element only applies while the element is absent
+	 */
+	private static boolean incompatible(CanonicalPathway p, CanonicalPathway q) {
+		return intersect(p.presences(), q.blocked) || intersect(q.presences(), p.blocked)
+			|| intersect(p.histories, q.noHistories) || intersect(q.histories, p.noHistories);
+	}
+
+	/** True if a pathway prevents another one when it happens: it requires the absence of its destination, or it ends an element that the other requires */
+	private static boolean prevents(CanonicalPathway p, CanonicalPathway q) {
+		return intersect(q.absences, p.destinations) || intersect(p.ended(), q.presences());
+	}
+
+	// ------------------------------------------------------------------------------------------------ features
+
+	/** F1: an alternative combination rule with several outcomes, or an initial proportion */
+	private void findInitialHeterogeneity() {
+		for (IRI item : items) {
+			if (wrap.isInstanceOf(item, OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+				final int members = wrap.getValues(item, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT).size();
+				final boolean nullProgression = wrap.getBooleanValue(item, OSDiDataProperty.HAS_NULL_PROGRESSION).orElse(false);
+				if (members + (nullProgression ? 1 : 0) >= 2) {
+					add(KnowledgeFeature.F1, "The alternative combination rule " + name(item) + " has " + members + " members"
+						+ (nullProgression ? " and a null progression" : ""), item);
+				}
+			}
+		}
+		for (IRI element : elements) {
+			for (IRI param : wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+				add(KnowledgeFeature.F1, name(element) + " has an initial proportion", element, param);
+			}
+		}
+	}
+
+	/** F2: two pathways that are not triggered compete for the same individual */
+	private void findCompetingRisks() {
+		final List<CanonicalPathway> candidates = new ArrayList<>();
+		for (CanonicalPathway p : pathways.values()) {
+			if (!p.isTriggered()) {
+				candidates.add(p);
+			}
+		}
+		for (int i = 0; i < candidates.size(); i++) {
+			final CanonicalPathway p = candidates.get(i);
+			for (int j = i + 1; j < candidates.size(); j++) {
+				final CanonicalPathway q = candidates.get(j);
+				if (incompatible(p, q)) {
+					continue;
+				}
+				if (intersect(p.origins, q.origins)) {
+					add(KnowledgeFeature.F2, name(p.iri) + " and " + name(q.iri) + " leave the same origin", p.iri, q.iri);
+				}
+				else if (intersect(p.destinations, q.destinations) && !p.overrides.contains(q.iri) && !q.overrides.contains(p.iri)) {
+					add(KnowledgeFeature.F2, name(p.iri) + " and " + name(q.iri) + " lead to the same element without precedence between them", p.iri, q.iri);
+				}
+				else if (prevents(p, q) || prevents(q, p)) {
+					add(KnowledgeFeature.F2, "When one of " + name(p.iri) + " and " + name(q.iri) + " happens, the other one can no longer happen", p.iri, q.iri);
+				}
+				else if (p.death || q.death) {
+					add(KnowledgeFeature.F2, "The death transition " + name(p.death ? p.iri : q.iri) + " competes with " + name(p.death ? q.iri : p.iri), p.iri, q.iri);
+				}
+			}
+		}
+	}
+
+	/** F3: a pathway with origin towards an element */
+	private void findChainedTransitions() {
+		for (CanonicalPathway p : pathways.values()) {
+			if (!p.origins.isEmpty() && !p.destinations.isEmpty()) {
+				add(KnowledgeFeature.F3, name(p.iri) + " leads from " + names(p.origins) + " to " + names(p.destinations), p.iri);
+			}
+		}
+	}
+
+	/**
+	 * F4: a chronic element that may end and appear again. A pathway towards it can happen again unless it requires no history of it, the
+	 * absence of the element reached by the pathway that ended it, or something that this pathway also ended
+	 */
+	private void findCycles() {
+		for (CanonicalPathway p : pathways.values()) {
+			final Set<IRI> ended = p.ended();
+			for (IRI element : ended) {
+				if (isAcute(element)) {
+					continue;
+				}
+				final Set<IRI> others = new TreeSet<>(ended);
+				others.remove(element);
+				for (CanonicalPathway q : pathways.values()) {
+					if (q != p && q.destinations.contains(element) && !q.noHistories.contains(element)
+						&& !intersect(q.absences, p.destinations) && !intersect(q.presences(), others)) {
+						add(KnowledgeFeature.F4, name(element) + " ends through " + name(p.iri) + " and may appear again through " + name(q.iri),
+							element, p.iri, q.iri);
+					}
+				}
+			}
+		}
+	}
+
+	/** F5: a pathway that is not triggered towards an acute manifestation, without requiring no history of it */
+	private void findRecurrentEvents() {
+		for (CanonicalPathway p : pathways.values()) {
+			if (p.isTriggered()) {
+				continue;
+			}
+			for (IRI element : p.destinations) {
+				if (isAcute(element) && !p.noHistories.contains(element)) {
+					add(KnowledgeFeature.F5, name(p.iri) + " may produce several episodes of " + name(element), p.iri, element);
+				}
+			}
+		}
+	}
+
+	/** F6: a pathway that requires the history, or the lack of history, of an element other than its destination */
+	private void findHistoryDependence() {
+		for (CanonicalPathway p : pathways.values()) {
+			final Set<IRI> histories = new TreeSet<>(p.histories);
+			histories.addAll(p.noHistories);
+			histories.removeAll(p.destinations);
+			for (IRI element : histories) {
+				add(KnowledgeFeature.F6, name(p.iri) + " depends on the history of " + name(element), p.iri, element);
+			}
+		}
+	}
+
+	/** F7: a pathway restricted to an age window */
+	private void findAgeDependence() {
+		for (CanonicalPathway p : pathways.values()) {
+			if (!p.ages.isEmpty()) {
+				add(KnowledgeFeature.F7, name(p.iri) + " only applies within an age window", p.iri);
+			}
+		}
+	}
+
+	/** F8: a pathway with a duration other than zero */
+	private void findTimeInState() {
+		final IRI zero = wrap.toIRI(ProgressionNormalizer.DURATION_ZERO);
+		for (CanonicalPathway p : pathways.values()) {
+			for (IRI duration : p.durations) {
+				if (!duration.equals(zero)) {
+					add(KnowledgeFeature.F8, name(p.iri) + " happens after a time in its origin (" + name(duration) + ")", p.iri, duration);
+				}
+			}
+		}
+	}
+
+	/** F9: the risk, frequency, duration or a risk modifier of a pathway depends on an attribute of the individual */
+	private void findIndividualAttributes() {
+		for (CanonicalPathway p : pathways.values()) {
+			for (IRI param : p.parameters) {
+				if (dependsOnAttribute(param)) {
+					add(KnowledgeFeature.F9, "A parameter of " + name(p.iri) + " depends on attributes of the individual (" + name(param) + ")", p.iri, param);
+				}
+			}
+		}
+	}
+
+	/**
+	 * True if a parameter is the value of an attribute, or depends (transitively) on an attribute. A calculated parameter that does not declare
+	 * what it depends on is assumed to depend on attributes, to be safe
+	 */
+	private boolean dependsOnAttribute(IRI param) {
+		final Set<IRI> visited = new HashSet<>();
+		final Deque<IRI> pending = new ArrayDeque<>(List.of(param));
+		while (!pending.isEmpty()) {
+			final IRI current = pending.pop();
+			if (!visited.add(current)) {
+				continue;
+			}
+			if (wrap.isInstanceOf(current, OSDiClass.ATTRIBUTE) || wrap.isInstanceOf(current, OSDiClass.ATTRIBUTE_VALUE_PARAMETER)) {
+				return true;
+			}
+			final Set<IRI> dependencies = wrap.getValues(current, OSDiObjectProperty.DEPENDS_ON);
+			if (dependencies.isEmpty() && wrap.isInstanceOf(current, OSDiClass.CALCULATED_PARAMETER)) {
+				return true;
+			}
+			pending.addAll(dependencies);
+		}
+		return false;
+	}
+
+	/** F10: a death transition */
+	private void findDeathTransitions() {
+		for (CanonicalPathway p : pathways.values()) {
+			if (p.death) {
+				add(KnowledgeFeature.F10, name(p.iri) + " is a death transition", p.iri);
+			}
+		}
+	}
+
+	private static String names(Set<IRI> iris) {
+		return String.join(", ", iris.stream().map(i -> i.getShortForm()).toList());
+	}
+
+	@Override
+	public String toString() {
+		return "Feature extractor of " + report.getModelIRI();
+	}
+}
