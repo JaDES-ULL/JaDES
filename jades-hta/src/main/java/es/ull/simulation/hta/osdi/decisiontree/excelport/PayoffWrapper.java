@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+
+import org.semanticweb.owlapi.model.IRI;
 import java.util.TreeSet;
 
 import org.apache.poi.ss.util.CellReference;
@@ -98,6 +100,10 @@ public class PayoffWrapper {
      */
     private final ArrayList<EffectWrapper> effectEntries;
     /**
+     * The node that contributed each entry of {@link #effectEntries}, or null if it was not contributed by a node of the tree.
+     */
+    private final ArrayList<BranchDestinationNode> effectOwners;
+    /**
      * The OSDi wrapper associated with this payoff wrapper.
      */
     private final OSDiWrapper wrap;
@@ -125,6 +131,7 @@ public class PayoffWrapper {
         this.disutilityEntries = new ArrayList<>();
         this.effects = new TreeSet<>();
         this.effectEntries = new ArrayList<>();
+        this.effectOwners = new ArrayList<>();
     }
 
     /**
@@ -142,6 +149,7 @@ public class PayoffWrapper {
         this.disutilityEntries = new ArrayList<>(original.disutilityEntries);
         this.effects = new TreeSet<>(original.effects);
         this.effectEntries = new ArrayList<>(original.effectEntries);
+        this.effectOwners = new ArrayList<>(original.effectOwners);
     }
 
     /**
@@ -209,8 +217,41 @@ public class PayoffWrapper {
      * @param effect The effect to add.
      */
     public void addEffect(EffectWrapper effect) {
+        addEffect(effect, null);
+    }
+
+    /**
+     * Adds an effect contributed by a node of the tree to this wrapper.
+     * @param effect The effect to add.
+     * @param owner The node that contributes the effect, or null.
+     */
+    private void addEffect(EffectWrapper effect, BranchDestinationNode owner) {
         this.effects.add(effect);
         this.effectEntries.add(effect);
+        this.effectOwners.add(owner);
+    }
+
+    /**
+     * Removes the payoffs and effects contributed by the nodes of some health conditions along the path, which have ended (see
+     * {@link BranchDestinationNode#getEndedHealthConditions()}): the leaf represents the final state (option C1 of phase 7).
+     * @param ended The health conditions that have ended.
+     */
+    private void removeEndedHealthConditions(Set<IRI> ended) {
+        if (ended.isEmpty()) {
+            return;
+        }
+        final java.util.function.Predicate<BranchDestinationNode> isEnded = owner -> owner != null && owner.getHealthCondition().isPresent()
+            && ended.contains(owner.getHealthCondition().get().getIndividualIRI());
+        costEntries.removeIf(entry -> isEnded.test(entry.owner()));
+        disutilityEntries.removeIf(entry -> isEnded.test(entry.owner()));
+        for (int i = effectEntries.size() - 1; i >= 0; i--) {
+            if (isEnded.test(effectOwners.get(i))) {
+                effectEntries.remove(i);
+                effectOwners.remove(i);
+            }
+        }
+        effects.clear();
+        effects.addAll(effectEntries);
     }
 
     /**
@@ -236,6 +277,7 @@ public class PayoffWrapper {
      * @param node The decision tree node to update from.
      */
     public void updateWithTreeNode(BranchDestinationNode node) {
+        removeEndedHealthConditions(node.getEndedHealthConditions());
         final TemporalConstraint constraint = node.getTemporalConstraint();
         // Add cost parameters from the node
         for (ParameterWrapper param : node.getCostParameters()) {
@@ -259,7 +301,9 @@ public class PayoffWrapper {
             this.disutilityEntries.add(new ParameterEntry(param, constraint, node, null));
         }
         // Add effects (e.g. lifetime reductions) from the node
-        this.addEffects(node.getEffects());
+        for (EffectWrapper effect : node.getEffects()) {
+            addEffect(effect, node);
+        }
     }
 
     /**

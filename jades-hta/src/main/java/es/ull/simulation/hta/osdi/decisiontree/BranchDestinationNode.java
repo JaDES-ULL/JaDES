@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 
+import org.semanticweb.owlapi.model.IRI;
+
 import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.Named;
 import es.ull.simulation.hta.osdi.OSDiLogger;
@@ -244,6 +246,19 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
 
     public void setEpisodeFrequency(ParameterWrapper episodeFrequency) {
         this.episodeFrequency = Optional.of(episodeFrequency);
+    }
+
+    /** The health conditions that end when the progression of this node appears (see {@link #getEndedHealthConditions()}) */
+    private final Set<IRI> endedHealthConditions = new TreeSet<>();
+
+    /**
+     * Returns the health conditions that end when the progression of this node appears: the origin of the pathway towards it and the elements
+     * that the pathway ends (phase 7 of docs/plan_OSDi_1.4_transiciones.md). The leaf represents the final state (option C1): the payoffs and
+     * effects of the nodes of the ended health conditions along the path do not apply below this node.
+     * @return The health conditions that end when the progression of this node appears
+     */
+    public Set<IRI> getEndedHealthConditions() {
+        return endedHealthConditions;
     }
 
     /** True if the first episode of the acute manifestation represented by this node happens according to its risk, and the next ones according to its frequency */

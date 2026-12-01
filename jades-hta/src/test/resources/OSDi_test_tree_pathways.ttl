@@ -605,3 +605,187 @@ osdi:TT_R08_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R08. ManB only appears where ManA does not (requiresAbsenceOf; the temporal order is lost)." .
 
+#  R09. ManA (annual cost 500) may progress to ManB (annual cost 2000), which supersedes it: the leaf represents the final state, so ManA has no payoffs where ManB appears (C1).
+
+osdi:TT_R09_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R09_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA_Cost" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R09_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R09_ManA_Risk ;
+    osdi:hasCost osdi:TT_R09_ManA_Cost .
+
+osdi:TT_R09_ManB_RiskFromA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskFromA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R09_ManB_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManB_Cost" ;
+    osdi:hasExpectedValue "2000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R09_ManB_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TT_R09_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R09_ManB_RiskFromA .
+
+osdi:TT_R09_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R09_ManB_FromA ;
+    osdi:hasCost osdi:TT_R09_ManB_Cost ;
+    osdi:supersedesClinicalProgression osdi:TT_R09_ManA .
+
+osdi:TT_R09_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R09_InterventionTreat , osdi:TT_R09_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R09_ManA , osdi:TT_R09_ManB .
+
+osdi:TT_R09_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R09_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R09_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R09_Model ;
+    osdi:hasDescription "ManA (annual cost 500) may progress to ManB (annual cost 2000), which supersedes it: the leaf represents the final state, so ManA has no payoffs where ManB appears (C1)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R09_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R09_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R09_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R09_Disease ,
+        osdi:TT_R09_InterventionNone ,
+        osdi:TT_R09_InterventionTreat ,
+        osdi:TT_R09_ManA ,
+        osdi:TT_R09_ManA_Cost ,
+        osdi:TT_R09_ManA_Risk ,
+        osdi:TT_R09_ManB ,
+        osdi:TT_R09_ManB_Cost ,
+        osdi:TT_R09_ManB_FromA ,
+        osdi:TT_R09_ManB_RiskFromA ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R09. ManA (annual cost 500) may progress to ManB (annual cost 2000), which supersedes it: the leaf represents the final state, so ManA has no payoffs where ManB appears (C1)." .
+
+#  R10. A sequence of three stages S1 (0.2), S2 (0.5 from S1) and S3 (0.4 from S2), with annual costs 100, 1000 and 3000: each leaf has the payoffs of its last stage (C1).
+
+osdi:TT_R10_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of S1_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R10_S1_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of S1_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R10_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R10_S1_Risk ;
+    osdi:hasCost osdi:TT_R10_S1_Cost .
+
+osdi:TT_R10_S2_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of S2_Risk" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R10_S2_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of S2_Cost" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R10_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R10_S2_Risk ;
+    osdi:hasCost osdi:TT_R10_S2_Cost .
+
+osdi:TT_R10_S3_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of S3_Risk" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TT_R10_S3_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of S3_Cost" ;
+    osdi:hasExpectedValue "3000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R10_S3 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R10_S3_Risk ;
+    osdi:hasCost osdi:TT_R10_S3_Cost .
+
+osdi:TT_R10_Sequence rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_R10_S1 , osdi:TT_R10_S2 , osdi:TT_R10_S3 ;
+    osdi:hasFirst osdi:TT_R10_S1 .
+
+osdi:TT_R10_S1 osdi:hasNext osdi:TT_R10_S2 .
+
+osdi:TT_R10_S2 osdi:hasNext osdi:TT_R10_S3 .
+
+osdi:TT_R10_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R10_InterventionTreat , osdi:TT_R10_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R10_S1 , osdi:TT_R10_S2 , osdi:TT_R10_S3 .
+
+osdi:TT_R10_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R10_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R10_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R10_Model ;
+    osdi:hasDescription "A sequence of three stages S1 (0.2), S2 (0.5 from S1) and S3 (0.4 from S2), with annual costs 100, 1000 and 3000: each leaf has the payoffs of its last stage (C1)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R10_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R10_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R10_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R10_Disease ,
+        osdi:TT_R10_InterventionNone ,
+        osdi:TT_R10_InterventionTreat ,
+        osdi:TT_R10_S1 ,
+        osdi:TT_R10_S1_Cost ,
+        osdi:TT_R10_S1_Risk ,
+        osdi:TT_R10_S2 ,
+        osdi:TT_R10_S2_Cost ,
+        osdi:TT_R10_S2_Risk ,
+        osdi:TT_R10_S3 ,
+        osdi:TT_R10_S3_Cost ,
+        osdi:TT_R10_S3_Risk ,
+        osdi:TT_R10_Sequence ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R10. A sequence of three stages S1 (0.2), S2 (0.5 from S1) and S3 (0.4 from S2), with annual costs 100, 1000 and 3000: each leaf has the payoffs of its last stage (C1)." .
+

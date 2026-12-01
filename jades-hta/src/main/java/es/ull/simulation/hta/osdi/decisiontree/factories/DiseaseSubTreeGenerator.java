@@ -439,19 +439,83 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     }
 
     /**
-     * Returns the elements present in a branch of the tree, from the root to a node (and the disease): the path is the history
+     * Returns the elements in the history of a branch of the tree, from the root to a node (and the disease): the path is the history
+     * @param node The last node of the branch
+     * @return The elements in the history of the branch
+     */
+    private Set<IRI> getHistory(BranchDestinationNode node) {
+        final Set<IRI> history = new TreeSet<>();
+        history.add(diseaseWrapper.getIndividualIRI());
+        DecisionTreeNode current = node;
+        while (current instanceof BranchDestinationNode branch) {
+            branch.getHealthCondition().ifPresent(condition -> history.add(condition.getIndividualIRI()));
+            current = branch.getPredecessor();
+        }
+        return history;
+    }
+
+    /**
+     * Returns the elements present in a branch of the tree: those of its history that no later node of the branch has ended (see
+     * {@link BranchDestinationNode#getEndedHealthConditions()})
      * @param node The last node of the branch
      * @return The elements present in the branch
      */
     private Set<IRI> getPresentElements(BranchDestinationNode node) {
         final Set<IRI> present = new TreeSet<>();
+        final Set<IRI> ended = new TreeSet<>();
         present.add(diseaseWrapper.getIndividualIRI());
         DecisionTreeNode current = node;
+        // From the last node to the root: an element is present unless a node below it ended it
         while (current instanceof BranchDestinationNode branch) {
-            branch.getHealthCondition().ifPresent(condition -> present.add(condition.getIndividualIRI()));
+            branch.getHealthCondition().ifPresent(condition -> {
+                if (!ended.contains(condition.getIndividualIRI())) {
+                    present.add(condition.getIndividualIRI());
+                }
+            });
+            ended.addAll(branch.getEndedHealthConditions());
             current = branch.getPredecessor();
         }
         return present;
+    }
+
+    /**
+     * Returns the node of a health condition in a branch of the tree
+     * @param node The last node of the branch
+     * @param healthCondition The health condition
+     * @return The node of the health condition in the branch, if any
+     */
+    private Optional<BranchDestinationNode> findNode(BranchDestinationNode node, IRI healthCondition) {
+        DecisionTreeNode current = node;
+        while (current instanceof BranchDestinationNode branch) {
+            if (branch.getHealthCondition().isPresent() && branch.getHealthCondition().get().getIndividualIRI().equals(healthCondition)) {
+                return Optional.of(branch);
+            }
+            current = branch.getPredecessor();
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Marks the elements present in a branch that end when a progression appears (its origin and the elements that its pathway ends): the leaf
+     * represents the final state, so their payoffs and effects do not apply below the node of the progression (option C1 of phase 7)
+     * @param progressionNode The node of the progression
+     * @param parent The node from which the progression hangs
+     * @param branchRisk How the progression appears in the branch
+     * @throws UnsupportedOSDiFeatureException If an ended element has strategies with outcomes, adverse events or costs according to a guideline
+     */
+    private void markEndedElements(BranchDestinationNode progressionNode, BranchDestinationNode parent, CanonicalProgressionRisk.BranchRisk branchRisk) throws UnsupportedOSDiFeatureException {
+        final Set<IRI> present = getPresentElements(parent);
+        for (IRI ended : branchRisk.ends()) {
+            if (present.contains(ended)) {
+                final Optional<BranchDestinationNode> endedNode = findNode(parent, ended);
+                if (endedNode.isPresent() && (!endedNode.get().getOutcomeStrategies().isEmpty() || !endedNode.get().getAdverseEventStrategies().isEmpty()
+                    || !endedNode.get().getGuidelineCosts().isEmpty())) {
+                    throw new UnsupportedOSDiFeatureException("The appearance of " + progressionNode.name() + " ends " + ended.getShortForm()
+                        + ", which has strategies with outcomes, adverse events or costs according to a guideline. Decision trees do not support yet ending such elements.");
+                }
+                progressionNode.getEndedHealthConditions().add(ended);
+            }
+        }
     }
 
     /**
@@ -471,6 +535,15 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                 return element;
             }
         }
+        // An element that only requires the absence of pending elements, which can only appear after it (e.g., the first step of a sequence, or
+        // an element superseded by the elements that come from it): it is decided first, when the pending elements are still absent
+        for (ClinicalProgressionWrapper element : pending) {
+            final Set<IRI> dependencies = CanonicalProgressionRisk.of(getOSDiWrapper(), element.getIndividualIRI()).positiveDependencies();
+            dependencies.retainAll(pendingIRIs);
+            if (dependencies.isEmpty()) {
+                return element;
+            }
+        }
         throw new UnsupportedOSDiFeatureException("The pathways towards " + pending + " depend on one another, so a decision tree cannot decide them in order.");
     }
 
@@ -484,15 +557,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * an element present in the branch
      */
     private CanonicalProgressionRisk.BranchRisk getBranchRisk(ClinicalProgressionWrapper progression, BranchDestinationNode parent) throws UnsupportedOSDiFeatureException {
-        final Set<IRI> present = getPresentElements(parent);
-        final CanonicalProgressionRisk.BranchRisk branchRisk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).evaluate(present);
-        for (IRI ended : branchRisk.ends()) {
-            if (present.contains(ended)) {
-                throw new UnsupportedOSDiFeatureException("A pathway towards " + progression.getShortName() + " ends " + ended.getShortForm()
-                    + ", which is present in the branch. Decision trees do not support yet elements that end other elements.");
-            }
-        }
-        return branchRisk;
+        return CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).evaluate(getPresentElements(parent), getHistory(parent));
     }
 
     /**
@@ -572,6 +637,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             return;
         }
         final BranchDestinationNode progressionNode = generateNode(development);
+        markEndedElements(progressionNode, rootNode, branchRisk);
         final ParameterWrapper riskParam = getProbability(development, branchRisk);
         // The progression branch also includes the manifestations linked to the development
         final Set<ClinicalProgressionWrapper> newPendingManifestations = updatePendingManifestations(pendingManifestations, development);
@@ -691,6 +757,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             return;
         }
         final BranchDestinationNode progressionNode = generateNode(manifestation);
+        markEndedElements(progressionNode, rootNode, branchRisk);
         final ParameterWrapper riskParam = getProbability(manifestation, branchRisk);
         if (riskParam == null) {
             // A manifestation without risk that does not belong to a group of alternatives is always active in its context (e.g., in the branches

@@ -741,6 +741,17 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R08_Experiment", "Pathway that requires the absence of another manifestation",
                 leaves("TT_R08_", leaf(0.2, "ManA"), leaf(0.24, "ManB"), leaf(0.56)),
                 outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // Pathways with origin (phase 7.3): the leaf represents the final state (option C1), so the payoffs of the ended elements do not apply.
+        // R09: ManA (0.2; 500 per year) may progress to ManB (0.5; 2000 per year), which supersedes it. {A, B} 0.1: 65000 + 2000 * 65 = 195000 (ManA has
+        // no payoffs); {A} 0.1: 65000 + 500 * 65 = 97500; {} 0.8: 65000. Comparator: 19500 + 9750 + 52000 = 81250. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R09_Experiment", "Pathway with origin: the origin ends, and the leaf has the payoffs of the final state",
+                leaves("TT_R09_", leaf(0.1, "ManA", "ManB"), leaf(0.1, "ManA"), leaf(0.8)),
+                outcomes(87750.0, 65.0, 55.25), outcomes(81250.0, 65.0, 55.25)));
+        // R10: sequence S1 (0.2; 100 per year), S2 (0.5 from S1; 1000) and S3 (0.4 from S2; 3000): {S1, S2, S3} 0.04: 65000 + 3000 * 65 = 260000;
+        // {S1, S2} 0.06: 130000; {S1} 0.1: 71500; {} 0.8: 65000. Comparator: 10400 + 7800 + 7150 + 52000 = 77350. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R10_Experiment", "Sequence of stages: each leaf has the payoffs of its last stage",
+                leaves("TT_R10_", leaf(0.04, "S1", "S2", "S3"), leaf(0.06, "S1", "S2"), leaf(0.1, "S1"), leaf(0.8)),
+                outcomes(83850.0, 65.0, 55.25), outcomes(77350.0, 65.0, 55.25)));
         return cases;
     }
 

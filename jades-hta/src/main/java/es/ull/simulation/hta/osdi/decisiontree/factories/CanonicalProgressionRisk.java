@@ -20,9 +20,11 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
  * The members of an alternative combination rule appear according to their proportion within the rule (hasProportionWithinGroup), not through
  * pathways; only the frequency of their next episodes is read here.
  * <p>
- * In a branch of the tree, the path is the history: the elements present in the branch are those of the nodes from the root. A pathway applies
- * in a branch if the elements it requires (requires, requiresHistoryOf, or the acute manifestation that triggers it) are present, and the
- * elements whose absence (requiresAbsenceOf) or lack of history (requiresNoHistoryOf) it requires are not. The absence is evaluated over the
+ * In a branch of the tree, the path is the history: the history of the branch are the elements of the nodes from the root, and the elements
+ * present are those of the history that no later node of the branch has ended (see {@link BranchRisk#ends()}). A pathway applies in a branch
+ * if the elements it requires (requires, hasOrigin) are present, the elements whose history it requires (requiresHistoryOf, or the acute
+ * manifestation that triggers it) are in the history, and the elements whose absence (requiresAbsenceOf) or lack of history
+ * (requiresNoHistoryOf) it requires are not. The absence is evaluated over the
  * whole life of the branch, so the temporal order is lost (an approximation of competing risks, F2). The pathways overridden by another
  * applicable pathway (overridesPathway) do not apply (decision C3). Then (see {@link #evaluate(Set)}):
  * </p>
@@ -47,14 +49,15 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 	/**
 	 * A pathway through which an element appears, as a decision tree reads it
 	 * @param iri The pathway
-	 * @param presences The elements that must be present
-	 * @param absences The elements that must be absent
+	 * @param presences The elements that must be present (requires, hasOrigin)
+	 * @param histories The elements that must be in the history (requiresHistoryOf, isTriggeredBy)
+	 * @param absences The elements that must be absent (requiresAbsenceOf) or not in the history (requiresNoHistoryOf)
 	 * @param overrides The pathways it overrides
-	 * @param ends The elements it ends, other than the element itself
+	 * @param ends The elements it ends, other than the element itself: its origin and those of endsClinicalProgression
 	 * @param always True if the element is always present when the pathway applies
 	 * @param risk The probability of the pathway, if it is not always present
 	 */
-	record TreePathway(IRI iri, Set<IRI> presences, Set<IRI> absences, Set<IRI> overrides, Set<IRI> ends, boolean always, Optional<IRI> risk) {
+	record TreePathway(IRI iri, Set<IRI> presences, Set<IRI> histories, Set<IRI> absences, Set<IRI> overrides, Set<IRI> ends, boolean always, Optional<IRI> risk) {
 	}
 
 	/** How an element appears in a branch */
@@ -92,14 +95,12 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 			if (!wrap.isInstanceOf(pathway, OSDiClass.PATHWAY)) {
 				continue;
 			}
-			if (!wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN).isEmpty()) {
-				throw unsupported(pathway, element, "a pathway with origin (hasOrigin)");
-			}
 			if (!wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
 				throw unsupported(pathway, element, "a risk modifier of a pathway (hasRiskModifier)");
 			}
 			final Set<IRI> presences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
-			presences.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
+			presences.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			final Set<IRI> histories = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
 			for (IRI trigger : wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY)) {
 				if (wrap.isInstanceOf(trigger, OSDiClass.DISEASE)) {
 					continue;
@@ -107,7 +108,7 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 				if (!wrap.getValues(trigger, OSDiObjectProperty.HAS_FREQUENCY).isEmpty()) {
 					throw unsupported(pathway, element, "a pathway triggered by an acute manifestation with a frequency (" + trigger.getShortForm() + ")");
 				}
-				presences.add(trigger);
+				histories.add(trigger);
 			}
 			final Set<IRI> absences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
 			absences.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
@@ -118,9 +119,10 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 				throw unsupported(pathway, element, "a pathway with a duration (hasDuration)");
 			}
 			final Set<IRI> ends = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
+			ends.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
 			ends.remove(element);
 			final Set<IRI> overrides = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY));
-			if (frequencies.size() == 1 && risks.isEmpty() && durations.isEmpty() && presences.contains(element)) {
+			if (frequencies.size() == 1 && risks.isEmpty() && durations.isEmpty() && histories.contains(element)) {
 				// The next episodes of an acute manifestation, after the first one
 				if (frequency != null) {
 					throw unsupported(pathway, element, "several pathways with a frequency");
@@ -131,7 +133,7 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 			}
 			// The lack of history of the element itself only means that the pathway gives its first appearance
 			absences.remove(element);
-			if (presences.contains(element)) {
+			if (presences.contains(element) || histories.contains(element)) {
 				throw unsupported(pathway, element, "a pathway that requires the element itself");
 			}
 			if (frequencies.size() == 1 && risks.isEmpty() && durations.isEmpty()) {
@@ -140,13 +142,13 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 					throw unsupported(pathway, element, "several pathways with a frequency");
 				}
 				frequency = frequencies.iterator().next();
-				pathways.add(new TreePathway(pathway, presences, absences, overrides, ends, true, Optional.empty()));
+				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, true, Optional.empty()));
 			}
 			else if (durations.equals(Set.of(zero)) && risks.isEmpty() && frequencies.isEmpty()) {
-				pathways.add(new TreePathway(pathway, presences, absences, overrides, ends, true, Optional.empty()));
+				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, true, Optional.empty()));
 			}
 			else if (risks.size() == 1 && durations.isEmpty() && frequencies.isEmpty()) {
-				pathways.add(new TreePathway(pathway, presences, absences, overrides, ends, false, Optional.of(risks.iterator().next())));
+				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, false, Optional.of(risks.iterator().next())));
 			}
 			else {
 				throw unsupported(pathway, element, "a pathway that does not happen by a risk, a frequency or a duration of zero");
@@ -165,10 +167,23 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 	 * @return the elements that the conditions of the pathways mention
 	 */
 	Set<IRI> dependencies() {
+		final Set<IRI> result = positiveDependencies();
+		for (TreePathway pathway : pathways) {
+			result.addAll(pathway.absences());
+		}
+		result.remove(element);
+		return result;
+	}
+
+	/**
+	 * Returns the elements that the pathways require (present or in the history)
+	 * @return the elements that the pathways require
+	 */
+	Set<IRI> positiveDependencies() {
 		final Set<IRI> result = new TreeSet<>();
 		for (TreePathway pathway : pathways) {
 			result.addAll(pathway.presences());
-			result.addAll(pathway.absences());
+			result.addAll(pathway.histories());
 		}
 		result.remove(element);
 		return result;
@@ -177,12 +192,13 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 	/**
 	 * Returns how the element appears in a branch of the tree
 	 * @param present The elements present in the branch (and the disease)
+	 * @param history The elements in the history of the branch, present or ended (and the disease)
 	 * @return How the element appears in the branch
 	 */
-	BranchRisk evaluate(Set<IRI> present) {
+	BranchRisk evaluate(Set<IRI> present, Set<IRI> history) {
 		final List<TreePathway> applicable = new ArrayList<>();
 		for (TreePathway pathway : pathways) {
-			if (present.containsAll(pathway.presences()) && pathway.absences().stream().noneMatch(present::contains)) {
+			if (present.containsAll(pathway.presences()) && history.containsAll(pathway.histories()) && pathway.absences().stream().noneMatch(history::contains)) {
 				applicable.add(pathway);
 			}
 		}
