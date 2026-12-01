@@ -36,6 +36,17 @@ public final class TransitionVocabularyGuard {
 	 * @throws UnsupportedOSDiFeatureException If the model uses the vocabulary of transitions of OSDi 1.4
 	 */
 	public static void rejectIfUsed(ModelWrapper modelWrapper, String generator) throws UnsupportedOSDiFeatureException {
+		rejectIfUsed(modelWrapper, generator, Set.of());
+	}
+
+	/**
+	 * Throws an exception if the model uses the vocabulary of transitions of OSDi 1.4 that a generator does not read yet
+	 * @param modelWrapper The model
+	 * @param generator The name of the generator, in plural (e.g., "decision trees"), for the message
+	 * @param supported The properties that the generator already reads
+	 * @throws UnsupportedOSDiFeatureException If the model uses the vocabulary of transitions of OSDi 1.4 that the generator does not read yet
+	 */
+	public static void rejectIfUsed(ModelWrapper modelWrapper, String generator, Set<OSDiObjectProperty> supported) throws UnsupportedOSDiFeatureException {
 		final OSDiWrapper wrap = modelWrapper.getOSDiWrapper();
 		final Set<IRI> items = new TreeSet<>(modelWrapper.getModelItemIRIs());
 		// Pathways are not always included in the model: they are reached from the elements whose risk they characterize
@@ -49,6 +60,9 @@ public final class TransitionVocabularyGuard {
 		final List<String> uses = new ArrayList<>();
 		for (IRI item : items) {
 			for (OSDiObjectProperty property : PROPERTIES) {
+				if (supported.contains(property)) {
+					continue;
+				}
 				if (wrap.getValues(item, property).stream().anyMatch(value -> !ProgressionNormalizer.isDerived(wrap, item, property, value))) {
 					uses.add(property.getShortName() + " (" + item.getShortForm() + ")");
 				}

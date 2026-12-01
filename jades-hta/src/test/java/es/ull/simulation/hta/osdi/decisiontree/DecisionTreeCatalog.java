@@ -42,6 +42,8 @@ public final class DecisionTreeCatalog {
     public static final String PAYOFFS = "/OSDi_test_tree_payoffs.ttl";
     /** Test ontology with models that combine several features */
     public static final String SCENARIOS = "/OSDi_test_tree_scenarios.ttl";
+    /** Test ontology with models whose elements have pathways (phase 7 of docs/plan_OSDi_1.4_transiciones.md) */
+    public static final String PATHWAYS = "/OSDi_test_tree_pathways.ttl";
     /** Test ontology with models that must be rejected */
     public static final String MALFORMED = "/OSDi_test_tree_malformed.ttl";
     /** The basic test ontology, also used by other tests */
@@ -701,6 +703,44 @@ public final class DecisionTreeCatalog {
                 leaves("TEST_", leaf(0.64, "MortalityDevelopment1", "MortalityDevelopment2"), leaf(0.16, "MortalityDevelopment1"),
                     leaf(0.16, "MortalityDevelopment2"), leaf(0.04)),
                 null, null));
+        // Pathways (phase 7.2): the elements have no payoffs, so the outcomes are those of the base: 65 * 1000 = 65000 (71500 with the intervention),
+        // 65 life years and 0.85 * 65 = 55.25 QALYs. A branch decides an element after the elements that the conditions of its pathways mention.
+        // The values of R02, R03, R04 and R07 (competing risks and precedence) were also computed by a subagent that had not seen the implementation.
+        // R01: ManA (0.2); ManB only with ManA (0.5): {A, B} 0.1, {A} 0.1, {} 0.8
+        cases.add(tc(PATHWAYS, "TT_R01_Experiment", "Pathway that requires another manifestation",
+                leaves("TT_R01_", leaf(0.1, "ManA", "ManB"), leaf(0.1, "ManA"), leaf(0.8)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R02: ManB's risk parameter (0.1) only applies without ManA, where its pathway (0.5) does not (C3): {A, B} 0.1, {A} 0.1, {B} 0.8 * 0.1 = 0.08, {} 0.72
+        cases.add(tc(PATHWAYS, "TT_R02_Experiment", "Risk parameter that only applies when no pathway applies (C3)",
+                leaves("TT_R02_", leaf(0.1, "ManA", "ManB"), leaf(0.1, "ManA"), leaf(0.08, "ManB"), leaf(0.72)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R03: ManA (0.2), ManC (0.3); ManB with ManA (0.5) and with ManC (0.4), competing when both (C2): 1 - 0.5 * 0.6 = 0.7.
+        // {A, B, C} 0.06 * 0.7 = 0.042, {A, C} 0.018, {A, B} 0.14 * 0.5 = 0.07, {A} 0.07, {B, C} 0.24 * 0.4 = 0.096, {C} 0.144, {} 0.56 (no pathway applies)
+        cases.add(tc(PATHWAYS, "TT_R03_Experiment", "Two pathways towards the same manifestation that compete when both apply (C2)",
+                leaves("TT_R03_", leaf(0.042, "ManA", "ManB", "ManC"), leaf(0.018, "ManA", "ManC"), leaf(0.07, "ManA", "ManB"), leaf(0.07, "ManA"),
+                    leaf(0.096, "ManB", "ManC"), leaf(0.144, "ManC"), leaf(0.56)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R04: ManB (0.3) supersedes ManA (0.2) one way: ManA requires the absence of ManB, over the whole life. {B} 0.3, {A} 0.7 * 0.2 = 0.14, {} 0.56
+        cases.add(tc(PATHWAYS, "TT_R04_Experiment", "One-way supersedes: the superseded manifestation only appears where the other one does not",
+                leaves("TT_R04_", leaf(0.3, "ManB"), leaf(0.14, "ManA"), leaf(0.56)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R05: as R01, with requiresHistoryOf: the path is the history
+        cases.add(tc(PATHWAYS, "TT_R05_Experiment", "Pathway that requires the history of another manifestation",
+                leaves("TT_R05_", leaf(0.1, "ManA", "ManB"), leaf(0.1, "ManA"), leaf(0.8)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R06: as R01, with an acute manifestation ManM that triggers the pathway (C5)
+        cases.add(tc(PATHWAYS, "TT_R06_Experiment", "Pathway triggered by an episode of an acute manifestation",
+                leaves("TT_R06_", leaf(0.1, "ManM", "ManB"), leaf(0.1, "ManM"), leaf(0.8)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R07: with ManA, P1 (0.5) overrides P2 (0.1) and competes with P3 (0.3): 1 - 0.5 * 0.7 = 0.65; without ManA, only P2 (0.1).
+        // {A, B} 0.2 * 0.65 = 0.13, {A} 0.07, {B} 0.08, {} 0.72
+        cases.add(tc(PATHWAYS, "TT_R07_Experiment", "Explicit precedence between pathways (overridesPathway) together with competing pathways",
+                leaves("TT_R07_", leaf(0.13, "ManA", "ManB"), leaf(0.07, "ManA"), leaf(0.08, "ManB"), leaf(0.72)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R08: ManB (0.3) only without ManA (0.2): {A} 0.2, {B} 0.8 * 0.3 = 0.24, {} 0.56
+        cases.add(tc(PATHWAYS, "TT_R08_Experiment", "Pathway that requires the absence of another manifestation",
+                leaves("TT_R08_", leaf(0.2, "ManA"), leaf(0.24, "ManB"), leaf(0.56)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
         return cases;
     }
 

@@ -2,6 +2,7 @@ package es.ull.simulation.hta.osdi.decisiontree.factories;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 
@@ -18,6 +19,7 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelType;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.TransitionVocabularyGuard;
 
 /**
@@ -30,6 +32,9 @@ import es.ull.simulation.hta.osdi.ontology.TransitionVocabularyGuard;
 public class CentralModelFactory {
     private static final Logger log = org.slf4j.LoggerFactory.getLogger(CentralModelFactory.class);
     private static final List<AbstractModelFactory> factories = new ArrayList<>();
+    /** The vocabulary of transitions of OSDi 1.4 that decision trees already read (phase 7 of docs/plan_OSDi_1.4_transiciones.md) */
+    private static final Set<OSDiObjectProperty> SUPPORTED_VOCABULARY = Set.of(OSDiObjectProperty.HAS_TRANSITION_RISK, OSDiObjectProperty.REQUIRES_HISTORY_OF,
+        OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, OSDiObjectProperty.REQUIRES_ABSENCE_OF, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.OVERRIDES_PATHWAY);
 
     /**
      * Registers a factory of decision tree models. A factory of a class that is already registered is ignored, so registering the default
@@ -63,7 +68,7 @@ public class CentralModelFactory {
         if (!ModelType.DECISION_TREE.equals(experiment.getModelType()))
             throw new MalformedOSDiModelException("According to the ontology, the provided model is not a valid decision tree model. Decision trees must be of type " + OSDiClass.DECISION_TREE_MODEL.getShortName());
         // TODO: Remove when decision trees read the vocabulary of transitions of OSDi 1.4 (phase 7 of docs/plan_OSDi_1.4_transiciones.md)
-        TransitionVocabularyGuard.rejectIfUsed(experiment.getModelWrapper(), "decision trees");
+        TransitionVocabularyGuard.rejectIfUsed(experiment.getModelWrapper(), "decision trees", SUPPORTED_VOCABULARY);
         checkAdequacy(experiment);
         // Factories with score 0 are not considered
         int maxScore = 0;

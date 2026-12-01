@@ -1,0 +1,607 @@
+@prefix : <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix osdi: <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/ontologies-ULL/OSDi/individuals/test-tree-pathways> .
+
+<https://w3id.org/ontologies-ULL/OSDi/individuals/test-tree-pathways> rdf:type owl:Ontology ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. Small models to test how decision trees read the pathways of the canonical form (phase 7 of docs/plan_OSDi_1.4_transiciones.md of JaDES): conditions, competing risks and precedence. Each model tests one feature."@en ;
+    rdfs:label "OSDi individuals for testing decision trees: pathways"@en .
+
+#################################################################
+#    Individuals
+#################################################################
+
+osdi:TT_BaseAnnualCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease, whatever its progression" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_LifeExpectancy rdf:type owl:NamedIndividual , osdi:AttributeValueParameter , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
+    osdi:hasExpectedValue "65.0"^^xsd:double .
+
+osdi:TT_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TT_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasLifeExpectancy osdi:TT_LifeExpectancy ;
+    osdi:hasSex osdi:TT_PopulationSex ;
+    osdi:hasUtility osdi:TT_PopulationBaseUtility ;
+    osdi:hasDescription "A dummy population of 1000 individuals. Everyone starts at 20 years old, with 65 remaining years of life and a base utility of 0.85" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 1000 .
+
+osdi:TT_PopulationAge rdf:type owl:NamedIndividual , osdi:AttributeValueParameter , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TT_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TT_PopulationSex rdf:type owl:NamedIndividual , osdi:AttributeValueParameter , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_TreatAnnualCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the assessed intervention" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+#  R01. ManB only appears with ManA (a pathway that requires ManA, as in OSDi 1.3).
+
+osdi:TT_R01_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R01_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R01_ManA_Risk .
+
+osdi:TT_R01_ManB_RiskWithA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskWithA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R01_ManB_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R01_ManA ;
+    osdi:hasParameter osdi:TT_R01_ManB_RiskWithA .
+
+osdi:TT_R01_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R01_ManB_FromA .
+
+osdi:TT_R01_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R01_InterventionTreat , osdi:TT_R01_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R01_ManA , osdi:TT_R01_ManB .
+
+osdi:TT_R01_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R01_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R01_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R01_Model ;
+    osdi:hasDescription "ManB only appears with ManA (a pathway that requires ManA, as in OSDi 1.3)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R01_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R01_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R01_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R01_Disease ,
+        osdi:TT_R01_InterventionNone ,
+        osdi:TT_R01_InterventionTreat ,
+        osdi:TT_R01_ManA ,
+        osdi:TT_R01_ManA_Risk ,
+        osdi:TT_R01_ManB ,
+        osdi:TT_R01_ManB_FromA ,
+        osdi:TT_R01_ManB_RiskWithA ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R01. ManB only appears with ManA (a pathway that requires ManA, as in OSDi 1.3)." .
+
+#  R02. ManB has a risk parameter, which only applies when its pathway that requires ManA does not apply (C3).
+
+osdi:TT_R02_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R02_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R02_ManA_Risk .
+
+osdi:TT_R02_ManB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_Risk" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TT_R02_ManB_RiskWithA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskWithA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R02_ManB_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R02_ManA ;
+    osdi:hasParameter osdi:TT_R02_ManB_RiskWithA .
+
+osdi:TT_R02_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R02_ManB_Risk , osdi:TT_R02_ManB_FromA .
+
+osdi:TT_R02_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R02_InterventionTreat , osdi:TT_R02_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R02_ManA , osdi:TT_R02_ManB .
+
+osdi:TT_R02_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R02_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R02_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R02_Model ;
+    osdi:hasDescription "ManB has a risk parameter, which only applies when its pathway that requires ManA does not apply (C3)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R02_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R02_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R02_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R02_Disease ,
+        osdi:TT_R02_InterventionNone ,
+        osdi:TT_R02_InterventionTreat ,
+        osdi:TT_R02_ManA ,
+        osdi:TT_R02_ManA_Risk ,
+        osdi:TT_R02_ManB ,
+        osdi:TT_R02_ManB_FromA ,
+        osdi:TT_R02_ManB_Risk ,
+        osdi:TT_R02_ManB_RiskWithA ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R02. ManB has a risk parameter, which only applies when its pathway that requires ManA does not apply (C3)." .
+
+#  R03. ManB appears through two pathways, one that requires ManA and another one that requires ManC, which compete when both apply (C2).
+
+osdi:TT_R03_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R03_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R03_ManA_Risk .
+
+osdi:TT_R03_ManC_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManC_Risk" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R03_ManC rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R03_ManC_Risk .
+
+osdi:TT_R03_ManB_RiskWithA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskWithA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R03_ManB_RiskWithC rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskWithC" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TT_R03_ManB_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R03_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R03_ManB_RiskWithA .
+
+osdi:TT_R03_ManB_FromC rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R03_ManC ;
+    osdi:hasTransitionRisk osdi:TT_R03_ManB_RiskWithC .
+
+osdi:TT_R03_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R03_ManB_FromA , osdi:TT_R03_ManB_FromC .
+
+osdi:TT_R03_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R03_InterventionTreat , osdi:TT_R03_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R03_ManA , osdi:TT_R03_ManC , osdi:TT_R03_ManB .
+
+osdi:TT_R03_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R03_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R03_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R03_Model ;
+    osdi:hasDescription "ManB appears through two pathways, one that requires ManA and another one that requires ManC, which compete when both apply (C2)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R03_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R03_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R03_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R03_Disease ,
+        osdi:TT_R03_InterventionNone ,
+        osdi:TT_R03_InterventionTreat ,
+        osdi:TT_R03_ManA ,
+        osdi:TT_R03_ManA_Risk ,
+        osdi:TT_R03_ManB ,
+        osdi:TT_R03_ManB_FromA ,
+        osdi:TT_R03_ManB_FromC ,
+        osdi:TT_R03_ManB_RiskWithA ,
+        osdi:TT_R03_ManB_RiskWithC ,
+        osdi:TT_R03_ManC ,
+        osdi:TT_R03_ManC_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R03. ManB appears through two pathways, one that requires ManA and another one that requires ManC, which compete when both apply (C2)." .
+
+#  R04. ManB supersedes ManA (one way): ManA only appears where ManB does not (the temporal order is lost).
+
+osdi:TT_R04_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R04_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R04_ManA_Risk .
+
+osdi:TT_R04_ManB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_Risk" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R04_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R04_ManB_Risk ;
+    osdi:supersedesClinicalProgression osdi:TT_R04_ManA .
+
+osdi:TT_R04_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R04_InterventionTreat , osdi:TT_R04_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R04_ManA , osdi:TT_R04_ManB .
+
+osdi:TT_R04_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R04_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R04_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R04_Model ;
+    osdi:hasDescription "ManB supersedes ManA (one way): ManA only appears where ManB does not (the temporal order is lost)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R04_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R04_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R04_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R04_Disease ,
+        osdi:TT_R04_InterventionNone ,
+        osdi:TT_R04_InterventionTreat ,
+        osdi:TT_R04_ManA ,
+        osdi:TT_R04_ManA_Risk ,
+        osdi:TT_R04_ManB ,
+        osdi:TT_R04_ManB_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R04. ManB supersedes ManA (one way): ManA only appears where ManB does not (the temporal order is lost)." .
+
+#  R05. ManB only appears after having had ManA (requiresHistoryOf): in a tree, the path is the history.
+
+osdi:TT_R05_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R05_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R05_ManA_Risk .
+
+osdi:TT_R05_ManB_RiskAfterA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskAfterA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R05_ManB_AfterA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requiresHistoryOf osdi:TT_R05_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R05_ManB_RiskAfterA .
+
+osdi:TT_R05_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R05_ManB_AfterA .
+
+osdi:TT_R05_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R05_InterventionTreat , osdi:TT_R05_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R05_ManA , osdi:TT_R05_ManB .
+
+osdi:TT_R05_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R05_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R05_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R05_Model ;
+    osdi:hasDescription "ManB only appears after having had ManA (requiresHistoryOf): in a tree, the path is the history." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R05_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R05_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R05_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R05_Disease ,
+        osdi:TT_R05_InterventionNone ,
+        osdi:TT_R05_InterventionTreat ,
+        osdi:TT_R05_ManA ,
+        osdi:TT_R05_ManA_Risk ,
+        osdi:TT_R05_ManB ,
+        osdi:TT_R05_ManB_AfterA ,
+        osdi:TT_R05_ManB_RiskAfterA ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R05. ManB only appears after having had ManA (requiresHistoryOf): in a tree, the path is the history." .
+
+#  R06. ManB may appear after an episode of the acute manifestation ManM (a pathway that requires ManM is triggered by it, C5).
+
+osdi:TT_R06_ManM_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManM_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R06_ManM rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R06_ManM_Risk .
+
+osdi:TT_R06_ManB_RiskAfterM rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskAfterM" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R06_ManB_AfterM rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R06_ManM ;
+    osdi:hasParameter osdi:TT_R06_ManB_RiskAfterM .
+
+osdi:TT_R06_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R06_ManB_AfterM .
+
+osdi:TT_R06_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R06_InterventionTreat , osdi:TT_R06_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R06_ManM , osdi:TT_R06_ManB .
+
+osdi:TT_R06_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R06_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R06_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R06_Model ;
+    osdi:hasDescription "ManB may appear after an episode of the acute manifestation ManM (a pathway that requires ManM is triggered by it, C5)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R06_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R06_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R06_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R06_Disease ,
+        osdi:TT_R06_InterventionNone ,
+        osdi:TT_R06_InterventionTreat ,
+        osdi:TT_R06_ManB ,
+        osdi:TT_R06_ManB_AfterM ,
+        osdi:TT_R06_ManB_RiskAfterM ,
+        osdi:TT_R06_ManM ,
+        osdi:TT_R06_ManM_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R06. ManB may appear after an episode of the acute manifestation ManM (a pathway that requires ManM is triggered by it, C5)." .
+
+#  R07. ManB has three pathways: P1 (requires ManA) overrides P2 (no conditions), and P3 (requires ManA) competes with P1.
+
+osdi:TT_R07_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R07_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R07_ManA_Risk .
+
+osdi:TT_R07_ManB_Risk1 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_Risk1" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R07_ManB_Risk2 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_Risk2" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TT_R07_ManB_Risk3 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_Risk3" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R07_ManB_P2 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TT_R07_ManB_Risk2 .
+
+osdi:TT_R07_ManB_P1 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R07_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R07_ManB_Risk1 ;
+    osdi:overridesPathway osdi:TT_R07_ManB_P2 .
+
+osdi:TT_R07_ManB_P3 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R07_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R07_ManB_Risk3 .
+
+osdi:TT_R07_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R07_ManB_P1 , osdi:TT_R07_ManB_P2 , osdi:TT_R07_ManB_P3 .
+
+osdi:TT_R07_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R07_InterventionTreat , osdi:TT_R07_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R07_ManA , osdi:TT_R07_ManB .
+
+osdi:TT_R07_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R07_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R07_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R07_Model ;
+    osdi:hasDescription "ManB has three pathways: P1 (requires ManA) overrides P2 (no conditions), and P3 (requires ManA) competes with P1." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R07_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R07_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R07_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R07_Disease ,
+        osdi:TT_R07_InterventionNone ,
+        osdi:TT_R07_InterventionTreat ,
+        osdi:TT_R07_ManA ,
+        osdi:TT_R07_ManA_Risk ,
+        osdi:TT_R07_ManB ,
+        osdi:TT_R07_ManB_P1 ,
+        osdi:TT_R07_ManB_P2 ,
+        osdi:TT_R07_ManB_P3 ,
+        osdi:TT_R07_ManB_Risk1 ,
+        osdi:TT_R07_ManB_Risk2 ,
+        osdi:TT_R07_ManB_Risk3 ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R07. ManB has three pathways: P1 (requires ManA) overrides P2 (no conditions), and P3 (requires ManA) competes with P1." .
+
+#  R08. ManB only appears where ManA does not (requiresAbsenceOf; the temporal order is lost).
+
+osdi:TT_R08_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R08_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R08_ManA_Risk .
+
+osdi:TT_R08_ManB_RiskWithoutA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDescription "Probability of ManB_RiskWithoutA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R08_ManB_WithoutA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requiresAbsenceOf osdi:TT_R08_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R08_ManB_RiskWithoutA .
+
+osdi:TT_R08_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R08_ManB_WithoutA .
+
+osdi:TT_R08_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R08_InterventionTreat , osdi:TT_R08_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R08_ManA , osdi:TT_R08_ManB .
+
+osdi:TT_R08_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R08_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R08_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R08_Model ;
+    osdi:hasDescription "ManB only appears where ManA does not (requiresAbsenceOf; the temporal order is lost)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R08_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R08_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R08_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R08_Disease ,
+        osdi:TT_R08_InterventionNone ,
+        osdi:TT_R08_InterventionTreat ,
+        osdi:TT_R08_ManA ,
+        osdi:TT_R08_ManA_Risk ,
+        osdi:TT_R08_ManB ,
+        osdi:TT_R08_ManB_RiskWithoutA ,
+        osdi:TT_R08_ManB_WithoutA ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R08. ManB only appears where ManA does not (requiresAbsenceOf; the temporal order is lost)." .
+
