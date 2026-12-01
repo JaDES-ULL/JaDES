@@ -121,6 +121,7 @@ public final class ProgressionNormalizer {
 		normalizer.normalizeSequences();
 		normalizer.normalizeRisksOfElements();
 		normalizer.normalizeElementsWithoutRisk();
+		normalizer.normalizeSequenceEntries();
 		normalizer.normalizeDurations();
 		normalizer.normalizeInstantDeaths();
 		normalizer.normalizeSubProgressionConditions();
@@ -407,6 +408,30 @@ public final class ProgressionNormalizer {
 				final IRI pathway = derivePathwayTowards(element, element, "_FrequencyPathway", OSDiClass.PATHWAY, ProgressionShortForm.A15);
 				assertTriple(pathway, OSDiObjectProperty.HAS_FREQUENCY, frequency.get(), ProgressionShortForm.A15, element);
 				overrideBy(element, pathway);
+			}
+		}
+	}
+
+	/**
+	 * A11: the individual is in at most one step of a sequence at a time, so the pathways that enter the sequence (towards its first step, from
+	 * outside the sequence) require the absence of the other steps. The individual may enter the sequence again after leaving it
+	 */
+	private void normalizeSequenceEntries() {
+		for (IRI rule : itemsOfClass(OSDiClass.SEQUENTIAL_COMBINATION_RULE)) {
+			final Set<IRI> members = members(rule);
+			final Optional<IRI> first = single(wrap.getValues(rule, OSDiObjectProperty.HAS_FIRST));
+			if (first.isEmpty() || !members.contains(first.get())) {
+				continue;
+			}
+			for (IRI pathway : pathwaysTowards(first.get())) {
+				if (!Collections.disjoint(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN), members)) {
+					continue;
+				}
+				for (IRI other : members) {
+					if (!other.equals(first.get())) {
+						assertTriple(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF, other, ProgressionShortForm.A11, rule);
+					}
+				}
 			}
 		}
 	}

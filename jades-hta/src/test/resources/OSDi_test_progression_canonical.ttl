@@ -651,7 +651,7 @@ osdi:TC_A9c_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TC_A9c_H_Pathway ,
         osdi:TC_A9c_H_Risk .
 
-#  A11s. Short form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence.
+#  A11s. Short form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: S1 only appears out of the sequence; the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence.
 
 osdi:TC_A11s_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
@@ -696,7 +696,7 @@ osdi:TC_A11s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasProgressionElement osdi:TC_A11s_S1 , osdi:TC_A11s_S2 , osdi:TC_A11s_S3 , osdi:TC_A11s_Seq .
 
 osdi:TC_A11s_Model rdf:type owl:NamedIndividual , osdi:Model ;
-    osdi:hasDescription "A11s. Short form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence." ;
+    osdi:hasDescription "A11s. Short form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: S1 only appears out of the sequence; the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence." ;
     osdi:includesModelItem osdi:TC_A11s_Disease ,
         osdi:TC_A11s_S1 ,
         osdi:TC_A11s_S1_Duration ,
@@ -708,7 +708,7 @@ osdi:TC_A11s_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TC_A11s_S3_Duration ,
         osdi:TC_A11s_Seq .
 
-#  A11c. Canonical form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence.
+#  A11c. Canonical form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: S1 only appears out of the sequence; the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence.
 
 osdi:TC_A11c_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
@@ -731,7 +731,8 @@ osdi:TC_A11c_S3_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParame
     osdi:hasExpectedValue "4.0"^^xsd:double .
 
 osdi:TC_A11c_S1_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
-    osdi:hasTransitionRisk osdi:TC_A11c_S1_Risk .
+    osdi:hasTransitionRisk osdi:TC_A11c_S1_Risk ;
+    osdi:requiresAbsenceOf osdi:TC_A11c_S2 , osdi:TC_A11c_S3 .
 
 osdi:TC_A11c_S1_S2 rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOrigin osdi:TC_A11c_S1 ;
@@ -762,7 +763,7 @@ osdi:TC_A11c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasProgressionElement osdi:TC_A11c_S1 , osdi:TC_A11c_S2 , osdi:TC_A11c_S3 .
 
 osdi:TC_A11c_Model rdf:type owl:NamedIndividual , osdi:Model ;
-    osdi:hasDescription "A11c. Canonical form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence." ;
+    osdi:hasDescription "A11c. Canonical form. A sequence S1, S2 (with risk), S3 (without risk), all of them with durations: S1 only appears out of the sequence; the duration of S1 competes with the risk of S2 and makes the individual leave the sequence; the duration of S2 leads to S3; the duration of S3 makes the individual leave the sequence." ;
     osdi:includesModelItem osdi:TC_A11c_Disease ,
         osdi:TC_A11c_S1 ,
         osdi:TC_A11c_S1_Duration ,

@@ -27,7 +27,10 @@ public enum ProgressionShortForm {
 	A9("Supersedes"),
 	/** Origin of a pathway: kept as canonical (it requires and ends the origin) */
 	A10("Origin of a pathway"),
-	/** The steps of a sequential combination rule: a pathway from each step to the next one, with the risk of the next one (decision C6) */
+	/**
+	 * The steps of a sequential combination rule: a pathway from each step to the next one, with the risk of the next one (decision C6); the
+	 * pathways that enter the sequence require the absence of the other steps (the individual is in at most one step at a time)
+	 */
 	A11("Steps of a sequential combination rule"),
 	/** The duration of a step whose next step has no risk: a deterministic pathway to the next step (decision C6) */
 	A12("Duration of a step followed by a step without risk"),
