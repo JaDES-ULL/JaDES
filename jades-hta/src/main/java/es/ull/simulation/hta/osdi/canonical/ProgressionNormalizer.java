@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 import es.ull.simulation.hta.osdi.validation.ConceptualValidator;
+import es.ull.simulation.hta.osdi.validation.ValidationReport;
 
 /**
  * Normalizes the progression of a model of OSDi to its canonical form: the pathway (phase 5 of docs/plan_OSDi_1.4_transiciones.md). Every short
@@ -31,7 +33,8 @@ import es.ull.simulation.hta.osdi.validation.ConceptualValidator;
  * The normalization only adds triples and individuals to the ontology, in memory: the short forms are kept, nothing is saved, and normalizing
  * twice adds nothing the second time. The derived individuals have deterministic IRIs, built from the individual they come from, and are
  * included in the model. The knowledge must be coherent: the normalization first applies the {@link ConceptualValidator}, and rejects the
- * model if there are errors. It does not depend on the type of model.
+ * model if there are errors. Since the models of an ontology may share items, the first normalization in an ontology validates all its models,
+ * before adding anything. It does not depend on the type of model.
  * </p>
  * <p>
  * What is not a pathway is not changed: alternative combination rules (heterogeneity fixed when entering the context), initial proportions, the
@@ -46,6 +49,8 @@ public final class ProgressionNormalizer {
 	private static final List<String> DERIVED_SUFFIXES = List.of("_RiskPathway", "_RecurrencePathway", "_FrequencyPathway", "_ContextPathway");
 	/** The models already normalized in each ontology */
 	private static final Map<OSDiWrapper, Set<IRI>> NORMALIZED = Collections.synchronizedMap(new WeakHashMap<>());
+	/** The validation of every model of each ontology, made before normalizing any of them */
+	private static final Map<OSDiWrapper, Map<IRI, ValidationReport>> VALIDATIONS = Collections.synchronizedMap(new WeakHashMap<>());
 
 	private final OSDiWrapper wrap;
 	private final IRI modelIRI;
@@ -88,7 +93,16 @@ public final class ProgressionNormalizer {
 		if (normalized.contains(modelIRI)) {
 			return new Normalization(modelIRI);
 		}
-		ConceptualValidator.validate(wrap, modelIRI).throwIfErrors();
+		// The models of an ontology may share items (e.g., the elements of a disease): the canonical triples added when normalizing a model are
+		// seen by the others, so every model is validated before normalizing any of them
+		final Map<IRI, ValidationReport> validations = VALIDATIONS.computeIfAbsent(wrap, k -> {
+			final Map<IRI, ValidationReport> reports = new HashMap<>();
+			for (IRI model : wrap.getIndividualsOfClass(OSDiClass.MODEL)) {
+				reports.put(model, ConceptualValidator.validate(wrap, model));
+			}
+			return reports;
+		});
+		validations.computeIfAbsent(modelIRI, k -> ConceptualValidator.validate(wrap, modelIRI)).throwIfErrors();
 		final Normalization result = normalizeWithoutValidation(wrap, modelIRI);
 		normalized.add(modelIRI);
 		return result;

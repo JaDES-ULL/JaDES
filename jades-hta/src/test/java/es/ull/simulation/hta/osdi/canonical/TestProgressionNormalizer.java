@@ -190,4 +190,20 @@ public class TestProgressionNormalizer {
 		assertTrue(wrap.getValues(wrap.toIRI("TC_NPs_Pop"), OSDiObjectProperty.HAS_INITIAL_PROPORTION).contains(wrap.toIRI("TC_NPs_E_Initial")), message);
 		assertTrue(wrap.getValues(wrap.toIRI("TC_NPs_C"), OSDiObjectProperty.HAS_INITIAL_PROPORTION).contains(wrap.toIRI("TC_NPs_C_Initial")), message);
 	}
+
+	@Test
+	@DisplayName("The models of an ontology that share elements can be normalized one after another")
+	void normalizesModelsThatShareElements() throws MalformedOSDiModelException {
+		// The three models of BD.ttl include the same manifestations, some with ages: the pathways derived for the first model must not be
+		// seen, when validating the next ones, as ages declared twice (V15)
+		final OSDiWrapper wrap = load("/BD.ttl");
+		for (String model : List.of("PBD_ModelTree", "PBD_ModelTreeDebug", "PBD_ModelTreeFake")) {
+			ProgressionNormalizer.normalize(wrap, wrap.toIRI(model));
+		}
+		// Each model includes the pathways derived from the elements it includes, although the first one derived them
+		final IRI pathway = wrap.toIRI("BD_ManifestationHearingProblems_RiskPathway");
+		for (String model : List.of("PBD_ModelTree", "PBD_ModelTreeDebug", "PBD_ModelTreeFake")) {
+			assertTrue(wrap.getValues(wrap.toIRI(model), OSDiObjectProperty.INCLUDES_MODEL_ITEM).contains(pathway), model);
+		}
+	}
 }
