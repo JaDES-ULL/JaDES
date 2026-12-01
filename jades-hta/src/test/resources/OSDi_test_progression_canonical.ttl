@@ -538,6 +538,101 @@ osdi:TC_A8c_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TC_A8c_Q_Pathway ,
         osdi:TC_A8c_Q_Rate .
 
+#  A8bs. Short form. Z is a sub-progression of P1 and of P2: it appears in the context of any of them, once (its risk applies once if both are present).
+
+osdi:TC_A8bs_P1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8bs_P2_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8bs_Z_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8bs_P1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8bs_P1_Risk ;
+    osdi:hasSubProgression osdi:TC_A8bs_Z .
+
+osdi:TC_A8bs_P2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8bs_P2_Risk ;
+    osdi:hasSubProgression osdi:TC_A8bs_Z .
+
+osdi:TC_A8bs_Z rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A8bs_Z_Risk .
+
+osdi:TC_A8bs_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A8bs_P1 , osdi:TC_A8bs_P2 , osdi:TC_A8bs_Z .
+
+osdi:TC_A8bs_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A8bs. Short form. Z is a sub-progression of P1 and of P2: it appears in the context of any of them, once (its risk applies once if both are present)." ;
+    osdi:includesModelItem osdi:TC_A8bs_Disease ,
+        osdi:TC_A8bs_P1 ,
+        osdi:TC_A8bs_P1_Risk ,
+        osdi:TC_A8bs_P2 ,
+        osdi:TC_A8bs_P2_Risk ,
+        osdi:TC_A8bs_Z ,
+        osdi:TC_A8bs_Z_Risk .
+
+#  A8bc. Canonical form. Z is a sub-progression of P1 and of P2: it appears in the context of any of them, once (its risk applies once if both are present).
+
+osdi:TC_A8bc_P1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8bc_P2_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8bc_Z_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_A8bc_P1_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A8bc_P1_Risk .
+
+osdi:TC_A8bc_P2_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TC_A8bc_P2_Risk .
+
+osdi:TC_A8bc_P1 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8bc_P1_Pathway ;
+    osdi:hasSubProgression osdi:TC_A8bc_Z .
+
+osdi:TC_A8bc_P2 rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_A8bc_P2_Pathway ;
+    osdi:hasSubProgression osdi:TC_A8bc_Z .
+
+osdi:TC_A8bc_Z_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A8bc_P1 ;
+    osdi:hasTransitionRisk osdi:TC_A8bc_Z_Risk .
+
+osdi:TC_A8bc_Z_Pathway_In_TC_A8bc_P2 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TC_A8bc_P2 ;
+    osdi:hasTransitionRisk osdi:TC_A8bc_Z_Risk ;
+    osdi:overridesPathway osdi:TC_A8bc_Z_Pathway .
+
+osdi:TC_A8bc_Z rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TC_A8bc_Z_Pathway , osdi:TC_A8bc_Z_Pathway_In_TC_A8bc_P2 .
+
+osdi:TC_A8bc_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_A8bc_P1 , osdi:TC_A8bc_P2 , osdi:TC_A8bc_Z .
+
+osdi:TC_A8bc_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "A8bc. Canonical form. Z is a sub-progression of P1 and of P2: it appears in the context of any of them, once (its risk applies once if both are present)." ;
+    osdi:includesModelItem osdi:TC_A8bc_Disease ,
+        osdi:TC_A8bc_P1 ,
+        osdi:TC_A8bc_P1_Pathway ,
+        osdi:TC_A8bc_P1_Risk ,
+        osdi:TC_A8bc_P2 ,
+        osdi:TC_A8bc_P2_Pathway ,
+        osdi:TC_A8bc_P2_Risk ,
+        osdi:TC_A8bc_Z ,
+        osdi:TC_A8bc_Z_Pathway ,
+        osdi:TC_A8bc_Z_Pathway_In_TC_A8bc_P2 ,
+        osdi:TC_A8bc_Z_Risk .
+
 #  A9s. Short form. E supersedes F (one way), and G and H supersede each other (a symmetric pair).
 
 osdi:TC_A9s_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;

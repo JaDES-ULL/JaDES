@@ -347,7 +347,7 @@ public final class ProgressionNormalizer {
 		for (IRI element : elements) {
 			final Set<IRI> declared = pathwaysTowards(element);
 			declared.removeIf(pathway -> DERIVED_SUFFIXES.stream().anyMatch(suffix -> pathway.toString().equals(element.toString() + suffix))
-				|| rulePrefixes.stream().anyMatch(prefix -> pathway.toString().startsWith(prefix)));
+				|| rulePrefixes.stream().anyMatch(prefix -> pathway.toString().startsWith(prefix)) || isCopyForParent(pathway, element));
 			declaredPathways.put(element, declared);
 		}
 	}
@@ -519,12 +519,66 @@ public final class ProgressionNormalizer {
 		}
 	}
 
-	/** A8: the pathways towards a sub-progression require its parent */
+	/** The properties of a pathway that a copy for another parent keeps (see {@link #normalizeSubProgressionConditions()}) */
+	private static final OSDiObjectProperty[] COPIED_PROPERTIES = { OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.REQUIRES, OSDiObjectProperty.REQUIRES_HISTORY_OF,
+		OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, OSDiObjectProperty.REQUIRES_ABSENCE_OF, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION,
+		OSDiObjectProperty.OVERRIDES_PATHWAY, OSDiObjectProperty.HAS_TRANSITION_RISK, OSDiObjectProperty.HAS_FREQUENCY, OSDiObjectProperty.HAS_DURATION,
+		OSDiObjectProperty.HAS_RISK_MODIFIER, OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE };
+
+	/** The suffix of the copy of a pathway towards a sub-progression for one of its parents */
+	private static String copySuffix(IRI parent) {
+		return "_In_" + parent.getShortForm();
+	}
+
+	/** True if a pathway is the copy of another one towards a sub-progression for one of its parents */
+	private boolean isCopyForParent(IRI pathway, IRI element) {
+		return parents(element).stream().anyMatch(parent -> pathway.toString().endsWith(copySuffix(parent)));
+	}
+
+	/**
+	 * A8: the pathways towards a sub-progression require its parent. A sub-progression with several parents appears in the context of any of
+	 * them, once (decided in phase 7): each pathway towards it requires the first parent, and a copy of the pathway for each of the other parents
+	 * requires that parent and overrides the pathway and the previous copies, so that its risk applies once when several parents are present
+	 */
 	private void normalizeSubProgressionConditions() {
 		for (IRI element : elements) {
-			for (IRI parent : parents(element)) {
-				for (IRI pathway : pathwaysTowards(element)) {
-					assertTriple(pathway, OSDiObjectProperty.REQUIRES, parent, ProgressionShortForm.A8, element);
+			final List<IRI> parents = new ArrayList<>(new TreeSet<>(parents(element)));
+			if (parents.isEmpty()) {
+				continue;
+			}
+			final Set<IRI> bases = pathwaysTowards(element);
+			bases.removeIf(pathway -> isCopyForParent(pathway, element));
+			final Map<IRI, List<IRI>> copies = new TreeMap<>();
+			for (IRI base : bases) {
+				assertTriple(base, OSDiObjectProperty.REQUIRES, parents.get(0), ProgressionShortForm.A8, element);
+				final List<IRI> previous = new ArrayList<>(List.of(base));
+				for (IRI parent : parents.subList(1, parents.size())) {
+					final IRI copy = derivePathwayTowards(element, base, copySuffix(parent), OSDiClass.PATHWAY, ProgressionShortForm.A8);
+					for (OSDiObjectProperty property : COPIED_PROPERTIES) {
+						for (IRI value : wrap.getValues(base, property)) {
+							if (!(OSDiObjectProperty.REQUIRES.equals(property) && parents.contains(value))) {
+								assertTriple(copy, property, value, ProgressionShortForm.A8, base);
+							}
+						}
+					}
+					assertTriple(copy, OSDiObjectProperty.REQUIRES, parent, ProgressionShortForm.A8, element);
+					for (IRI overridden : previous) {
+						assertTriple(copy, OSDiObjectProperty.OVERRIDES_PATHWAY, overridden, ProgressionShortForm.A8, element);
+					}
+					previous.add(copy);
+				}
+				copies.put(base, previous.subList(1, previous.size()));
+			}
+			// The pathways that override a pathway also override its copies
+			for (IRI pathway : pathwaysTowards(element)) {
+				for (IRI base : bases) {
+					if (wrap.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY).contains(base) && !copies.get(base).contains(pathway)) {
+						for (IRI copy : copies.get(base)) {
+							if (!copy.equals(pathway)) {
+								assertTriple(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY, copy, ProgressionShortForm.A8, element);
+							}
+						}
+					}
 				}
 			}
 		}

@@ -1,6 +1,7 @@
 package es.ull.simulation.hta.osdi.decisiontree.factories;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.Set;
@@ -94,6 +95,42 @@ public interface AbstractModelFactory {
             .withDescription("Probability that the event of the time to event " + time.getShortName() + " happens within " + period + " years")
             .withDataItemType(OSDiDataItemType.DI_PROBABILITY)
             .build();
+    }
+
+    /** Beginning of the expression of the probability of several competing risks */
+    static final String COMPETING_RISKS_PREFIX = "1 - PRODUCT(1 - ";
+
+    /**
+     * Returns a synthetic probability parameter that combines several competing risks towards the same clinical progression element (decision
+     * C2 of docs/osdi-1.4-fase0-inventario.md, phase 7 of docs/plan_OSDi_1.4_transiciones.md): the pathways are independent, so the element
+     * appears with probability 1 - (1 - p1) * ... * (1 - pn). It is exact when the risks are constant within the same window, since it is the
+     * same as adding their rates. The synthetic parameter is not written in the Excel file: {@link #getCompetingRisks(ParameterWrapper)}
+     * identifies it, so that the formula of each branch combines the formulas of the probabilities, modified by the effects of the path.
+     * @param element The name of the clinical progression element
+     * @param probabilities The probabilities of the competing risks
+     * @return The synthetic probability parameter
+     */
+    static ParameterWrapper getCompetingRisksProbability(String element, List<ParameterWrapper> probabilities) {
+        final List<String> names = probabilities.stream().map(p -> p.getShortName()).toList();
+        final ParameterNatureData paramData = new CalculatedParameterData(COMPETING_RISKS_PREFIX + String.join(", 1 - ", names) + ")",
+            new ArrayList<>(probabilities), new ArrayList<AttributeWrapper>(), ExpressionLanguageType.EXCEL);
+        return new ParameterWrapper.SyntheticBuilder(probabilities.get(0).getModelWrapper(), "P_" + element + "_" + String.join("_", names), paramData)
+            .withSource("Computed from " + String.join(", ", names))
+            .withDescription("Probability that " + element + " appears through any of the competing pathways " + String.join(", ", names))
+            .withDataItemType(OSDiDataItemType.DI_PROBABILITY)
+            .build();
+    }
+
+    /**
+     * Returns the competing risks combined by a synthetic probability parameter (see {@link #getCompetingRisksProbability(String, List)})
+     * @param param A parameter
+     * @return The probabilities of the competing risks, if the parameter combines them
+     */
+    public static Optional<List<ParameterWrapper>> getCompetingRisks(ParameterWrapper param) {
+        if (param.isSynthetic() && param.getParameterNatureData() instanceof CalculatedParameterData data && data.expression().startsWith(COMPETING_RISKS_PREFIX)) {
+            return Optional.of(List.copyOf(data.dependantParameters()));
+        }
+        return Optional.empty();
     }
 
     /** Beginning of the expression of a probability derived from a time to event, followed by the period */

@@ -200,6 +200,15 @@ final class DecisionTreeTestSupport {
      */
     static double expectedValue(ParameterWrapper parameter) {
         assertNotNull(parameter, "A branch that is not the default one must define a probability");
+        // Competing risks: 1 - (1 - p1) * ... * (1 - pn)
+        final Optional<List<ParameterWrapper>> competing = AbstractModelFactory.getCompetingRisks(parameter);
+        if (competing.isPresent()) {
+            double none = 1.0;
+            for (ParameterWrapper risk : competing.get()) {
+                none *= 1.0 - expectedValue(risk);
+            }
+            return 1.0 - none;
+        }
         // Probability derived from a time to event T within a period: 1 - e^(-period/T)
         final Optional<AbstractModelFactory.TimeToEventProbability> tte = AbstractModelFactory.getTimeToEventProbability(parameter);
         if (tte.isPresent()) {

@@ -3,6 +3,8 @@ package es.ull.simulation.hta.osdi.decisiontree.excelport;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -218,6 +220,15 @@ public class HTAExcelModelFactory {
      * @throws MalformedOSDiModelException If more than one effect replaces the parameter
      */
     public static String getParameterTextFormula(ParameterWrapper param, Set<EffectWrapper> effects) throws MalformedOSDiModelException {
+        // Competing risks: 1 - (1 - p1) * ... * (1 - pn), with each probability modified by the effects of the path
+        final Optional<List<ParameterWrapper>> competing = AbstractModelFactory.getCompetingRisks(param);
+        if (competing.isPresent()) {
+            final List<String> complements = new ArrayList<>();
+            for (ParameterWrapper risk : competing.get()) {
+                complements.add("(1 - " + getParameterTextFormula(risk, effects) + ")");
+            }
+            return "(1 - " + String.join(" * ", complements) + ")";
+        }
         final Optional<AbstractModelFactory.TimeToEventProbability> tte = AbstractModelFactory.getTimeToEventProbability(param);
         String formula = param.getShortName();
         if (tte.isPresent()) {

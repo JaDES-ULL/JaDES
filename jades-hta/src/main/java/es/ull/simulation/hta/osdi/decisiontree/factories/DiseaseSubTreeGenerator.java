@@ -13,6 +13,7 @@ import org.semanticweb.owlapi.model.IRI;
 import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
+import es.ull.simulation.hta.osdi.decisiontree.DecisionTreeNode;
 import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
@@ -438,16 +439,80 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     }
 
     /**
-     * Returns the probability that a clinical progression element appears in the life of a leaf, from the canonical pathways towards it (see
-     * {@link CanonicalProgressionRisk}), or null if the element is always present in its context.
-     * @param progression The clinical progression element, which is not a member of an alternative combination rule
-     * @return The probability that the element appears, or null if it is always present in its context
-     * @throws MalformedOSDiModelException If the OSDi model is malformed
-     * @throws UnsupportedOSDiFeatureException If a pathway towards the element is not supported in decision trees
+     * Returns the elements present in a branch of the tree, from the root to a node (and the disease): the path is the history
+     * @param node The last node of the branch
+     * @return The elements present in the branch
      */
-    public ParameterWrapper getAdaptedRiskParameter(ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        final Optional<IRI> risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).risk();
-        return risk.isEmpty() ? null : adaptRiskParameter(getParameter(risk.get(), progression));
+    private Set<IRI> getPresentElements(BranchDestinationNode node) {
+        final Set<IRI> present = new TreeSet<>();
+        present.add(diseaseWrapper.getIndividualIRI());
+        DecisionTreeNode current = node;
+        while (current instanceof BranchDestinationNode branch) {
+            branch.getHealthCondition().ifPresent(condition -> present.add(condition.getIndividualIRI()));
+            current = branch.getPredecessor();
+        }
+        return present;
+    }
+
+    /**
+     * Returns the next element of a set of coexistent elements to decide in a branch: the first one whose pathways do not depend on the other
+     * elements pending in the set (see {@link CanonicalProgressionRisk#dependencies()})
+     * @param pending The elements pending to decide
+     * @return The next element to decide
+     * @throws UnsupportedOSDiFeatureException If the pathways of the pending elements depend on one another (a cycle)
+     */
+    private ClinicalProgressionWrapper nextToDecide(Set<ClinicalProgressionWrapper> pending) throws UnsupportedOSDiFeatureException {
+        final Set<IRI> pendingIRIs = new TreeSet<>();
+        pending.forEach(element -> pendingIRIs.add(element.getIndividualIRI()));
+        for (ClinicalProgressionWrapper element : pending) {
+            final Set<IRI> dependencies = CanonicalProgressionRisk.of(getOSDiWrapper(), element.getIndividualIRI()).dependencies();
+            dependencies.retainAll(pendingIRIs);
+            if (dependencies.isEmpty()) {
+                return element;
+            }
+        }
+        throw new UnsupportedOSDiFeatureException("The pathways towards " + pending + " depend on one another, so a decision tree cannot decide them in order.");
+    }
+
+    /**
+     * Returns how a clinical progression element appears in a branch of the tree, from the canonical pathways towards it (see
+     * {@link CanonicalProgressionRisk#evaluate(Set)})
+     * @param progression The clinical progression element, which is not a member of an alternative combination rule
+     * @param parent The node from which the element hangs
+     * @return How the element appears in the branch
+     * @throws UnsupportedOSDiFeatureException If a pathway towards the element is not supported in decision trees, or an applicable pathway ends
+     * an element present in the branch
+     */
+    private CanonicalProgressionRisk.BranchRisk getBranchRisk(ClinicalProgressionWrapper progression, BranchDestinationNode parent) throws UnsupportedOSDiFeatureException {
+        final Set<IRI> present = getPresentElements(parent);
+        final CanonicalProgressionRisk.BranchRisk branchRisk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).evaluate(present);
+        for (IRI ended : branchRisk.ends()) {
+            if (present.contains(ended)) {
+                throw new UnsupportedOSDiFeatureException("A pathway towards " + progression.getShortName() + " ends " + ended.getShortForm()
+                    + ", which is present in the branch. Decision trees do not support yet elements that end other elements.");
+            }
+        }
+        return branchRisk;
+    }
+
+    /**
+     * Returns the probability that a clinical progression element appears in a branch of the tree, or null if it is always present: the
+     * probability of the only applicable pathway or, if several pathways apply, 1 - (1 - p1) * ... * (1 - pn) (competing risks, decision C2)
+     * @param progression The clinical progression element
+     * @param branchRisk How the element appears in the branch
+     * @return The probability that the element appears, or null if it is always present in the branch
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If the type of a risk is not supported
+     */
+    private ParameterWrapper getProbability(ClinicalProgressionWrapper progression, CanonicalProgressionRisk.BranchRisk branchRisk) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        if (!CanonicalProgressionRisk.Kind.CHANCE.equals(branchRisk.kind())) {
+            return null;
+        }
+        final List<ParameterWrapper> probabilities = new ArrayList<>();
+        for (IRI risk : branchRisk.risks()) {
+            probabilities.add(adaptRiskParameter(getParameter(risk, progression)));
+        }
+        return (probabilities.size() == 1) ? probabilities.get(0) : AbstractModelFactory.getCompetingRisksProbability(progression.getShortName(), probabilities);
     }
 
     /**
@@ -497,11 +562,17 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws MalformedOSDiModelException If the OSDi model is malformed.
      */
     public void generateCoexistentDevelopmentSubTree(BranchDestinationNode rootNode, Set<ClinicalProgressionWrapper> pendingDevelopments, ArrayList<ProgressionCombinationRuleWrapper> altDevelopmentCombinationRules, Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
-        // Pick the first development to process
-        final ClinicalProgressionWrapper development = pendingDevelopments.iterator().next();
+        // Pick the first development whose conditions only depend on developments already decided
+        final ClinicalProgressionWrapper development = nextToDecide(pendingDevelopments);
         pendingDevelopments.remove(development);
+        final CanonicalProgressionRisk.BranchRisk branchRisk = getBranchRisk(development, rootNode);
+        if (CanonicalProgressionRisk.Kind.NEVER.equals(branchRisk.kind())) {
+            // No pathway towards the development applies in this branch: it does not appear
+            continueCoexistentDevelopmentSubTree(rootNode, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+            return;
+        }
         final BranchDestinationNode progressionNode = generateNode(development);
-        final ParameterWrapper riskParam = getAdaptedRiskParameter(development);
+        final ParameterWrapper riskParam = getProbability(development, branchRisk);
         // The progression branch also includes the manifestations linked to the development
         final Set<ClinicalProgressionWrapper> newPendingManifestations = updatePendingManifestations(pendingManifestations, development);
         if (riskParam == null) {
@@ -610,11 +681,17 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     }
 
     private void generateCoexistentManifestationSubTree(BranchDestinationNode rootNode, Set<ClinicalProgressionWrapper> pendingCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
-        // Pick the first manifestation to process
-        final ClinicalProgressionWrapper manifestation = pendingCoexistentManifestations.iterator().next();
+        // Pick the first manifestation whose conditions only depend on manifestations already decided
+        final ClinicalProgressionWrapper manifestation = nextToDecide(pendingCoexistentManifestations);
         pendingCoexistentManifestations.remove(manifestation);
+        final CanonicalProgressionRisk.BranchRisk branchRisk = getBranchRisk(manifestation, rootNode);
+        if (CanonicalProgressionRisk.Kind.NEVER.equals(branchRisk.kind())) {
+            // No pathway towards the manifestation applies in this branch: it does not appear
+            continueCoexistentManifestationSubTree(rootNode, pendingCoexistentManifestations, pendingManifestations);
+            return;
+        }
         final BranchDestinationNode progressionNode = generateNode(manifestation);
-        final ParameterWrapper riskParam = getAdaptedRiskParameter(manifestation);
+        final ParameterWrapper riskParam = getProbability(manifestation, branchRisk);
         if (riskParam == null) {
             // A manifestation without risk that does not belong to a group of alternatives is always active in its context (e.g., in the branches
             // where the development it depends on is active): there is no chance node. It is linked as the only (default) branch, and the rest of
