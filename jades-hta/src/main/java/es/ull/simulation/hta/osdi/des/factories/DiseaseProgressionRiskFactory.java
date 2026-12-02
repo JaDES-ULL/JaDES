@@ -66,8 +66,7 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			final Set<IRI> frequencies = wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY);
 			final Set<IRI> durations = wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION);
 			final boolean zero = durations.contains(wrap.toIRI(es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.DURATION_ZERO));
-			final String unread = zero ? "a duration of zero"
-				: !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty() ? "a triggering event"
+			final String unread = !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty() ? "a triggering event"
 				: (risks.size() + frequencies.size() + durations.size() != 1) ? "no single risk, frequency or duration" : null;
 			if (unread != null) {
 				log.warn("The pathway " + pathway.getShortForm() + " towards " + progression.name() + " has " + unread + ", which the DES does not read yet: it is ignored.");
@@ -89,6 +88,16 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			final Set<DiseaseProgression> histories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF), pathway);
 			final Set<DiseaseProgression> absences = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF), pathway);
 			final Set<DiseaseProgression> noHistories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), pathway);
+			// A pathway with a duration of zero happens as soon as it applies (A7, phase 8.4)
+			if (zero) {
+				final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
+				final OSDiManifestationPathway path = new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
+					progression, OSDiHazardCalculator.instant(progression), condition, new ArrayList<>());
+				addEndedProgressions(wrap, disease, path, pathway);
+				created.put(pathway, path);
+				conditions.put(pathway, condition);
+				continue;
+			}
 			// A pathway that happens after a time in its origin (phase 8.3)
 			if (!durations.isEmpty()) {
 				final Set<IRI> origins = wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN);
@@ -152,6 +161,57 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			// The developments are not simulated by the DES yet
 			if (progression != null) {
 				path.addEndedProgression(progression);
+			}
+		}
+	}
+
+	/**
+	 * Creates the pathways towards the members of the alternative combination rules of the model (phase 8.4, A17): a member appears as soon as the
+	 * patient is in the context of the rule (the common parent of its members, or the disease) if it is the member chosen for the patient,
+	 * according to the proportions of the members (see {@link es.ull.simulation.hta.osdi.des.AlternativeMemberCondition})
+	 * @param model The model
+	 * @param disease The disease
+	 * @throws MalformedOSDiModelException If a rule is malformed
+	 * @throws UnsupportedOSDiFeatureException If a member is not a progression of the disease, e.g., a development
+	 */
+	public static void createAlternativeInstances(OSDiDESModel model, Disease disease) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final OSDiWrapper wrap = model.getOwlWrapper();
+		for (IRI rule : new TreeSet<>(wrap.getValues(model.getModelWrapper().getIndividualIRI(), OSDiObjectProperty.INCLUDES_MODEL_ITEM))) {
+			if (!wrap.isInstanceOf(rule, OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+				continue;
+			}
+			final java.util.List<IRI> memberIRIs = new ArrayList<>(new TreeSet<>(wrap.getValues(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT)));
+			if (memberIRIs.isEmpty()) {
+				continue;
+			}
+			// The context: the common parent of the members (the conceptual validator ensures that it is the same, V11), or the disease
+			DiseaseProgression context = null;
+			for (IRI candidate : wrap.getSubjectsForObjectProperty(OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
+				if (wrap.getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(memberIRIs.get(0))) {
+					context = getProgression(wrap, disease, candidate, rule);
+				}
+			}
+			final java.util.List<DiseaseProgression> members = new ArrayList<>();
+			final java.util.List<String> proportions = new ArrayList<>();
+			// The parameters of the proportions are registered by the pathways of the members, when the model creates its parameters
+			final ArrayList<ParameterWrapper> proportionParams = new ArrayList<>();
+			for (IRI memberIRI : memberIRIs) {
+				members.add(getProgression(wrap, disease, memberIRI, rule));
+				final Set<IRI> proportion = wrap.getValues(memberIRI, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
+				if (proportion.isEmpty()) {
+					proportions.add(null);
+				}
+				else {
+					final ParameterWrapper param = getParameter(model, proportion.iterator().next(), rule);
+					proportionParams.add(param);
+					proportions.add(param.getShortName());
+				}
+			}
+			final es.ull.simulation.hta.osdi.des.AlternativeMemberCondition.Choice choice = new es.ull.simulation.hta.osdi.des.AlternativeMemberCondition.Choice(rule.getShortForm(), members, proportions);
+			for (DiseaseProgression member : members) {
+				new OSDiManifestationPathway(model, rule.getShortForm() + "_" + member.name(), "Member " + member.name() + " of the alternative combination rule " + rule.getShortForm(),
+					(OSDiDiseaseProgression) member, OSDiHazardCalculator.instant(member), new es.ull.simulation.hta.osdi.des.AlternativeMemberCondition(context, member, choice),
+					new ArrayList<>(proportionParams));
 			}
 		}
 	}

@@ -152,7 +152,22 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 
 	private void createInitialProportionParam(PopulationWrapper populationWrapper) throws MalformedOSDiModelException {
 		final Map<ClinicalProgressionWrapper, ParameterWrapper> initialProportions = populationWrapper.getInitialProportions();
-		final ParameterWrapper initialProportionParam = initialProportions.get(this.progressionWrapper);
+		ParameterWrapper initialProportionParam = initialProportions.get(this.progressionWrapper);
+		// The initial proportion declared from the element: the normalization (A20) relates it to the population after the wrappers were built
+		if (initialProportionParam == null) {
+			final java.util.Set<org.semanticweb.owlapi.model.IRI> declared = getModel().getOwlWrapper().getValues(progressionWrapper.getIndividualIRI(),
+				es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_INITIAL_PROPORTION);
+			if (!declared.isEmpty()) {
+				try {
+					if (getModel().getModelWrapper().getModelItem(declared.iterator().next()).orElse(null) instanceof ParameterWrapper param) {
+						param.initialize();
+						initialProportionParam = param;
+					}
+				} catch (es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException e) {
+					throw new MalformedOSDiModelException("The initial proportion of " + progressionWrapper.getShortName() + " cannot be read: " + e.getMessage());
+				}
+			}
+		}
 		if (initialProportionParam != null) {
 			paramMapping.put(StandardParameter.DISEASE_PROGRESSION_INITIAL_PROPORTION, initialProportionParam);
 		}

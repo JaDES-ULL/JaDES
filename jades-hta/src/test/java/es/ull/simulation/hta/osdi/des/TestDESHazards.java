@@ -226,4 +226,63 @@ public class TestDESHazards {
 		assertEquals(0.83193, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
 		assertNeverBoth(run.comparatorPatients(), manA, manB);
 	}
+	@Test
+	@DisplayName("H18. An element without risk is always present in its context, from its onset age")
+	public void elementWithoutRisk() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H18");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H18_ManA");
+		// Every patient alive at 22 years old has ManA from then on (the mortality before is neglected); before phase 8.4, it never occurred
+		assertEquals(1.0, proportionWith(run.comparatorPatients(), manA), 0.01, "Proportion of patients with ManA after 5 years");
+		final long twoYears = Math.round(2.0 * run.model().getSimulationTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR));
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(manA) > 0) {
+				assertEquals(twoYears, pat.getTimeToDiseaseProgression(manA), 1, "Onset of ManA of patient " + pat.getIdentifier());
+				assertEquals(1, pat.getNDiseaseProgressions(manA), "Onsets of ManA of patient " + pat.getIdentifier());
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("H19. The members of an alternative combination rule are chosen when entering its context, with their proportions")
+	public void alternatives() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H19");
+		final DiseaseProgression stage = run.model().getDiseaseProgression("TD_H19_P");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H19_ManA");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H19_ManB");
+		// P(P) = 1 - 0.5^5 = 0.96875: ManA 0.3 * 0.96875 = 0.290625; ManB 0.7 * 0.96875 = 0.678125
+		assertEquals(0.290625, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA after 5 years");
+		assertEquals(0.678125, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
+		for (Patient pat : run.comparatorPatients()) {
+			final boolean hasA = pat.getNDiseaseProgressions(manA) > 0;
+			final boolean hasB = pat.getNDiseaseProgressions(manB) > 0;
+			assertTrue(!(hasA && hasB), "Both members in patient " + pat.getIdentifier());
+			if (hasA || hasB) {
+				assertEquals(pat.getTimeToDiseaseProgression(stage), pat.getTimeToDiseaseProgression(hasA ? manA : manB), "The member appears with its context in patient " + pat.getIdentifier());
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("H20. An initial proportion is a prevalence at the start; the rest may develop the element with its risk")
+	public void initialProportion() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H20");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H20_ManA");
+		// 1 - 0.8 * 0.7^5 = 0.865544
+		assertEquals(0.865544, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA after 5 years");
+		int atStart = 0;
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(manA) > 0 && pat.getTimeToDiseaseProgression(manA) == 0) {
+				atStart++;
+			}
+		}
+		assertTrue((double) atStart / run.comparatorPatients().length >= 0.18, "Proportion of patients with ManA at the start: " + atStart);
+	}
+
+	@Test
+	@DisplayName("H21. The null progression of an alternative combination rule takes the rest")
+	public void nullProgression() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H21");
+		// 0.4 * 0.96875 = 0.3875
+		assertEquals(0.3875, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H21_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
+	}
 }

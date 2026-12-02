@@ -68,7 +68,8 @@ public class OSDiDESModel extends HTAModel {
 		TransitionVocabularyGuard.rejectIfUsed(modelWrapper, "discrete event simulation models",
 			java.util.Set.of(es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_TRANSITION_RISK, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_RISK_MODIFIER, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_ABSENCE_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_HISTORY_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.OVERRIDES_PATHWAY,
 			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_REFERENCE_PERIOD, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_ORIGIN,
-			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_DURATION), true);
+			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_DURATION,
+			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP), true);
 		// The DES reads the canonical form of the progression (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md); the normalization validates the knowledge first
 		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, modelWrapper.getIndividualIRI());
 		PopulationWrapper populationWrapper = modelWrapper.getPopulationIndividuals().iterator().next();

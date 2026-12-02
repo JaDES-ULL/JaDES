@@ -41,10 +41,8 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 	 */
 	public static OSDiDisease getDiseaseInstance(OSDiDESModel model, DiseaseWrapper diseaseWrapper, PopulationWrapper populationWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		final OSDiDisease disease = new OSDiDisease(model, diseaseWrapper);
-		// TODO: Combination rules of progressions are not implemented yet in the DES
-		for (ProgressionCombinationRuleWrapper rule : diseaseWrapper.getCombinationRules()) {
-			log.warn("The combination rule " + rule.getShortName() + " of the disease " + diseaseWrapper.getShortName() + " is ignored by the DES.");
-		}
+		// The combination rules are read in their canonical form since phase 8: sequential rules are pathways (8.3), and the members of alternative
+		// rules are chosen when the patient enters their context (8.4). Coexistent rules impose nothing
 		// Build developments
 		final Set<ClinicalProgressionWrapper> developments = diseaseWrapper.getDevelopments();
 		for (ClinicalProgressionWrapper developmentWrapper : developments) {
@@ -66,8 +64,17 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 			DiseaseProgressionFactory.getDiseaseProgressionInstance(model, stageWrapper, disease, populationWrapper);
 		}
 
-		// Build progression pathways after creating all the manifestations
-		for (ClinicalProgressionWrapper progressionWrapper : progressions) {
+		// Build progression pathways after creating all the manifestations and stages (before phase 8.4, the stages had no pathways)
+		final Set<ClinicalProgressionWrapper> progressionsAndStages = new java.util.TreeSet<>(progressions);
+		progressionsAndStages.addAll(stages);
+		// The members of the alternative combination rules appear through the choice of the rule (see createAlternativeInstances)
+		final Set<org.semanticweb.owlapi.model.IRI> alternativeMembers = new java.util.TreeSet<>();
+		for (org.semanticweb.owlapi.model.IRI item : model.getOwlWrapper().getValues(model.getModelWrapper().getIndividualIRI(), es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.INCLUDES_MODEL_ITEM)) {
+			if (model.getOwlWrapper().isInstanceOf(item, es.ull.simulation.hta.osdi.ontology.OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+				alternativeMembers.addAll(model.getOwlWrapper().getValues(item, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
+			}
+		}
+		for (ClinicalProgressionWrapper progressionWrapper : progressionsAndStages) {
 			final DiseaseProgression progression = disease.getDiseaseProgression(progressionWrapper.getShortName());
 			if (model.isTarget(progressionWrapper) && model.hasAcuteTarget()) {
 				createTargetEpisodePathways(model, progressionWrapper, (OSDiDiseaseProgression) progression);
@@ -78,7 +85,7 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 				// is present in every patient at time 0 (D1)
 				final boolean hasInitialProportion = model.isTarget(progressionWrapper) || (!ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progressionWrapper.getClinicalProgressionType())
 					&& populationWrapper.getInitialProportions().containsKey(progressionWrapper));
-				if (pathways.isEmpty() && !hasInitialProportion) {
+				if (pathways.isEmpty() && !hasInitialProportion && !alternativeMembers.contains(progressionWrapper.getIndividualIRI())) {
 					log.warn("The manifestation " + progressionWrapper.getShortName() + " has neither risk characterization nor initial proportion, so it will never occur in the DES.");
 				}
 			}
@@ -88,6 +95,8 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 		}
 		// The transitions out of a progression without a new one (phase 8.3)
 		DiseaseProgressionRiskFactory.createExitInstances(model, disease);
+		// The members of the alternative combination rules (phase 8.4)
+		DiseaseProgressionRiskFactory.createAlternativeInstances(model, disease);
 		return disease;
 	}
 

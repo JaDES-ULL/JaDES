@@ -34,7 +34,17 @@ import es.ull.simulation.model.TimeUnit;
 public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 	/** How the pathway happens */
 	enum Kind {
-		RATE, PERIOD_PROBABILITY, TIME_TO_EVENT, LIFETIME_PROBABILITY
+		RATE, PERIOD_PROBABILITY, TIME_TO_EVENT, LIFETIME_PROBABILITY, INSTANT
+	}
+
+	/**
+	 * Creates the hazard of a pathway that happens as soon as it applies (a duration of zero, A7, or a member of an alternative rule, phase
+	 * 8.4): an infinite hazard, within the ages of the destination, so it happens when the pathway starts to apply or at the onset age
+	 * @param destination The destination of the pathway
+	 * @return The hazard of the pathway
+	 */
+	public static OSDiHazardCalculator instant(DiseaseProgression destination) {
+		return new OSDiHazardCalculator(destination, null, Kind.INSTANT, null, List.of(), List.of());
 	}
 
 	private final DiseaseProgression destination;
@@ -118,6 +128,9 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 
 	@Override
 	public double getHazard(Patient pat) {
+		if (Kind.INSTANT.equals(kind)) {
+			return Double.POSITIVE_INFINITY;
+		}
 		double x = destination.getModel().getParameterValue(risk, pat);
 		double rateFactor = 1.0;
 		for (int i = 0; i < modifiers.size(); i++) {

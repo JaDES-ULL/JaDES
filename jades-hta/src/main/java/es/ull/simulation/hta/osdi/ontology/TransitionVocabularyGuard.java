@@ -102,7 +102,7 @@ public final class TransitionVocabularyGuard {
 				}
 			}
 			// The proportion of a member of an alternative combination rule (until 1.4, its risk parameter)
-			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT) && wrap.getValues(item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).stream()
+			if (!supported.contains(OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP) && wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT) && wrap.getValues(item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).stream()
 				.anyMatch(value -> !ProgressionNormalizer.isDerived(wrap, item, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP, value))) {
 				uses.add(OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP.getShortName() + " of a clinical progression element (" + item.getShortForm() + ")");
 			}
