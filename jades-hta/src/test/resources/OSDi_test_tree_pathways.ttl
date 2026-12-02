@@ -1491,3 +1491,104 @@ osdi:TT_R21_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R21. Each episode of ManM (3 per year) may trigger an episode of the acute ManN: not supported in decision trees (a discrete event simulation models it better)." .
 
+#  R22. ManA, without risk, appears once and lasts 5 years: it depends on the time spent in a state (F8), which decision trees do not support.
+
+osdi:TT_R22_ManA_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TT_R22_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasDuration osdi:TT_R22_ManA_Duration .
+
+osdi:TT_R22_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R22_InterventionTreat , osdi:TT_R22_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R22_ManA .
+
+osdi:TT_R22_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R22_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R22_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R22_Model ;
+    osdi:hasDescription "ManA, without risk, appears once and lasts 5 years: it depends on the time spent in a state (F8), which decision trees do not support." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R22_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R22_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R22_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R22_Disease ,
+        osdi:TT_R22_InterventionNone ,
+        osdi:TT_R22_InterventionTreat ,
+        osdi:TT_R22_ManA ,
+        osdi:TT_R22_ManA_Duration ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R22. ManA, without risk, appears once and lasts 5 years: it depends on the time spent in a state (F8), which decision trees do not support." .
+
+#  R23. The risk of ManA is modified by a relative risk that depends on the age of the individual (F9), which decision trees do not support.
+
+osdi:TT_R23_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R23_ManA_RR rdf:type owl:NamedIndividual , osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:dependsOn osdi:Attribute_Age ;
+    osdi:hasExpressionLanguage osdi:Exp_JEXL ;
+    osdi:hasExpressionValue "Attribute_Age / 20" .
+
+osdi:TT_R23_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R23_ManA_Risk ;
+    osdi:hasRiskModifier osdi:TT_R23_ManA_RR .
+
+osdi:TT_R23_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R23_InterventionTreat , osdi:TT_R23_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R23_ManA .
+
+osdi:TT_R23_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R23_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R23_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R23_Model ;
+    osdi:hasDescription "The risk of ManA is modified by a relative risk that depends on the age of the individual (F9), which decision trees do not support." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R23_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R23_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R23_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R23_Disease ,
+        osdi:TT_R23_InterventionNone ,
+        osdi:TT_R23_InterventionTreat ,
+        osdi:TT_R23_ManA ,
+        osdi:TT_R23_ManA_RR ,
+        osdi:TT_R23_ManA_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R23. The risk of ManA is modified by a relative risk that depends on the age of the individual (F9), which decision trees do not support." .
+

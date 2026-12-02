@@ -324,7 +324,7 @@ Commits: decisiones `7bda193`; características `88606e5`; perfiles y analizador
    | F6 | Soporta (el camino es la historia) | Aproxima (estados túnel, con explosión de estados) | Soporta |
    | F7 | Aproxima (ventanas) | Soporta (tablas por ciclo) | Soporta |
    | F8 | No soporta | Aproxima (estados túnel) | Soporta |
-   | F9 | Aproxima (valores medios) | Aproxima (valores medios de la cohorte) | Soporta |
+   | F9 | No soporta (decidido en la fase 7.6: el valor medio sería un análisis endeble) | Aproxima (valores medios de la cohorte) | Soporta |
    | F10 | Aproxima (reducción de la esperanza de vida) | Soporta | Soporta |
 
 3. El analizador produce, para un experimento, un informe por tipo de modelo: es adecuado, es adecuado con estas aproximaciones, o no es adecuado por tales características. Debe mostrarse junto a cada modelo generado.

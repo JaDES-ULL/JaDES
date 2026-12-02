@@ -26,7 +26,8 @@ public final class GeneratorProfile {
 		FeatureSupport.supported("the path is the history"),
 		FeatureSupport.approximated("age windows"),
 		FeatureSupport.unsupported(),
-		FeatureSupport.approximated("mean values"),
+		// An attribute is a characteristic of each individual, and a tree is not an individual model: the mean value would be a weak analysis (phase 7.6)
+		FeatureSupport.unsupported(),
 		FeatureSupport.approximated("death transitions with a risk over time reduce the life expectancy, with a constant rate; those triggered by an event are a branch of death at the event")));
 	/** Markov models: there is no generator yet, so the profile is only informative (docs/generadores/markov.md) */
 	public static final GeneratorProfile MARKOV = new GeneratorProfile("Markov model", OSDiClass.MARKOV_MODEL, false, profile(

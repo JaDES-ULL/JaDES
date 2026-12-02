@@ -144,6 +144,12 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 			}
 			final Set<IRI> absences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
 			absences.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+			// The window of a pathway is that of its element (its ages, which the normalization copies to its pathways, A16)
+			for (OSDiObjectProperty age : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE }) {
+				if (!wrap.getValues(pathway, age).equals(wrap.getValues(element, age))) {
+					throw unsupported(pathway, element, "a pathway with ages (" + age.getShortName() + ") different from those of its element");
+				}
+			}
 			final Set<IRI> durations = wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION);
 			final Set<IRI> risks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
 			final Set<IRI> frequencies = wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY);

@@ -949,6 +949,11 @@ public final class DecisionTreeCatalog {
             // An acute manifestation triggered by the episodes of an acute manifestation with a frequency (phase 7.6)
             new MalformedCase(PATHWAYS, "TT_R21_Experiment", "Acute manifestation triggered by the episodes of an acute manifestation with a frequency", UnsupportedOSDiFeatureException.class,
                 "an acute manifestation triggered by the episodes of an acute manifestation with a frequency"),
+            // The adequacy analysis rejects the models with features that decision trees do not support (phase 7.6): F8 and F9
+            new MalformedCase(PATHWAYS, "TT_R22_Experiment", "Dependence on the time spent in a state (F8)", UnsupportedOSDiFeatureException.class,
+                "not supported: F8"),
+            new MalformedCase(PATHWAYS, "TT_R23_Experiment", "Risk modifier that depends on an attribute of the individual (F9)", UnsupportedOSDiFeatureException.class,
+                "not supported: F9"),
             new MalformedCase(PATHWAYS, "TT_R12_Experiment", "Initial proportion of a sub-progression (not supported yet in decision trees)", UnsupportedOSDiFeatureException.class,
                 "The sub-progression TT_R12_ManC of TT_R12_DevP has an initial proportion")
         );
