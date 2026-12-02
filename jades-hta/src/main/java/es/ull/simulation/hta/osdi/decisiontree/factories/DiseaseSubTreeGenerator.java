@@ -14,6 +14,7 @@ import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
 import es.ull.simulation.hta.osdi.decisiontree.DecisionTreeNode;
+import es.ull.simulation.hta.osdi.decisiontree.SinglePopulationModel;
 import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
@@ -590,7 +591,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         }
         final List<ParameterWrapper> probabilities = new ArrayList<>();
         for (IRI risk : branchRisk.risks()) {
-            probabilities.add(adaptRiskParameter(getParameter(risk, progression)));
+            probabilities.add(adaptRiskParameter(getParameter(risk, progression), progression));
         }
         return (probabilities.size() == 1) ? probabilities.get(0) : AbstractModelFactory.getCompetingRisksProbability(progression.getShortName(), probabilities);
     }
@@ -610,17 +611,37 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                 + " which is not supported yet in decision trees.");
         }
         final Set<IRI> proportions = getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
-        return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member));
+        return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member), member);
     }
 
     /**
-     * Converts a risk parameter into a probability parameter for a branch of the tree
+     * Converts a risk parameter into a probability parameter for a branch of the tree. A rate (DI_Rate), or a probability over a reference
+     * period (DI_Probability with hasReferencePeriod), becomes the probability that the event happens within the time window of the pathway
+     * (see {@link AbstractModelFactory.WindowProbability}); the window is that of the element (its onset and end ages, which the normalization
+     * copies to its pathways, A16). A lifetime probability (DI_LifetimeProbability) is used as it is.
      * @param param The risk parameter
+     * @param progression The clinical progression element towards which the risk is
      * @return The probability parameter
      * @throws MalformedOSDiModelException If the OSDi model is malformed
      * @throws UnsupportedOSDiFeatureException If the type of the parameter is not supported
      */
-    private ParameterWrapper adaptRiskParameter(ParameterWrapper param) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+    private ParameterWrapper adaptRiskParameter(ParameterWrapper param, ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Optional<ParameterWrapper> period = param.getModelWrapper().getWrapperForPropertyAs(param.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD, ParameterWrapper.class);
+        if (OSDiDataItemType.DI_RATE.equals(param.getDataItemType()) || (OSDiDataItemType.DI_PROBABILITY.equals(param.getDataItemType()) && period.isPresent())) {
+            if (!(parentTreeModel instanceof SinglePopulationModel model)) {
+                throw new UnsupportedOSDiFeatureException("The risk " + param.getShortName() + " is a rate or a probability over a period, which is only supported in decision trees of a single population.");
+            }
+            final Optional<TemporalConstraint> constraint = progression.getTemporalConstraintForProgression();
+            final Optional<ParameterWrapper> onset = constraint.isPresent() ? constraint.get().startTime() : Optional.empty();
+            final Optional<ParameterWrapper> end = constraint.isPresent() ? constraint.get().endTime() : Optional.empty();
+            try {
+                return AbstractModelFactory.getWindowProbabilityParameter(new AbstractModelFactory.WindowProbability(param,
+                    OSDiDataItemType.DI_PROBABILITY.equals(param.getDataItemType()) ? period : Optional.empty(), model.getLifeExpectancy(),
+                    model.getPopulationWrapper().getAgeParameter(), model.getDefaultInitialAge(), parentTreeModel.getExperimentWrapper().getDeclaredTimeHorizon(), onset, end));
+            } catch (MalformedSimulationModelException e) {
+                throw new MalformedOSDiModelException("The life expectancy of the population cannot be read: " + e.getMessage());
+            }
+        }
         // A time to event becomes a synthetic probability 1 - e^(-1/T), whose formula in the Excel file uses the time modified by the effects of
         // the path. The operations of the effects on the time are resolved here so that unsupported ones (e.g., a relative risk) are rejected
         // when the tree is built

@@ -200,6 +200,18 @@ final class DecisionTreeTestSupport {
      */
     static double expectedValue(ParameterWrapper parameter) {
         assertNotNull(parameter, "A branch that is not the default one must define a probability");
+        // A rate (or a probability over a period) within the window of a pathway: 1 - e^(-lambda * W)
+        final Optional<AbstractModelFactory.WindowProbability> window = AbstractModelFactory.getWindowProbability(parameter);
+        if (window.isPresent()) {
+            final AbstractModelFactory.WindowProbability w = window.get();
+            final double risk = expectedValue(w.risk());
+            final double rate = w.period().isPresent() ? -Math.log(1.0 - risk) / expectedValue(w.period().get()) : risk;
+            final double age = w.age().isPresent() ? expectedValue(w.age().get()) : w.defaultAge();
+            final double limit = w.horizon().isPresent() ? w.horizon().getAsDouble() : expectedValue(w.lifeExpectancy());
+            final double start = w.onset().isPresent() ? Math.max(0.0, expectedValue(w.onset().get()) - age) : 0.0;
+            final double end = w.end().isPresent() ? Math.min(limit, expectedValue(w.end().get()) - age) : limit;
+            return 1.0 - Math.exp(-rate * Math.max(0.0, end - start));
+        }
         // Competing risks: 1 - (1 - p1) * ... * (1 - pn)
         final Optional<List<ParameterWrapper>> competing = AbstractModelFactory.getCompetingRisks(parameter);
         if (competing.isPresent()) {

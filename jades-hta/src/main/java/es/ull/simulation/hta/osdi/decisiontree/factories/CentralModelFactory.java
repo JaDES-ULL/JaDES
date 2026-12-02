@@ -35,7 +35,7 @@ public class CentralModelFactory {
     /** The vocabulary of transitions of OSDi 1.4 that decision trees already read (phase 7 of docs/plan_OSDi_1.4_transiciones.md) */
     private static final Set<OSDiObjectProperty> SUPPORTED_VOCABULARY = Set.of(OSDiObjectProperty.HAS_TRANSITION_RISK, OSDiObjectProperty.REQUIRES_HISTORY_OF,
         OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, OSDiObjectProperty.REQUIRES_ABSENCE_OF, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.OVERRIDES_PATHWAY,
-        OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION);
+        OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, OSDiObjectProperty.HAS_REFERENCE_PERIOD);
 
     /**
      * Registers a factory of decision tree models. A factory of a class that is already registered is ignored, so registering the default
@@ -69,7 +69,7 @@ public class CentralModelFactory {
         if (!ModelType.DECISION_TREE.equals(experiment.getModelType()))
             throw new MalformedOSDiModelException("According to the ontology, the provided model is not a valid decision tree model. Decision trees must be of type " + OSDiClass.DECISION_TREE_MODEL.getShortName());
         // TODO: Remove when decision trees read the vocabulary of transitions of OSDi 1.4 (phase 7 of docs/plan_OSDi_1.4_transiciones.md)
-        TransitionVocabularyGuard.rejectIfUsed(experiment.getModelWrapper(), "decision trees", SUPPORTED_VOCABULARY);
+        TransitionVocabularyGuard.rejectIfUsed(experiment.getModelWrapper(), "decision trees", SUPPORTED_VOCABULARY, true);
         checkAdequacy(experiment);
         // Factories with score 0 are not considered
         int maxScore = 0;

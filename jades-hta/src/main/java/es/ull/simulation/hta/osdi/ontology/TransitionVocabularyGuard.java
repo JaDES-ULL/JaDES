@@ -47,6 +47,18 @@ public final class TransitionVocabularyGuard {
 	 * @throws UnsupportedOSDiFeatureException If the model uses the vocabulary of transitions of OSDi 1.4 that the generator does not read yet
 	 */
 	public static void rejectIfUsed(ModelWrapper modelWrapper, String generator, Set<OSDiObjectProperty> supported) throws UnsupportedOSDiFeatureException {
+		rejectIfUsed(modelWrapper, generator, supported, false);
+	}
+
+	/**
+	 * Throws an exception if the model uses the vocabulary of transitions of OSDi 1.4 that a generator does not read yet
+	 * @param modelWrapper The model
+	 * @param generator The name of the generator, in plural (e.g., "decision trees"), for the message
+	 * @param supported The properties that the generator already reads
+	 * @param timeReferencesSupported True if the generator already reads the new data item types of risks (DI_LifetimeProbability and DI_Rate)
+	 * @throws UnsupportedOSDiFeatureException If the model uses the vocabulary of transitions of OSDi 1.4 that the generator does not read yet
+	 */
+	public static void rejectIfUsed(ModelWrapper modelWrapper, String generator, Set<OSDiObjectProperty> supported, boolean timeReferencesSupported) throws UnsupportedOSDiFeatureException {
 		final OSDiWrapper wrap = modelWrapper.getOSDiWrapper();
 		final Set<IRI> items = new TreeSet<>(modelWrapper.getModelItemIRIs());
 		// Pathways are not always included in the model: they are reached from the elements whose risk they characterize
@@ -86,7 +98,7 @@ public final class TransitionVocabularyGuard {
 			}
 			for (IRI type : wrap.getValues(item, OSDiObjectProperty.HAS_DATA_ITEM_TYPE)) {
 				final OSDiDataItemType dataItemType = OSDiDataItemType.fromIndividualIRI(type);
-				if (OSDiDataItemType.DI_LIFETIME_PROBABILITY.equals(dataItemType) || OSDiDataItemType.DI_RATE.equals(dataItemType)) {
+				if (!timeReferencesSupported && (OSDiDataItemType.DI_LIFETIME_PROBABILITY.equals(dataItemType) || OSDiDataItemType.DI_RATE.equals(dataItemType))) {
 					uses.add(dataItemType.getShortName() + " (" + item.getShortForm() + ")");
 				}
 			}

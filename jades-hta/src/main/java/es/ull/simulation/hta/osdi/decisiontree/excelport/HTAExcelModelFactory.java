@@ -220,6 +220,18 @@ public class HTAExcelModelFactory {
      * @throws MalformedOSDiModelException If more than one effect replaces the parameter
      */
     public static String getParameterTextFormula(ParameterWrapper param, Set<EffectWrapper> effects) throws MalformedOSDiModelException {
+        // A rate (or a probability over a period) within the window of a pathway: 1 - EXP(-lambda * W), with the risk modified by the effects of the path
+        final Optional<AbstractModelFactory.WindowProbability> window = AbstractModelFactory.getWindowProbability(param);
+        if (window.isPresent()) {
+            final AbstractModelFactory.WindowProbability w = window.get();
+            final String risk = getParameterTextFormula(w.risk(), effects);
+            final String rate = w.period().isPresent() ? "(-LN(1 - " + risk + ") / " + getParameterTextFormula(w.period().get(), effects) + ")" : risk;
+            final String age = w.age().isPresent() ? w.age().get().getShortName() : Double.toString(w.defaultAge());
+            final String limit = w.horizon().isPresent() ? Double.toString(w.horizon().getAsDouble()) : w.lifeExpectancy().getShortName();
+            final String start = w.onset().isPresent() ? "MAX(0, " + w.onset().get().getShortName() + " - " + age + ")" : "0";
+            final String end = w.end().isPresent() ? "MIN(" + limit + ", " + w.end().get().getShortName() + " - " + age + ")" : limit;
+            return "(1 - EXP(-" + rate + " * MAX(0, " + end + " - " + start + ")))";
+        }
         // Competing risks: 1 - (1 - p1) * ... * (1 - pn), with each probability modified by the effects of the path
         final Optional<List<ParameterWrapper>> competing = AbstractModelFactory.getCompetingRisks(param);
         if (competing.isPresent()) {

@@ -97,6 +97,79 @@ public interface AbstractModelFactory {
             .build();
     }
 
+    /**
+     * The probability that an event with a constant rate happens within the time window of a pathway (decision D of phase 7.5 of
+     * docs/plan_OSDi_1.4_transiciones.md): 1 - e^(-lambda * W). The rate lambda is the risk, if it is a rate (DI_Rate), or -ln(1 - p) / T for a
+     * probability p over a reference period T (DI_Probability with hasReferencePeriod). With Age0 the initial age of the population, L the time
+     * horizon H (or, without horizon, the life expectancy LE of the population without the effects of the path), Start = MAX(0, Onset - Age0)
+     * (or 0) and End = MIN(L, End - Age0) (or L), the window is W = MAX(0, End - Start).
+     * @param risk The risk: a rate or a probability over a period
+     * @param period The reference period of the probability, if the risk is a probability
+     * @param lifeExpectancy The life expectancy of the population
+     * @param age The initial age of the population, if it is a parameter
+     * @param defaultAge The initial age of the population if it is not a parameter
+     * @param horizon The time horizon of the experiment, if any
+     * @param onset The onset age of the pathway, if any
+     * @param end The end age of the pathway, if any
+     */
+    public record WindowProbability(ParameterWrapper risk, Optional<ParameterWrapper> period, ParameterWrapper lifeExpectancy, Optional<ParameterWrapper> age,
+        double defaultAge, OptionalDouble horizon, Optional<ParameterWrapper> onset, Optional<ParameterWrapper> end) {
+    }
+
+    /** Beginning of the expression of a probability within the window of a pathway */
+    static final String WINDOW_PREFIX = "WINDOW_PROBABILITY(";
+
+    /**
+     * Returns a synthetic probability parameter for a rate, or a probability over a period, within the window of a pathway (see
+     * {@link WindowProbability}). The synthetic parameter is not written in the Excel file: {@link #getWindowProbability(ParameterWrapper)}
+     * identifies it, so that the formula of each branch computes the probability from the risk, modified by the effects of the path.
+     * @param window The components of the probability
+     * @return The synthetic probability parameter
+     */
+    static ParameterWrapper getWindowProbabilityParameter(WindowProbability window) {
+        final ArrayList<ParameterWrapper> dependants = new ArrayList<>();
+        dependants.add(window.risk());
+        window.period().ifPresent(dependants::add);
+        dependants.add(window.lifeExpectancy());
+        window.age().ifPresent(dependants::add);
+        window.onset().ifPresent(dependants::add);
+        window.end().ifPresent(dependants::add);
+        final String flags = (window.period().isPresent() ? "1" : "0") + (window.age().isPresent() ? "1" : "0") + (window.onset().isPresent() ? "1" : "0")
+            + (window.end().isPresent() ? "1" : "0");
+        final String expression = WINDOW_PREFIX + flags + ";" + window.defaultAge() + ";" + (window.horizon().isPresent() ? window.horizon().getAsDouble() : "NaN") + ")";
+        final String name = window.risk().getShortName();
+        return new ParameterWrapper.SyntheticBuilder(window.risk().getModelWrapper(), "P_Window_" + name,
+            new CalculatedParameterData(expression, dependants, new ArrayList<AttributeWrapper>(), ExpressionLanguageType.EXCEL))
+            .withSource("Computed from " + name)
+            .withDescription("Probability that the event of " + name + " happens within the time window of its pathway")
+            .withDataItemType(OSDiDataItemType.DI_PROBABILITY)
+            .build();
+    }
+
+    /**
+     * Returns the components of a synthetic probability within the window of a pathway (see {@link #getWindowProbabilityParameter(WindowProbability)})
+     * @param param A parameter
+     * @return The components of the probability, if the parameter is such a probability
+     */
+    public static Optional<WindowProbability> getWindowProbability(ParameterWrapper param) {
+        if (!(param.isSynthetic() && param.getParameterNatureData() instanceof CalculatedParameterData data && data.expression().startsWith(WINDOW_PREFIX))) {
+            return Optional.empty();
+        }
+        final String[] parts = data.expression().substring(WINDOW_PREFIX.length(), data.expression().length() - 1).split(";");
+        final String flags = parts[0];
+        final List<ParameterWrapper> dependants = data.dependantParameters();
+        int i = 0;
+        final ParameterWrapper risk = dependants.get(i++);
+        final Optional<ParameterWrapper> period = flags.charAt(0) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
+        final ParameterWrapper lifeExpectancy = dependants.get(i++);
+        final Optional<ParameterWrapper> age = flags.charAt(1) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
+        final Optional<ParameterWrapper> onset = flags.charAt(2) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
+        final Optional<ParameterWrapper> end = flags.charAt(3) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
+        final double horizon = Double.parseDouble(parts[2]);
+        return Optional.of(new WindowProbability(risk, period, lifeExpectancy, age, Double.parseDouble(parts[1]),
+            Double.isNaN(horizon) ? OptionalDouble.empty() : OptionalDouble.of(horizon), onset, end));
+    }
+
     /** Beginning of the expression of the probability of several competing risks */
     static final String COMPETING_RISKS_PREFIX = "1 - PRODUCT(1 - ";
 
@@ -167,6 +240,7 @@ public interface AbstractModelFactory {
     private static ParameterWrapper getProbabilityParameterFromProbabilityTypes(ParameterWrapper originalParam) throws UnsupportedOSDiFeatureException {
         switch (originalParam.getDataItemType()) {
             case OSDiDataItemType.DI_PROBABILITY:
+            case OSDiDataItemType.DI_LIFETIME_PROBABILITY:
             case OSDiDataItemType.DI_PROPORTION:
             case OSDiDataItemType.DI_INCIDENCE:
             case OSDiDataItemType.DI_PREVALENCE:

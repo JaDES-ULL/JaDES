@@ -910,3 +910,190 @@ osdi:TT_R12_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R12. ManC, a sub-progression of DevP, has an initial proportion, which is conditional on its context: not supported yet in decision trees." .
 
+#  R13. ManA has a rate of 0.01 per year: the probability within the lifetime of the population (65 years) is 1 - exp(-0.01 * 65).
+
+osdi:TT_R13_ManA_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of ManA_Rate" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TT_R13_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R13_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R13_ManA_Rate ;
+    osdi:hasCost osdi:TT_R13_ManA_Cost .
+
+osdi:TT_R13_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R13_InterventionTreat , osdi:TT_R13_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R13_ManA .
+
+osdi:TT_R13_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R13_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R13_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R13_Model ;
+    osdi:hasDescription "ManA has a rate of 0.01 per year: the probability within the lifetime of the population (65 years) is 1 - exp(-0.01 * 65)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R13_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R13_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R13_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R13_Disease ,
+        osdi:TT_R13_InterventionNone ,
+        osdi:TT_R13_InterventionTreat ,
+        osdi:TT_R13_ManA ,
+        osdi:TT_R13_ManA_Cost ,
+        osdi:TT_R13_ManA_Rate ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R13. ManA has a rate of 0.01 per year: the probability within the lifetime of the population (65 years) is 1 - exp(-0.01 * 65)." .
+
+#  R14. ManA has a probability of 0.1 within 5 years, and the time horizon is 10 years: the probability within the horizon is 1 - 0.9^2.
+
+osdi:TT_R14_ManA_Period rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TT_R14_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasReferencePeriod osdi:TT_R14_ManA_Period ;
+    osdi:hasDescription "Probability of ManA within 5 years" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TT_R14_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R14_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R14_ManA_Risk ;
+    osdi:hasCost osdi:TT_R14_ManA_Cost .
+
+osdi:TT_R14_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R14_InterventionTreat , osdi:TT_R14_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R14_ManA .
+
+osdi:TT_R14_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R14_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R14_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R14_Model ;
+    osdi:hasDescription "ManA has a probability of 0.1 within 5 years, and the time horizon is 10 years: the probability within the horizon is 1 - 0.9^2." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasTimeHorizon "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R14_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R14_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R14_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R14_Disease ,
+        osdi:TT_R14_InterventionNone ,
+        osdi:TT_R14_InterventionTreat ,
+        osdi:TT_R14_ManA ,
+        osdi:TT_R14_ManA_Cost ,
+        osdi:TT_R14_ManA_Period ,
+        osdi:TT_R14_ManA_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R14. ManA has a probability of 0.1 within 5 years, and the time horizon is 10 years: the probability within the horizon is 1 - 0.9^2." .
+
+#  R15. ManA has a rate of 0.02 per year between the ages of 40 and 60 (the population starts at 20): the probability within its window of 20 years.
+
+osdi:TT_R15_ManA_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of ManA_Rate" ;
+    osdi:hasExpectedValue "0.02"^^xsd:double .
+
+osdi:TT_R15_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R15_ManA_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TT_R15_ManA_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TT_R15_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R15_ManA_Rate ;
+    osdi:hasCost osdi:TT_R15_ManA_Cost ;
+    osdi:hasOnsetAge osdi:TT_R15_ManA_OnsetAge ;
+    osdi:hasEndAge osdi:TT_R15_ManA_EndAge .
+
+osdi:TT_R15_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R15_InterventionTreat , osdi:TT_R15_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R15_ManA .
+
+osdi:TT_R15_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R15_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R15_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R15_Model ;
+    osdi:hasDescription "ManA has a rate of 0.02 per year between the ages of 40 and 60 (the population starts at 20): the probability within its window of 20 years." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R15_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R15_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R15_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R15_Disease ,
+        osdi:TT_R15_InterventionNone ,
+        osdi:TT_R15_InterventionTreat ,
+        osdi:TT_R15_ManA ,
+        osdi:TT_R15_ManA_Cost ,
+        osdi:TT_R15_ManA_EndAge ,
+        osdi:TT_R15_ManA_OnsetAge ,
+        osdi:TT_R15_ManA_Rate ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R15. ManA has a rate of 0.02 per year between the ages of 40 and 60 (the population starts at 20): the probability within its window of 20 years." .
+

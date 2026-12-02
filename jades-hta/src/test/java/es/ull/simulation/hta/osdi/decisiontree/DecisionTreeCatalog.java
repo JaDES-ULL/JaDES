@@ -760,6 +760,27 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R11_Experiment", "Initial proportion of a manifestation without risk",
                 leaves("TT_R11_", leaf(0.3, "ManY"), leaf(0.7)),
                 outcomes(75400.0, 65.0, 55.25), outcomes(68900.0, 65.0, 55.25)));
+        // Time references of the risks (phase 7.5, decision D): a rate, or a probability over a period, becomes the probability within the window of the
+        // pathway, 1 - exp(-lambda * W); a lifetime probability is used as it is.
+        // N37 (formerly rejected): S02 with a lifetime probability (0.3). DevA: LE 65 - 10 = 55, cost 1500 * 55 = 82500, QALYs 0.75 * 55 = 41.25.
+        // Comparator: 0.3 * 82500 + 0.7 * 65000 = 70250; life years 0.3 * 55 + 0.7 * 65 = 62; QALYs 0.3 * 41.25 + 0.7 * 55.25 = 51.05. Assessed: + 100 * 62
+        cases.add(tc(MALFORMED, "TT_N37_Experiment", "Risk characterized by a lifetime probability (OSDi 1.4), used as it is",
+                leaves("TT_N37_", leaf(0.3, "DevA"), leaf(0.7)),
+                outcomes(76450.0, 62.0, 51.05), outcomes(70250.0, 62.0, 51.05)));
+        // R13: rate 0.01 per year, no horizon: W = LE = 65, P = 1 - exp(-0.65) = 0.4779542232. Comparator: 65000 + P * 100 * 65 = 68106.70245. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R13_Experiment", "Rate: probability within the lifetime of the population",
+                leaves("TT_R13_", leaf(0.4779542232, "ManA"), leaf(0.5220457768)),
+                outcomes(74606.70245, 65.0, 55.25), outcomes(68106.70245, 65.0, 55.25)));
+        // R14: probability 0.1 within 5 years, horizon of 10 years: lambda = -ln(0.9) / 5, P = 1 - exp(-lambda * 10) = 1 - 0.9^2 = 0.19.
+        // Comparator: 10 * 1000 + 0.19 * 100 * 10 = 10190; life years 10; QALYs 8.5. Assessed: + 10 * 100
+        cases.add(tc(PATHWAYS, "TT_R14_Experiment", "Probability over a reference period: probability within the time horizon",
+                leaves("TT_R14_", leaf(0.19, "ManA"), leaf(0.81)),
+                outcomes(11190.0, 10.0, 8.5), outcomes(10190.0, 10.0, 8.5)));
+        // R15: rate 0.02 per year between 40 and 60 (Age0 20): W = MIN(65, 40) - MAX(0, 20) = 20, P = 1 - exp(-0.4) = 0.3296799540.
+        // ManA's cost within its window: 100 * 20 = 2000. Comparator: 65000 + P * 2000 = 65659.35991. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R15_Experiment", "Rate within an age window",
+                leaves("TT_R15_", leaf(0.3296799540, "ManA"), leaf(0.6703200460)),
+                outcomes(72159.35991, 65.0, 55.25), outcomes(65659.35991, 65.0, 55.25)));
         cases.add(tc(PATHWAYS, "TT_R10_Experiment", "Sequence of stages: each leaf has the payoffs of its last stage",
                 leaves("TT_R10_", leaf(0.04, "S1", "S2", "S3"), leaf(0.06, "S1", "S2"), leaf(0.1, "S1"), leaf(0.8)),
                 outcomes(83850.0, 65.0, 55.25), outcomes(77350.0, 65.0, 55.25)));
@@ -822,9 +843,7 @@ public final class DecisionTreeCatalog {
                 "The cost parameter TT_N05_SharedCost is shared by several items with different temporal constraints"),
             // N06 (acute manifestation with only a frequency) became P56 when the frequency was supported in decision trees (phase 11).
             // N07 (initial proportion of a manifestation) is supported since phase 7.4: see its case among the cases of pathways.
-            // The initial proportion of a sub-progression is conditional on its context (phase 7.4).
-            new MalformedCase(PATHWAYS, "TT_R12_Experiment", "Initial proportion of a sub-progression (not supported yet in decision trees)", UnsupportedOSDiFeatureException.class,
-                "The sub-progression TT_R12_ManC of TT_R12_DevP has an initial proportion"),
+            // The initial proportion of a sub-progression is conditional on its context (phase 7.4): see R12, at the end.
             // Two replacements of the same parameter are ambiguous.
             new MalformedCase(MALFORMED, "TT_N08_Experiment", "Two intervention effects replace the same risk", MalformedOSDiModelException.class,
                 "modify TT_N08_Severe_Risk, and 2 of them replace its value"),
@@ -900,8 +919,9 @@ public final class DecisionTreeCatalog {
             new MalformedCase(MALFORMED, "TT_N36_Experiment", "Acute manifestation with a frequency and a life expectancy reduction", UnsupportedOSDiFeatureException.class,
                 "The acute manifestation TT_N36_ManA defines a frequency (TT_N36_ManA_Frequency) and an effect on the life expectancy (TT_N36_ManA_LER)"),
             // Decision trees reject the vocabulary of transitions of OSDi 1.4 until they support it (phase 7 of docs/plan_OSDi_1.4_transiciones.md).
-            new MalformedCase(MALFORMED, "TT_N37_Experiment", "Risk characterized by a lifetime probability (OSDi 1.4)", UnsupportedOSDiFeatureException.class,
-                "uses vocabulary of OSDi 1.4 that decision trees do not support yet: DI_LifetimeProbability (TT_N37_DevA_Risk)")
+            // N37 (a lifetime probability, OSDi 1.4) is supported since phase 7.5: see its case among the cases of pathways
+            new MalformedCase(PATHWAYS, "TT_R12_Experiment", "Initial proportion of a sub-progression (not supported yet in decision trees)", UnsupportedOSDiFeatureException.class,
+                "The sub-progression TT_R12_ManC of TT_R12_DevP has an initial proportion")
         );
     }
 }
