@@ -164,7 +164,8 @@ public class TestConceptualValidator {
 			Arguments.of("/PBD.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/BD.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/OSDi_test_progression_features.ttl", EnumSet.noneOf(ConceptualRule.class)),
-			Arguments.of("/OSDi_test_tree_pathways.ttl", EnumSet.noneOf(ConceptualRule.class)));
+			Arguments.of("/OSDi_test_tree_pathways.ttl", EnumSet.noneOf(ConceptualRule.class)),
+			Arguments.of("/OSDi_test_des_hazards.ttl", EnumSet.noneOf(ConceptualRule.class)));
 	}
 
 	@ParameterizedTest(name = "{0}")

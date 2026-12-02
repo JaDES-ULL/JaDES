@@ -77,6 +77,23 @@ public class DiseaseProgressionPathway extends HTAModelComponent {
 		return condition;
 	}
 
+	/**
+	 * Returns the calculator of the time to the event of this pathway
+	 * @return the calculator of the time to the event of this pathway
+	 */
+	public TimeToEventCalculator getTimeToEventCalculator() {
+		return tteCalculator;
+	}
+
+	/**
+	 * Returns true if the condition of this pathway holds for a patient
+	 * @param pat A patient
+	 * @return true if the condition of this pathway holds for the patient
+	 */
+	public boolean applies(Patient pat) {
+		return condition.check(new ConditionInformation(pat, nextProgression));
+	}
+
 
 	/**
 	 * @return the resulting disease progression

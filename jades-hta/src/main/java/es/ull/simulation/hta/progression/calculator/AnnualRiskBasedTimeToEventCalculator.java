@@ -13,7 +13,7 @@ import es.ull.simulation.utils.Statistics;
  * @author Iván Castilla Rodríguez
  *
  */
-public class AnnualRiskBasedTimeToEventCalculator implements TimeToEventCalculator {
+public class AnnualRiskBasedTimeToEventCalculator implements HazardBasedTimeToEventCalculator {
 	/** Incidence rate ratio calculator */
 	private final String rrParamName;
 	/** Manifestation to which progress */
@@ -47,6 +47,19 @@ public class AnnualRiskBasedTimeToEventCalculator implements TimeToEventCalculat
 		return TimeUnit.YEAR;
 	}
 	
+	/**
+	 * Returns the exact rate of an annual probability p, modified by the relative risk: -RR * ln(1 - p)
+	 */
+	@Override
+	public double getHazard(Patient pat) {
+		final double p = destManifestation.getModel().getParameterValue(riskParamName, pat);
+		if (p <= 0.0) {
+			return 0.0;
+		}
+		final double rrValue = (rrParamName == null) ? 1.0 : destManifestation.getModel().getParameterValue(rrParamName, pat);
+		return (p >= 1.0) ? Double.POSITIVE_INFINITY : -rrValue * Math.log(1.0 - p);
+	}
+
 	@Override
 	public double getTimeToEvent(Patient pat) {
 		final double rndValue = Math.log(pat.getRandomNumberForIncidence(destManifestation));

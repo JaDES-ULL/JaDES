@@ -15,10 +15,12 @@ import es.ull.simulation.hta.outcomes.DisutilityCombinationMethod;
 import es.ull.simulation.hta.outcomes.PayoffKeys;
 import es.ull.simulation.hta.params.StandardParameter;
 import es.ull.simulation.hta.populations.Population;
+import es.ull.simulation.hta.progression.CumulativeHazard;
 import es.ull.simulation.hta.progression.Disease;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 import es.ull.simulation.hta.progression.DiseaseProgressionEventPair;
 import es.ull.simulation.hta.progression.DiseaseProgressionEvents;
+import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 import es.ull.simulation.model.DiscreteEvent;
 import es.ull.simulation.model.IEventSource;
@@ -72,6 +74,8 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	private final TreeMap<DiseaseProgression, ArrayDeque<DiseaseProgressionEvent>> progressionEvents;
 	/** Next events scheduled for each disease progression */
 	private final TreeMap<DiseaseProgression, DiseaseProgressionEvent> nextProgressionEvents;
+	/** The state of each pathway, when the disease schedules its progression by cumulative hazard (see {@link Disease#usesCumulativeHazard()}) */
+	private final java.util.HashMap<DiseaseProgressionPathway, CumulativeHazard> cumulativeHazards = new java.util.HashMap<>();
 	/** Death event */ 
 	protected DeathEvent deathEvent = null;
 	/** Population this patient belongs to */
@@ -126,6 +130,52 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		this.commonRN = original.commonRN;
 		progressionEvents = new TreeMap<>();
 		nextProgressionEvents = new TreeMap<>();
+	}
+
+	/**
+	 * Returns the key of the common random number of the threshold of an attempt of a pathway
+	 */
+	private static String getHazardKey(DiseaseProgressionPathway path, int attempt) {
+		return "HAZARD_" + path.name() + "_" + attempt;
+	}
+
+	/**
+	 * Returns the state of a pathway of this patient for the scheduling by cumulative hazard, creating its first attempt if needed. The
+	 * threshold of an attempt is -ln(u), with u a common random number of the patient for the pathway and the attempt
+	 * @param path A pathway
+	 * @return the state of the pathway of this patient
+	 */
+	public CumulativeHazard getCumulativeHazard(DiseaseProgressionPathway path) {
+		CumulativeHazard hazard = cumulativeHazards.get(path);
+		if (hazard == null) {
+			hazard = new CumulativeHazard(-Math.log(getRandomNumber(getHazardKey(path, 0))), getTs());
+			cumulativeHazards.put(path, hazard);
+		}
+		return hazard;
+	}
+
+	/**
+	 * Starts a new attempt of a pathway of this patient, after the progression it leads to happened
+	 * @param path A pathway
+	 */
+	public void restartCumulativeHazard(DiseaseProgressionPathway path) {
+		final CumulativeHazard hazard = getCumulativeHazard(path);
+		hazard.accumulate(getTs(), simul.getTimeUnit().getConversionFactor(TimeUnit.YEAR));
+		hazard.restart(-Math.log(getRandomNumber(getHazardKey(path, hazard.getAttempt() + 1))), getTs());
+	}
+
+	/**
+	 * Recomputes the progression of this patient: cancels the scheduled events that no longer apply and schedules the new ones. It must be called
+	 * whenever the risks of the patient change, e.g., when an intervention or a strategy starts or ends, so that diseases that schedule their
+	 * progression by cumulative hazard take into account the change (see {@link Disease#usesCumulativeHazard()})
+	 */
+	public void recomputeProgression() {
+		final DiseaseProgressionEvents progs = getDisease().getProgression(this);
+		for (DiseaseProgression st: progs.getCancelEvents()) {
+			nextProgressionEvents.get(st).cancel();
+			nextProgressionEvents.remove(st);
+		}
+		applyProgression(progs);
 	}
 
 	public List<Double> getRandomNumbers(String key, int n) {
@@ -530,7 +580,9 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 				this.cancel();
 			}
 			else {
-				updateProgressionEvents();				
+				updateProgressionEvents();
+				// The pathways towards the progression start a new attempt (only when scheduling by cumulative hazard)
+				getDisease().progressionHappened(Patient.this, progression);
 				simul.notifyInfo(new PatientInfo(simul, Patient.this, progression, this.getTs()));
 				if (!DiseaseProgression.Type.ACUTE_MANIFESTATION.equals(progression.getType())) {
 					Patient.this.state.add(progression);
@@ -556,12 +608,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 					// Recompute time to death in case the risk increases
 					readjustDeath(progression);
 					// Update complications
-					final DiseaseProgressionEvents progs = getDisease().getProgression(Patient.this);
-					for (DiseaseProgression st: progs.getCancelEvents()) {
-						nextProgressionEvents.get(st).cancel();
-						nextProgressionEvents.remove(st);
-					}
-					applyProgression(progs);
+					recomputeProgression();
 				}
 			}
 		}

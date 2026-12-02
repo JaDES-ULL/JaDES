@@ -164,7 +164,97 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 	 * @return how this patient will progress from its current state with regards to this
 	 * chronic complication
 	 */
+	/**
+	 * Returns true if this disease schedules its progression by cumulative hazard (see {@link CumulativeHazard}): each pathway keeps the hazard
+	 * accumulated since the start of its attempt, and the scheduled events are recomputed after each change, so the risks may increase or
+	 * decrease, a pathway whose condition stops holding cancels its event, and competing pathways towards the same progression add their
+	 * hazards. Otherwise, a scheduled event only changes if the new time is earlier ("the risk only gets worse"), as in the models written before
+	 * phase 8 of docs/plan_OSDi_1.4_transiciones.md.
+	 * @return true if this disease schedules its progression by cumulative hazard
+	 */
+	public boolean usesCumulativeHazard() {
+		return false;
+	}
+
+	/**
+	 * Informs this disease that a progression of a patient happened: the pathways towards it start a new attempt (only when the progression is
+	 * scheduled by cumulative hazard)
+	 * @param pat A patient
+	 * @param progression The progression that happened
+	 */
+	public void progressionHappened(Patient pat, DiseaseProgression progression) {
+		if (usesCumulativeHazard()) {
+			for (DiseaseProgressionPathway path : progression.getPathways()) {
+				pat.restartCumulativeHazard(path);
+			}
+		}
+	}
+
+	/**
+	 * Returns how a patient progresses from its current state, scheduling by cumulative hazard (see {@link #usesCumulativeHazard()}). For each
+	 * progression that the patient may suffer (not in its state, or acute), each pathway accumulates its hazard since the last update and, if its
+	 * condition holds, schedules its event with its current hazard; the earliest pathway wins. The scheduled event of the progression is replaced
+	 * whenever its time changes, earlier or later, and cancelled if no pathway applies.
+	 * @param pat A patient
+	 * @return how the patient progresses from its current state
+	 */
+	private DiseaseProgressionEvents getProgressionByCumulativeHazard(Patient pat) {
+		final DiseaseProgressionEvents prog = new DiseaseProgressionEvents();
+		final long limit = pat.getTimeToDeath();
+		final long now = pat.getTs();
+		final double unitsPerYear = pat.getSimulation().getTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		final TreeSet<DiseaseProgression> state = pat.getState();
+		for (final DiseaseProgression destManif : progressions.values()) {
+			final boolean candidate = !state.contains(destManif);
+			long newTime = Long.MAX_VALUE;
+			for (DiseaseProgressionPathway path : destManif.getPathways()) {
+				final CumulativeHazard hazard = pat.getCumulativeHazard(path);
+				hazard.accumulate(now, unitsPerYear);
+				final boolean applies = candidate && path.applies(pat);
+				long time;
+				if (path.getTimeToEventCalculator() instanceof es.ull.simulation.hta.progression.calculator.HazardBasedTimeToEventCalculator calc) {
+					time = hazard.schedule(applies ? calc.getHazard(pat) : 0.0, unitsPerYear);
+				}
+				else {
+					hazard.schedule(0.0, unitsPerYear);
+					if (!applies) {
+						time = Long.MAX_VALUE;
+					}
+					else {
+						// The time drawn for the attempt is kept while the pathway applies
+						if (hazard.getFixedTime() == null) {
+							hazard.setFixedTime(path.getTimeToEvent(pat, Long.MAX_VALUE));
+						}
+						time = hazard.getFixedTime();
+					}
+				}
+				if (time < now) {
+					time = now;
+				}
+				if (time < newTime) {
+					newTime = time;
+				}
+			}
+			if (newTime >= limit) {
+				newTime = Long.MAX_VALUE;
+			}
+			final long prevTime = pat.getTimeToNextDiseaseProgression(destManif);
+			if (newTime != prevTime) {
+				if (prevTime != Long.MAX_VALUE) {
+					prog.addCancelEvent(destManif);
+				}
+				if (newTime != Long.MAX_VALUE) {
+					prog.addNewEvent(destManif, newTime);
+				}
+			}
+		}
+		return prog;
+	}
+
 	public DiseaseProgressionEvents getProgression(Patient pat) {
+		if (usesCumulativeHazard()) {
+			return getProgressionByCumulativeHazard(pat);
+		}
 		final DiseaseProgressionEvents prog = new DiseaseProgressionEvents();
 		long limit = pat.getTimeToDeath();
 		final TreeSet<DiseaseProgression> state = pat.getState();  

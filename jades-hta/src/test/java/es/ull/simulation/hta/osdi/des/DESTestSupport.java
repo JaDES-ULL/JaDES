@@ -56,15 +56,17 @@ final class DESTestSupport {
         }
     }
 
-    private static OSDiWrapper wrapper = null;
+    private static final java.util.Map<String, OSDiWrapper> wrappers = new java.util.HashMap<>();
 
     private DESTestSupport() {
     }
 
-    private static synchronized OSDiWrapper getOntology() throws Exception {
+    private static synchronized OSDiWrapper getOntology(String path) throws Exception {
+        OSDiWrapper wrapper = wrappers.get(path);
         if (wrapper == null) {
             wrapper = new OSDiWrapper.Builder().build(new StreamDocumentSource(Objects.requireNonNull(
-                    DESTestSupport.class.getResourceAsStream(OWL_PATH), "Ontology file not found in resources: " + OWL_PATH)));
+                    DESTestSupport.class.getResourceAsStream(path), "Ontology file not found in resources: " + path)));
+            wrappers.put(path, wrapper);
         }
         return wrapper;
     }
@@ -74,9 +76,18 @@ final class DESTestSupport {
      * @param code The code of the case (e.g., "D04")
      */
     static OSDiExperiment createExperiment(String code) throws Exception {
+        return createExperiment(OWL_PATH, code);
+    }
+
+    /**
+     * Creates the experiment of a case of an ontology, without building its model
+     * @param path The path of the ontology in the resources
+     * @param code The code of the case (e.g., "H1")
+     */
+    static OSDiExperiment createExperiment(String path, String code) throws Exception {
         final RunDESOsdiArgs args = new RunDESOsdiArgs();
         args.osdiExperiment = "TD_" + code + "_Experiment";
-        return new OSDiExperiment(new OSDiExperimentConfigurationProvider(args, getOntology()), new BaseHTAOutputConfigProvider());
+        return new OSDiExperiment(new OSDiExperimentConfigurationProvider(args, getOntology(path)), new BaseHTAOutputConfigProvider());
     }
 
     /**
@@ -84,7 +95,16 @@ final class DESTestSupport {
      * @param code The code of the case (e.g., "D04")
      */
     static Run run(String code) throws Exception {
-        final OSDiExperiment experiment = createExperiment(code);
+        return run(OWL_PATH, code);
+    }
+
+    /**
+     * Builds the model of a case of an ontology and simulates both arms with the same procedure as HTAExperiment (common random numbers)
+     * @param path The path of the ontology in the resources
+     * @param code The code of the case (e.g., "H1")
+     */
+    static Run run(String path, String code) throws Exception {
+        final OSDiExperiment experiment = createExperiment(path, code);
         final List<String> messages;
         try (LogCapture log = LogCapture.start()) {
             experiment.initializeModel();
