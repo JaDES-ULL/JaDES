@@ -236,6 +236,14 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		@Override
 		public void event() {
 			nextExitEvents.remove(exit);
+			// A death transition: the patient dies
+			if (exit.isDeath()) {
+				if (deathEvent != null) {
+					deathEvent.cancel();
+				}
+				setDead(null);
+				return;
+			}
 			for (DiseaseProgression ended : exit.getEndedProgressions()) {
 				if (Patient.this.state.remove(ended)) {
 					simul.notifyInfo(new PatientInfo(simul, Patient.this, ended, this.getTs(), true));

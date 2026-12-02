@@ -97,6 +97,8 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 		DiseaseProgressionRiskFactory.createExitInstances(model, disease);
 		// The members of the alternative combination rules (phase 8.4)
 		DiseaseProgressionRiskFactory.createAlternativeInstances(model, disease);
+		// The death transitions of the disease (phase 8.5)
+		DiseaseProgressionRiskFactory.createDeathInstances(model, disease);
 		return disease;
 	}
 

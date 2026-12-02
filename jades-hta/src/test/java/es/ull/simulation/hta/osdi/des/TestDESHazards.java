@@ -285,4 +285,58 @@ public class TestDESHazards {
 		// 0.4 * 0.96875 = 0.3875
 		assertEquals(0.3875, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H21_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
 	}
+	private static double proportionDead(Patient[] patients) {
+		int dead = 0;
+		for (Patient pat : patients) {
+			if (pat.isDead()) {
+				dead++;
+			}
+		}
+		return (double) dead / patients.length;
+	}
+
+	@Test
+	@DisplayName("H22. A pathway triggered by the episodes of an acute manifestation is evaluated in each episode (C5)")
+	public void triggeredPathway() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H22");
+		// Episodes with rate 2, each one triggers ManB with 0.1: rate 0.2, 1 - e^(-1) = 0.632121. Before phase 8.5, it never happened
+		assertEquals(0.632121, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H22_ManB")), 0.02, "Proportion of patients with ManB after 5 years");
+	}
+
+	@Test
+	@DisplayName("H23. An acute manifestation triggered by the episodes of another one: 0.5 * 2 * 5 = 5 episodes")
+	public void triggeredAcuteManifestation() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H23");
+		final DiseaseProgression manN = run.model().getDiseaseProgression("TD_H23_ManN");
+		double sum = 0.0;
+		for (Patient pat : run.comparatorPatients()) {
+			sum += pat.getNDiseaseProgressions(manN);
+		}
+		assertEquals(5.0, sum / run.comparatorPatients().length, 0.15, "Mean number of episodes of ManN");
+	}
+
+	@Test
+	@DisplayName("H24. A death transition with a rate competes with the background mortality")
+	public void deathTransition() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H24");
+		// 1 - e^(-0.5) = 0.393469, plus the background mortality (about 0.15%)
+		assertEquals(0.395, proportionDead(run.comparatorPatients()), 0.02, "Proportion of dead patients after 5 years");
+	}
+
+	@Test
+	@DisplayName("H25. An instant death effect is a death transition triggered by the onset of its element (A6)")
+	public void instantDeathEffect() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H25");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H25_ManA");
+		// 0.5 * (1 - e^(-1)) = 0.316060, plus the background mortality (about 0.15%)
+		assertEquals(0.3175, proportionDead(run.comparatorPatients()), 0.02, "Proportion of dead patients after 5 years");
+		// Almost every death comes from the onset of ManA: the rest is the background mortality (about 0.15%)
+		int deadWithoutManA = 0;
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.isDead() && pat.getNDiseaseProgressions(manA) == 0) {
+				deadWithoutManA++;
+			}
+		}
+		assertTrue((double) deadWithoutManA / run.comparatorPatients().length < 0.01, "Dead patients without ManA: " + deadWithoutManA);
+	}
 }

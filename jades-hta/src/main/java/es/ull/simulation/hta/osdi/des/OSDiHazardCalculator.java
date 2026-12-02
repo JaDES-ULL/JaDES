@@ -44,10 +44,11 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 	 * @return The hazard of the pathway
 	 */
 	public static OSDiHazardCalculator instant(DiseaseProgression destination) {
-		return new OSDiHazardCalculator(destination, null, Kind.INSTANT, null, List.of(), List.of());
+		return new OSDiHazardCalculator(destination.getModel(), destination, null, Kind.INSTANT, null, List.of(), List.of());
 	}
 
 	private final DiseaseProgression destination;
+	private final es.ull.simulation.hta.HTAModel model;
 	private final String risk;
 	private final Kind kind;
 	private final String period;
@@ -56,7 +57,9 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 	/** The hazard of a lifetime probability of each patient, fixed when the pathway applies for the first time */
 	private final Map<Patient, Double> lifetimeHazards = new WeakHashMap<>();
 
-	private OSDiHazardCalculator(DiseaseProgression destination, String risk, Kind kind, String period, List<String> modifiers, List<OSDiDataItemType> modifierTypes) {
+	private OSDiHazardCalculator(es.ull.simulation.hta.HTAModel model, DiseaseProgression destination, String risk, Kind kind, String period, List<String> modifiers,
+		List<OSDiDataItemType> modifierTypes) {
+		this.model = model;
 		this.destination = destination;
 		this.risk = risk;
 		this.kind = kind;
@@ -77,6 +80,33 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 	 */
 	public static OSDiHazardCalculator create(DiseaseProgression destination, ParameterWrapper risk, boolean frequency, ParameterWrapper period, List<ParameterWrapper> modifiers)
 		throws UnsupportedOSDiFeatureException {
+		return create(destination.getModel(), destination, risk, frequency, period, modifiers);
+	}
+
+	/**
+	 * Creates the hazard of an infinite instant transition, i.e., one that happens as soon as it applies, without a destination (a triggered death
+	 * transition, phase 8.5)
+	 * @param model The model
+	 * @return The hazard of the transition
+	 */
+	public static OSDiHazardCalculator instant(es.ull.simulation.hta.HTAModel model) {
+		return new OSDiHazardCalculator(model, null, null, Kind.INSTANT, null, List.of(), List.of());
+	}
+
+	/**
+	 * Creates the hazard of a canonical pathway, which may have no destination (a death transition, phase 8.5)
+	 * @param model The model
+	 * @param destination The destination of the pathway, or null for a death transition (its hazard has no age window)
+	 * @param risk The risk of the pathway, or its frequency
+	 * @param frequency True if the risk is the frequency of the episodes of an acute manifestation
+	 * @param period The reference period of the risk, if it is a probability with a period
+	 * @param modifiers The risk modifiers of the pathway
+	 * @return The hazard of the pathway
+	 * @throws UnsupportedOSDiFeatureException If the type of the risk or of a modifier is not supported
+	 */
+	public static OSDiHazardCalculator create(es.ull.simulation.hta.HTAModel model, DiseaseProgression destination, ParameterWrapper risk, boolean frequency, ParameterWrapper period,
+		List<ParameterWrapper> modifiers) throws UnsupportedOSDiFeatureException {
+		final String target = (destination == null) ? "death" : destination.name();
 		final OSDiDataItemType type = risk.getDataItemType();
 		final Kind kind;
 		if (frequency || OSDiDataItemType.DI_RATE.equals(type)) {
@@ -92,7 +122,7 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 			kind = Kind.LIFETIME_PROBABILITY;
 		}
 		else {
-			throw new UnsupportedOSDiFeatureException("The risk " + risk.getShortName() + " towards " + destination.name() + " has a data item type (" + type
+			throw new UnsupportedOSDiFeatureException("The risk " + risk.getShortName() + " towards " + target + " has a data item type (" + type
 				+ ") that discrete event simulation models do not support as a risk.");
 		}
 		final boolean probability = Kind.PERIOD_PROBABILITY.equals(kind) || Kind.LIFETIME_PROBABILITY.equals(kind);
@@ -109,7 +139,7 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 			names.add(modifier.getShortName());
 			types.add(modifierType);
 		}
-		return new OSDiHazardCalculator(destination, risk.getShortName(), kind, (period == null) ? null : period.getShortName(), names, types);
+		return new OSDiHazardCalculator(model, destination, risk.getShortName(), kind, (period == null) ? null : period.getShortName(), names, types);
 	}
 
 	@Override
@@ -123,7 +153,7 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 	@Override
 	public double getTimeToEvent(Patient pat) {
 		final double hazard = getHazard(pat);
-		return (hazard > 0.0) ? -Math.log(pat.getRandomNumberForIncidence(destination)) / hazard : Double.NaN;
+		return (hazard > 0.0) ? -Math.log(pat.getRandomNumber("HAZARD_TIME")) / hazard : Double.NaN;
 	}
 
 	@Override
@@ -131,10 +161,10 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 		if (Kind.INSTANT.equals(kind)) {
 			return Double.POSITIVE_INFINITY;
 		}
-		double x = destination.getModel().getParameterValue(risk, pat);
+		double x = model.getParameterValue(risk, pat);
 		double rateFactor = 1.0;
 		for (int i = 0; i < modifiers.size(); i++) {
-			final double m = destination.getModel().getParameterValue(modifiers.get(i), pat);
+			final double m = model.getParameterValue(modifiers.get(i), pat);
 			switch (modifierTypes.get(i)) {
 				case DI_ODDS_RATIO -> x = x * m / (1.0 - x + x * m);
 				case DI_FACTOR -> x = x * m;
@@ -146,7 +176,7 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 			case RATE -> base = x;
 			case TIME_TO_EVENT -> base = (x > 0.0) ? 1.0 / x : 0.0;
 			case PERIOD_PROBABILITY -> {
-				final double t = (period == null) ? 1.0 : destination.getModel().getParameterValue(period, pat);
+				final double t = (period == null) ? 1.0 : model.getParameterValue(period, pat);
 				base = (x <= 0.0) ? 0.0 : (x >= 1.0) ? Double.POSITIVE_INFINITY : -Math.log(1.0 - x) / t;
 			}
 			default -> base = getLifetimeHazard(pat, x);
@@ -171,11 +201,11 @@ public class OSDiHazardCalculator implements HazardBasedTimeToEventCalculator {
 
 	@Override
 	public double getOnsetAge(Patient pat) {
-		return destination.getUsedParameterValue(StandardParameter.DISEASE_PROGRESSION_ONSET_AGE, pat);
+		return (destination == null) ? Double.NEGATIVE_INFINITY : destination.getUsedParameterValue(StandardParameter.DISEASE_PROGRESSION_ONSET_AGE, pat);
 	}
 
 	@Override
 	public double getEndAge(Patient pat) {
-		return destination.getUsedParameterValue(StandardParameter.DISEASE_PROGRESSION_END_AGE, pat);
+		return (destination == null) ? Double.POSITIVE_INFINITY : destination.getUsedParameterValue(StandardParameter.DISEASE_PROGRESSION_END_AGE, pat);
 	}
 }

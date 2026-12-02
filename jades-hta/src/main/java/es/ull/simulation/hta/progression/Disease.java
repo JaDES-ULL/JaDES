@@ -198,7 +198,8 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 		final long now = pat.getTs();
 		final double unitsPerYear = pat.getSimulation().getTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
 		for (DiseaseProgressionExit exit : exits) {
-			final long time = scheduleByCumulativeHazard(pat, exit, pat.getState().contains(exit.getOrigin()) && exit.applies(pat), now, unitsPerYear);
+			final boolean inOrigin = exit.getOrigin() == null || pat.getState().contains(exit.getOrigin());
+			final long time = scheduleByCumulativeHazard(pat, exit, inOrigin && exit.applies(pat), now, unitsPerYear);
 			times.put(exit, (time >= limit) ? Long.MAX_VALUE : time);
 		}
 		return times;

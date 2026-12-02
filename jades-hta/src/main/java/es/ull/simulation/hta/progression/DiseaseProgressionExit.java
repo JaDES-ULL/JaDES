@@ -26,6 +26,34 @@ public class DiseaseProgressionExit extends DiseaseProgressionPathway {
 		super(model, name, description, origin, tteCalculator, condition, false);
 		addEndedProgression(origin);
 		origin.getDisease().addExit(this);
+		this.death = false;
+	}
+
+	/** True if the transition is a death transition: the patient dies when it happens */
+	private final boolean death;
+
+	/**
+	 * Creates a death transition of a disease (a DeathTransition of OSDi, phase 8.5): the patient dies when it happens
+	 * @param model The model
+	 * @param name The name of the transition
+	 * @param description The description of the transition
+	 * @param disease The disease
+	 * @param tteCalculator The calculator of the time to the transition
+	 * @param condition The condition of the transition
+	 */
+	public DiseaseProgressionExit(HTAModel model, String name, String description, Disease disease, TimeToEventCalculator tteCalculator,
+		AbstractCondition<ConditionInformation> condition) {
+		super(model, name, description, null, tteCalculator, condition, false);
+		disease.addExit(this);
+		this.death = true;
+	}
+
+	/**
+	 * Returns true if the transition is a death transition: the patient dies when it happens
+	 * @return true if the transition is a death transition
+	 */
+	public boolean isDeath() {
+		return death;
 	}
 
 	/**
