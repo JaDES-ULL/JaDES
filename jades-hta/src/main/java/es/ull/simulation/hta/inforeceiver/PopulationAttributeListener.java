@@ -11,7 +11,6 @@ import es.ull.simulation.hta.HTAExperiment;
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.info.PatientInfo;
 import es.ull.simulation.hta.interventions.Intervention;
-import es.ull.simulation.hta.params.Parameter;
 import es.ull.simulation.hta.params.ParameterGroup;
 import es.ull.simulation.info.IPieceOfInformation;
 import es.ull.simulation.info.SimulationStartStopInfo;
@@ -44,7 +43,7 @@ public class PopulationAttributeListener extends BasicHTAListener {
 	public PopulationAttributeListener(HTAExperiment exp, PopulationAttributeCollector collector) {
 		super("Listener for individual parameters", exp, collector);
 		this.values = new TreeMap<>();
-		final Set<String> attributeList = Parameter.getParametersByType(ParameterGroup.ATTRIBUTE).keySet();
+		final Set<String> attributeList = exp.getModel().getParameters(ParameterGroup.ATTRIBUTE).keySet();
 		attributeNames = attributeList.toArray(new String[attributeList.size()]);
 		this.aggregated = new TreeMap<>();
 		this.results = new TreeMap<>();

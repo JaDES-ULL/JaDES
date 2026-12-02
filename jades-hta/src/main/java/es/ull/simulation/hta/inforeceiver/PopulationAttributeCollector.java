@@ -7,7 +7,6 @@ import es.ull.simulation.hta.HTAExperiment;
 import es.ull.simulation.hta.HTAModel;
 import es.ull.simulation.hta.inforeceiver.PopulationAttributeListener.AttributeAggregatedResult;
 import es.ull.simulation.hta.interventions.Intervention;
-import es.ull.simulation.hta.params.Parameter;
 import es.ull.simulation.hta.params.ParameterGroup;
 
 public class PopulationAttributeCollector extends BasicListenerCollector implements CSVProducer {
@@ -21,7 +20,7 @@ public class PopulationAttributeCollector extends BasicListenerCollector impleme
         super(exp, baseCase);
         final HTAModel model = exp.getModel();
         this.interventions = model.getRegisteredInterventions();
-		final Set<String> attributeList = Parameter.getParametersByType(ParameterGroup.ATTRIBUTE).keySet();
+		final Set<String> attributeList = exp.getModel().getParameters(ParameterGroup.ATTRIBUTE).keySet();
 		this.attributeNames = attributeList.toArray(new String[attributeList.size()]);
         this.results = new AggregatedResult[getNExperiments()];
     }

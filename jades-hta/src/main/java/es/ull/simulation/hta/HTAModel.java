@@ -346,6 +346,36 @@ public class HTAModel {
     }
 
     /**
+     * Returns the parameters of this model that belong to a group, sorted by name
+     * @param group The group of the parameters
+     * @return the parameters of this model that belong to the group, sorted by name
+     */
+    public Map<String, Parameter> getParameters(ParameterGroup group) {
+        final Map<String, Parameter> result = new TreeMap<>();
+        for (Parameter param : parameters.values()) {
+            if (param.getGroup() == group) {
+                result.put(param.name(), param);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Returns a description of every parameter of this model, sorted by group and name
+     * @param linePrefix The prefix of each line
+     * @return a description of every parameter of this model
+     */
+    public String prettyPrintParameters(String linePrefix) {
+        final StringBuilder str = new StringBuilder();
+        for (ParameterGroup group : ParameterGroup.values()) {
+            for (Parameter param : getParameters(group).values()) {
+                str.append(param.prettyPrint(linePrefix)).append("\n");
+            }
+        }
+        return str.toString();
+    }
+
+    /**
      * Adds a parameter to the collection, unless a parameter with the same name already exists.
      * @param param The parameter to be added
      * @return true if the parameter was added, false otherwise

@@ -24,13 +24,6 @@ public abstract class Parameter implements NamedAndDescribed, PrettyPrintable, C
     	public final static double PROBABILITY = 0.5;
     }
 
-	private static final Map<ParameterGroup, Map<String, Parameter>> parametersByType = new TreeMap<>();
-	static {
-		for (ParameterGroup group : ParameterGroup.values()) {
-			parametersByType.put(group, new java.util.TreeMap<>());
-		}
-	}
-	
     /** Short name and identifier of the parameter */
 	private final String name;
 	/** The group of the parameter */
@@ -48,7 +41,8 @@ public abstract class Parameter implements NamedAndDescribed, PrettyPrintable, C
 
 	/**
 	 * Creates a parameter
-	 * @param name Short name and identifier of the parameter. Must be unique within the simulation.
+	 * @param name Short name and identifier of the parameter. Must be unique within its model (see {@link HTAModel#addParameter(Parameter)}).
+	 * There is no global registry of parameters, so several models can coexist in the same execution.
 	 */
 	public Parameter(HTAModel model, String name, String description, String source, int year, ParameterGroup group) {
 		this.model = model;
@@ -57,15 +51,13 @@ public abstract class Parameter implements NamedAndDescribed, PrettyPrintable, C
 		this.source = source;
 		this.year = year;
 		this.group = group;
-		if (parametersByType.get(group).get(name) != null)
-			throw new IllegalArgumentException("Parameter " + name + " already exists");
-		parametersByType.get(group).put(name, this);
         this.usedParameterNames = new TreeMap<>();
 	}
 
 	/**
 	 * Creates a parameter
-	 * @param name Short name and identifier of the parameter. Must be unique within the simulation.
+	 * @param name Short name and identifier of the parameter. Must be unique within its model (see {@link HTAModel#addParameter(Parameter)}).
+	 * There is no global registry of parameters, so several models can coexist in the same execution.
 	 */
 	public Parameter(HTAModel model, String name, String description, String source, ParameterGroup group) {
 		this(model, name, description, source, model.getStudyYear(), group);
@@ -185,54 +177,4 @@ public abstract class Parameter implements NamedAndDescribed, PrettyPrintable, C
     	final double invCostVariance2 = 1 / costVariance2;
     	return RandomVariateFactory.getInstance("GammaVariate", invCostVariance2, costVariance2 * detCost);
     }
-
-    /**
-	 * Creates a string that contains a tab separated list of the parameter names defined in this repository
-	 * @return a string that contains a tab separated list of the parameter names defined in this repository
-	 */
-	public static String getStrHeader() {
-		StringBuilder str = new StringBuilder();
-		for (ParameterGroup group : ParameterGroup.values()) {
-			for (Parameter param : parametersByType.get(group).values()) {
-				if (param instanceof SecondOrderNatureParameter) {
-					str.append(param.name()).append("\t");
-				}
-			}
-		}
-		return str.toString();
-	}
-	
-	public static String prettyPrintAll(String linePrefix) {
-		StringBuilder str = new StringBuilder();
-		for (ParameterGroup group : ParameterGroup.values()) {
-			for (Parameter param : parametersByType.get(group).values()) {
-				str.append(param.prettyPrint(linePrefix)).append("\n");
-			}
-		}
-		return str.toString();
-	}
-	
-	public static String print(int id) {
-		StringBuilder str = new StringBuilder();
-		for (ParameterGroup group : ParameterGroup.values()) {
-			for (Parameter param : parametersByType.get(group).values()) {
-				if (param instanceof SecondOrderNatureParameter)
-					str.append(((SecondOrderNatureParameter)param).getValue(id)).append("\t");
-			}
-		}
-		return str.toString();
-	}
-
-	/**
-	 * Removes all the defined parameters
-	 */
-	public static void resetAll() {
-		for (ParameterGroup group : ParameterGroup.values()) {
-			parametersByType.get(group).clear();
-		}
-	}
-
-	public static Map<String, Parameter> getParametersByType(ParameterGroup group) {
-		return parametersByType.get(group);
-	}
 }

@@ -7,7 +7,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -37,11 +36,6 @@ public class TestCalculatedParameters {
     public enum TESTS {
         JAVALUATOR,
         JEXL
-    }
-
-    @BeforeEach
-    public void setUp() {
-        es.ull.simulation.hta.params.Parameter.resetAll();
     }
 
     @Test

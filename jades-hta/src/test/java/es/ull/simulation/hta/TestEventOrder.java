@@ -6,7 +6,6 @@ import org.junit.jupiter.params.provider.EnumSource;
 import java.io.IOException;
 import java.util.ArrayList;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 
 import es.ull.simulation.hta.info.PatientInfo;
@@ -17,11 +16,6 @@ import es.ull.simulation.model.TimeUnit;
  * A class to test event order for different combination of manifestations
  */
 public class TestEventOrder {
-
-    @BeforeEach
-    public void setUp() {
-        es.ull.simulation.hta.params.Parameter.resetAll();
-    }
 
     @ParameterizedTest
     @EnumSource(BasicDiseaseExperiment.TESTS.class)

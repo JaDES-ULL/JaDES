@@ -69,7 +69,7 @@ public class CGM_Intervention extends Intervention {
 		final Parameter modifier = new SecondOrderNatureParameter(model, ParameterModifier.getModifierParamName(this, T1DMModel.STR_HBA1C + "_REDUX"), 
 				T1DMModel.STR_HBA1C + " reduction", "GOLD+DIAMOND", 2013, ParameterGroup.OTHER, HBA1C_REDUCTION, RandomVariateFactory.getInstance("NormalVariate", HBA1C_REDUCTION, sd)); 
 		model.addParameter(modifier);
-		model.addParameterModifier(Parameter.getParametersByType(ParameterGroup.ATTRIBUTE).get(T1DMModel.STR_HBA1C).name(), this, new DiffParameterModifier(modifier.name()));
+		model.addParameterModifier(T1DMModel.STR_HBA1C, this, new DiffParameterModifier(modifier.name()));
 	}
 
 	@Override

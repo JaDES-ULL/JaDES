@@ -119,7 +119,7 @@ public class DiseaseMain extends HTAExperiment {
 			final DiseaseMain experiment = new DiseaseMain(arguments.disease, configProvider, outputConfigProvider);
 			experiment.initializeModel();
 			log.info("=====================================================================================================");
-			log.info(es.ull.simulation.hta.params.Parameter.prettyPrintAll(""));
+			log.info(experiment.getModel().prettyPrintParameters(""));
 			log.info("=====================================================================================================");
 			experiment.run();
 		} catch (Exception e) {
