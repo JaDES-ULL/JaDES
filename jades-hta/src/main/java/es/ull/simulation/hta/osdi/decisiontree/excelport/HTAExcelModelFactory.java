@@ -251,7 +251,15 @@ public class HTAExcelModelFactory {
             final String limit = w.horizon().isPresent() ? Double.toString(w.horizon().getAsDouble()) : w.lifeExpectancy().getShortName();
             final String start = w.onset().isPresent() ? "MAX(0, " + w.onset().get().getShortName() + " - " + age + ")" : "0";
             final String end = w.end().isPresent() ? "MIN(" + limit + ", " + w.end().get().getShortName() + " - " + age + ")" : limit;
+            if (w.firstEpisode().isPresent()) {
+                return "(1 - (1 - " + getParameterTextFormula(w.firstEpisode().get(), effects) + ") * EXP(-" + rate + " * MAX(0, " + end + " - " + start + ") / 2))";
+            }
             return "(1 - EXP(-" + rate + " * MAX(0, " + end + " - " + start + ")))";
+        }
+        // The rate of the events triggered by the episodes of an acute manifestation: p * f
+        final Optional<AbstractModelFactory.TriggeredRate> triggered = AbstractModelFactory.getTriggeredRate(param);
+        if (triggered.isPresent()) {
+            return "(" + getParameterTextFormula(triggered.get().probability(), effects) + " * " + getParameterTextFormula(triggered.get().frequency(), effects) + ")";
         }
         // Competing risks: 1 - (1 - p1) * ... * (1 - pn), with each probability modified by the effects of the path
         final Optional<List<ParameterWrapper>> competing = AbstractModelFactory.getCompetingRisks(param);

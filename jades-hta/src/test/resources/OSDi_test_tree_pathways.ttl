@@ -1280,3 +1280,214 @@ osdi:TT_R18_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R18. ManA (lifetime probability 0.2) increases the mortality with a death transition of 0.01 per year: the life expectancy of the leaves with ManA is LE / (1 + 0.01 * LE)." .
 
+#  R19. Each episode of ManM (3 per year, always present) may trigger the chronic ManB with probability 0.01: the triggered events have a rate of 0.03 per year, 1 - exp(-0.03 * 65).
+
+osdi:TT_R19_ManM_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of ManM_Frequency" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double .
+
+osdi:TT_R19_ManM rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasFrequency osdi:TT_R19_ManM_Frequency .
+
+osdi:TT_R19_ManB_RiskPerEpisode rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManB_RiskPerEpisode" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TT_R19_ManB_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManB_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R19_ManB_AfterM rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TT_R19_ManM ;
+    osdi:hasTransitionRisk osdi:TT_R19_ManB_RiskPerEpisode .
+
+osdi:TT_R19_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R19_ManB_AfterM ;
+    osdi:hasCost osdi:TT_R19_ManB_Cost .
+
+osdi:TT_R19_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R19_InterventionTreat , osdi:TT_R19_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R19_ManM , osdi:TT_R19_ManB .
+
+osdi:TT_R19_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R19_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R19_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R19_Model ;
+    osdi:hasDescription "Each episode of ManM (3 per year, always present) may trigger the chronic ManB with probability 0.01: the triggered events have a rate of 0.03 per year, 1 - exp(-0.03 * 65)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R19_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R19_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R19_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R19_Disease ,
+        osdi:TT_R19_InterventionNone ,
+        osdi:TT_R19_InterventionTreat ,
+        osdi:TT_R19_ManB ,
+        osdi:TT_R19_ManB_AfterM ,
+        osdi:TT_R19_ManB_Cost ,
+        osdi:TT_R19_ManB_RiskPerEpisode ,
+        osdi:TT_R19_ManM ,
+        osdi:TT_R19_ManM_Frequency ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R19. Each episode of ManM (3 per year, always present) may trigger the chronic ManB with probability 0.01: the triggered events have a rate of 0.03 per year, 1 - exp(-0.03 * 65)." .
+
+#  R20. ManM (0.4) has its first episode according to its risk and the next ones with a frequency of 3 per year (E2: the first one in the middle of the window); each episode may trigger the chronic ManB with probability 0.01.
+
+osdi:TT_R20_ManM_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManM_Risk" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TT_R20_ManM_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of ManM_Frequency" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double .
+
+osdi:TT_R20_ManM rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R20_ManM_Risk ;
+    osdi:hasFrequency osdi:TT_R20_ManM_Frequency .
+
+osdi:TT_R20_ManB_RiskPerEpisode rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManB_RiskPerEpisode" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TT_R20_ManB_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManB_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R20_ManB_AfterM rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TT_R20_ManM ;
+    osdi:hasTransitionRisk osdi:TT_R20_ManB_RiskPerEpisode .
+
+osdi:TT_R20_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R20_ManB_AfterM ;
+    osdi:hasCost osdi:TT_R20_ManB_Cost .
+
+osdi:TT_R20_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R20_InterventionTreat , osdi:TT_R20_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R20_ManM , osdi:TT_R20_ManB .
+
+osdi:TT_R20_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R20_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R20_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R20_Model ;
+    osdi:hasDescription "ManM (0.4) has its first episode according to its risk and the next ones with a frequency of 3 per year (E2: the first one in the middle of the window); each episode may trigger the chronic ManB with probability 0.01." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R20_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R20_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R20_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R20_Disease ,
+        osdi:TT_R20_InterventionNone ,
+        osdi:TT_R20_InterventionTreat ,
+        osdi:TT_R20_ManB ,
+        osdi:TT_R20_ManB_AfterM ,
+        osdi:TT_R20_ManB_Cost ,
+        osdi:TT_R20_ManB_RiskPerEpisode ,
+        osdi:TT_R20_ManM ,
+        osdi:TT_R20_ManM_Frequency ,
+        osdi:TT_R20_ManM_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R20. ManM (0.4) has its first episode according to its risk and the next ones with a frequency of 3 per year (E2: the first one in the middle of the window); each episode may trigger the chronic ManB with probability 0.01." .
+
+#  R21. Each episode of ManM (3 per year) may trigger an episode of the acute ManN: not supported in decision trees (a discrete event simulation models it better).
+
+osdi:TT_R21_ManM_Frequency rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of ManM_Frequency" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double .
+
+osdi:TT_R21_ManM rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasFrequency osdi:TT_R21_ManM_Frequency .
+
+osdi:TT_R21_ManN_RiskPerEpisode rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManN_RiskPerEpisode" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TT_R21_ManN_AfterM rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:isTriggeredBy osdi:TT_R21_ManM ;
+    osdi:hasTransitionRisk osdi:TT_R21_ManN_RiskPerEpisode .
+
+osdi:TT_R21_ManN rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R21_ManN_AfterM .
+
+osdi:TT_R21_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R21_InterventionTreat , osdi:TT_R21_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R21_ManM , osdi:TT_R21_ManN .
+
+osdi:TT_R21_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R21_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R21_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R21_Model ;
+    osdi:hasDescription "Each episode of ManM (3 per year) may trigger an episode of the acute ManN: not supported in decision trees (a discrete event simulation models it better)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R21_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R21_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R21_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R21_Disease ,
+        osdi:TT_R21_InterventionNone ,
+        osdi:TT_R21_InterventionTreat ,
+        osdi:TT_R21_ManM ,
+        osdi:TT_R21_ManM_Frequency ,
+        osdi:TT_R21_ManN ,
+        osdi:TT_R21_ManN_AfterM ,
+        osdi:TT_R21_ManN_RiskPerEpisode ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R21. Each episode of ManM (3 per year) may trigger an episode of the acute ManN: not supported in decision trees (a discrete event simulation models it better)." .
+

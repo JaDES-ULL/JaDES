@@ -796,6 +796,17 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R18_Experiment", "Death transition with a constant rate that requires a manifestation",
                 leaves("TT_R18_", leaf(0.2, "ManA"), leaf(0.8)),
                 outcomes(65866.66667, 59.87878788, 50.89696970), outcomes(59878.78788, 59.87878788, 50.89696970)));
+        // Pathways triggered by the episodes of an acute manifestation with a frequency f, each one with probability p (phase 7.6): rate p * f.
+        // R19: ManM always present with 3 episodes per year; ManB (100 per year) with p = 0.01: P = 1 - exp(-0.03 * 65) = 0.8577259284.
+        // Comparator: 65000 + P * 6500 = 70575.21853. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R19_Experiment", "Chronic manifestation triggered by the episodes of an acute manifestation with a frequency",
+                leaves("TT_R19_", leaf(0.8577259284, "ManM", "ManB"), leaf(0.1422740716, "ManM")),
+                outcomes(77075.21853, 65.0, 55.25), outcomes(70575.21853, 65.0, 55.25)));
+        // R20: ManM (0.4), its first episode according to its risk and the next ones with 3 per year (E2): P(ManB | ManM) = 1 - (1 - 0.01) * exp(-0.03 * 65 / 2)
+        // = 0.6265795700. {M, B} 0.4 * P = 0.2506318280, {M} 0.1493681720, {} 0.6. Comparator: 65000 + 0.2506318280 * 6500 = 66629.10688. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R20_Experiment", "Chronic manifestation triggered by the episodes of an acute manifestation with a risk and a frequency",
+                leaves("TT_R20_", leaf(0.2506318280, "ManM", "ManB"), leaf(0.1493681720, "ManM"), leaf(0.6)),
+                outcomes(73129.10688, 65.0, 55.25), outcomes(66629.10688, 65.0, 55.25)));
         cases.add(tc(PATHWAYS, "TT_R10_Experiment", "Sequence of stages: each leaf has the payoffs of its last stage",
                 leaves("TT_R10_", leaf(0.04, "S1", "S2", "S3"), leaf(0.06, "S1", "S2"), leaf(0.1, "S1"), leaf(0.8)),
                 outcomes(83850.0, 65.0, 55.25), outcomes(77350.0, 65.0, 55.25)));
@@ -935,6 +946,9 @@ public final class DecisionTreeCatalog {
                 "The acute manifestation TT_N36_ManA defines a frequency (TT_N36_ManA_Frequency) and an effect on the life expectancy (TT_N36_ManA_LER)"),
             // Decision trees reject the vocabulary of transitions of OSDi 1.4 until they support it (phase 7 of docs/plan_OSDi_1.4_transiciones.md).
             // N37 (a lifetime probability, OSDi 1.4) is supported since phase 7.5: see its case among the cases of pathways
+            // An acute manifestation triggered by the episodes of an acute manifestation with a frequency (phase 7.6)
+            new MalformedCase(PATHWAYS, "TT_R21_Experiment", "Acute manifestation triggered by the episodes of an acute manifestation with a frequency", UnsupportedOSDiFeatureException.class,
+                "an acute manifestation triggered by the episodes of an acute manifestation with a frequency"),
             new MalformedCase(PATHWAYS, "TT_R12_Experiment", "Initial proportion of a sub-progression (not supported yet in decision trees)", UnsupportedOSDiFeatureException.class,
                 "The sub-progression TT_R12_ManC of TT_R12_DevP has an initial proportion")
         );

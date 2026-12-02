@@ -226,7 +226,15 @@ final class DecisionTreeTestSupport {
             final double limit = w.horizon().isPresent() ? w.horizon().getAsDouble() : expectedValue(w.lifeExpectancy());
             final double start = w.onset().isPresent() ? Math.max(0.0, expectedValue(w.onset().get()) - age) : 0.0;
             final double end = w.end().isPresent() ? Math.min(limit, expectedValue(w.end().get()) - age) : limit;
+            if (w.firstEpisode().isPresent()) {
+                return 1.0 - (1.0 - expectedValue(w.firstEpisode().get())) * Math.exp(-rate * Math.max(0.0, end - start) / 2.0);
+            }
             return 1.0 - Math.exp(-rate * Math.max(0.0, end - start));
+        }
+        // The rate of the events triggered by the episodes of an acute manifestation: p * f
+        final Optional<AbstractModelFactory.TriggeredRate> triggered = AbstractModelFactory.getTriggeredRate(parameter);
+        if (triggered.isPresent()) {
+            return expectedValue(triggered.get().probability()) * expectedValue(triggered.get().frequency());
         }
         // Competing risks: 1 - (1 - p1) * ... * (1 - pn)
         final Optional<List<ParameterWrapper>> competing = AbstractModelFactory.getCompetingRisks(parameter);

@@ -111,9 +111,52 @@ public interface AbstractModelFactory {
      * @param horizon The time horizon of the experiment, if any
      * @param onset The onset age of the pathway, if any
      * @param end The end age of the pathway, if any
+     * @param firstEpisode The probability that the first episode of an acute manifestation triggers the pathway, if the first episode happens in
+     * the middle of the window and the next ones with the rate (option E2): the probability becomes 1 - (1 - p) * e^(-lambda * W / 2)
      */
     public record WindowProbability(ParameterWrapper risk, Optional<ParameterWrapper> period, ParameterWrapper lifeExpectancy, Optional<ParameterWrapper> age,
-        double defaultAge, OptionalDouble horizon, Optional<ParameterWrapper> onset, Optional<ParameterWrapper> end) {
+        double defaultAge, OptionalDouble horizon, Optional<ParameterWrapper> onset, Optional<ParameterWrapper> end, Optional<ParameterWrapper> firstEpisode) {
+    }
+
+    /** Beginning of the expression of the rate of the pathways triggered by the episodes of an acute manifestation */
+    static final String TRIGGERED_RATE_PREFIX = "TRIGGERED_RATE(";
+
+    /**
+     * The rate of the events triggered by the episodes of an acute manifestation with a frequency f, each one with probability p (phase 7.6): the
+     * triggered events happen with rate p * f (a thinning of the episodes, assumed to happen with a constant rate)
+     * @param probability The probability per episode
+     * @param frequency The frequency of the episodes
+     */
+    public record TriggeredRate(ParameterWrapper probability, ParameterWrapper frequency) {
+    }
+
+    /**
+     * Returns a synthetic rate of the events triggered by the episodes of an acute manifestation (see {@link TriggeredRate})
+     * @param probability The probability per episode
+     * @param frequency The frequency of the episodes
+     * @return The synthetic rate
+     */
+    static ParameterWrapper getTriggeredRateParameter(ParameterWrapper probability, ParameterWrapper frequency) {
+        final ArrayList<ParameterWrapper> dependants = new ArrayList<>(List.of(probability, frequency));
+        return new ParameterWrapper.SyntheticBuilder(probability.getModelWrapper(), "R_" + probability.getShortName() + "_" + frequency.getShortName(),
+            new CalculatedParameterData(TRIGGERED_RATE_PREFIX + probability.getShortName() + ", " + frequency.getShortName() + ")", dependants, new ArrayList<AttributeWrapper>(),
+                ExpressionLanguageType.EXCEL))
+            .withSource("Computed from " + probability.getShortName() + " and " + frequency.getShortName())
+            .withDescription("Rate of the events triggered with probability " + probability.getShortName() + " by episodes with frequency " + frequency.getShortName())
+            .withDataItemType(OSDiDataItemType.DI_RATE)
+            .build();
+    }
+
+    /**
+     * Returns the components of a synthetic triggered rate (see {@link #getTriggeredRateParameter(ParameterWrapper, ParameterWrapper)})
+     * @param param A parameter
+     * @return The components of the rate, if the parameter is such a rate
+     */
+    public static Optional<TriggeredRate> getTriggeredRate(ParameterWrapper param) {
+        if (param.isSynthetic() && param.getParameterNatureData() instanceof CalculatedParameterData data && data.expression().startsWith(TRIGGERED_RATE_PREFIX)) {
+            return Optional.of(new TriggeredRate(data.dependantParameters().get(0), data.dependantParameters().get(1)));
+        }
+        return Optional.empty();
     }
 
     /** Beginning of the expression of a risk modified by risk modifiers */
@@ -193,8 +236,9 @@ public interface AbstractModelFactory {
         window.age().ifPresent(dependants::add);
         window.onset().ifPresent(dependants::add);
         window.end().ifPresent(dependants::add);
+        window.firstEpisode().ifPresent(dependants::add);
         final String flags = (window.period().isPresent() ? "1" : "0") + (window.age().isPresent() ? "1" : "0") + (window.onset().isPresent() ? "1" : "0")
-            + (window.end().isPresent() ? "1" : "0");
+            + (window.end().isPresent() ? "1" : "0") + (window.firstEpisode().isPresent() ? "1" : "0");
         final String expression = WINDOW_PREFIX + flags + ";" + window.defaultAge() + ";" + (window.horizon().isPresent() ? window.horizon().getAsDouble() : "NaN") + ")";
         final String name = window.risk().getShortName();
         return new ParameterWrapper.SyntheticBuilder(window.risk().getModelWrapper(), "P_Window_" + name,
@@ -224,9 +268,10 @@ public interface AbstractModelFactory {
         final Optional<ParameterWrapper> age = flags.charAt(1) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
         final Optional<ParameterWrapper> onset = flags.charAt(2) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
         final Optional<ParameterWrapper> end = flags.charAt(3) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
+        final Optional<ParameterWrapper> firstEpisode = flags.charAt(4) == '1' ? Optional.of(dependants.get(i++)) : Optional.empty();
         final double horizon = Double.parseDouble(parts[2]);
         return Optional.of(new WindowProbability(risk, period, lifeExpectancy, age, Double.parseDouble(parts[1]),
-            Double.isNaN(horizon) ? OptionalDouble.empty() : OptionalDouble.of(horizon), onset, end));
+            Double.isNaN(horizon) ? OptionalDouble.empty() : OptionalDouble.of(horizon), onset, end, firstEpisode));
     }
 
     /** Beginning of the expression of the probability of several competing risks */

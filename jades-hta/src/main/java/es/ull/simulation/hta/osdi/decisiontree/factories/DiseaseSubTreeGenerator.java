@@ -683,7 +683,12 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             for (IRI modifier : risk.modifiers()) {
                 modifiers.add(getParameter(modifier, progression));
             }
-            probabilities.add(adaptRiskParameter(getParameter(risk.risk(), progression), modifiers, progression));
+            if (risk.trigger().isPresent()) {
+                probabilities.add(adaptTriggeredRisk(getParameter(risk.risk(), progression), modifiers, risk.trigger().get(), progression));
+            }
+            else {
+                probabilities.add(adaptRiskParameter(getParameter(risk.risk(), progression), modifiers, progression));
+            }
         }
         return (probabilities.size() == 1) ? probabilities.get(0) : AbstractModelFactory.getCompetingRisksProbability(progression.getShortName(), probabilities);
     }
@@ -704,6 +709,40 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         }
         final Set<IRI> proportions = getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
         return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member), List.of(), member);
+    }
+
+    /**
+     * Converts the risk of a pathway triggered by the episodes of an acute manifestation with a frequency f into a probability for a branch of the
+     * tree (phase 7.6): each episode triggers the pathway with probability p (the risk, with its modifiers), so the triggered events happen with
+     * rate p * f, and the probability within the window of the pathway is 1 - e^(-p * f * W). If the first episode happens according to the risk
+     * of the acute manifestation (option E2: in the middle of the window), it is 1 - (1 - p) * e^(-p * f * W / 2).
+     * @param risk The probability per episode
+     * @param modifiers The risk modifiers of the pathway
+     * @param trigger The episodes of the acute manifestation
+     * @param progression The chronic element towards which the pathway is
+     * @return The probability parameter
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If the risk is not a probability per episode
+     */
+    private ParameterWrapper adaptTriggeredRisk(ParameterWrapper risk, List<ParameterWrapper> modifiers, CanonicalProgressionRisk.RecurrentTrigger trigger,
+        ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final ParameterWrapper probability = AbstractModelFactory.getProbabilityParameterFromGenericParameter(modifiers.isEmpty() ? risk : AbstractModelFactory.getModifiedRiskParameter(risk, modifiers));
+        if (AbstractModelFactory.getTimeToEventProbability(probability).isPresent() || AbstractModelFactory.getWindowProbability(probability).isPresent()) {
+            throw new UnsupportedOSDiFeatureException("The risk " + risk.getShortName() + " of a pathway triggered by the episodes of an acute manifestation must be a probability per episode.");
+        }
+        final ParameterWrapper frequency = getParameter(trigger.frequency(), progression);
+        if (!(parentTreeModel instanceof SinglePopulationModel model)) {
+            throw new UnsupportedOSDiFeatureException("A pathway triggered by the episodes of an acute manifestation is only supported in decision trees of a single population.");
+        }
+        final Optional<TemporalConstraint> constraint = progression.getTemporalConstraintForProgression();
+        try {
+            return AbstractModelFactory.getWindowProbabilityParameter(new AbstractModelFactory.WindowProbability(AbstractModelFactory.getTriggeredRateParameter(probability, frequency),
+                Optional.empty(), model.getLifeExpectancy(), model.getPopulationWrapper().getAgeParameter(), model.getDefaultInitialAge(),
+                parentTreeModel.getExperimentWrapper().getDeclaredTimeHorizon(), constraint.isPresent() ? constraint.get().startTime() : Optional.empty(),
+                constraint.isPresent() ? constraint.get().endTime() : Optional.empty(), trigger.firstEpisode() ? Optional.of(probability) : Optional.empty()));
+        } catch (MalformedSimulationModelException e) {
+            throw new MalformedOSDiModelException("The life expectancy of the population cannot be read: " + e.getMessage());
+        }
     }
 
     /**
@@ -735,7 +774,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             try {
                 return AbstractModelFactory.getWindowProbabilityParameter(new AbstractModelFactory.WindowProbability(param,
                     OSDiDataItemType.DI_PROBABILITY.equals(param.getDataItemType()) ? period : Optional.empty(), model.getLifeExpectancy(),
-                    model.getPopulationWrapper().getAgeParameter(), model.getDefaultInitialAge(), parentTreeModel.getExperimentWrapper().getDeclaredTimeHorizon(), onset, end));
+                    model.getPopulationWrapper().getAgeParameter(), model.getDefaultInitialAge(), parentTreeModel.getExperimentWrapper().getDeclaredTimeHorizon(), onset, end,
+                    Optional.empty()));
             } catch (MalformedSimulationModelException e) {
                 throw new MalformedOSDiModelException("The life expectancy of the population cannot be read: " + e.getMessage());
             }
