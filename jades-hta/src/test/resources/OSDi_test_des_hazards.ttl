@@ -1187,3 +1187,386 @@ osdi:TD_H13_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationMod
         osdi:TD_H13_PopulationSex ;
     osdi:hasDescription "H13. ManA has a mean time to event of 10 years (exponential)." .
 
+#  H14. ManA (0.3) may progress to ManB (0.5 from ManA), which supersedes it: ManA ends when ManB appears.
+
+osdi:TD_H14_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TD_H14_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H14_ManA_Risk .
+
+osdi:TD_H14_ManB_RiskFromA rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TD_H14_ManB_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TD_H14_ManA ;
+    osdi:hasTransitionRisk osdi:TD_H14_ManB_RiskFromA .
+
+osdi:TD_H14_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H14_ManB_FromA ;
+    osdi:supersedesClinicalProgression osdi:TD_H14_ManA .
+
+osdi:TD_H14_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H14_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H14_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H14_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H14_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H14_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H14_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H14_PopulationSex ;
+    osdi:hasUtility osdi:TD_H14_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+osdi:TD_H14_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H14_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H14_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention: no effect" .
+
+osdi:TD_H14_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H14_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H14_InterventionTreat , osdi:TD_H14_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H14_ManA , osdi:TD_H14_ManB .
+
+osdi:TD_H14_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H14_Model ;
+    osdi:hasDescription "H14. ManA (0.3) may progress to ManB (0.5 from ManA), which supersedes it: ManA ends when ManB appears." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H14_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H14_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H14_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H14_Disease ,
+        osdi:TD_H14_DiseaseCost ,
+        osdi:TD_H14_InterventionNone ,
+        osdi:TD_H14_InterventionTreat ,
+        osdi:TD_H14_ManA ,
+        osdi:TD_H14_ManA_Risk ,
+        osdi:TD_H14_ManB ,
+        osdi:TD_H14_ManB_FromA ,
+        osdi:TD_H14_ManB_RiskFromA ,
+        osdi:TD_H14_Population ,
+        osdi:TD_H14_PopulationAge ,
+        osdi:TD_H14_PopulationBaseUtility ,
+        osdi:TD_H14_PopulationSex ;
+    osdi:hasDescription "H14. ManA (0.3) may progress to ManB (0.5 from ManA), which supersedes it: ManA ends when ManB appears." .
+
+#  H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years.
+
+osdi:TD_H15_ManE_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "100.0"^^xsd:double .
+
+osdi:TD_H15_ManE_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TD_H15_ManE rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H15_ManE_Rate ;
+    osdi:hasDuration osdi:TD_H15_ManE_Duration .
+
+osdi:TD_H15_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H15_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H15_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H15_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H15_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H15_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H15_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H15_PopulationSex ;
+    osdi:hasUtility osdi:TD_H15_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+osdi:TD_H15_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H15_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H15_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention: no effect" .
+
+osdi:TD_H15_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H15_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H15_InterventionTreat , osdi:TD_H15_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H15_ManE .
+
+osdi:TD_H15_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H15_Model ;
+    osdi:hasDescription "H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H15_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H15_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H15_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H15_Disease ,
+        osdi:TD_H15_DiseaseCost ,
+        osdi:TD_H15_InterventionNone ,
+        osdi:TD_H15_InterventionTreat ,
+        osdi:TD_H15_ManE ,
+        osdi:TD_H15_ManE_Duration ,
+        osdi:TD_H15_ManE_Rate ,
+        osdi:TD_H15_Population ,
+        osdi:TD_H15_PopulationAge ,
+        osdi:TD_H15_PopulationBaseUtility ,
+        osdi:TD_H15_PopulationSex ;
+    osdi:hasDescription "H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years." .
+
+#  H16. A sequence S1, S2, S3, each step with an annual probability of 0.5 (from the previous one): the time to S3 is an Erlang(3, ln 2).
+
+osdi:TD_H16_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TD_H16_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H16_S1_Risk .
+
+osdi:TD_H16_S2_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TD_H16_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H16_S2_Risk .
+
+osdi:TD_H16_S3_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TD_H16_S3 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H16_S3_Risk .
+
+osdi:TD_H16_Sequence rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TD_H16_S1 , osdi:TD_H16_S2 , osdi:TD_H16_S3 ;
+    osdi:hasFirst osdi:TD_H16_S1 .
+
+osdi:TD_H16_S1 osdi:hasNext osdi:TD_H16_S2 .
+
+osdi:TD_H16_S2 osdi:hasNext osdi:TD_H16_S3 .
+
+osdi:TD_H16_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H16_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H16_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H16_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H16_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H16_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H16_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H16_PopulationSex ;
+    osdi:hasUtility osdi:TD_H16_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+osdi:TD_H16_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H16_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H16_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention: no effect" .
+
+osdi:TD_H16_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H16_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H16_InterventionTreat , osdi:TD_H16_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H16_S1 , osdi:TD_H16_S2 , osdi:TD_H16_S3 , osdi:TD_H16_Sequence .
+
+osdi:TD_H16_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H16_Model ;
+    osdi:hasDescription "H16. A sequence S1, S2, S3, each step with an annual probability of 0.5 (from the previous one): the time to S3 is an Erlang(3, ln 2)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H16_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H16_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H16_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H16_Disease ,
+        osdi:TD_H16_DiseaseCost ,
+        osdi:TD_H16_InterventionNone ,
+        osdi:TD_H16_InterventionTreat ,
+        osdi:TD_H16_Population ,
+        osdi:TD_H16_PopulationAge ,
+        osdi:TD_H16_PopulationBaseUtility ,
+        osdi:TD_H16_PopulationSex ,
+        osdi:TD_H16_S1 ,
+        osdi:TD_H16_S1_Risk ,
+        osdi:TD_H16_S2 ,
+        osdi:TD_H16_S2_Risk ,
+        osdi:TD_H16_S3 ,
+        osdi:TD_H16_S3_Risk ,
+        osdi:TD_H16_Sequence ;
+    osdi:hasDescription "H16. A sequence S1, S2, S3, each step with an annual probability of 0.5 (from the previous one): the time to S3 is an Erlang(3, ln 2)." .
+
+#  H17. ManA and ManB (0.3 each) supersede each other: the latest one replaces the previous one, without blocking (C7).
+
+osdi:TD_H17_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TD_H17_ManB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TD_H17_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H17_ManA_Risk ;
+    osdi:supersedesClinicalProgression osdi:TD_H17_ManB .
+
+osdi:TD_H17_ManB rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H17_ManB_Risk ;
+    osdi:supersedesClinicalProgression osdi:TD_H17_ManA .
+
+osdi:TD_H17_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H17_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H17_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H17_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H17_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H17_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H17_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H17_PopulationSex ;
+    osdi:hasUtility osdi:TD_H17_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+osdi:TD_H17_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H17_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H17_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention: no effect" .
+
+osdi:TD_H17_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H17_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H17_InterventionTreat , osdi:TD_H17_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H17_ManA , osdi:TD_H17_ManB .
+
+osdi:TD_H17_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H17_Model ;
+    osdi:hasDescription "H17. ManA and ManB (0.3 each) supersede each other: the latest one replaces the previous one, without blocking (C7)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H17_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H17_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H17_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H17_Disease ,
+        osdi:TD_H17_DiseaseCost ,
+        osdi:TD_H17_InterventionNone ,
+        osdi:TD_H17_InterventionTreat ,
+        osdi:TD_H17_ManA ,
+        osdi:TD_H17_ManA_Risk ,
+        osdi:TD_H17_ManB ,
+        osdi:TD_H17_ManB_Risk ,
+        osdi:TD_H17_Population ,
+        osdi:TD_H17_PopulationAge ,
+        osdi:TD_H17_PopulationBaseUtility ,
+        osdi:TD_H17_PopulationSex ;
+    osdi:hasDescription "H17. ManA and ManB (0.3 each) supersede each other: the latest one replaces the previous one, without blocking (C7)." .
+

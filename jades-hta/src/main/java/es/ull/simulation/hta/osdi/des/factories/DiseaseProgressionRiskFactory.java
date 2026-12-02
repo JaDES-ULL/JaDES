@@ -64,17 +64,21 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			}
 			final Set<IRI> risks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
 			final Set<IRI> frequencies = wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY);
-			final String unread = !wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN).isEmpty() ? "an origin"
-				: !wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION).isEmpty() ? "a duration"
+			final Set<IRI> durations = wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION);
+			final boolean zero = durations.contains(wrap.toIRI(es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.DURATION_ZERO));
+			final String unread = zero ? "a duration of zero"
 				: !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty() ? "a triggering event"
-				: (risks.size() + frequencies.size() != 1) ? "no single risk or frequency" : null;
+				: (risks.size() + frequencies.size() + durations.size() != 1) ? "no single risk, frequency or duration" : null;
 			if (unread != null) {
 				log.warn("The pathway " + pathway.getShortForm() + " towards " + progression.name() + " has " + unread + ", which the DES does not read yet: it is ignored.");
 				continue;
 			}
 			final Set<DiseaseProgression> presences = new TreeSet<>();
 			final Set<String> interventions = new TreeSet<>();
-			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+			final Set<IRI> requiredItems = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
+			// The origin must be present, and it ends when the pathway happens (phase 8.3)
+			requiredItems.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			for (IRI required : requiredItems) {
 				if (wrap.isInstanceOf(required, OSDiClass.INTERVENTION)) {
 					interventions.add(required.getShortForm());
 				}
@@ -85,6 +89,23 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			final Set<DiseaseProgression> histories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF), pathway);
 			final Set<DiseaseProgression> absences = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF), pathway);
 			final Set<DiseaseProgression> noHistories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), pathway);
+			// A pathway that happens after a time in its origin (phase 8.3)
+			if (!durations.isEmpty()) {
+				final Set<IRI> origins = wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN);
+				if (origins.size() != 1) {
+					throw new UnsupportedOSDiFeatureException("The pathway " + pathway.getShortForm() + " has a duration but not a single origin, which discrete event simulation models do not support.");
+				}
+				final ParameterWrapper duration = getParameter(model, durations.iterator().next(), pathway);
+				final ArrayList<ParameterWrapper> durationWrappers = new ArrayList<>(java.util.List.of(duration));
+				final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
+				final OSDiManifestationPathway path = new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
+					progression, new es.ull.simulation.hta.osdi.des.DurationTimeToEventCalculator(getProgression(wrap, disease, origins.iterator().next(), pathway), duration.getShortName()),
+					condition, durationWrappers);
+				addEndedProgressions(wrap, disease, path, pathway);
+				created.put(pathway, path);
+				conditions.put(pathway, condition);
+				continue;
+			}
 			// The risk (or the frequency of the episodes), its reference period and its modifiers (phase 8.2)
 			final boolean frequency = risks.isEmpty();
 			final ParameterWrapper risk = getParameter(model, (frequency ? frequencies : risks).iterator().next(), pathway);
@@ -102,8 +123,10 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			riskWrappers.addAll(modifiers);
 			final TimeToEventCalculator tte = OSDiHazardCalculator.create(progression, risk, frequency, period, modifiers);
 			final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
-			created.put(pathway, new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
-				progression, tte, condition, riskWrappers));
+			final OSDiManifestationPathway path = new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
+				progression, tte, condition, riskWrappers);
+			addEndedProgressions(wrap, disease, path, pathway);
+			created.put(pathway, path);
 			conditions.put(pathway, condition);
 		}
 		// The pathways overridden by an applicable pathway do not apply (decision C3)
@@ -115,6 +138,73 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			}
 		}
 		return new ArrayList<>(created.values());
+	}
+
+	/**
+	 * Adds to a pathway of the DES the progressions that leave the state of the patient when it happens: its origin and the elements it ends
+	 * (endsClinicalProgression, which includes those of supersedesClinicalProgression and of the parents of sub-progressions, phase 8.3)
+	 */
+	private static void addEndedProgressions(OSDiWrapper wrap, Disease disease, DiseaseProgressionPathway path, IRI pathway) throws UnsupportedOSDiFeatureException {
+		final Set<IRI> ended = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+		ended.addAll(wrap.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
+		for (IRI element : ended) {
+			final DiseaseProgression progression = disease.getDiseaseProgression(element.getShortForm());
+			// The developments are not simulated by the DES yet
+			if (progression != null) {
+				path.addEndedProgression(progression);
+			}
+		}
+	}
+
+	/**
+	 * Creates the transitions out of a progression without a new one (ExitTransition, phase 8.3): when they happen, their origin and the
+	 * elements they end leave the state of the patient. They happen after a time in their origin (hasDuration) or with a risk
+	 * @param model The model
+	 * @param disease The disease
+	 * @throws MalformedOSDiModelException If a transition is malformed
+	 * @throws UnsupportedOSDiFeatureException If a transition is not supported
+	 */
+	public static void createExitInstances(OSDiDESModel model, Disease disease) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final OSDiWrapper wrap = model.getOwlWrapper();
+		for (IRI exit : new TreeSet<>(wrap.getValues(model.getModelWrapper().getIndividualIRI(), OSDiObjectProperty.INCLUDES_MODEL_ITEM))) {
+			if (!wrap.isInstanceOf(exit, OSDiClass.EXIT_TRANSITION)) {
+				continue;
+			}
+			final Set<IRI> origins = wrap.getValues(exit, OSDiObjectProperty.HAS_ORIGIN);
+			if (origins.size() != 1) {
+				throw new MalformedOSDiModelException("The exit transition " + exit.getShortForm() + " must have a single origin.");
+			}
+			final DiseaseProgression origin = getProgression(wrap, disease, origins.iterator().next(), exit);
+			final Set<DiseaseProgression> presences = getProgressions(wrap, disease, wrap.getValues(exit, OSDiObjectProperty.REQUIRES), exit);
+			presences.add(origin);
+			final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences,
+				getProgressions(wrap, disease, wrap.getValues(exit, OSDiObjectProperty.REQUIRES_HISTORY_OF), exit),
+				getProgressions(wrap, disease, wrap.getValues(exit, OSDiObjectProperty.REQUIRES_ABSENCE_OF), exit),
+				getProgressions(wrap, disease, wrap.getValues(exit, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), exit), new TreeSet<>());
+			final Set<IRI> durations = wrap.getValues(exit, OSDiObjectProperty.HAS_DURATION);
+			final Set<IRI> risks = wrap.getValues(exit, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			final TimeToEventCalculator tte;
+			final ArrayList<ParameterWrapper> params = new ArrayList<>();
+			if (durations.size() == 1 && risks.isEmpty()) {
+				final ParameterWrapper duration = getParameter(model, durations.iterator().next(), exit);
+				params.add(duration);
+				tte = new es.ull.simulation.hta.osdi.des.DurationTimeToEventCalculator(origin, duration.getShortName());
+			}
+			else if (risks.size() == 1 && durations.isEmpty()) {
+				final ParameterWrapper risk = getParameter(model, risks.iterator().next(), exit);
+				params.add(risk);
+				tte = OSDiHazardCalculator.create(origin, risk, false, null, java.util.List.of());
+			}
+			else {
+				throw new MalformedOSDiModelException("The exit transition " + exit.getShortForm() + " must happen by a single duration or risk.");
+			}
+			final es.ull.simulation.hta.progression.DiseaseProgressionExit desExit = new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, exit.getShortForm(),
+				"Exit transition " + exit.getShortForm(), origin, tte, condition);
+			addEndedProgressions(wrap, disease, desExit, exit);
+			for (ParameterWrapper param : params) {
+				model.addParameter(ParameterFactory.getParameterInstance(model, param, es.ull.simulation.hta.params.ParameterGroup.RISK));
+			}
+		}
 	}
 
 	/**

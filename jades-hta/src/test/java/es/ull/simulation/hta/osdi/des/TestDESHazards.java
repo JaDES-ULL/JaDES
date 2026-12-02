@@ -166,4 +166,64 @@ public class TestDESHazards {
 		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H13");
 		assertEquals(0.393469, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H13_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
 	}
+	private static void assertNeverBoth(Patient[] patients, DiseaseProgression a, DiseaseProgression b) {
+		for (Patient pat : patients) {
+			assertTrue(!(pat.getState().contains(a) && pat.getState().contains(b)), "Patient " + pat.getIdentifier() + " ends with " + a.name() + " and " + b.name());
+		}
+	}
+
+	@Test
+	@DisplayName("H14. A pathway with origin ends its origin")
+	public void pathwayWithOrigin() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H14");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H14_ManA");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H14_ManB");
+		// lA = -ln(0.7), lB = ln(2): P(ManB) = 1 - (e^(-lA T) + lA e^(-lB T) (e^((lB - lA) T) - 1) / (lB - lA)) = 0.686895
+		assertEquals(0.686895, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
+		assertNeverBoth(run.comparatorPatients(), manA, manB);
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(manB) > 0) {
+				assertTrue(pat.getNDiseaseProgressions(manA) > 0, "ManB without ManA in patient " + pat.getIdentifier());
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("H15. The duration of an element is an exit transition: it may appear again afterwards")
+	public void durationIsAnExit() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H15");
+		final DiseaseProgression manE = run.model().getDiseaseProgression("TD_H15_ManE");
+		double sum = 0.0;
+		for (Patient pat : run.comparatorPatients()) {
+			sum += pat.getNDiseaseProgressions(manE);
+		}
+		// Onsets at about 0.01, 2.02 and 4.03 years (rate 100): 3 onsets in 5 years
+		assertEquals(3.0, sum / run.comparatorPatients().length, 0.05, "Mean number of onsets of ManE");
+	}
+
+	@Test
+	@DisplayName("H16. A sequence of three steps: the time to the last one is an Erlang(3, ln 2), and the patient is in a single step")
+	public void sequence() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H16");
+		final DiseaseProgression s1 = run.model().getDiseaseProgression("TD_H16_S1");
+		final DiseaseProgression s2 = run.model().getDiseaseProgression("TD_H16_S2");
+		final DiseaseProgression s3 = run.model().getDiseaseProgression("TD_H16_S3");
+		// With l T = 5 ln 2: 1 - e^(-l T) (1 + l T + (l T)^2 / 2) = 0.672769
+		assertEquals(0.672769, proportionWith(run.comparatorPatients(), s3), 0.02, "Proportion of patients with S3 after 5 years");
+		assertNeverBoth(run.comparatorPatients(), s1, s2);
+		assertNeverBoth(run.comparatorPatients(), s2, s3);
+		assertNeverBoth(run.comparatorPatients(), s1, s3);
+	}
+
+	@Test
+	@DisplayName("H17. A symmetric pair of supersedes does not block: each one appears with its own risk, and the latest one replaces the previous one (C7)")
+	public void symmetricSupersedes() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H17");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H17_ManA");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H17_ManB");
+		// 1 - 0.7^5 = 0.83193 for each one
+		assertEquals(0.83193, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA after 5 years");
+		assertEquals(0.83193, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
+		assertNeverBoth(run.comparatorPatients(), manA, manB);
+	}
 }

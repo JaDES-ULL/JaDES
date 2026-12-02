@@ -82,12 +82,12 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 					log.warn("The manifestation " + progressionWrapper.getShortName() + " has neither risk characterization nor initial proportion, so it will never occur in the DES.");
 				}
 			}
-			// Also include exclusions among progressions
-			final Set<ClinicalProgressionWrapper> exclusions = progressionWrapper.getSupersededProgressions();
-			for (ClinicalProgressionWrapper excludedManif : exclusions) {
-				disease.addExclusion(progression, disease.getDiseaseProgression(excludedManif.getShortName()));
-			}
+			// The exclusions of supersedesClinicalProgression are expressed by the canonical pathways since phase 8.3: the pathways towards the
+			// superseding element end the superseded one and, in a one-way pair, the pathways towards the superseded element require the absence of
+			// the superseding one (A9), so a symmetric pair does not block (C7)
 		}
+		// The transitions out of a progression without a new one (phase 8.3)
+		DiseaseProgressionRiskFactory.createExitInstances(model, disease);
 		return disease;
 	}
 

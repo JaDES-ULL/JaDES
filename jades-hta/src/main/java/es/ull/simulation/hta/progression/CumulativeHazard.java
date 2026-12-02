@@ -133,4 +133,12 @@ public final class CumulativeHazard {
 	public void setFixedTime(long fixedTime) {
 		this.fixedTime = fixedTime;
 	}
+
+	/**
+	 * Forgets the time of the event drawn for the attempt, when the pathway stops applying: it is drawn again when it applies again (e.g., a
+	 * duration counts from the new entry into the origin)
+	 */
+	public void clearFixedTime() {
+		this.fixedTime = null;
+	}
 }

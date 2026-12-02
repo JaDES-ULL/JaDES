@@ -76,6 +76,10 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	private final TreeMap<DiseaseProgression, DiseaseProgressionEvent> nextProgressionEvents;
 	/** The state of each pathway, when the disease schedules its progression by cumulative hazard (see {@link Disease#usesCumulativeHazard()}) */
 	private final java.util.HashMap<DiseaseProgressionPathway, CumulativeHazard> cumulativeHazards = new java.util.HashMap<>();
+	/** The pathway that would cause the scheduled event of each progression (scheduling by cumulative hazard) */
+	private final java.util.HashMap<DiseaseProgression, DiseaseProgressionPathway> scheduledPathways = new java.util.HashMap<>();
+	/** The scheduled transitions out of a progression (scheduling by cumulative hazard) */
+	private final java.util.HashMap<es.ull.simulation.hta.progression.DiseaseProgressionExit, ExitEvent> nextExitEvents = new java.util.HashMap<>();
 	/** Death event */ 
 	protected DeathEvent deathEvent = null;
 	/** Population this patient belongs to */
@@ -176,6 +180,70 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 			nextProgressionEvents.remove(st);
 		}
 		applyProgression(progs);
+		updateExits();
+	}
+
+	/**
+	 * Records the pathway that would cause the scheduled event of a progression (scheduling by cumulative hazard)
+	 * @param progression A progression
+	 * @param path The pathway, or null if no event is scheduled
+	 */
+	public void setScheduledPathway(DiseaseProgression progression, DiseaseProgressionPathway path) {
+		if (path == null) {
+			scheduledPathways.remove(progression);
+		}
+		else {
+			scheduledPathways.put(progression, path);
+		}
+	}
+
+	/**
+	 * Schedules, reschedules or cancels the transitions out of a progression (only when the disease schedules its progression by cumulative hazard)
+	 */
+	private void updateExits() {
+		if (!getDisease().usesCumulativeHazard()) {
+			return;
+		}
+		for (java.util.Map.Entry<es.ull.simulation.hta.progression.DiseaseProgressionExit, Long> entry : getDisease().getExitTimes(this).entrySet()) {
+			final ExitEvent previous = nextExitEvents.get(entry.getKey());
+			final long prevTime = (previous == null) ? Long.MAX_VALUE : previous.getTs();
+			if (prevTime != entry.getValue()) {
+				if (previous != null) {
+					previous.cancel();
+					nextExitEvents.remove(entry.getKey());
+				}
+				if (entry.getValue() != Long.MAX_VALUE) {
+					final ExitEvent ev = new ExitEvent(entry.getKey(), entry.getValue());
+					nextExitEvents.put(entry.getKey(), ev);
+					simul.scheduleEvent(ev);
+				}
+			}
+		}
+	}
+
+	/**
+	 * The event of a transition out of a progression without a new one (phase 8.3 of docs/plan_OSDi_1.4_transiciones.md): its origin and the
+	 * progressions it ends leave the state of the patient
+	 */
+	public class ExitEvent extends DiscreteEvent {
+		private final es.ull.simulation.hta.progression.DiseaseProgressionExit exit;
+
+		public ExitEvent(es.ull.simulation.hta.progression.DiseaseProgressionExit exit, long ts) {
+			super(ts);
+			this.exit = exit;
+		}
+
+		@Override
+		public void event() {
+			nextExitEvents.remove(exit);
+			for (DiseaseProgression ended : exit.getEndedProgressions()) {
+				if (Patient.this.state.remove(ended)) {
+					simul.notifyInfo(new PatientInfo(simul, Patient.this, ended, this.getTs(), true));
+				}
+			}
+			getDisease().exitHappened(Patient.this, exit);
+			recomputeProgression();
+		}
 	}
 
 	public List<Double> getRandomNumbers(String key, int n) {
@@ -322,6 +390,12 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 			}
 		}
 		nextProgressionEvents.clear();
+		for (ExitEvent exitEvent : nextExitEvents.values()) {
+			if (exitEvent.getTs() >= getTs()) {
+				exitEvent.cancel();
+			}
+		}
+		nextExitEvents.clear();
 		this.dead = true;
 		simul.notifyInfo(new PatientInfo(simul, this, PatientInfo.Type.DEATH, cause, getTs()));
 		notifyEnd();
@@ -522,6 +596,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		if (progs.getCancelEvents().size() > 0)
 			error("Cancel complications at start?");
 		applyProgression(progs);
+		updateExits();
 		// Schedules events related to the intervention
 		for (DiscreteEvent ev : intervention.getEvents(this)) {
 			simul.scheduleEvent(ev);
@@ -588,8 +663,16 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 					Patient.this.state.add(progression);
 					// Removes chronic progressions excluded by the new one
 					for (DiseaseProgression excluded : getDisease().getExcluded(progression)) {
-						if (Patient.this.state.remove(excluded))						
+						if (Patient.this.state.remove(excluded))
 							simul.notifyInfo(new PatientInfo(simul, Patient.this, excluded, this.getTs(), true));
+					}
+				}
+				// Removes the progressions that the pathway that caused the event ends: its origin and others (scheduling by cumulative hazard)
+				final DiseaseProgressionPathway fired = scheduledPathways.remove(progression);
+				if (fired != null) {
+					for (DiseaseProgression ended : fired.getEndedProgressions()) {
+						if (!ended.equals(progression) && Patient.this.state.remove(ended))
+							simul.notifyInfo(new PatientInfo(simul, Patient.this, ended, this.getTs(), true));
 					}
 				}
 

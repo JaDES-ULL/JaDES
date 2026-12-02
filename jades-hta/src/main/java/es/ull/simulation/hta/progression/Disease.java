@@ -176,6 +176,72 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 		return false;
 	}
 
+	/** The transitions out of a progression without a new one (only scheduled by cumulative hazard) */
+	private final java.util.ArrayList<DiseaseProgressionExit> exits = new java.util.ArrayList<>();
+
+	/**
+	 * Adds a transition out of a progression without a new one
+	 * @param exit The transition
+	 */
+	public void addExit(DiseaseProgressionExit exit) {
+		exits.add(exit);
+	}
+
+	/**
+	 * Returns the moments of the transitions out of a progression of a patient, scheduled by cumulative hazard: Long.MAX_VALUE if they do not apply
+	 * @param pat A patient
+	 * @return the moment of each transition out of a progression
+	 */
+	public java.util.Map<DiseaseProgressionExit, Long> getExitTimes(Patient pat) {
+		final java.util.Map<DiseaseProgressionExit, Long> times = new java.util.LinkedHashMap<>();
+		final long limit = pat.getTimeToDeath();
+		final long now = pat.getTs();
+		final double unitsPerYear = pat.getSimulation().getTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		for (DiseaseProgressionExit exit : exits) {
+			final long time = scheduleByCumulativeHazard(pat, exit, pat.getState().contains(exit.getOrigin()) && exit.applies(pat), now, unitsPerYear);
+			times.put(exit, (time >= limit) ? Long.MAX_VALUE : time);
+		}
+		return times;
+	}
+
+	/**
+	 * Accumulates the hazard of a pathway of a patient and returns the moment of its event
+	 * @param pat A patient
+	 * @param path The pathway
+	 * @param applies True if the pathway applies now
+	 * @param now The current moment
+	 * @param unitsPerYear The number of simulation units in a year
+	 * @return The moment of the event of the pathway, or Long.MAX_VALUE
+	 */
+	private long scheduleByCumulativeHazard(Patient pat, DiseaseProgressionPathway path, boolean applies, long now, double unitsPerYear) {
+		final CumulativeHazard hazard = pat.getCumulativeHazard(path);
+		hazard.accumulate(now, unitsPerYear);
+		long time;
+		if (path.getTimeToEventCalculator() instanceof es.ull.simulation.hta.progression.calculator.HazardBasedTimeToEventCalculator calc) {
+			// The window of ages where the hazard applies, in simulation units
+			final double onset = calc.getOnsetAge(pat);
+			final double end = calc.getEndAge(pat);
+			final long windowStart = Double.isFinite(onset) ? pat.getStartTs() + Math.round((onset - pat.getInitAge()) * unitsPerYear) : Long.MIN_VALUE;
+			final long windowEnd = Double.isFinite(end) ? pat.getStartTs() + Math.round((end - pat.getInitAge()) * unitsPerYear) : Long.MAX_VALUE;
+			time = hazard.schedule(applies ? calc.getHazard(pat) : 0.0, unitsPerYear, windowStart, windowEnd);
+		}
+		else {
+			hazard.schedule(0.0, unitsPerYear);
+			if (!applies) {
+				hazard.clearFixedTime();
+				time = Long.MAX_VALUE;
+			}
+			else {
+				// The time drawn for the attempt is kept while the pathway applies
+				if (hazard.getFixedTime() == null) {
+					hazard.setFixedTime(path.getTimeToEvent(pat, Long.MAX_VALUE));
+				}
+				time = hazard.getFixedTime();
+			}
+		}
+		return (time < now) ? now : time;
+	}
+
 	/**
 	 * Informs this disease that a progression of a patient happened: the pathways towards it start a new attempt (only when the progression is
 	 * scheduled by cumulative hazard)
@@ -188,6 +254,15 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 				pat.restartCumulativeHazard(path);
 			}
 		}
+	}
+
+	/**
+	 * Informs this disease that a transition out of a progression of a patient happened: it starts a new attempt
+	 * @param pat A patient
+	 * @param exit The transition that happened
+	 */
+	public void exitHappened(Patient pat, DiseaseProgressionExit exit) {
+		pat.restartCumulativeHazard(exit);
 	}
 
 	/**
@@ -207,39 +282,16 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 		for (final DiseaseProgression destManif : progressions.values()) {
 			final boolean candidate = !state.contains(destManif);
 			long newTime = Long.MAX_VALUE;
+			DiseaseProgressionPathway winner = null;
 			for (DiseaseProgressionPathway path : destManif.getPathways()) {
-				final CumulativeHazard hazard = pat.getCumulativeHazard(path);
-				hazard.accumulate(now, unitsPerYear);
-				final boolean applies = candidate && path.applies(pat);
-				long time;
-				if (path.getTimeToEventCalculator() instanceof es.ull.simulation.hta.progression.calculator.HazardBasedTimeToEventCalculator calc) {
-					// The window of ages where the hazard applies, in simulation units
-					final double onset = calc.getOnsetAge(pat);
-					final double end = calc.getEndAge(pat);
-					final long windowStart = Double.isFinite(onset) ? pat.getStartTs() + Math.round((onset - pat.getInitAge()) * unitsPerYear) : Long.MIN_VALUE;
-					final long windowEnd = Double.isFinite(end) ? pat.getStartTs() + Math.round((end - pat.getInitAge()) * unitsPerYear) : Long.MAX_VALUE;
-					time = hazard.schedule(applies ? calc.getHazard(pat) : 0.0, unitsPerYear, windowStart, windowEnd);
-				}
-				else {
-					hazard.schedule(0.0, unitsPerYear);
-					if (!applies) {
-						time = Long.MAX_VALUE;
-					}
-					else {
-						// The time drawn for the attempt is kept while the pathway applies
-						if (hazard.getFixedTime() == null) {
-							hazard.setFixedTime(path.getTimeToEvent(pat, Long.MAX_VALUE));
-						}
-						time = hazard.getFixedTime();
-					}
-				}
-				if (time < now) {
-					time = now;
-				}
+				final long time = scheduleByCumulativeHazard(pat, path, candidate && path.applies(pat), now, unitsPerYear);
 				if (time < newTime) {
 					newTime = time;
+					winner = path;
 				}
 			}
+			// The pathway that would cause the event, whose ended progressions leave the state when it happens
+			pat.setScheduledPathway(destManif, winner);
 			if (newTime >= limit) {
 				newTime = Long.MAX_VALUE;
 			}

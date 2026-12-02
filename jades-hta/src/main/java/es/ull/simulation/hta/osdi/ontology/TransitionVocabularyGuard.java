@@ -80,8 +80,11 @@ public final class TransitionVocabularyGuard {
 				}
 			}
 			for (OSDiClass clazz : new OSDiClass[] { OSDiClass.DEATH_TRANSITION, OSDiClass.EXIT_TRANSITION }) {
-				// A generator that reads hasDeathTransition reads death transitions
+				// A generator that reads hasDeathTransition reads death transitions; one that reads hasDuration, exit transitions
 				if (OSDiClass.DEATH_TRANSITION.equals(clazz) && supported.contains(OSDiObjectProperty.HAS_DEATH_TRANSITION)) {
+					continue;
+				}
+				if (OSDiClass.EXIT_TRANSITION.equals(clazz) && supported.contains(OSDiObjectProperty.HAS_DURATION)) {
 					continue;
 				}
 				if (wrap.isInstanceOf(item, clazz)) {
@@ -90,6 +93,9 @@ public final class TransitionVocabularyGuard {
 			}
 			if (wrap.isInstanceOf(item, OSDiClass.PATHWAY)) {
 				for (OSDiObjectProperty property : PATHWAY_PROPERTIES) {
+					if (supported.contains(property)) {
+						continue;
+					}
 					if (wrap.getValues(item, property).stream().anyMatch(value -> !ProgressionNormalizer.isDerived(wrap, item, property, value))) {
 						uses.add(property.getShortName() + " of a pathway (" + item.getShortForm() + ")");
 					}

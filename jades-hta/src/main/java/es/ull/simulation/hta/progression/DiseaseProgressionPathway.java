@@ -32,12 +32,43 @@ public class DiseaseProgressionPathway extends HTAModelComponent {
 	 * @param condition A condition that the patient must met before he/she can progress to the manifestation
 	 */
 	public DiseaseProgressionPathway(HTAModel model, String name, String description, DiseaseProgression nextProgression, TimeToEventCalculator tteCalculator, AbstractCondition<ConditionInformation> condition) {
+		this(model, name, description, nextProgression, tteCalculator, condition, true);
+	}
+
+	/**
+	 * Creates a pathway, which is registered as a pathway towards its next progression only if required (an exit is not, see
+	 * {@link DiseaseProgressionExit})
+	 */
+	protected DiseaseProgressionPathway(HTAModel model, String name, String description, DiseaseProgression nextProgression, TimeToEventCalculator tteCalculator,
+		AbstractCondition<ConditionInformation> condition, boolean register) {
 		super(model, name, description);
 		this.nextProgression = nextProgression;
 		this.condition = condition;
 		this.tteCalculator = tteCalculator;
-		nextProgression.addPathway(this);
+		if (register) {
+			nextProgression.addPathway(this);
+		}
 		registerUsedParameter(StandardParameter.TIME_TO_EVENT);
+	}
+
+	/** The progressions that leave the state of the patient when this pathway happens (e.g., its origin) */
+	private final java.util.TreeSet<DiseaseProgression> endedProgressions = new java.util.TreeSet<>();
+
+	/**
+	 * Returns the progressions that leave the state of the patient when this pathway happens: its origin and the progressions it ends (phase 8.3
+	 * of docs/plan_OSDi_1.4_transiciones.md). Only used by diseases that schedule their progression by cumulative hazard
+	 * @return the progressions that leave the state of the patient when this pathway happens
+	 */
+	public java.util.TreeSet<DiseaseProgression> getEndedProgressions() {
+		return endedProgressions;
+	}
+
+	/**
+	 * Adds a progression that leaves the state of the patient when this pathway happens
+	 * @param progression A progression
+	 */
+	public void addEndedProgression(DiseaseProgression progression) {
+		endedProgressions.add(progression);
 	}
 
 	/**
