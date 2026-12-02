@@ -17,4 +17,22 @@ public interface HazardBasedTimeToEventCalculator extends TimeToEventCalculator 
 	 * @return the current hazard (events per year) for the patient; 0 if the event cannot happen
 	 */
 	double getHazard(Patient pat);
+
+	/**
+	 * Returns the age from which the hazard applies
+	 * @param pat A patient
+	 * @return the age from which the hazard applies (negative infinity if it applies from the start)
+	 */
+	default double getOnsetAge(Patient pat) {
+		return Double.NEGATIVE_INFINITY;
+	}
+
+	/**
+	 * Returns the age until which the hazard applies
+	 * @param pat A patient
+	 * @return the age until which the hazard applies (positive infinity if it applies until death)
+	 */
+	default double getEndAge(Patient pat) {
+		return Double.POSITIVE_INFINITY;
+	}
 }

@@ -213,7 +213,12 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 				final boolean applies = candidate && path.applies(pat);
 				long time;
 				if (path.getTimeToEventCalculator() instanceof es.ull.simulation.hta.progression.calculator.HazardBasedTimeToEventCalculator calc) {
-					time = hazard.schedule(applies ? calc.getHazard(pat) : 0.0, unitsPerYear);
+					// The window of ages where the hazard applies, in simulation units
+					final double onset = calc.getOnsetAge(pat);
+					final double end = calc.getEndAge(pat);
+					final long windowStart = Double.isFinite(onset) ? pat.getStartTs() + Math.round((onset - pat.getInitAge()) * unitsPerYear) : Long.MIN_VALUE;
+					final long windowEnd = Double.isFinite(end) ? pat.getStartTs() + Math.round((end - pat.getInitAge()) * unitsPerYear) : Long.MAX_VALUE;
+					time = hazard.schedule(applies ? calc.getHazard(pat) : 0.0, unitsPerYear, windowStart, windowEnd);
 				}
 				else {
 					hazard.schedule(0.0, unitsPerYear);

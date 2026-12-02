@@ -41,6 +41,13 @@ public class OSDiManifestationPathway extends DiseaseProgressionPathway {
 
 	@Override
 	public void createParameters() {
+		// The pathways of the canonical form (phase 8) register every parameter of their risk: the risk, its reference period and its modifiers
+		if (getTimeToEventCalculator() instanceof OSDiHazardCalculator) {
+			for (ParameterWrapper riskWrapper : riskWrappers) {
+				model.addParameter(ParameterFactory.getParameterInstance((OSDiDESModel)model, riskWrapper, ParameterGroup.RISK));
+			}
+			return;
+		}
 		for (ParameterWrapper riskWrapper : riskWrappers) {
 			final OSDiDataItemType dataItems = riskWrapper.getDataItemType();
 			if (dataItems.equals(OSDiDataItemType.DI_PROBABILITY)) {

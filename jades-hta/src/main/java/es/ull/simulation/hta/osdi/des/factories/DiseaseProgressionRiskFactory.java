@@ -15,6 +15,7 @@ import org.slf4j.Logger;
 import es.ull.simulation.hta.osdi.des.CanonicalPathwayCondition;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
 import es.ull.simulation.hta.osdi.des.OSDiDiseaseProgression;
+import es.ull.simulation.hta.osdi.des.OSDiHazardCalculator;
 import es.ull.simulation.hta.osdi.des.OSDiManifestationPathway;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
@@ -34,7 +35,7 @@ import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
  * a pathway towards it, with its conditions (see {@link CanonicalPathwayCondition}) and its risk (hasTransitionRisk, with its modifiers).
  * <p>
  * The pathways that the DES does not read yet are ignored with a warning, as the DES did before with the knowledge it did not read: those with
- * origin, a duration, a frequency or a triggering event (phases 8.2 to 8.5). The elements they end (endsClinicalProgression) are still handled by
+ * origin, a duration or a triggering event (phases 8.3 to 8.5). The hazard of each pathway is computed by {@link OSDiHazardCalculator} (phase 8.2). The elements they end (endsClinicalProgression) are still handled by
  * the exclusions of the disease (supersedesClinicalProgression) until phase 8.3.
  * </p>
  * @author Iván Castilla Rodríguez
@@ -62,11 +63,11 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 				continue;
 			}
 			final Set<IRI> risks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			final Set<IRI> frequencies = wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY);
 			final String unread = !wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN).isEmpty() ? "an origin"
 				: !wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION).isEmpty() ? "a duration"
-				: !wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY).isEmpty() ? "a frequency"
 				: !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty() ? "a triggering event"
-				: (risks.size() != 1) ? "no single risk" : null;
+				: (risks.size() + frequencies.size() != 1) ? "no single risk or frequency" : null;
 			if (unread != null) {
 				log.warn("The pathway " + pathway.getShortForm() + " towards " + progression.name() + " has " + unread + ", which the DES does not read yet: it is ignored.");
 				continue;
@@ -84,12 +85,22 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			final Set<DiseaseProgression> histories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF), pathway);
 			final Set<DiseaseProgression> absences = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF), pathway);
 			final Set<DiseaseProgression> noHistories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), pathway);
+			// The risk (or the frequency of the episodes), its reference period and its modifiers (phase 8.2)
+			final boolean frequency = risks.isEmpty();
+			final ParameterWrapper risk = getParameter(model, (frequency ? frequencies : risks).iterator().next(), pathway);
 			final ArrayList<ParameterWrapper> riskWrappers = new ArrayList<>();
-			riskWrappers.add(getParameter(model, risks.iterator().next(), pathway));
-			for (IRI modifier : wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
-				riskWrappers.add(getParameter(model, modifier, pathway));
+			riskWrappers.add(risk);
+			final Set<IRI> periods = wrap.getValues(risk.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD);
+			final ParameterWrapper period = periods.isEmpty() ? null : getParameter(model, periods.iterator().next(), pathway);
+			if (period != null) {
+				riskWrappers.add(period);
 			}
-			final TimeToEventCalculator tte = TimeToEventCalculatorFactory.getTimeToEventCalculator(model, progression, riskWrappers);
+			final ArrayList<ParameterWrapper> modifiers = new ArrayList<>();
+			for (IRI modifier : new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER))) {
+				modifiers.add(getParameter(model, modifier, pathway));
+			}
+			riskWrappers.addAll(modifiers);
+			final TimeToEventCalculator tte = OSDiHazardCalculator.create(progression, risk, frequency, period, modifiers);
 			final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
 			created.put(pathway, new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
 				progression, tte, condition, riskWrappers));

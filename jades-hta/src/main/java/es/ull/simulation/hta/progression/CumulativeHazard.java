@@ -24,6 +24,9 @@ public final class CumulativeHazard {
 	private double hazard;
 	/** The time of the event drawn for the attempt, for the pathways whose time is not based on a hazard; null if it has not been drawn */
 	private Long fixedTime;
+	/** The window (in simulation units) where the hazard applies: it is 0 before its start and after its end (e.g., the ages of a pathway) */
+	private long windowStart = Long.MIN_VALUE;
+	private long windowEnd = Long.MAX_VALUE;
 
 	/**
 	 * Creates the state of the first attempt of a pathway
@@ -45,7 +48,11 @@ public final class CumulativeHazard {
 	 * @param unitsPerYear The number of simulation units in a year
 	 */
 	public void accumulate(long ts, double unitsPerYear) {
-		accumulated += hazard * (ts - lastTs) / unitsPerYear;
+		final long from = Math.max(lastTs, windowStart);
+		final long to = Math.min(ts, windowEnd);
+		if (to > from) {
+			accumulated += hazard * (to - from) / unitsPerYear;
+		}
 		lastTs = ts;
 	}
 
@@ -56,13 +63,30 @@ public final class CumulativeHazard {
 	 * @return The moment of the event (in simulation units), or Long.MAX_VALUE if the hazard is 0
 	 */
 	public long schedule(double hazard, double unitsPerYear) {
+		return schedule(hazard, unitsPerYear, Long.MIN_VALUE, Long.MAX_VALUE);
+	}
+
+	/**
+	 * Sets the hazard from now on, which only applies within a window, and returns the moment of the event if it stays constant
+	 * @param hazard The hazard (events per year) from now on, within the window
+	 * @param unitsPerYear The number of simulation units in a year
+	 * @param windowStart The start of the window, in simulation units
+	 * @param windowEnd The end of the window, in simulation units
+	 * @return The moment of the event (in simulation units), or Long.MAX_VALUE if the hazard is 0 or the event would happen after the window
+	 */
+	public long schedule(double hazard, double unitsPerYear, long windowStart, long windowEnd) {
 		this.hazard = hazard;
-		if (hazard <= 0.0) {
+		this.windowStart = windowStart;
+		this.windowEnd = windowEnd;
+		if (hazard <= 0.0 || lastTs >= windowEnd) {
 			return Long.MAX_VALUE;
 		}
 		final double remaining = Math.max(0.0, threshold - accumulated) / hazard;
-		final double ts = lastTs + remaining * unitsPerYear;
-		return (ts >= Long.MAX_VALUE) ? Long.MAX_VALUE : Math.round(ts);
+		final double ts = Math.max(lastTs, windowStart) + remaining * unitsPerYear;
+		if (ts >= windowEnd || ts >= Long.MAX_VALUE) {
+			return Long.MAX_VALUE;
+		}
+		return Math.round(ts);
 	}
 
 	/**

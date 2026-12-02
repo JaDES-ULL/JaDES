@@ -1,6 +1,7 @@
 package es.ull.simulation.hta.osdi.des;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -108,5 +109,61 @@ public class TestDESHazards {
 		// No patient receives both interventions. With OR (before phase 8.1), ManB appeared in both arms
 		assertEquals(0.0, proportionWith(run.comparatorPatients(), manB), 1e-9, "Proportion of patients with ManB without the intervention");
 		assertEquals(0.0, proportionWith(run.assessedPatients(), manB), 1e-9, "Proportion of patients with ManB with the intervention");
+	}
+	@Test
+	@DisplayName("H8. A rate: 1 - e^(-0.2 * 5)")
+	public void rate() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H8");
+		assertEquals(0.632121, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H8_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
+	}
+
+	@Test
+	@DisplayName("H9. A probability over a reference period of 5 years: 0.5 after 5 years")
+	public void probabilityWithPeriod() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H9");
+		assertEquals(0.5, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H9_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
+	}
+
+	@Test
+	@DisplayName("H10. A lifetime probability is a constant hazard in its window, and nothing happens before its onset age")
+	public void lifetimeProbabilityInItsWindow() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H10");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H10_ManA");
+		// Window from 22 to 30 years old (W = 8): hazard -ln(0.4) / 8; by 25 years old (3 years of the window), 1 - 0.4^(3/8) = 0.290794
+		assertEquals(0.290794, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA after 5 years");
+		final double unitsPerYear = run.model().getSimulationTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(manA) > 0) {
+				assertTrue(pat.getTimeToDiseaseProgression(manA) >= Math.round(2.0 * unitsPerYear) - 1, "ManA before 22 years old in patient " + pat.getIdentifier());
+			}
+		}
+	}
+
+	@Test
+	@DisplayName("H11. The frequency of an acute manifestation without risk: 2 episodes per year, 10 in 5 years")
+	public void frequencyOfAcuteManifestation() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H11");
+		final DiseaseProgression manM = run.model().getDiseaseProgression("TD_H11_ManM");
+		double sum = 0.0;
+		for (Patient pat : run.comparatorPatients()) {
+			sum += pat.getNDiseaseProgressions(manM);
+		}
+		// Standard error of the mean: sqrt(10 / 5000) = 0.045. Before phase 8.2, the frequency was ignored (no episodes)
+		assertEquals(10.0, sum / run.comparatorPatients().length, 0.2, "Mean number of episodes");
+	}
+
+	@Test
+	@DisplayName("H12. Risk modifiers: an odds ratio of 2 on the probability and a relative risk of 0.5 on the rate")
+	public void riskModifiers() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H12");
+		// p' = 0.3 * 2 / (1 - 0.3 + 0.6) = 0.461538; rate 0.5 * -ln(1 - p') = 0.309520; 1 - e^(-0.309520 * 5) = 0.787242
+		assertEquals(0.787242, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H12_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
+	}
+
+	@Test
+	@DisplayName("H13. A mean time to event of 10 years: 1 - e^(-5 / 10)")
+	public void timeToEvent() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H13");
+		assertEquals(0.393469, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H13_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
 	}
 }
