@@ -2234,7 +2234,7 @@ osdi:TD_D15_Guideline_Count rdf:type owl:NamedIndividual ,
 osdi:TD_D16_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TD_D16_Model ;
-    osdi:hasDescription "D16. As D04, but the pathway from ManX to ManY declares its risk with hasTransitionRisk (OSDi 1.4). Discrete event simulation models reject the vocabulary of OSDi 1.4 until they support it (phase 8 of docs/plan_OSDi_1.4_transiciones.md of JaDES)." ;
+    osdi:hasDescription "D16. As D04, but the pathway from ManX to ManY declares its risk with hasTransitionRisk (OSDi 1.4). Rejected until phase 8.1 of docs/plan_OSDi_1.4_transiciones.md of JaDES, when discrete event simulation models started to read the canonical form: the same result as D04." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -2262,7 +2262,7 @@ osdi:TD_D16_Model rdf:type owl:NamedIndividual ,
         osdi:TD_D16_PopulationAge ,
         osdi:TD_D16_PopulationBaseUtility ,
         osdi:TD_D16_PopulationSex ;
-    osdi:hasDescription "D16. As D04, but the pathway from ManX to ManY declares its risk with hasTransitionRisk (OSDi 1.4). Discrete event simulation models reject the vocabulary of OSDi 1.4 until they support it (phase 8 of docs/plan_OSDi_1.4_transiciones.md of JaDES)." .
+    osdi:hasDescription "D16. As D04, but the pathway from ManX to ManY declares its risk with hasTransitionRisk (OSDi 1.4). Rejected until phase 8.1 of docs/plan_OSDi_1.4_transiciones.md of JaDES, when discrete event simulation models started to read the canonical form: the same result as D04." .
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D16_Population
 osdi:TD_D16_Population rdf:type owl:NamedIndividual ,

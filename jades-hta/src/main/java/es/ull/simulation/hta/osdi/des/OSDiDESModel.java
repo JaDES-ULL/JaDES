@@ -65,7 +65,10 @@ public class OSDiDESModel extends HTAModel {
 		this.wrap = experimentWrapper.getOSDiWrapper();
 		this.modelWrapper = experimentWrapper.getModelWrapper();
 		// TODO: Remove when discrete event simulations read the vocabulary of transitions of OSDi 1.4 (phase 8 of docs/plan_OSDi_1.4_transiciones.md)
-		TransitionVocabularyGuard.rejectIfUsed(modelWrapper, "discrete event simulation models");
+		TransitionVocabularyGuard.rejectIfUsed(modelWrapper, "discrete event simulation models",
+			java.util.Set.of(es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_TRANSITION_RISK, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_RISK_MODIFIER, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_ABSENCE_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_HISTORY_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.OVERRIDES_PATHWAY));
+		// The DES reads the canonical form of the progression (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md); the normalization validates the knowledge first
+		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, modelWrapper.getIndividualIRI());
 		PopulationWrapper populationWrapper = modelWrapper.getPopulationIndividuals().iterator().next();
 		DiseaseWrapper diseaseWrapper = modelWrapper.getDiseaseIndividuals().iterator().next();
 		// The target must be known before building the disease, since it changes how its progressions start (D1)

@@ -147,11 +147,11 @@ public class TestConceptualValidator {
 	}
 
 	static Stream<Arguments> inventory() {
-		// Errors expected today in the existing test ontologies (phase 0 of the plan): V7 in T1DM.ttl (a probability and a relative risk as risk
-		// characterizations), migrated at the beginning of phase 7. OSDi_test.ttl had V2 (C10) until it was migrated
+		// No errors are expected in the existing test ontologies. OSDi_test.ttl had V2 (C10) until the beginning of phase 7, and T1DM.ttl had V7 (a
+		// probability and a relative risk as risk characterizations) until phase 8.1, when they were migrated
 		return Stream.of(
 			Arguments.of("/OSDi_test.ttl", EnumSet.noneOf(ConceptualRule.class)),
-			Arguments.of("/T1DM.ttl", EnumSet.of(ConceptualRule.V7)),
+			Arguments.of("/T1DM.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/OSDi_test_des.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/OSDi_test_tree_developments.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/OSDi_test_tree_manifestations.ttl", EnumSet.noneOf(ConceptualRule.class)),

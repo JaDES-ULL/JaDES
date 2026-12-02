@@ -192,8 +192,8 @@ osdi:T1DM_Intervention_DCCTIntensive_HbA1c_Effect_StochasticUncertainty rdf:type
 osdi:T1DM_Manif_ALB1 rdf:type owl:NamedIndividual ,
                               osdi:ChronicManifestation ;
                      osdi:hasCost osdi:T1DM_Manif_ALB1_AC ;
-                     osdi:hasRiskCharacterization osdi:T1DM_Manif_ALB1_Incidence ,
-                                                  osdi:T1DM_Manif_ALB1_RR ;
+                     osdi:hasRiskCharacterization osdi:T1DM_Manif_ALB1_Incidence ;
+                     osdi:hasRiskModifier osdi:T1DM_Manif_ALB1_RR ;
                      osdi:hasUtility osdi:T1DM_Manif_ALB1_U ;
                      osdi:includedByModel osdi:T1DM_StdModelDES ;
                      osdi:hasDescription "Microalbuminuria" .
@@ -284,8 +284,8 @@ osdi:T1DM_Manif_ALB2 rdf:type owl:NamedIndividual ,
                      osdi:hasCost osdi:T1DM_Manif_ALB2_AC ;
                      osdi:hasEffect osdi:T1DM_Manif_ALB2_IMR ;
                      osdi:hasRiskCharacterization osdi:T1DM_Manif_ALB2_Incidence ,
-                                                  osdi:T1DM_Manif_ALB2_RR ,
                                                   osdi:T1DM_Manif_Pathway_ALB1_ALB2 ;
+                     osdi:hasRiskModifier osdi:T1DM_Manif_ALB2_RR ;
                      osdi:hasUtility osdi:T1DM_Manif_ALB2_U ;
                      osdi:includedByModel osdi:T1DM_StdModelDES ;
                      osdi:supersedesClinicalProgression osdi:T1DM_Manif_ALB1 ;
@@ -1050,8 +1050,8 @@ osdi:T1DM_Manif_NEU rdf:type owl:NamedIndividual ,
                     osdi:isGroupItemOf osdi:T1DM_Group_Manif_NEU ;
                     osdi:hasCost osdi:T1DM_Manif_NEU_AC ;
                     osdi:hasEffect osdi:T1DM_Manif_NEU_IMR ;
-                    osdi:hasRiskCharacterization osdi:T1DM_Manif_NEU_Incidence ,
-                                                 osdi:T1DM_Manif_NEU_RR ;
+                    osdi:hasRiskCharacterization osdi:T1DM_Manif_NEU_Incidence ;
+                    osdi:hasRiskModifier osdi:T1DM_Manif_NEU_RR ;
                     osdi:hasUtility osdi:T1DM_Manif_NEU_U ;
                     osdi:includedByModel osdi:T1DM_StdModelDES ;
                     osdi:hasDescription "Neuropathy" .
@@ -1208,8 +1208,7 @@ osdi:T1DM_Manif_NEU_U_U95CI rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#T1DM_Manif_Pathway_ALB1_ALB2
 osdi:T1DM_Manif_Pathway_ALB1_ALB2 rdf:type owl:NamedIndividual ,
                                            osdi:Pathway ;
-                                  osdi:hasParameter osdi:T1DM_Manif_ALB2_RR ,
-                                                    osdi:T1DM_Manif_Pathway_ALB1_ALB2_Incidence ;
+                                  osdi:hasTransitionRisk osdi:T1DM_Manif_Pathway_ALB1_ALB2_Incidence ;
                                   osdi:includedByModel osdi:T1DM_StdModelDES ;
                                   osdi:requires osdi:T1DM_Manif_ALB1 ;
                                   osdi:hasDescription "Path from Microalbuminuria to Macroalbuminuria" .
@@ -1639,8 +1638,8 @@ osdi:T1DM_Population_DCCT1_Sex_StochasticUncertainty rdf:type owl:NamedIndividua
 osdi:T1DM_Stage_CHD rdf:type owl:NamedIndividual ,
                              osdi:Stage ;
                     osdi:hasEffect osdi:T1DM_Stage_CHD_IMR ;
-                    osdi:hasRiskCharacterization osdi:T1DM_Stage_CHD_Incidence ,
-                                                 osdi:T1DM_Stage_CHD_Incidence_RR ;
+                    osdi:hasRiskCharacterization osdi:T1DM_Stage_CHD_Incidence ;
+                    osdi:hasRiskModifier osdi:T1DM_Stage_CHD_Incidence_RR ;
                     osdi:includedByModel osdi:T1DM_StdModelDES ;
                     osdi:hasDescription "Coronary Heart Disease" .
 

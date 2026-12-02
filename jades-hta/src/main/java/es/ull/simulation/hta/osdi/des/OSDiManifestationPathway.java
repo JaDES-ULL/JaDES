@@ -30,6 +30,15 @@ public class OSDiManifestationPathway extends DiseaseProgressionPathway {
 		this.riskWrappers = riskWrappers;
 	}
 
+	/**
+	 * Creates a pathway of the discrete event simulation model from a canonical pathway of OSDi (phase 8.1)
+	 */
+	public OSDiManifestationPathway(OSDiDESModel model, String name, String description, OSDiDiseaseProgression destManifestation, TimeToEventCalculator timeToEvent,
+			AbstractCondition<DiseaseProgressionPathway.ConditionInformation> condition, ArrayList<ParameterWrapper> riskWrappers) {
+		super(model, name, description, destManifestation, timeToEvent, condition);
+		this.riskWrappers = riskWrappers;
+	}
+
 	@Override
 	public void createParameters() {
 		for (ParameterWrapper riskWrapper : riskWrappers) {

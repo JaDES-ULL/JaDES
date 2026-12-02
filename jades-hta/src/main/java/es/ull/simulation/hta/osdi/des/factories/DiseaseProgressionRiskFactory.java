@@ -4,112 +4,142 @@
 package es.ull.simulation.hta.osdi.des.factories;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import es.ull.simulation.condition.AndCondition;
-import es.ull.simulation.condition.OrCondition;
-import es.ull.simulation.condition.AbstractCondition;
-import es.ull.simulation.condition.TrueCondition;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import org.semanticweb.owlapi.model.IRI;
+import org.slf4j.Logger;
+
+import es.ull.simulation.hta.osdi.des.CanonicalPathwayCondition;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
 import es.ull.simulation.hta.osdi.des.OSDiDiseaseProgression;
 import es.ull.simulation.hta.osdi.des.OSDiManifestationPathway;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
-import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
+import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
-import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
-import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
-import es.ull.simulation.hta.osdi.ontology.PathwayWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
+import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
+import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.progression.Disease;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
-import es.ull.simulation.hta.progression.condition.InterventionCondition;
-import es.ull.simulation.hta.progression.condition.PreviousDiseaseProgressionCondition;
 
 /**
+ * Creates the pathways of a discrete event simulation model from the canonical pathways of OSDi (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md):
+ * the model has been normalized (see {@link es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer}), so every way of reaching a progression is
+ * a pathway towards it, with its conditions (see {@link CanonicalPathwayCondition}) and its risk (hasTransitionRisk, with its modifiers).
+ * <p>
+ * The pathways that the DES does not read yet are ignored with a warning, as the DES did before with the knowledge it did not read: those with
+ * origin, a duration, a frequency or a triggering event (phases 8.2 to 8.5). The elements they end (endsClinicalProgression) are still handled by
+ * the exclusions of the disease (supersedesClinicalProgression) until phase 8.3.
+ * </p>
  * @author Iván Castilla Rodríguez
  * @author David Prieto González
- * TODO: Process different types of combination of parameters (P + RR, TTE, ...) to create the time to event 
  */
 public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory {
+	static final Logger log = org.slf4j.LoggerFactory.getLogger(DiseaseProgressionRiskFactory.class);
 
 	/**
-	 * Creates a {@link DiseaseProgressionPathway manifestation pathway}. If, for any reason, a manifestation pathway was already created for the specified name, returns the 
-	 * previously created pathway.
-	 * @param model
-	 * @param progression
-	 * @return
-	 * @throws MalformedOSDiModelException 
+	 * Creates the pathways of the discrete event simulation model towards a progression, one per canonical pathway towards it
+	 * @param model The model
+	 * @param progression The progression
+	 * @return The pathways towards the progression
+	 * @throws MalformedOSDiModelException If a pathway is malformed
+	 * @throws UnsupportedOSDiFeatureException If a pathway requires a development, which the DES does not simulate yet
 	 */
-	public static ArrayList<DiseaseProgressionPathway> getPathwayInstances(OSDiDESModel model, OSDiDiseaseProgression progression) throws MalformedOSDiModelException {
-		final ArrayList<DiseaseProgressionPathway> pathwayInstances = new ArrayList<>();
-		final ArrayList<ParameterWrapper> riskWrappers = new ArrayList<>();
-		final Set<IModelItemWrapper> riskParameters = progression.getProgressionWrapper().getProgressionRisks();
-		for (IModelItemWrapper riskParameter : riskParameters) {
-			if (riskParameter instanceof PathwayWrapper) {
-				pathwayInstances.add(getPathwayInstance(model, progression, (PathwayWrapper)riskParameter));
+	public static ArrayList<DiseaseProgressionPathway> getPathwayInstances(OSDiDESModel model, OSDiDiseaseProgression progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final OSDiWrapper wrap = model.getOwlWrapper();
+		final Disease disease = progression.getDisease();
+		final IRI element = progression.getProgressionWrapper().getIndividualIRI();
+		final Map<IRI, OSDiManifestationPathway> created = new TreeMap<>();
+		final Map<IRI, CanonicalPathwayCondition> conditions = new TreeMap<>();
+		for (IRI pathway : new TreeSet<>(wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION))) {
+			if (!wrap.isInstanceOf(pathway, OSDiClass.PATHWAY)) {
+				continue;
 			}
-			else if (riskParameter instanceof ParameterWrapper) {
-				riskWrappers.add((ParameterWrapper)riskParameter);
+			final Set<IRI> risks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			final String unread = !wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN).isEmpty() ? "an origin"
+				: !wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION).isEmpty() ? "a duration"
+				: !wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY).isEmpty() ? "a frequency"
+				: !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty() ? "a triggering event"
+				: (risks.size() != 1) ? "no single risk" : null;
+			if (unread != null) {
+				log.warn("The pathway " + pathway.getShortForm() + " towards " + progression.name() + " has " + unread + ", which the DES does not read yet: it is ignored.");
+				continue;
 			}
-			else {
-				throw new MalformedOSDiModelException(OSDiClass.CLINICAL_PROGRESSION_ELEMENT, progression.name(), OSDiObjectProperty.HAS_RISK_CHARACTERIZATION, "Unknown risk characterizations for a disease progression: " + riskParameter.getIndividualIRI());
+			final Set<DiseaseProgression> presences = new TreeSet<>();
+			final Set<String> interventions = new TreeSet<>();
+			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+				if (wrap.isInstanceOf(required, OSDiClass.INTERVENTION)) {
+					interventions.add(required.getShortForm());
+				}
+				else if (!wrap.isInstanceOf(required, OSDiClass.DISEASE)) {
+					presences.add(getProgression(wrap, disease, required, pathway));
+				}
+			}
+			final Set<DiseaseProgression> histories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF), pathway);
+			final Set<DiseaseProgression> absences = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF), pathway);
+			final Set<DiseaseProgression> noHistories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), pathway);
+			final ArrayList<ParameterWrapper> riskWrappers = new ArrayList<>();
+			riskWrappers.add(getParameter(model, risks.iterator().next(), pathway));
+			for (IRI modifier : wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
+				riskWrappers.add(getParameter(model, modifier, pathway));
+			}
+			final TimeToEventCalculator tte = TimeToEventCalculatorFactory.getTimeToEventCalculator(model, progression, riskWrappers);
+			final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
+			created.put(pathway, new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
+				progression, tte, condition, riskWrappers));
+			conditions.put(pathway, condition);
+		}
+		// The pathways overridden by an applicable pathway do not apply (decision C3)
+		for (Map.Entry<IRI, OSDiManifestationPathway> entry : created.entrySet()) {
+			for (IRI overridden : wrap.getValues(entry.getKey(), OSDiObjectProperty.OVERRIDES_PATHWAY)) {
+				if (conditions.containsKey(overridden)) {
+					conditions.get(overridden).addOverrider(entry.getValue());
+				}
 			}
 		}
-		
-		if (riskWrappers.size() > 0) {
-			pathwayInstances.add(new OSDiManifestationPathway(model, progression, riskWrappers));
-		}
-		return pathwayInstances;
-	}
-	
-	public static DiseaseProgressionPathway getPathwayInstance(OSDiDESModel model, OSDiDiseaseProgression progression, PathwayWrapper pathway) throws MalformedOSDiModelException {
-		final AbstractCondition<DiseaseProgressionPathway.ConditionInformation> cond = createCondition(model, progression.getDisease(), pathway);
-
-		final ArrayList<ParameterWrapper> riskWrappers = new ArrayList<>(pathway.getRiskParameters());
-
-		if (riskWrappers.size() == 0)
-			throw new MalformedOSDiModelException(OSDiClass.CLINICAL_PROGRESSION_ELEMENT, pathway.getShortName(), OSDiObjectProperty.HAS_PARAMETER, "At least one valid risk characterizations for a disease progression pathway is required.");
-
-		final TimeToEventCalculator tte = TimeToEventCalculatorFactory.getTimeToEventCalculator(model, progression, riskWrappers);
-		return new OSDiManifestationPathway(model, pathway, progression, tte, cond);
+		return new ArrayList<>(created.values());
 	}
 
 	/**
-	 * Creates a condition for the pathway. Conditions may be expressed by one or more strings in a "hasCondition" data property, or as object properties by means of "requiresPreviousManifestation".
-	 * @param model Repository
-	 * @param disease The disease
-	 * @param pathwayIRI The IRI of the pathway instance in the ontology for which the condition is being created
-	 * @return A condition for the pathway
+	 * Returns the progression of the model that corresponds to an element of a condition of a pathway
+	 * @throws UnsupportedOSDiFeatureException If the element is a development, which the DES does not simulate yet, or it is not a progression of the disease
 	 */
-	private static AbstractCondition<DiseaseProgressionPathway.ConditionInformation> createCondition(OSDiDESModel model, Disease disease, PathwayWrapper pathway) {		
-		final ArrayList<AbstractCondition<DiseaseProgressionPathway.ConditionInformation>> condList = new ArrayList<>();
-		// Required clinical progressions are combined as a logical AND
-		if (pathway.getRequiredClinicalProgressions().size() > 0) {
-			final List<DiseaseProgression> manifList = new ArrayList<>();
-			for (ClinicalProgressionWrapper requiredProgression : pathway.getRequiredClinicalProgressions()) {
-				manifList.add(disease.getDiseaseProgression(requiredProgression.getShortName()));
-			}
-			condList.add(new PreviousDiseaseProgressionCondition(manifList));
+	private static DiseaseProgression getProgression(OSDiWrapper wrap, Disease disease, IRI element, IRI pathway) throws UnsupportedOSDiFeatureException {
+		final DiseaseProgression progression = disease.getDiseaseProgression(element.getShortForm());
+		if (progression == null) {
+			throw new UnsupportedOSDiFeatureException("The pathway " + pathway.getShortForm() + " depends on " + element.getShortForm()
+				+ (wrap.isInstanceOf(element, OSDiClass.DEVELOPMENT) ? ", a development, which discrete event simulation models do not simulate yet." : ", which is not a progression of the disease."));
 		}
-		// Required interventions are combined as a logical OR, and then combined with the previous conditions as a logical AND
-		if (pathway.getRequiredInterventions().size() > 0) {
-			final ArrayList<AbstractCondition<DiseaseProgressionPathway.ConditionInformation>> interventionConditions = new ArrayList<>();
-			for (InterventionWrapper requiredIntervention : pathway.getRequiredInterventions()) {
-				interventionConditions.add(new InterventionCondition(model.getIntervention(requiredIntervention.getShortName())));
-			}
-			condList.add(new OrCondition<DiseaseProgressionPathway.ConditionInformation>(interventionConditions));
-		}
-		// After going through for previous manifestations and other conditions, checks how many conditions were created
-		if (condList.size() == 0)
-			return new TrueCondition<DiseaseProgressionPathway.ConditionInformation>();
-		if (condList.size() == 1)
-			return condList.get(0);
-		return new AndCondition<DiseaseProgressionPathway.ConditionInformation>(condList);
+		return progression;
 	}
-	
+
+	private static Set<DiseaseProgression> getProgressions(OSDiWrapper wrap, Disease disease, Set<IRI> elements, IRI pathway) throws UnsupportedOSDiFeatureException {
+		final Set<DiseaseProgression> result = new TreeSet<>();
+		for (IRI element : elements) {
+			result.add(getProgression(wrap, disease, element, pathway));
+		}
+		return result;
+	}
+
+	private static ParameterWrapper getParameter(OSDiDESModel model, IRI parameter, IRI pathway) throws MalformedOSDiModelException {
+		try {
+			final IModelItemWrapper item = model.getModelWrapper().getModelItem(parameter).orElse(null);
+			if (!(item instanceof ParameterWrapper param)) {
+				throw new MalformedOSDiModelException("The parameter " + parameter.getShortForm() + " of the pathway " + pathway.getShortForm() + " is not a parameter of the model.");
+			}
+			param.initialize();
+			return param;
+		} catch (UnsupportedOSDiFeatureException e) {
+			throw new MalformedOSDiModelException("The parameter " + parameter.getShortForm() + " of the pathway " + pathway.getShortForm() + " cannot be read: " + e.getMessage());
+		}
+	}
+
 	/**
 	 * Creates a proper name for the second-order parameter that represents the probability associated to this pathway. To ensure unique name, and as a rule of thumb, 
 	 * if the name of the pathway instance already includes the name of the destination manifestation, uses the name of the pathway instance. Otherwise, suffixes the 

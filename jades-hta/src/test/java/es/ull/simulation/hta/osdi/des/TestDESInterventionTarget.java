@@ -171,9 +171,18 @@ public class TestDESInterventionTarget {
     }
 
     @Test
-    @DisplayName("D16. The vocabulary of transitions of OSDi 1.4 is rejected until discrete event simulation models support it (phase 8 of the plan)")
-    public void rejectsTransitionVocabulary() throws Exception {
-        DESTestSupport.assertRejected("D16", UnsupportedOSDiFeatureException.class,
-            "uses vocabulary of OSDi 1.4 that discrete event simulation models do not support yet: hasTransitionRisk (TD_D16_ManY_Pathway)");
+    @DisplayName("D16. As D04, with the risk of the pathway towards ManY declared with hasTransitionRisk (OSDi 1.4): the proportion of ManY after 5 years is 1 - (1 - 0.2)^5")
+    public void readsTransitionRisk() throws Exception {
+        // Discrete event simulation models read the canonical form since phase 8.1: the same result as D04, 1 - 0.8^5 = 0.67232
+        final DESTestSupport.Run d16 = DESTestSupport.run("D16");
+        final DiseaseProgression manY = d16.model().getDiseaseProgression("TD_D16_ManY");
+        assertNotNull(manY);
+        int count = 0;
+        for (Patient pat : d16.comparatorPatients()) {
+            if (pat.getNDiseaseProgressions(manY) > 0) {
+                count++;
+            }
+        }
+        assertEquals(0.67232, (double) count / d16.comparatorPatients().length, 0.02, "Proportion of patients with ManY");
     }
 }

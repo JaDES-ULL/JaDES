@@ -24,8 +24,8 @@ La mortalidad de fondo con tablas españolas fijas (C9) no es una de estas carac
 ## Riesgos y rutas
 
 - **Tipos de riesgo admitidos** (`TimeToEventCalculatorFactory`): `DI_Probability`, tratada como una **probabilidad anual**; `DI_Proportion`; y una probabilidad con un `DI_RelativeRisk`, que la multiplica. Otros tipos (`DI_Incidence`, `DI_TimeToEvent`…) se rechazan.
-- **Rutas (`Pathway`):** cada ruta es un proceso con su riesgo. Todos los parámetros de riesgo directos de un elemento forman otro proceso, que compite con las rutas.
-- **`requires`:** las progresiones requeridas se combinan con Y y deben estar en el estado actual (`PreviousDiseaseProgressionCondition`); las intervenciones requeridas se combinan con O; las dos partes, con Y.
+- **Forma canónica (fase 8.1):** el DES normaliza el modelo y crea una ruta por cada ruta canónica con riesgo hacia cada elemento (`DiseaseProgressionRiskFactory`), con su riesgo (`hasTransitionRisk`) y sus modificadores. Su condición (`CanonicalPathwayCondition`) exige a la vez: las progresiones requeridas (`requires`, origen) en el estado; las de `requiresHistoryOf` en la historia; la ausencia de las de `requiresAbsenceOf`; que nunca se hayan tenido las de `requiresNoHistoryOf`; todas las intervenciones requeridas (Y, C1); y que no se aplique ninguna ruta que la anula (`overridesPathway`, C3: el parámetro de riesgo de un elemento solo se aplica si no se aplica ninguna de sus rutas). Requerir un desarrollo: `Unsupported` (el DES no simula los desarrollos). Las rutas con origen, duración, frecuencia o disparo se ignoran con aviso hasta las fases 8.2–8.5; los elementos que terminan se siguen tratando con las exclusiones de `supersedes`.
+- **Planificación por riesgo acumulado (fase 8.1, `Disease.usesCumulativeHazard`):** cada intento de cada ruta tiene un umbral E = −ln(u), con u de los números comunes por (paciente, ruta, intento); mientras la ruta se aplica, su riesgo se acumula, y su evento se programa en t + (E − H)/λ. Tras cada evento se recalcula todo: un riesgo que baja retrasa el evento, uno que sube lo adelanta, y una ruta que deja de aplicarse cancela el suyo. Las rutas hacia un mismo elemento compiten y sus riesgos se suman (C2). Al ocurrir un elemento, sus rutas empiezan un intento nuevo (los episodios de una aguda son un proceso de Poisson). `Patient.recomputeProgression()` recalcula tras cualquier cambio de riesgo (p. ej., una estrategia). Antes, un evento programado solo se cambiaba si el nuevo era anterior y todas las rutas de un elemento compartían el número aleatorio (se quedaba con el riesgo mayor); los modelos escritos en Java siguen así. Pruebas: `TestCumulativeHazard` y H1–H7 (`OSDi_test_des_hazards.ttl`).
 - **Efectos:** solo se aplican los efectos cuya causa es una intervención.
 - **`InstantDeathEffect`:** todavía no se lee (fase 22 de `docs/osdi-1.3-diseno.md`).
 
@@ -54,8 +54,7 @@ La mortalidad de fondo con tablas españolas fijas (C9) no es una de estas carac
 
 Se corrigen en la fase 8 del plan (cambian resultados de T1DM que ningún test fija):
 
-- C1: las intervenciones de `requires` deberían combinarse con Y, no con O.
-- C3: el parámetro de riesgo directo debería aplicarse solo si no se cumple ninguna ruta; hoy compite con ellas.
+- C1 y C3: corregidos en la fase 8.1 (H5, H7).
 - C5: una ruta que requiere una aguda debería evaluarse en cada episodio; hoy no se dispara nunca, porque una aguda no entra en el estado.
 - C7: en un par simétrico de `supersedes` no debería haber bloqueo; hoy solo ocurre el primer evento cardiovascular de T1DM.
 - C8: un riesgo sin referencia temporal se toma como probabilidad anual; debe declararse como aproximación (W3).

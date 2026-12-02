@@ -72,4 +72,41 @@ public class TestDESHazards {
 		// P(no ManB) = e^(-l0 T) * (e^(-lA T) + lA e^(-l1 T) (e^((l1 - lA) T) - 1) / (l1 - lA)), so P(ManB) = 0.815115.
 		assertEquals(0.815115, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
 	}
+	@Test
+	@DisplayName("H4. A hazard that decreases when another progression appears (requiresAbsenceOf), which the former scheduling ignored")
+	public void decreasingHazard() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H4");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H4_ManB");
+		// ManA with lA = -ln(0.7); ManB with l1 = ln(2) without ManA and l2 = -ln(0.9) with ManA. With T = 5:
+		// P(no ManB) = e^(-(lA + l1) T) + lA e^(-l2 T) (1 - e^(-(lA + l1 - l2) T)) / (lA + l1 - l2), so P(ManB) = 0.773733
+		assertEquals(0.773733, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
+	}
+
+	@Test
+	@DisplayName("H5. The risk parameter only applies when no pathway applies (C3): the same values as H4")
+	public void riskParameterAsOtherwise() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H5");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H5_ManB");
+		// As H4: 0.773733. If both applied together once ManA appears (without C3), 0.976013
+		assertEquals(0.773733, proportionWith(run.comparatorPatients(), manB), 0.02, "Proportion of patients with ManB after 5 years");
+	}
+
+	@Test
+	@DisplayName("H6. A pathway that requires an intervention only applies to the patients that receive it")
+	public void pathwayThatRequiresAnIntervention() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H6");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H6_ManB");
+		assertEquals(0.0, proportionWith(run.comparatorPatients(), manB), 1e-9, "Proportion of patients with ManB without the intervention");
+		assertEquals(0.67232, proportionWith(run.assessedPatients(), manB), 0.02, "Proportion of patients with ManB with the intervention: 1 - 0.8^5");
+	}
+
+	@Test
+	@DisplayName("H7. The interventions that a pathway requires are combined with AND (C1)")
+	public void requiredInterventionsAreCombinedWithAnd() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H7");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H7_ManB");
+		// No patient receives both interventions. With OR (before phase 8.1), ManB appeared in both arms
+		assertEquals(0.0, proportionWith(run.comparatorPatients(), manB), 1e-9, "Proportion of patients with ManB without the intervention");
+		assertEquals(0.0, proportionWith(run.assessedPatients(), manB), 1e-9, "Proportion of patients with ManB with the intervention");
+	}
 }
