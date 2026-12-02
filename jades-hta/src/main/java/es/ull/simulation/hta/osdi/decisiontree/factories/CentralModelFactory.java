@@ -35,7 +35,7 @@ public class CentralModelFactory {
     /** The vocabulary of transitions of OSDi 1.4 that decision trees already read (phase 7 of docs/plan_OSDi_1.4_transiciones.md) */
     private static final Set<OSDiObjectProperty> SUPPORTED_VOCABULARY = Set.of(OSDiObjectProperty.HAS_TRANSITION_RISK, OSDiObjectProperty.REQUIRES_HISTORY_OF,
         OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, OSDiObjectProperty.REQUIRES_ABSENCE_OF, OSDiObjectProperty.IS_TRIGGERED_BY, OSDiObjectProperty.OVERRIDES_PATHWAY,
-        OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, OSDiObjectProperty.HAS_REFERENCE_PERIOD);
+        OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, OSDiObjectProperty.HAS_REFERENCE_PERIOD, OSDiObjectProperty.HAS_RISK_MODIFIER);
 
     /**
      * Registers a factory of decision tree models. A factory of a class that is already registered is ignored, so registering the default

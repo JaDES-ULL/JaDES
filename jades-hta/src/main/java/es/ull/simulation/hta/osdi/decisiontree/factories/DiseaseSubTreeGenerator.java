@@ -427,6 +427,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         if (param.isEmpty() || !(param.get() instanceof ParameterWrapper)) {
             throw new MalformedOSDiModelException("The parameter " + parameterIRI.getShortForm() + " of the clinical progression " + progression.getShortName() + " is not a parameter of the model.");
         }
+        // The canonical pathways are read from the ontology, so their parameters may not have been initialized through the wrappers of the elements
+        param.get().initialize();
         return (ParameterWrapper) param.get();
     }
 
@@ -590,8 +592,12 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             return null;
         }
         final List<ParameterWrapper> probabilities = new ArrayList<>();
-        for (IRI risk : branchRisk.risks()) {
-            probabilities.add(adaptRiskParameter(getParameter(risk, progression), progression));
+        for (CanonicalProgressionRisk.PathwayRisk risk : branchRisk.risks()) {
+            final List<ParameterWrapper> modifiers = new ArrayList<>();
+            for (IRI modifier : risk.modifiers()) {
+                modifiers.add(getParameter(modifier, progression));
+            }
+            probabilities.add(adaptRiskParameter(getParameter(risk.risk(), progression), modifiers, progression));
         }
         return (probabilities.size() == 1) ? probabilities.get(0) : AbstractModelFactory.getCompetingRisksProbability(progression.getShortName(), probabilities);
     }
@@ -611,7 +617,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                 + " which is not supported yet in decision trees.");
         }
         final Set<IRI> proportions = getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
-        return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member), member);
+        return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member), List.of(), member);
     }
 
     /**
@@ -619,14 +625,20 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * period (DI_Probability with hasReferencePeriod), becomes the probability that the event happens within the time window of the pathway
      * (see {@link AbstractModelFactory.WindowProbability}); the window is that of the element (its onset and end ages, which the normalization
      * copies to its pathways, A16). A lifetime probability (DI_LifetimeProbability) is used as it is.
-     * @param param The risk parameter
+     * The risk modifiers of the pathway apply to the risk first (see {@link AbstractModelFactory.ModifiedRisk}).
+     * @param originalParam The risk parameter
+     * @param modifiers The risk modifiers of the pathway
      * @param progression The clinical progression element towards which the risk is
      * @return The probability parameter
      * @throws MalformedOSDiModelException If the OSDi model is malformed
      * @throws UnsupportedOSDiFeatureException If the type of the parameter is not supported
      */
-    private ParameterWrapper adaptRiskParameter(ParameterWrapper param, ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        final Optional<ParameterWrapper> period = param.getModelWrapper().getWrapperForPropertyAs(param.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD, ParameterWrapper.class);
+    private ParameterWrapper adaptRiskParameter(ParameterWrapper originalParam, List<ParameterWrapper> modifiers, ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Optional<ParameterWrapper> period = originalParam.getModelWrapper().getWrapperForPropertyAs(originalParam.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD, ParameterWrapper.class);
+        if (!modifiers.isEmpty() && OSDiDataItemType.DI_TIME_TO_EVENT.equals(originalParam.getDataItemType())) {
+            throw new UnsupportedOSDiFeatureException("The time to event " + originalParam.getShortName() + " has risk modifiers, which are not supported yet in decision trees.");
+        }
+        final ParameterWrapper param = modifiers.isEmpty() ? originalParam : AbstractModelFactory.getModifiedRiskParameter(originalParam, modifiers);
         if (OSDiDataItemType.DI_RATE.equals(param.getDataItemType()) || (OSDiDataItemType.DI_PROBABILITY.equals(param.getDataItemType()) && period.isPresent())) {
             if (!(parentTreeModel instanceof SinglePopulationModel model)) {
                 throw new UnsupportedOSDiFeatureException("The risk " + param.getShortName() + " is a rate or a probability over a period, which is only supported in decision trees of a single population.");

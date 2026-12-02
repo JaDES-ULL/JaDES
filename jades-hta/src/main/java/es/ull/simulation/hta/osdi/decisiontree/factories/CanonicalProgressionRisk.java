@@ -63,8 +63,18 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 	 * @param ends The elements it ends, other than the element itself: its origin and those of endsClinicalProgression
 	 * @param always True if the element is always present when the pathway applies
 	 * @param risk The probability of the pathway, if it is not always present
+	 * @param modifiers The risk modifiers of the pathway (hasRiskModifier)
 	 */
-	record TreePathway(IRI iri, Set<IRI> presences, Set<IRI> histories, Set<IRI> absences, Set<IRI> overrides, Set<IRI> ends, boolean always, Optional<IRI> risk) {
+	record TreePathway(IRI iri, Set<IRI> presences, Set<IRI> histories, Set<IRI> absences, Set<IRI> overrides, Set<IRI> ends, boolean always, Optional<IRI> risk,
+		Set<IRI> modifiers) {
+	}
+
+	/**
+	 * A risk of an applicable pathway, with its modifiers
+	 * @param risk The risk
+	 * @param modifiers The risk modifiers (hasRiskModifier)
+	 */
+	record PathwayRisk(IRI risk, Set<IRI> modifiers) {
 	}
 
 	/** How an element appears in a branch */
@@ -80,10 +90,10 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 	/**
 	 * How an element appears in a branch
 	 * @param kind How the element appears
-	 * @param risks The probabilities of the applicable pathways (competing risks), if the element appears with a probability
+	 * @param risks The risks of the applicable pathways (competing risks), if the element appears with a probability
 	 * @param ends The elements that the applicable pathways end
 	 */
-	record BranchRisk(Kind kind, List<IRI> risks, Set<IRI> ends) {
+	record BranchRisk(Kind kind, List<PathwayRisk> risks, Set<IRI> ends) {
 	}
 
 	/**
@@ -101,9 +111,6 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 		for (IRI pathway : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (!wrap.isInstanceOf(pathway, OSDiClass.PATHWAY)) {
 				continue;
-			}
-			if (!wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
-				throw unsupported(pathway, element, "a risk modifier of a pathway (hasRiskModifier)");
 			}
 			final Set<IRI> presences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
 			presences.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
@@ -129,6 +136,7 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 			ends.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
 			ends.remove(element);
 			final Set<IRI> overrides = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY));
+			final Set<IRI> modifiers = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER));
 			if (frequencies.size() == 1 && risks.isEmpty() && durations.isEmpty() && histories.contains(element)) {
 				// The next episodes of an acute manifestation, after the first one
 				if (frequency != null) {
@@ -149,13 +157,13 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 					throw unsupported(pathway, element, "several pathways with a frequency");
 				}
 				frequency = frequencies.iterator().next();
-				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, true, Optional.empty()));
+				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, true, Optional.empty(), modifiers));
 			}
 			else if (durations.equals(Set.of(zero)) && risks.isEmpty() && frequencies.isEmpty()) {
-				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, true, Optional.empty()));
+				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, true, Optional.empty(), modifiers));
 			}
 			else if (risks.size() == 1 && durations.isEmpty() && frequencies.isEmpty()) {
-				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, false, Optional.of(risks.iterator().next())));
+				pathways.add(new TreePathway(pathway, presences, histories, absences, overrides, ends, false, Optional.of(risks.iterator().next()), modifiers));
 			}
 			else {
 				throw unsupported(pathway, element, "a pathway that does not happen by a risk, a frequency or a duration of zero");
@@ -219,9 +227,9 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 		if (applicable.stream().anyMatch(pathway -> pathway.always())) {
 			return new BranchRisk(Kind.ALWAYS, List.of(), ends);
 		}
-		final List<IRI> risks = new ArrayList<>(applicable.stream().map(pathway -> pathway.risk().get()).toList());
+		final List<PathwayRisk> risks = new ArrayList<>(applicable.stream().map(pathway -> new PathwayRisk(pathway.risk().get(), pathway.modifiers())).toList());
 		// The initial proportion: the element is already present at the start
-		initialProportion.ifPresent(risks::add);
+		initialProportion.ifPresent(p0 -> risks.add(new PathwayRisk(p0, Set.of())));
 		if (risks.isEmpty()) {
 			return new BranchRisk(Kind.NEVER, List.of(), Set.of());
 		}

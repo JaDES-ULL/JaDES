@@ -229,6 +229,7 @@ public class ParameterWrapper extends BaseModelItemWrapper {
         super(modelWrapper, paramIRI);
 		this.syntheticDescription = description;
 		setSource(source);
+		setDataItemType(dataItemType);
         this.syntheticTypes.addAll(types);
         setParameterNatureData(parameterData);
 		setSpecificInformation(specificInformation);

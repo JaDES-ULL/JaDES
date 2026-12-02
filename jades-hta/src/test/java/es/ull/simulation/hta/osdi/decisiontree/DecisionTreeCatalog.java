@@ -781,6 +781,15 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R15_Experiment", "Rate within an age window",
                 leaves("TT_R15_", leaf(0.3296799540, "ManA"), leaf(0.6703200460)),
                 outcomes(72159.35991, 65.0, 55.25), outcomes(65659.35991, 65.0, 55.25)));
+        // Risk modifiers (phase 7.5b): a relative risk multiplies a rate; on a probability, it multiplies the underlying constant rate, 1 - (1 - p)^RR.
+        // R16: lifetime probability 0.2 with RR 1.5: P = 1 - 0.8^1.5 = 0.2844582472. Comparator: 65000 + P * 6500 = 66848.97861. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R16_Experiment", "Relative risk on a lifetime probability",
+                leaves("TT_R16_", leaf(0.2844582472, "ManA"), leaf(0.7155417528)),
+                outcomes(73348.97861, 65.0, 55.25), outcomes(66848.97861, 65.0, 55.25)));
+        // R17: rate 0.01 with RR 2: rate 0.02, W = 65, P = 1 - exp(-1.3) = 0.7274682068. Comparator: 65000 + P * 6500 = 69728.54334. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R17_Experiment", "Relative risk on a rate",
+                leaves("TT_R17_", leaf(0.7274682068, "ManA"), leaf(0.2725317932)),
+                outcomes(76228.54334, 65.0, 55.25), outcomes(69728.54334, 65.0, 55.25)));
         cases.add(tc(PATHWAYS, "TT_R10_Experiment", "Sequence of stages: each leaf has the payoffs of its last stage",
                 leaves("TT_R10_", leaf(0.04, "S1", "S2", "S3"), leaf(0.06, "S1", "S2"), leaf(0.1, "S1"), leaf(0.8)),
                 outcomes(83850.0, 65.0, 55.25), outcomes(77350.0, 65.0, 55.25)));

@@ -16,6 +16,7 @@ import es.ull.simulation.hta.osdi.decisiontree.factories.AbstractModelFactory;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.utils.ExcelTools;
 
@@ -220,6 +221,26 @@ public class HTAExcelModelFactory {
      * @throws MalformedOSDiModelException If more than one effect replaces the parameter
      */
     public static String getParameterTextFormula(ParameterWrapper param, Set<EffectWrapper> effects) throws MalformedOSDiModelException {
+        // A risk modified by its risk modifiers, in order
+        final Optional<AbstractModelFactory.ModifiedRisk> modified = AbstractModelFactory.getModifiedRisk(param);
+        if (modified.isPresent()) {
+            final boolean rate = OSDiDataItemType.DI_RATE.equals(modified.get().risk().getDataItemType());
+            String x = getParameterTextFormula(modified.get().risk(), effects);
+            for (ParameterWrapper modifier : modified.get().modifiers()) {
+                final String m = getParameterTextFormula(modifier, effects);
+                switch (modifier.getDataItemType()) {
+                    case DI_ODDS_RATIO:
+                        x = "(" + x + " * " + m + " / (1 - " + x + " + " + x + " * " + m + "))";
+                        break;
+                    case DI_FACTOR:
+                        x = "(" + x + " * " + m + ")";
+                        break;
+                    default:
+                        x = rate ? "(" + x + " * " + m + ")" : "(1 - (1 - " + x + ") ^ " + m + ")";
+                }
+            }
+            return x;
+        }
         // A rate (or a probability over a period) within the window of a pathway: 1 - EXP(-lambda * W), with the risk modified by the effects of the path
         final Optional<AbstractModelFactory.WindowProbability> window = AbstractModelFactory.getWindowProbability(param);
         if (window.isPresent()) {

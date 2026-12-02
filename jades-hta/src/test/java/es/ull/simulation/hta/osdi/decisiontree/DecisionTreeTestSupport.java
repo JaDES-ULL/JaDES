@@ -37,6 +37,7 @@ import es.ull.simulation.hta.osdi.decisiontree.factories.SimpleModel;
 import es.ull.simulation.hta.osdi.decisiontree.nbsdecisiontree.NBSModel;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.DeterministicParameterData;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SecondOrderUncertaintyParameterData;
@@ -200,6 +201,21 @@ final class DecisionTreeTestSupport {
      */
     static double expectedValue(ParameterWrapper parameter) {
         assertNotNull(parameter, "A branch that is not the default one must define a probability");
+        // A risk modified by its risk modifiers, in order
+        final Optional<AbstractModelFactory.ModifiedRisk> modified = AbstractModelFactory.getModifiedRisk(parameter);
+        if (modified.isPresent()) {
+            final boolean rate = OSDiDataItemType.DI_RATE.equals(modified.get().risk().getDataItemType());
+            double x = expectedValue(modified.get().risk());
+            for (ParameterWrapper modifier : modified.get().modifiers()) {
+                final double m = expectedValue(modifier);
+                switch (modifier.getDataItemType()) {
+                    case DI_ODDS_RATIO -> x = x * m / (1.0 - x + x * m);
+                    case DI_FACTOR -> x = x * m;
+                    default -> x = rate ? x * m : 1.0 - Math.pow(1.0 - x, m);
+                }
+            }
+            return x;
+        }
         // A rate (or a probability over a period) within the window of a pathway: 1 - e^(-lambda * W)
         final Optional<AbstractModelFactory.WindowProbability> window = AbstractModelFactory.getWindowProbability(parameter);
         if (window.isPresent()) {

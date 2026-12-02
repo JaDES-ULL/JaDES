@@ -116,6 +116,65 @@ public interface AbstractModelFactory {
         double defaultAge, OptionalDouble horizon, Optional<ParameterWrapper> onset, Optional<ParameterWrapper> end) {
     }
 
+    /** Beginning of the expression of a risk modified by risk modifiers */
+    static final String MODIFIED_RISK_PREFIX = "MODIFIED_RISK(";
+
+    /**
+     * A risk modified by its risk modifiers (hasRiskModifier, phase 7.5): they apply in order, as the magnitude of an effect does. A relative risk
+     * or a hazard ratio m multiplies a rate (x * m); on a probability, it multiplies the underlying constant rate, 1 - (1 - x)^m. An odds ratio m
+     * on a probability gives x * m / (1 - x + x * m). A factor m multiplies the risk (x * m).
+     * @param risk The risk
+     * @param modifiers The risk modifiers
+     */
+    public record ModifiedRisk(ParameterWrapper risk, List<ParameterWrapper> modifiers) {
+    }
+
+    /**
+     * Returns a synthetic parameter for a risk modified by its risk modifiers (see {@link ModifiedRisk}), with the data item type of the risk.
+     * The synthetic parameter is not written in the Excel file: {@link #getModifiedRisk(ParameterWrapper)} identifies it.
+     * @param risk The risk
+     * @param modifiers The risk modifiers
+     * @return The synthetic parameter
+     * @throws UnsupportedOSDiFeatureException If a modifier is not supported for the risk
+     */
+    static ParameterWrapper getModifiedRiskParameter(ParameterWrapper risk, List<ParameterWrapper> modifiers) throws UnsupportedOSDiFeatureException {
+        for (ParameterWrapper modifier : modifiers) {
+            final OSDiDataItemType type = modifier.getDataItemType();
+            final boolean rate = OSDiDataItemType.DI_RATE.equals(risk.getDataItemType());
+            if (!(OSDiDataItemType.DI_RELATIVE_RISK.equals(type) || OSDiDataItemType.DI_HAZARD_RATIO.equals(type) || OSDiDataItemType.DI_FACTOR.equals(type)
+                || (OSDiDataItemType.DI_ODDS_RATIO.equals(type) && !rate))) {
+                throw new UnsupportedOSDiFeatureException("The risk modifier " + modifier.getShortName() + " (" + type + ") of " + risk.getShortName() + " (" + risk.getDataItemType()
+                    + ") is not supported in decision trees: only relative risks, hazard ratios, factors and, on probabilities, odds ratios.");
+            }
+            if (modifier.getParameterNatureData() instanceof CalculatedParameterData data && !ExpressionLanguageType.EXCEL.equals(data.expressionLanguage())) {
+                throw new UnsupportedOSDiFeatureException("The risk modifier " + modifier.getShortName() + " of " + risk.getShortName() + " is an expression that depends on "
+                    + "attributes of the individual (F9), which decision trees do not support yet.");
+            }
+        }
+        final ArrayList<ParameterWrapper> dependants = new ArrayList<>();
+        dependants.add(risk);
+        dependants.addAll(modifiers);
+        final List<String> names = modifiers.stream().map(m -> m.getShortName()).toList();
+        return new ParameterWrapper.SyntheticBuilder(risk.getModelWrapper(), "M_" + risk.getShortName() + "_" + String.join("_", names),
+            new CalculatedParameterData(MODIFIED_RISK_PREFIX + String.join(", ", names) + ")", dependants, new ArrayList<AttributeWrapper>(), ExpressionLanguageType.EXCEL))
+            .withSource("Computed from " + risk.getShortName() + " and " + String.join(", ", names))
+            .withDescription("Risk " + risk.getShortName() + " modified by " + String.join(", ", names))
+            .withDataItemType(risk.getDataItemType())
+            .build();
+    }
+
+    /**
+     * Returns the components of a synthetic modified risk (see {@link #getModifiedRiskParameter(ParameterWrapper, List)})
+     * @param param A parameter
+     * @return The components of the modified risk, if the parameter is such a risk
+     */
+    public static Optional<ModifiedRisk> getModifiedRisk(ParameterWrapper param) {
+        if (param.isSynthetic() && param.getParameterNatureData() instanceof CalculatedParameterData data && data.expression().startsWith(MODIFIED_RISK_PREFIX)) {
+            return Optional.of(new ModifiedRisk(data.dependantParameters().get(0), List.copyOf(data.dependantParameters().subList(1, data.dependantParameters().size()))));
+        }
+        return Optional.empty();
+    }
+
     /** Beginning of the expression of a probability within the window of a pathway */
     static final String WINDOW_PREFIX = "WINDOW_PROBABILITY(";
 

@@ -1097,3 +1097,127 @@ osdi:TT_R15_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R15. ManA has a rate of 0.02 per year between the ages of 40 and 60 (the population starts at 20): the probability within its window of 20 years." .
 
+#  R16. ManA has a lifetime probability of 0.2, modified by a relative risk of 1.5: it multiplies the underlying constant rate, 1 - 0.8^1.5.
+
+osdi:TT_R16_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R16_ManA_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "1.5"^^xsd:double .
+
+osdi:TT_R16_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R16_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R16_ManA_Risk ;
+    osdi:hasRiskModifier osdi:TT_R16_ManA_RR ;
+    osdi:hasCost osdi:TT_R16_ManA_Cost .
+
+osdi:TT_R16_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R16_InterventionTreat , osdi:TT_R16_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R16_ManA .
+
+osdi:TT_R16_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R16_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R16_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R16_Model ;
+    osdi:hasDescription "ManA has a lifetime probability of 0.2, modified by a relative risk of 1.5: it multiplies the underlying constant rate, 1 - 0.8^1.5." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R16_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R16_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R16_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R16_Disease ,
+        osdi:TT_R16_InterventionNone ,
+        osdi:TT_R16_InterventionTreat ,
+        osdi:TT_R16_ManA ,
+        osdi:TT_R16_ManA_Cost ,
+        osdi:TT_R16_ManA_RR ,
+        osdi:TT_R16_ManA_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R16. ManA has a lifetime probability of 0.2, modified by a relative risk of 1.5: it multiplies the underlying constant rate, 1 - 0.8^1.5." .
+
+#  R17. ManA has a rate of 0.01 per year, modified by a relative risk of 2: a rate of 0.02 within the lifetime of the population, 1 - exp(-1.3).
+
+osdi:TT_R17_ManA_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of ManA_Rate" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TT_R17_ManA_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TT_R17_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA_Cost" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R17_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R17_ManA_Rate ;
+    osdi:hasRiskModifier osdi:TT_R17_ManA_RR ;
+    osdi:hasCost osdi:TT_R17_ManA_Cost .
+
+osdi:TT_R17_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R17_InterventionTreat , osdi:TT_R17_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R17_ManA .
+
+osdi:TT_R17_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R17_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R17_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R17_Model ;
+    osdi:hasDescription "ManA has a rate of 0.01 per year, modified by a relative risk of 2: a rate of 0.02 within the lifetime of the population, 1 - exp(-1.3)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R17_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R17_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R17_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R17_Disease ,
+        osdi:TT_R17_InterventionNone ,
+        osdi:TT_R17_InterventionTreat ,
+        osdi:TT_R17_ManA ,
+        osdi:TT_R17_ManA_Cost ,
+        osdi:TT_R17_ManA_RR ,
+        osdi:TT_R17_ManA_Rate ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R17. ManA has a rate of 0.01 per year, modified by a relative risk of 2: a rate of 0.02 within the lifetime of the population, 1 - exp(-1.3)." .
+
