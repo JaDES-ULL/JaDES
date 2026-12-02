@@ -379,16 +379,24 @@ Commits: `9429235` (OSDi_test.ttl), `62daaf4` (T1DM a la fase 8), 7.1 `3ec09dc` 
 
 ## Fase 8: el DES lee la forma canónica
 
-0. Antes de nada, migra `T1DM.ttl`, adelantado de la fase 10 (punto 4), porque la normalización exige conocimiento sin errores (V7): los RR dependientes de HbA1c pasan a `hasRiskModifier` y la ruta ALB1 → ALB2 usa `hasOrigin`. Además, el reparto de los eventos coronarios (A17): `T1DM_Stage_CHD hasSubProgression` angina, IAM, IC e ictus con una regla de alternativas y sus `hasProportionWithinGroup`, sin las cuatro rutas con `DI_Proportion` ni el `isGroupItemOf` de los parámetros, y sin los `supersedes` simétricos entre ellos (entre miembros de una regla de alternativas son un error, V2). Explica antes cómo cambia el DES. Actualiza el inventario de `TestConceptualValidator` (T1DM deja de tener V7).
-1. Quita la llamada a `TransitionVocabularyGuard` de `OSDiDESModel`; el caso D16 pasa a probar el soporte. Haz que el DES normalice el modelo y programe un tiempo hasta el evento por cada ruta canónica activa desde el estado actual. Gana la primera, y al dispararse una se recalculan las activas. Documenta las conversiones en `docs/generadores/des.md`.
-2. Corrige las diferencias del DES actual con lo decidido (apartado «Decisiones tomadas» del inventario). Cada una cambia resultados de T1DM que ningún test fija; para cada una, explica el cambio antes de aplicarlo:
-   - C1: las intervenciones de `requires` se combinan con Y, no con O (`DiseaseProgressionRiskFactory.createCondition`);
-   - C3: el parámetro de riesgo solo se aplica si no se cumple ninguna ruta;
-   - C5: una ruta que requiere una aguda se evalúa en cada episodio (hoy no se dispara nunca);
-   - C7: en un par simétrico de `supersedes` no hay bloqueo (hoy solo ocurre el primer evento cardiovascular de T1DM);
-   - C9: la mortalidad de fondo no sale de `hasLifeExpectancy`, sino de tablas españolas fijas en el código; declara la divergencia en el perfil y en `des.md` hasta la 1.5.
-3. Actualiza las divergencias entre árbol y DES de `CLAUDE.md`. Ahora deben explicarse a partir de los perfiles.
-4. Usa tests con semilla fija y tolerancias estadísticas, y compara con soluciones analíticas cuando las haya.
+### 8.0 Decisiones (antes de empezar)
+
+- **Planificación por riesgo acumulado.** El motor actual programa, para cada elemento, T = −ln(u)/λ con un u fijo por paciente y elemento, y solo cambia un evento programado si el nuevo es anterior («el riesgo solo empeora»). Consecuencias: (1) las mejoras del riesgo se ignoran (p. ej., una estrategia que reduce un riesgo); (2) los empeoramientos se aplican de menos, porque se ignora el riesgo ya acumulado; (3) una condición que deja de cumplirse no cancela el evento; (4) las rutas hacia un mismo elemento comparten u, así que se queda con el riesgo mayor en lugar de sumarlos (C2); (5) los episodios de una aguda son periódicos. Se sustituye por: cada intento de cada ruta tiene un umbral E = −ln(u), con u de los números comunes por (paciente, ruta, intento), independientes entre rutas y episodios y comunes entre brazos; para cada ruta activa se acumula H += λ·Δt y el evento se programa en t + (E − H)/λ. Es exacto con riesgos constantes por tramos, que suben o bajan; una ruta que deja de aplicarse no acumula y su evento se cancela; al dispararse, empieza un intento nuevo. Se recalcula tras cada evento de progresión y tras cada evento que cambie riesgos (un gancho «riesgo cambiado» para intervenciones y estrategias).
+- **Probabilidad de toda la vida en el DES:** un riesgo constante en su ventana, λ = −ln(1 − p)/W (conserva P(evento en la ventana) = p y admite modificadores). Sustituye al reparto uniforme en la ventana que usa hoy `ProportionBasedTimeToEventCalculator`.
+- **`DI_Probability` sin periodo en T1DM:** se declara `hasReferencePeriod` de 1 año en la migración (adelantado de la fase 10, punto 3); hoy ya se interpreta como anual.
+- **Modelar en OSDi estrategias que mejoran un riesgo** (un efecto con ventana temporal dentro de una intervención): para la 1.5; el gancho del planificador lo permite.
+
+### 8.1 Sub-pasos
+
+1. **8.1** Planificador por riesgo acumulado y condiciones de la forma canónica (presencia, historia, ausencia, falta de historia, intervenciones con Y, C1), cancelación, competencia (C2) y precedencia (C3), con el gancho de «riesgo cambiado». Pruebas con soluciones analíticas: riesgo constante con eventos ajenos, riesgo que sube, riesgo que baja, dos rutas que compiten (λ₁ + λ₂) y número de episodios de una aguda (Poisson).
+2. **8.2** Tiempos según cómo ocurre la ruta: tasa, probabilidad con periodo, probabilidad sin periodo (anual, con aviso W3), probabilidad de toda la vida (riesgo constante en su ventana), frecuencia, modificadores y edades.
+3. **8.3** Origen, terminación (`endsClinicalProgression`, que generaliza `supersedes`) y salidas (`ExitTransition`, duraciones, secuencias).
+4. **8.4** Alternativas (el miembro se elige al entrar en el contexto), rutas de duración 0 y proporción inicial.
+5. **8.5** Rutas disparadas (C5, en cada episodio) y muerte como transición.
+6. **8.6** Migrar `T1DM.ttl` (adelantado de la fase 10, punto 4): los RR dependientes de HbA1c pasan a `hasRiskModifier`; la ruta ALB1 → ALB2 usa `hasOrigin`; el reparto de los eventos coronarios (A17) con una regla de alternativas bajo `T1DM_Stage_CHD` y sus `hasProportionWithinGroup`, sin las cuatro rutas con `DI_Proportion`, sin el `isGroupItemOf` de los parámetros y sin los `supersedes` simétricos entre ellos (V2); `hasReferencePeriod` de 1 año. Quitar la llamada a `TransitionVocabularyGuard` de `OSDiDESModel` (D16 pasa a probar el soporte) y actualizar el inventario de `TestConceptualValidator`. Antes, explicar con cifras cómo cambian sus resultados: eventos coronarios (exactamente uno al aparecer CHD), C3 en ALB2, ESRD y LEA, y el planificador.
+7. Documentar las conversiones en `docs/generadores/des.md`. C9 (mortalidad de fondo con tablas españolas fijas) sigue como divergencia declarada hasta la 1.5.
+8. Actualiza las divergencias entre árbol y DES de `CLAUDE.md`. Ahora deben explicarse a partir de los perfiles.
+9. Usa tests con semilla fija y tolerancias estadísticas, y compara con soluciones analíticas cuando las haya.
 
 ## Fase 9: ejemplos de referencia
 
