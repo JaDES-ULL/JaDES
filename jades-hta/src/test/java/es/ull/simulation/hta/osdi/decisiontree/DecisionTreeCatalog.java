@@ -790,6 +790,12 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R17_Experiment", "Relative risk on a rate",
                 leaves("TT_R17_", leaf(0.7274682068, "ManA"), leaf(0.2725317932)),
                 outcomes(76228.54334, 65.0, 55.25), outcomes(69728.54334, 65.0, 55.25)));
+        // Death as a transition (phase 7.5c, option F): a death transition with a constant rate adds it to the mortality of the leaves where its conditions
+        // hold: LE / (IMR + rate * LE). R18: ManA (0.2); death with 0.01 per year that requires ManA: LE = 65 / (1 + 0.65) = 39.39393939 with ManA.
+        // Life years: 0.2 * 39.39393939 + 0.8 * 65 = 59.87878788; cost 1000 * LY = 59878.78788; QALYs 0.85 * LY = 50.89696970. Assessed: + 100 * LY = 65866.66667
+        cases.add(tc(PATHWAYS, "TT_R18_Experiment", "Death transition with a constant rate that requires a manifestation",
+                leaves("TT_R18_", leaf(0.2, "ManA"), leaf(0.8)),
+                outcomes(65866.66667, 59.87878788, 50.89696970), outcomes(59878.78788, 59.87878788, 50.89696970)));
         cases.add(tc(PATHWAYS, "TT_R10_Experiment", "Sequence of stages: each leaf has the payoffs of its last stage",
                 leaves("TT_R10_", leaf(0.04, "S1", "S2", "S3"), leaf(0.06, "S1", "S2"), leaf(0.1, "S1"), leaf(0.8)),
                 outcomes(83850.0, 65.0, 55.25), outcomes(77350.0, 65.0, 55.25)));

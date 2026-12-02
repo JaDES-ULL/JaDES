@@ -104,6 +104,10 @@ public class PayoffWrapper {
      */
     private final ArrayList<BranchDestinationNode> effectOwners;
     /**
+     * The death transitions that apply along the path (see {@link BranchDestinationNode#getDeathRates()}).
+     */
+    private final ArrayList<BranchDestinationNode.DeathRate> deathRates;
+    /**
      * The OSDi wrapper associated with this payoff wrapper.
      */
     private final OSDiWrapper wrap;
@@ -132,6 +136,7 @@ public class PayoffWrapper {
         this.effects = new TreeSet<>();
         this.effectEntries = new ArrayList<>();
         this.effectOwners = new ArrayList<>();
+        this.deathRates = new ArrayList<>();
     }
 
     /**
@@ -150,6 +155,7 @@ public class PayoffWrapper {
         this.effects = new TreeSet<>(original.effects);
         this.effectEntries = new ArrayList<>(original.effectEntries);
         this.effectOwners = new ArrayList<>(original.effectOwners);
+        this.deathRates = new ArrayList<>(original.deathRates);
     }
 
     /**
@@ -278,6 +284,7 @@ public class PayoffWrapper {
      */
     public void updateWithTreeNode(BranchDestinationNode node) {
         removeEndedHealthConditions(node.getEndedHealthConditions());
+        deathRates.addAll(node.getDeathRates());
         final TemporalConstraint constraint = node.getTemporalConstraint();
         // Add cost parameters from the node
         for (ParameterWrapper param : node.getCostParameters()) {
@@ -613,7 +620,13 @@ public class PayoffWrapper {
         if (instantDeaths > deathTimes.size()) {
             return "0";
         }
-        final String lifeExpectancy = getUndiscountedLEFormula(baseLifeExpectancyParam, lerMethod, imrMethod, lifetimeReductionTexts, mortalityRateTexts);
+        // The death transitions add their constant rates to the mortality (option F of phase 7)
+        final ArrayList<String> deathRateTexts = new ArrayList<>();
+        for (BranchDestinationNode.DeathRate deathRate : deathRates) {
+            final String risk = getParameterTextFormula(deathRate.risk());
+            deathRateTexts.add(deathRate.period().isPresent() ? "(-LN(1 - " + risk + ") / " + getParameterTextFormula(deathRate.period().get()) + ")" : risk);
+        }
+        final String lifeExpectancy = getUndiscountedLEFormula(baseLifeExpectancyParam, lerMethod, imrMethod, lifetimeReductionTexts, mortalityRateTexts, deathRateTexts);
         if (instantDeaths == 0) {
             return lifeExpectancy;
         }
@@ -634,22 +647,31 @@ public class PayoffWrapper {
      * rate (if any), minus the combined life expectancy reduction (if any), never negative.
      */
     private String getUndiscountedLEFormula(ParameterWrapper baseLifeExpectancyParam, LifeExpectancyReductionCombinationMethod lerMethod, MortalityRateCombinationMethod imrMethod,
-            List<String> lifetimeReductionTexts, List<String> mortalityRateTexts) {
-        String txtFormula = baseLifeExpectancyParam.getShortName();
+            List<String> lifetimeReductionTexts, List<String> mortalityRateTexts, List<String> deathRateTexts) {
+        final String baseLE = baseLifeExpectancyParam.getShortName();
+        String txtFormula = baseLE;
         // Increased mortality rates are applied first, by dividing the life expectancy by the combined rate ratio
+        String imr = null;
         if (mortalityRateTexts.size() == 1) {
-            txtFormula = txtFormula + " / " + mortalityRateTexts.get(0);
+            imr = mortalityRateTexts.get(0);
         }
         else if (mortalityRateTexts.size() > 1) {
             switch (imrMethod) {
                 case MULT:
-                    txtFormula = txtFormula + " / " + ExcelFormulaLibrary.PRODUCT.getFormula(String.join(", ", mortalityRateTexts));
+                    imr = ExcelFormulaLibrary.PRODUCT.getFormula(String.join(", ", mortalityRateTexts));
                     break;
                 case MAX:
                 default:
-                    txtFormula = txtFormula + " / " + ExcelFormulaLibrary.MAX.getFormula(String.join(", ", mortalityRateTexts));
+                    imr = ExcelFormulaLibrary.MAX.getFormula(String.join(", ", mortalityRateTexts));
                     break;
             }
+        }
+        // The rates of the death transitions add to the background mortality 1 / LE: LE / (IMR + sum(rate) * LE)
+        if (!deathRateTexts.isEmpty()) {
+            txtFormula = baseLE + " / (" + (imr == null ? "1" : imr) + " + (" + String.join(" + ", deathRateTexts) + ") * " + baseLE + ")";
+        }
+        else if (imr != null) {
+            txtFormula = baseLE + " / " + imr;
         }
         // Then, the combined life expectancy reduction is subtracted
         if (lifetimeReductionTexts.isEmpty()) {

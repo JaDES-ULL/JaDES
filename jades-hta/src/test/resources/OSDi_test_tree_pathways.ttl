@@ -1221,3 +1221,62 @@ osdi:TT_R17_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R17. ManA has a rate of 0.01 per year, modified by a relative risk of 2: a rate of 0.02 within the lifetime of the population, 1 - exp(-1.3)." .
 
+#  R18. ManA (lifetime probability 0.2) increases the mortality with a death transition of 0.01 per year: the life expectancy of the leaves with ManA is LE / (1 + 0.01 * LE).
+
+osdi:TT_R18_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManA_Risk" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R18_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R18_ManA_Risk .
+
+osdi:TT_R18_Death_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Probability of Death_Rate" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+osdi:TT_R18_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:requires osdi:TT_R18_ManA ;
+    osdi:hasTransitionRisk osdi:TT_R18_Death_Rate .
+
+osdi:TT_R18_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R18_InterventionTreat , osdi:TT_R18_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R18_ManA ;
+    osdi:hasDeathTransition osdi:TT_R18_Death .
+
+osdi:TT_R18_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R18_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R18_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R18_Model ;
+    osdi:hasDescription "ManA (lifetime probability 0.2) increases the mortality with a death transition of 0.01 per year: the life expectancy of the leaves with ManA is LE / (1 + 0.01 * LE)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R18_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R18_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R18_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R18_Death ,
+        osdi:TT_R18_Death_Rate ,
+        osdi:TT_R18_Disease ,
+        osdi:TT_R18_InterventionNone ,
+        osdi:TT_R18_InterventionTreat ,
+        osdi:TT_R18_ManA ,
+        osdi:TT_R18_ManA_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R18. ManA (lifetime probability 0.2) increases the mortality with a death transition of 0.01 per year: the life expectancy of the leaves with ManA is LE / (1 + 0.01 * LE)." .
+

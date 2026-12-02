@@ -316,6 +316,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         else if (!pendingManifestations.isEmpty()) {
             generateManifestationsSubTree(diseaseNode, defaultCoexistentManifestations, new TreeSet<>(pendingManifestations));
         }
+        // The death transitions with a risk over time apply to the leaves where their conditions hold (phase 7.5c)
+        attachDeathTransitions(rootNode);
         // The instant deaths of the progressions are expanded below the leaves, at the onset of each progression (phase 16)
         ProgressionDeathExpander.expand(parentTreeModel, rootNode);
         // The outcomes of the strategies are expanded below the leaves (decision D4), except below a death
@@ -423,9 +425,22 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
      */
     private ParameterWrapper getParameter(IRI parameterIRI, ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        return getParameter(parameterIRI, progression.getShortName(), progression.getIndividualIRI());
+    }
+
+    /**
+     * Returns the wrapper of a parameter of the model
+     * @param parameterIRI The parameter
+     * @param owner The name of the item that uses the parameter, for the messages
+     * @param ownerIRI The item that uses the parameter, for the messages
+     * @return the wrapper of the parameter
+     * @throws MalformedOSDiModelException If the parameter is not a parameter of the model
+     * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
+     */
+    private ParameterWrapper getParameter(IRI parameterIRI, String owner, IRI ownerIRI) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final Optional<IModelItemWrapper> param = parentTreeModel.getExperimentWrapper().getModelWrapper().getModelItem(parameterIRI);
         if (param.isEmpty() || !(param.get() instanceof ParameterWrapper)) {
-            throw new MalformedOSDiModelException("The parameter " + parameterIRI.getShortForm() + " of the clinical progression " + progression.getShortName() + " is not a parameter of the model.");
+            throw new MalformedOSDiModelException("The parameter " + parameterIRI.getShortForm() + " of " + owner + " (" + ownerIRI.getShortForm() + ") is not a parameter of the model.");
         }
         // The canonical pathways are read from the ontology, so their parameters may not have been initialized through the wrappers of the elements
         param.get().initialize();
@@ -508,6 +523,77 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                         + ", which has strategies with outcomes, adverse events or costs according to a guideline. Decision trees do not support yet ending such elements.");
                 }
                 progressionNode.getEndedHealthConditions().add(ended);
+            }
+        }
+    }
+
+    /**
+     * Attaches the death transitions of the disease to the leaves of its sub-tree where their conditions hold (phase 7.5c, option F): each one adds
+     * its constant rate to the mortality of the leaf (see {@link BranchDestinationNode#getDeathRates()}). Its risk must be a rate, or a probability
+     * over a reference period (rate = -ln(1 - p) / T); its risk modifiers apply to it. The death transitions triggered by the onset of an element
+     * that the normalization derives from an instant death effect (A6) are not read here: they are expanded below the leaves (see
+     * {@link ProgressionDeathExpander}).
+     * @param rootNode The root node of the sub-tree of the disease
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If a death transition is not supported in decision trees
+     */
+    private void attachDeathTransitions(BranchDestinationNode rootNode) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final OSDiWrapper wrap = getOSDiWrapper();
+        final List<IRI> deaths = new ArrayList<>(new TreeSet<>(wrap.getValues(diseaseWrapper.getIndividualIRI(), OSDiObjectProperty.HAS_DEATH_TRANSITION)));
+        final Map<IRI, BranchDestinationNode.DeathRate> rates = new java.util.TreeMap<>();
+        for (IRI death : deaths) {
+            if (!wrap.getValues(death, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
+                if (es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, death)) {
+                    continue;
+                }
+                throw new UnsupportedOSDiFeatureException("The death transition " + death.getShortForm() + " is triggered by an event, which is not supported yet in decision trees (use an instant death effect).");
+            }
+            final Set<IRI> risks = wrap.getValues(death, OSDiObjectProperty.HAS_TRANSITION_RISK);
+            if (risks.size() != 1) {
+                throw new MalformedOSDiModelException("The death transition " + death.getShortForm() + " must have a single risk (hasTransitionRisk).");
+            }
+            final ParameterWrapper risk = getParameter(risks.iterator().next(), diseaseWrapper.getShortName(), death);
+            final Optional<ParameterWrapper> period = risk.getModelWrapper().getWrapperForPropertyAs(risk.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD, ParameterWrapper.class);
+            if (!(OSDiDataItemType.DI_RATE.equals(risk.getDataItemType()) || (OSDiDataItemType.DI_PROBABILITY.equals(risk.getDataItemType()) && period.isPresent()))) {
+                throw new UnsupportedOSDiFeatureException("The risk " + risk.getShortName() + " of the death transition " + death.getShortForm() + " is not a rate or a probability over a period."
+                    + " Decision trees add the constant rate of a death transition to the mortality, so they only support such risks.");
+            }
+            final List<ParameterWrapper> modifiers = new ArrayList<>();
+            for (IRI modifier : wrap.getValues(death, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
+                modifiers.add(getParameter(modifier, diseaseWrapper.getShortName(), death));
+            }
+            final ParameterWrapper modified = modifiers.isEmpty() ? risk : AbstractModelFactory.getModifiedRiskParameter(risk, modifiers);
+            rates.put(death, new BranchDestinationNode.DeathRate(modified, OSDiDataItemType.DI_PROBABILITY.equals(risk.getDataItemType()) ? period : Optional.empty()));
+        }
+        if (!rates.isEmpty()) {
+            attachDeathTransitions(rootNode, rates);
+        }
+    }
+
+    /**
+     * Attaches the death transitions to the leaves below a node where their conditions hold
+     * @param node The node
+     * @param rates The rates of the death transitions
+     */
+    private void attachDeathTransitions(BranchDestinationNode node, Map<IRI, BranchDestinationNode.DeathRate> rates) {
+        if (!node.getSuccessors().isEmpty()) {
+            for (BranchDestinationNode successor : node.getSuccessors()) {
+                attachDeathTransitions(successor, rates);
+            }
+            return;
+        }
+        final OSDiWrapper wrap = getOSDiWrapper();
+        final Set<IRI> present = getPresentElements(node);
+        final Set<IRI> history = getHistory(node);
+        for (Map.Entry<IRI, BranchDestinationNode.DeathRate> entry : rates.entrySet()) {
+            final IRI death = entry.getKey();
+            final Set<IRI> presences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES));
+            presences.addAll(wrap.getValues(death, OSDiObjectProperty.HAS_ORIGIN));
+            final Set<IRI> absences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+            absences.addAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+            if (present.containsAll(presences) && history.containsAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_HISTORY_OF))
+                && absences.stream().noneMatch(history::contains)) {
+                node.getDeathRates().add(entry.getValue());
             }
         }
     }

@@ -56,6 +56,10 @@ Con Age0 = edad inicial de la población (si no la define, ver [comun.md](comun.
 
 Un `InstantDeathEffect` de un desarrollo o una manifestación ocurre en su aparición, T = MAX(0, edad de inicio − Age0), o 0 sin edad de inicio. No es un efecto del nodo: `ProgressionDeathExpander` abre bajo cada hoja donde el nodo está activo una rama de muerte con la probabilidad de la magnitud, con esperanza de vida MIN(T, la de la hoja sin la muerte), y otra de supervivencia; tras la muerte no se expande nada más (P66). Si el objetivo de las intervenciones es un desarrollo o una crónica, su muerte se ignora con aviso, como la de la enfermedad: los pacientes ya sobrevivieron a su aparición (P67). Si es agudo, su episodio ocurre en el tiempo 0 y la muerte se aplica entonces (P68). La muerte de la enfermedad ocurre en el tiempo 0.
 
+## Muerte como transición (fase 7.5c)
+
+Una `DeathTransition` de la enfermedad que no está disparada suma su tasa constante λ a la mortalidad de las hojas donde se cumplen sus condiciones (opción F de la fase 7): con μ = 1/LE la mortalidad de fondo, la esperanza de vida de la hoja es LE/(IMR + Σλ·LE), con IMR la razón de tasas combinada de la hoja (1 si no hay). Supone que la tasa actúa desde el tiempo 0 y que la mortalidad es constante (R18). El riesgo debe ser una tasa o una probabilidad con periodo (λ = −ln(1 − p)/T), con sus modificadores; una probabilidad de toda la vida no se puede convertir en tasa: `Unsupported`. Las transiciones de muerte disparadas que deriva la normalización de un `InstantDeathEffect` (A6) siguen la sección anterior; una disparada declarada por el usuario: `Unsupported`.
+
 ## Manifestaciones agudas
 
 - Un nodo de una aguda representa a los pacientes que la padecen, con el mismo nodo que una crónica (reglas, dependencia de un desarrollo y efectos sobre la hoja). Su riesgo es la probabilidad de padecerla; sin riesgo, siempre en su contexto.

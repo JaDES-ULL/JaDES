@@ -248,6 +248,27 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
         this.episodeFrequency = Optional.of(episodeFrequency);
     }
 
+    /**
+     * The rate of a death transition (phase 7.5c of docs/plan_OSDi_1.4_transiciones.md): its risk, a rate, or a probability over a reference period
+     * @param risk The risk of the death transition (possibly modified by its risk modifiers)
+     * @param period The reference period, if the risk is a probability
+     */
+    public record DeathRate(ParameterWrapper risk, Optional<ParameterWrapper> period) {
+    }
+
+    /** The death transitions that apply below this node (see {@link #getDeathRates()}) */
+    private final List<DeathRate> deathRates = new ArrayList<>();
+
+    /**
+     * Returns the death transitions whose conditions hold in the branch of this node, which is a leaf of the sub-tree of the disease. Each one adds
+     * its constant rate to the mortality of the leaf (option F of phase 7): the life expectancy of the leaf becomes LE / (IMR + sum(rate) * LE)
+     * (see {@link es.ull.simulation.hta.osdi.decisiontree.excelport.PayoffWrapper}).
+     * @return The death transitions that apply below this node
+     */
+    public List<DeathRate> getDeathRates() {
+        return deathRates;
+    }
+
     /** The health conditions that end when the progression of this node appears (see {@link #getEndedHealthConditions()}) */
     private final Set<IRI> endedHealthConditions = new TreeSet<>();
 

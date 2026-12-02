@@ -80,6 +80,10 @@ public final class TransitionVocabularyGuard {
 				}
 			}
 			for (OSDiClass clazz : new OSDiClass[] { OSDiClass.DEATH_TRANSITION, OSDiClass.EXIT_TRANSITION }) {
+				// A generator that reads hasDeathTransition reads death transitions
+				if (OSDiClass.DEATH_TRANSITION.equals(clazz) && supported.contains(OSDiObjectProperty.HAS_DEATH_TRANSITION)) {
+					continue;
+				}
 				if (wrap.isInstanceOf(item, clazz)) {
 					uses.add(clazz.getShortName() + " (" + item.getShortForm() + ")");
 				}
