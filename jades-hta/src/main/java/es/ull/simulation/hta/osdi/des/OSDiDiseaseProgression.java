@@ -13,6 +13,8 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionType;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
+import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
+import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 import es.ull.simulation.hta.osdi.ontology.TemporalConstraint;
@@ -115,11 +117,42 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 			}
 		}
 
-		// Acute manifestations are assumed not to involve further mortality parameters
+		initializeMortalityEffects();
 		if (!DiseaseProgression.Type.ACUTE_MANIFESTATION.equals(getType())) {
-		//	createUsedParameter(OSDiObjectProperty.HAS_INCREASED_MORTALITY_RATE, StandardParameter.INCREASED_MORTALITY_RATE);
-	//		createUsedParameter(OSDiObjectProperty.HAS_LIFE_EXPECTANCY_REDUCTION, StandardParameter.LIFE_EXPECTANCY_REDUCTION);
 			createInitialProportionParam(populationWrapper);
+		}
+	}
+
+	/**
+	 * Reads the effects of the progression on the mortality (phase 8.7 of docs/plan_OSDi_1.4_transiciones.md): an increased mortality rate effect
+	 * is the increased mortality rate of the progression, and a life expectancy reduction effect, its reduction of the life expectancy. While the
+	 * progression is in the state of the patient, the death submodel combines them with those of the other progressions (according to the methods
+	 * of the experiment) and with the modifications of the intervention. An instant death effect is a death transition (A6, phase 8.5). An acute
+	 * manifestation is not in the state of the patient, so its effects on the mortality are ignored with a warning; with more than one effect of the
+	 * same type, the first one is used, with a warning.
+	 * @throws MalformedOSDiModelException If the effects cannot be read
+	 * @throws UnsupportedOSDiFeatureException If the effects cannot be read
+	 */
+	private void initializeMortalityEffects() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final Map<StandardParameter, java.util.List<EffectWrapper>> byType = new TreeMap<>();
+		for (EffectWrapper effect : progressionWrapper.getEffects()) {
+			if (EffectType.MORTALITY_RATE_EFFECT.equals(effect.getEffectType())) {
+				byType.computeIfAbsent(StandardParameter.INCREASED_MORTALITY_RATE, k -> new java.util.ArrayList<>()).add(effect);
+			}
+			else if (EffectType.LIFE_EXPECTANCY_REDUCTION_EFFECT.equals(effect.getEffectType())) {
+				byType.computeIfAbsent(StandardParameter.LIFE_EXPECTANCY_REDUCTION, k -> new java.util.ArrayList<>()).add(effect);
+			}
+		}
+		for (Map.Entry<StandardParameter, java.util.List<EffectWrapper>> entry : byType.entrySet()) {
+			final java.util.List<EffectWrapper> effects = entry.getValue();
+			if (DiseaseProgression.Type.ACUTE_MANIFESTATION.equals(getType())) {
+				log.warn("The acute manifestation " + name() + " defines effects on the mortality (" + effects + "), which are ignored: an acute manifestation is not in the state of the patient.");
+				continue;
+			}
+			if (effects.size() > 1) {
+				log.warn("More than one effect of the same type on the mortality defined for disease progression " + name() + " (" + effects + "). Only the first will be used.");
+			}
+			paramMapping.put(entry.getKey(), effects.get(0).getEffectMagnitude());
 		}
 	}
 

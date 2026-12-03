@@ -384,6 +384,36 @@ public class TestDESHazards {
 		assertDeathCosts(run, 30000.0, 15000.0);
 	}
 
+	@Test
+	@DisplayName("H31. An increased mortality rate effect of a progression divides the remaining life expectancy of the patients that have it")
+	public void increasedMortalityRateOfProgression() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H31");
+		// ManA is present from the start in every patient, who dies after 30 / 2 = 15 years (cost 15000) in both arms
+		assertDeathCosts(run, 15000.0, 15000.0);
+	}
+
+	@Test
+	@DisplayName("H32. A life expectancy reduction effect of a progression reduces the remaining life expectancy of the patients that have it")
+	public void lifeExpectancyReductionOfProgression() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H32");
+		// ManA is present from the start in every patient, who dies after 30 - 5 = 25 years (cost 25000) in both arms
+		assertDeathCosts(run, 25000.0, 25000.0);
+	}
+
+	@Test
+	@DisplayName("H33. The mortality of a patient increases when a progression with an increased mortality rate appears")
+	public void increasedMortalityRateAtOnset() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H33");
+		// ManA appears at t ~ Exp(0.1); the patient then dies at t + (30 - t) / 2 = (30 + t) / 2, or at 30 without ManA. Mean time to death:
+		// 15 (1 - e^-3) + (5 - 20 e^-3) + 30 e^-3 = 20 - 5 e^-3 = 19.751065 years, so the mean cost (1000 per year, no discount) is 19751.06
+		double total = 0.0;
+		for (Patient pat : run.comparatorPatients()) {
+			total += run.costs()[run.comparator().ordinal()][pat.getIdentifier()];
+		}
+		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients");
+		assertEquals(19751.06, total / run.comparatorPatients().length, 300.0, "Mean cost (mean time to death) of the patients");
+	}
+
 	private static void assertDeathCosts(DESTestSupport.Run run, double comparatorCost, double assessedCost) {
 		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients without the intervention");
 		assertEquals(1.0, proportionDead(run.assessedPatients()), 1e-9, "Proportion of dead patients with the intervention");
