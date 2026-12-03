@@ -99,7 +99,24 @@ public class EmpiricalSpainDeathSubmodel implements TimeToEventCalculator {
 	}
 
 	/**
-	 * Returns the simulation time until the death of the patient, according to the Spanish mortality tables and increased according to the 
+	 * Returns the age (in complete years) at which a patient dies, according to the Spanish mortality tables. The survival from the current age is
+	 * S(x) / S(age); with an increased mortality rate IMR (proportional hazards), it is (S(x) / S(age))^IMR. The patient dies at the first age x
+	 * whose survival is below its random number u, that is, S(x) &lt; S(age) · u^(1 / IMR): a higher IMR advances the death. (Until phase 8.7 of
+	 * docs/plan_OSDi_1.4_transiciones.md, the threshold was S(age) · u / IMR, so a higher IMR delayed the death.)
+	 * @param sex The sex of the patient (0 for men, 1 for women)
+	 * @param age The current age of the patient
+	 * @param u The random number of the patient, in (0, 1)
+	 * @param imr The increased mortality rate of the patient (1 for none)
+	 * @return the age at which the patient dies
+	 */
+	static int ageToDeath(int sex, double age, double u, double imr) {
+		final double reference = INV_SURVIVAL[sex][100 - (int)age];
+		final double index = reference * Math.pow(u, 1.0 / imr);
+		return 101 - Math.abs(Arrays.binarySearch(INV_SURVIVAL[sex], index));
+	}
+
+	/**
+	 * Returns the simulation time until the death of the patient, according to the Spanish mortality tables and increased according to the
 	 * state of the patient. 
 	 * @param pat A patient
 	 * @return Simulation time to death of the patient or to MAX_AGE 
@@ -122,9 +139,7 @@ public class EmpiricalSpainDeathSubmodel implements TimeToEventCalculator {
 		final int sex = pat.getSex();
 		final double patRnd = this.rnd[pat.getIdentifier()][0];
 		
-		final double reference = INV_SURVIVAL[sex][100 - (int)age];
-		final double index = patRnd * reference / imr;
-		final int ageToDeath = 101 - Math.abs(Arrays.binarySearch(INV_SURVIVAL[sex], index));
+		final int ageToDeath = ageToDeath(sex, age, patRnd, imr);
 		final double time = Math.min((ageToDeath > age) ? ageToDeath - age + this.rnd[pat.getIdentifier()][1] : this.rnd[pat.getIdentifier()][1], Population.DEF_MAX_AGE - age);
 		// TODO: Check that this works properly
 		return Math.max(0.0,  Math.min(leModif.getModifiedValue(pat, time - ler), Population.DEF_MAX_AGE - age));
