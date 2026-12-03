@@ -148,7 +148,8 @@ public class TestConceptualValidator {
 
 	static Stream<Arguments> inventory() {
 		// No errors are expected in the existing test ontologies. OSDi_test.ttl had V2 (C10) until the beginning of phase 7, and T1DM.ttl had V7 (a
-		// probability and a relative risk as risk characterizations) until phase 8.1, when they were migrated
+		// probability and a relative risk as risk characterizations) until phase 8.1, when they were migrated. T1DM.ttl was migrated to the canonical
+		// vocabulary in phase 8.6 (alternatives under the coronary heart disease, an origin and reference periods), without errors
 		return Stream.of(
 			Arguments.of("/OSDi_test.ttl", EnumSet.noneOf(ConceptualRule.class)),
 			Arguments.of("/T1DM.ttl", EnumSet.noneOf(ConceptualRule.class)),

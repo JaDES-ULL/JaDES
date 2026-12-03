@@ -24,7 +24,6 @@ import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
-import es.ull.simulation.hta.osdi.ontology.TransitionVocabularyGuard;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 import es.ull.simulation.hta.params.Parameter;
@@ -64,13 +63,6 @@ public class OSDiDESModel extends HTAModel {
 		final ExperimentWrapper experimentWrapper = ((OSDiExperimentConfigurationProvider)experiment.getConfigProvider()).getExperimentWrapper();
 		this.wrap = experimentWrapper.getOSDiWrapper();
 		this.modelWrapper = experimentWrapper.getModelWrapper();
-		// TODO: Remove when discrete event simulations read the vocabulary of transitions of OSDi 1.4 (phase 8 of docs/plan_OSDi_1.4_transiciones.md)
-		TransitionVocabularyGuard.rejectIfUsed(modelWrapper, "discrete event simulation models",
-			java.util.Set.of(es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_TRANSITION_RISK, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_RISK_MODIFIER, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_ABSENCE_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_HISTORY_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.REQUIRES_NO_HISTORY_OF, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.OVERRIDES_PATHWAY,
-			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_REFERENCE_PERIOD, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_ORIGIN,
-			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_DURATION,
-			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.IS_TRIGGERED_BY,
-			es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_DEATH_TRANSITION), true);
 		// The DES reads the canonical form of the progression (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md); the normalization validates the knowledge first
 		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, modelWrapper.getIndividualIRI());
 		PopulationWrapper populationWrapper = modelWrapper.getPopulationIndividuals().iterator().next();
