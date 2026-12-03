@@ -291,8 +291,10 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 		for (IRI modelIRI : modelIRIs) {
 			// The set of model items that are included in the working model
 			final Set<IRI> includedModelItems = getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM);
-			// The set of model items that are defined in the ontology, independent of the working model
-			final Set<IRI> modelItemsToCheck = getIndividualsOfClass(OSDiClass.MODEL_ITEM);
+			// Every individual of the ontology, independent of the working model: an individual that declares includedByModel is a model item, whatever
+			// its class. The asserted instances of ModelItem miss those of the classes whose superclass is an anonymous class expression (e.g.,
+			// IncreasedMortalityRateEffect, a subclass of Effect and affects value Attribute_LifeExpectancy), so they were not included in the model
+			final Set<IRI> modelItemsToCheck = new java.util.HashSet<>(getIndividualsInSignature(Imports.INCLUDED));
 			// Fixes all those model items that are included in the model but donot define the includedByModel property
 			for (IRI item : includedModelItems) {
 				if (!getValues(item, OSDiObjectProperty.INCLUDED_BY_MODEL).contains(modelIRI)) {
