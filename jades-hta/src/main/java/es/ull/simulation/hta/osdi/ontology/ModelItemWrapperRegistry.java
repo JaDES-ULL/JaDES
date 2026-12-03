@@ -49,6 +49,20 @@ public class ModelItemWrapperRegistry {
 		for (IRI modelItemIri : wrap.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM)) {
 			registerModelItem(modelItemIri);
 		}
+		// The attributes (e.g., Attribute_HbA1c) are individuals of the ontology, shared by every model, so a model does not include them. The
+		// attributes that the effects of the model modify (affects) are registered too, so the effects reach them (phase 8 of
+		// docs/plan_OSDi_1.4_transiciones.md)
+		final Set<IRI> affectedAttributes = new java.util.TreeSet<>();
+		for (IRI modelItemIri : registry.keySet()) {
+			for (IRI affected : wrap.getValues(modelItemIri, OSDiObjectProperty.AFFECTS)) {
+				if (!registry.containsKey(affected) && wrap.isInstanceOf(affected, OSDiClass.ATTRIBUTE)) {
+					affectedAttributes.add(affected);
+				}
+			}
+		}
+		for (IRI attribute : affectedAttributes) {
+			registerModelItem(attribute);
+		}
     }
     
     /**

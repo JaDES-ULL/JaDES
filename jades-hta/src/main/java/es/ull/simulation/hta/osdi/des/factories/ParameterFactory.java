@@ -54,7 +54,20 @@ public interface ParameterFactory extends DESModelComponentFactory {
      * @return A Parameter instance corresponding to the provided wrapper.
      */
     public static Parameter getParameterInstance(OSDiDESModel model, ParameterWrapper parameterWrapper, ParameterGroup type) {
-        final String paramIRI = parameterWrapper.getShortName();
+        return getParameterInstance(model, parameterWrapper, type, parameterWrapper.getShortName());
+    }
+
+    /**
+     * Creates the parameter of the model for a parameter of OSDi, registered with another name (e.g., the value of an attribute, registered with the
+     * name of the attribute, phase 8 of docs/plan_OSDi_1.4_transiciones.md)
+     * @param model The model
+     * @param parameterWrapper The parameter of OSDi
+     * @param type The group of the parameter
+     * @param name The name of the parameter in the model
+     * @return The parameter of the model
+     */
+    public static Parameter getParameterInstance(OSDiDESModel model, ParameterWrapper parameterWrapper, ParameterGroup type, String name) {
+        final String paramIRI = name;
 		if (model.getParameters().containsKey(paramIRI))
 			return model.getParameters().get(paramIRI);
         final String description = parameterWrapper.getDescription().orElse("");

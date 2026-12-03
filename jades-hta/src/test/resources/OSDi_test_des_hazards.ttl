@@ -75,7 +75,7 @@ osdi:TD_H1_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H1_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H1_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H1_DiseaseCost ;
@@ -159,7 +159,7 @@ osdi:TD_H2_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H2_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H2_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H2_DiseaseCost ;
@@ -258,7 +258,7 @@ osdi:TD_H3_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H3_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H3_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H3_DiseaseCost ;
@@ -363,7 +363,7 @@ osdi:TD_H4_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H4_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H4_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H4_DiseaseCost ;
@@ -464,7 +464,7 @@ osdi:TD_H5_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H5_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H5_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H5_DiseaseCost ;
@@ -553,7 +553,7 @@ osdi:TD_H6_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H6_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H6_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H6_DiseaseCost ;
@@ -639,7 +639,7 @@ osdi:TD_H7_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H7_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H7_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H7_DiseaseCost ;
@@ -721,7 +721,7 @@ osdi:TD_H8_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H8_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H8_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H8_DiseaseCost ;
@@ -807,7 +807,7 @@ osdi:TD_H9_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInter
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H9_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H9_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H9_DiseaseCost ;
@@ -899,7 +899,7 @@ osdi:TD_H10_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H10_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H10_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H10_DiseaseCost ;
@@ -982,7 +982,7 @@ osdi:TD_H11_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H11_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H11_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H11_DiseaseCost ;
@@ -1072,7 +1072,7 @@ osdi:TD_H12_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H12_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H12_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H12_DiseaseCost ;
@@ -1155,7 +1155,7 @@ osdi:TD_H13_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H13_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H13_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H13_DiseaseCost ;
@@ -1248,7 +1248,7 @@ osdi:TD_H14_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H14_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H14_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H14_DiseaseCost ;
@@ -1337,7 +1337,7 @@ osdi:TD_H15_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H15_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H15_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H15_DiseaseCost ;
@@ -1441,7 +1441,7 @@ osdi:TD_H16_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H16_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H16_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H16_DiseaseCost ;
@@ -1536,7 +1536,7 @@ osdi:TD_H17_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H17_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H17_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H17_DiseaseCost ;
@@ -1619,7 +1619,7 @@ osdi:TD_H18_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H18_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H18_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H18_DiseaseCost ;
@@ -1718,7 +1718,7 @@ osdi:TD_H19_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H19_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H19_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H19_DiseaseCost ;
@@ -1809,7 +1809,7 @@ osdi:TD_H20_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H20_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H20_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H20_DiseaseCost ;
@@ -1903,7 +1903,7 @@ osdi:TD_H21_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H21_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H21_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H21_DiseaseCost ;
@@ -1998,7 +1998,7 @@ osdi:TD_H22_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H22_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H22_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H22_DiseaseCost ;
@@ -2093,7 +2093,7 @@ osdi:TD_H23_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H23_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H23_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H23_DiseaseCost ;
@@ -2177,7 +2177,7 @@ osdi:TD_H24_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H24_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H24_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H24_DiseaseCost ;
@@ -2266,7 +2266,7 @@ osdi:TD_H25_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticInte
     osdi:hasDescription "Comparator: do nothing" .
 
 osdi:TD_H25_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
-    osdi:hasDescription "Assessed intervention: no effect" .
+    osdi:hasDescription "Assessed intervention" .
 
 osdi:TD_H25_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
     osdi:hasCost osdi:TD_H25_DiseaseCost ;
@@ -2299,4 +2299,280 @@ osdi:TD_H25_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationMod
         osdi:TD_H25_PopulationBaseUtility ,
         osdi:TD_H25_PopulationSex ;
     osdi:hasDescription "H25. ManA (rate 0.2) has an instant death effect of 0.5: a death transition triggered by its onset (A6)." .
+
+#  H26. The population declares a life expectancy of 30 years: every patient dies 30 years after the start (horizon of 50 years).
+
+osdi:TD_H26_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "30.0"^^xsd:double .
+
+osdi:TD_H26_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H26_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H26_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H26_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H26_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H26_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H26_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H26_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H26_PopulationSex ;
+    osdi:hasUtility osdi:TD_H26_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H26_LifeExpectancy .
+
+osdi:TD_H26_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H26_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H26_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" .
+
+osdi:TD_H26_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H26_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H26_InterventionTreat , osdi:TD_H26_InterventionNone .
+
+osdi:TD_H26_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H26_Model ;
+    osdi:hasDescription "H26. The population declares a life expectancy of 30 years: every patient dies 30 years after the start (horizon of 50 years)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H26_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H26_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H26_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H26_Disease ,
+        osdi:TD_H26_DiseaseCost ,
+        osdi:TD_H26_InterventionNone ,
+        osdi:TD_H26_InterventionTreat ,
+        osdi:TD_H26_LifeExpectancy ,
+        osdi:TD_H26_Population ,
+        osdi:TD_H26_PopulationAge ,
+        osdi:TD_H26_PopulationBaseUtility ,
+        osdi:TD_H26_PopulationSex ;
+    osdi:hasDescription "H26. The population declares a life expectancy of 30 years: every patient dies 30 years after the start (horizon of 50 years)." .
+
+#  H27. The population has an HbA1c of 8; the rate of ManA (0.1) is modified by (HbA1c / 10)^2, and the intervention reduces the HbA1c by 1.
+
+osdi:TD_H27_HbA1c rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "8.0"^^xsd:double .
+
+osdi:TD_H27_HbA1c rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_HbA1c .
+
+osdi:TD_H27_ManA_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TD_H27_ManA_RR rdf:type owl:NamedIndividual , osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:dependsOn osdi:Attribute_HbA1c ;
+    osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
+    osdi:hasExpressionValue "(Attribute_HbA1c / 10) ^ 2" .
+
+osdi:TD_H27_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H27_ManA_Rate ;
+    osdi:hasRiskModifier osdi:TD_H27_ManA_RR .
+
+osdi:TD_H27_HbA1c_Effect_Magnitude rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_MeanDifference ;
+    osdi:hasExpectedValue "1.0"^^xsd:double .
+
+osdi:TD_H27_HbA1c_Effect rdf:type owl:NamedIndividual , osdi:Effect ;
+    osdi:affects osdi:Attribute_HbA1c ;
+    osdi:hasEffectMagnitude osdi:TD_H27_HbA1c_Effect_Magnitude .
+
+osdi:TD_H27_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H27_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H27_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H27_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H27_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H27_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H27_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H27_PopulationSex ;
+    osdi:hasUtility osdi:TD_H27_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:usesAttributeValue osdi:TD_H27_HbA1c .
+
+osdi:TD_H27_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H27_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H27_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" ;
+    osdi:hasEffect osdi:TD_H27_HbA1c_Effect .
+
+osdi:TD_H27_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H27_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H27_InterventionTreat , osdi:TD_H27_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H27_ManA .
+
+osdi:TD_H27_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H27_Model ;
+    osdi:hasDescription "H27. The population has an HbA1c of 8; the rate of ManA (0.1) is modified by (HbA1c / 10)^2, and the intervention reduces the HbA1c by 1." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H27_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H27_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H27_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H27_Disease ,
+        osdi:TD_H27_DiseaseCost ,
+        osdi:TD_H27_HbA1c ,
+        osdi:TD_H27_HbA1c_Effect ,
+        osdi:TD_H27_HbA1c_Effect_Magnitude ,
+        osdi:TD_H27_InterventionNone ,
+        osdi:TD_H27_InterventionTreat ,
+        osdi:TD_H27_ManA ,
+        osdi:TD_H27_ManA_RR ,
+        osdi:TD_H27_ManA_Rate ,
+        osdi:TD_H27_Population ,
+        osdi:TD_H27_PopulationAge ,
+        osdi:TD_H27_PopulationBaseUtility ,
+        osdi:TD_H27_PopulationSex ;
+    osdi:hasDescription "H27. The population has an HbA1c of 8; the rate of ManA (0.1) is modified by (HbA1c / 10)^2, and the intervention reduces the HbA1c by 1." .
+
+#  H28. The rate of ManA (0.1) is doubled for women (1 + Attribute_Sex): the attribute of the sex is the sex of each patient.
+
+osdi:TD_H28_ManA_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TD_H28_ManA_RR rdf:type owl:NamedIndividual , osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:dependsOn osdi:Attribute_Sex ;
+    osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
+    osdi:hasExpressionValue "1 + Attribute_Sex" .
+
+osdi:TD_H28_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H28_ManA_Rate ;
+    osdi:hasRiskModifier osdi:TD_H28_ManA_RR .
+
+osdi:TD_H28_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H28_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H28_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H28_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H28_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H28_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H28_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H28_PopulationSex ;
+    osdi:hasUtility osdi:TD_H28_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+osdi:TD_H28_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H28_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H28_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" .
+
+osdi:TD_H28_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H28_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H28_InterventionTreat , osdi:TD_H28_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H28_ManA .
+
+osdi:TD_H28_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H28_Model ;
+    osdi:hasDescription "H28. The rate of ManA (0.1) is doubled for women (1 + Attribute_Sex): the attribute of the sex is the sex of each patient." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H28_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H28_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H28_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H28_Disease ,
+        osdi:TD_H28_DiseaseCost ,
+        osdi:TD_H28_InterventionNone ,
+        osdi:TD_H28_InterventionTreat ,
+        osdi:TD_H28_ManA ,
+        osdi:TD_H28_ManA_RR ,
+        osdi:TD_H28_ManA_Rate ,
+        osdi:TD_H28_Population ,
+        osdi:TD_H28_PopulationAge ,
+        osdi:TD_H28_PopulationBaseUtility ,
+        osdi:TD_H28_PopulationSex ;
+    osdi:hasDescription "H28. The rate of ManA (0.1) is doubled for women (1 + Attribute_Sex): the attribute of the sex is the sex of each patient." .
 

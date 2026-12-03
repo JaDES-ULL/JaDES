@@ -19,13 +19,14 @@ import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 import es.ull.simulation.hta.params.ParameterGroup;
 import es.ull.simulation.hta.params.StandardParameter;
 import es.ull.simulation.hta.populations.StdPopulation;
-import es.ull.simulation.hta.progression.calculator.EmpiricalSpainDeathSubmodel;
 import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 import simkit.random.DiscreteRandomVariate;
 import simkit.random.RandomVariate;
 import simkit.random.RandomVariateFactory;
 
 public class OSDiPopulation extends StdPopulation {
+	/** The life expectancy of the population, if it declares it */
+	private ParameterWrapper lifeExpectancyWrapper = null;
 	private final static OSDiLogger log = OSDiLogger.getLogger(OSDiPopulation.class);
 	private final RandomVariate ageVariate;
 	/** The parameter that defines the sex of the patients: the proportion of women, or a first-order discrete distribution; null if the population does not declare it */
@@ -78,6 +79,7 @@ public class OSDiPopulation extends StdPopulation {
 		
 		// Process other attribute values
 		attributeValues = populationWrapper.getAttributeValues();
+		this.lifeExpectancyWrapper = populationWrapper.getLifeExpectancy().orElse(null);
 	}
 	
 	public OSDiDESModel getModel() {
@@ -116,14 +118,49 @@ public class OSDiPopulation extends StdPopulation {
 		return null;
 	}
 
+	/**
+	 * Registers the attributes of the patients with their names (phase 8 of docs/plan_OSDi_1.4_transiciones.md), so expressions and effects refer
+	 * to an attribute by its name (e.g., Attribute_HbA1c):
+	 * <ul>
+	 * <li>The value of each attribute that the population uses (usesAttributeValue), mapped to its attribute by isValueOfAttribute, is registered
+	 * once, with the name of the attribute and the nature of the parameter: a deterministic value is the value of every patient; a first-order
+	 * one, the value of each patient; a second-order one, a value common to every patient in each simulation. It does not change with time
+	 * (the dynamics of the attributes are planned for version 1.5), and the effects of the interventions on the attribute apply to it.</li>
+	 * <li>The age (Attribute_Age) is the current age of the patient, and the sex (Attribute_Sex), its sex (0 for men, 1 for women): the population
+	 * draws them from its age and its proportion of women (hasAge, hasSex), which are not values of each patient.</li>
+	 * <li>The remaining life expectancy (Attribute_LifeExpectancy), if the population declares its life expectancy (hasLifeExpectancy): the
+	 * initial one minus the time elapsed. It also defines the background mortality (see {@link OSDiDeathSubmodel}).</li>
+	 * </ul>
+	 */
+	private void registerAttributes() {
+		final java.util.Map<String, ParameterWrapper> byAttribute = new java.util.TreeMap<>();
+		for (ParameterWrapper attrWrapper : attributeValues) {
+			if (!(attrWrapper.getSpecificInformation() instanceof ParameterWrapper.SpecificInformationForAttributeValue info)) {
+				throw new IllegalStateException("The parameter " + attrWrapper.getShortName() + " is used as the value of an attribute by the population " + name()
+					+ ", but it does not declare its attribute (isValueOfAttribute).");
+			}
+			final String attribute = info.attributeIRI().getShortForm();
+			if (byAttribute.put(attribute, attrWrapper) != null) {
+				throw new IllegalStateException("The population " + name() + " uses two values of the attribute " + attribute + ".");
+			}
+			model.addParameter(ParameterFactory.getParameterInstance(getModel(), attrWrapper, ParameterGroup.ATTRIBUTE, attribute));
+		}
+		model.addParameter(new AttributeParameter(model, "Attribute_Age", "Current age of the patient", pat -> pat.getAge()));
+		model.addParameter(new AttributeParameter(model, "Attribute_Sex", "Sex of the patient (0 for men, 1 for women)", pat -> (double) pat.getSex()));
+		if (lifeExpectancyWrapper != null) {
+			model.addParameter(ParameterFactory.getParameterInstance(getModel(), lifeExpectancyWrapper, ParameterGroup.OTHER));
+			final String initial = lifeExpectancyWrapper.getShortName();
+			model.addParameter(new AttributeParameter(model, OSDiDeathSubmodel.LIFE_EXPECTANCY, "Remaining life expectancy of the patient",
+				pat -> model.getParameterValue(initial, pat) - (pat.getAge() - pat.getInitAge())));
+		}
+	}
+
 	@Override
 	public void createParameters() {
-		for (ParameterWrapper attrWrapper : attributeValues) {
-			model.addParameter(ParameterFactory.getParameterInstance(getModel(), attrWrapper, ParameterGroup.ATTRIBUTE));
-		}
-		// The proportion of women is a parameter of the model (see initializeSexVariate)
+		registerAttributes();
+		// The proportion of women is a parameter of the population, not an attribute of each patient (see initializeSexVariate)
 		if (sexVariate == null) {
-			model.addParameter(ParameterFactory.getParameterInstance(getModel(), sexWrapper, ParameterGroup.ATTRIBUTE));
+			model.addParameter(ParameterFactory.getParameterInstance(getModel(), sexWrapper, ParameterGroup.OTHER));
 		}
 		if (epidemParams.isEmpty()) {
 			log.warn("No valid epidemiological parameter found for population " + name() + " and disease " + disease.name() + ". We will assume a full prevalence for the population and disease.");
@@ -208,10 +245,14 @@ public class OSDiPopulation extends StdPopulation {
 		return ageVariate;
 	}
 
+	/**
+	 * The background mortality: from the life expectancy of the population, if it declares it, or from the Spanish life tables (see
+	 * {@link OSDiDeathSubmodel}). It is created by the constructor of the superclass, before the fields of this class are set, so it decides when
+	 * it is used
+	 */
 	@Override
 	public TimeToEventCalculator initializeDeathCharacterization() {
-		// TODO: Death submodel should be context specific, depending on the population
-		return new EmpiricalSpainDeathSubmodel(getModel());
+		return new OSDiDeathSubmodel(getModel());
 	}
 
 }

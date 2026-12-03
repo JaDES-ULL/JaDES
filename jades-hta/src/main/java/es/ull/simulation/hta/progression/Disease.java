@@ -224,7 +224,12 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 			final double end = calc.getEndAge(pat);
 			final long windowStart = Double.isFinite(onset) ? pat.getStartTs() + Math.round((onset - pat.getInitAge()) * unitsPerYear) : Long.MIN_VALUE;
 			final long windowEnd = Double.isFinite(end) ? pat.getStartTs() + Math.round((end - pat.getInitAge()) * unitsPerYear) : Long.MAX_VALUE;
-			time = hazard.schedule(applies ? calc.getHazard(pat) : 0.0, unitsPerYear, windowStart, windowEnd);
+			final double value = applies ? calc.getHazard(pat) : 0.0;
+			if (Double.isNaN(value)) {
+				throw new IllegalStateException("The hazard of the pathway " + path.name() + " is not a number for the patient " + pat.getIdentifier()
+					+ ": a parameter or attribute of its risk is not defined.");
+			}
+			time = hazard.schedule(value, unitsPerYear, windowStart, windowEnd);
 		}
 		else {
 			hazard.schedule(0.0, unitsPerYear);

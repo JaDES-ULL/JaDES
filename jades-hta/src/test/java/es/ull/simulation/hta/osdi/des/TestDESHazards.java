@@ -339,4 +339,32 @@ public class TestDESHazards {
 		}
 		assertTrue((double) deadWithoutManA / run.comparatorPatients().length < 0.01, "Dead patients without ManA: " + deadWithoutManA);
 	}
+	@Test
+	@DisplayName("H26. A declared life expectancy defines the background mortality: every patient dies when it expires")
+	public void lifeExpectancy() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H26");
+		// Every patient dies 30 years after the start, so the cost of the disease (1000 per year, no discount) is 30000
+		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients after 50 years");
+		for (Patient pat : run.comparatorPatients()) {
+			assertEquals(30000.0, run.costs()[run.comparator().ordinal()][pat.getIdentifier()], 1.0, "Cost of patient " + pat.getIdentifier());
+		}
+	}
+
+	@Test
+	@DisplayName("H27. The value of an attribute is registered with the name of the attribute, and the effects of the interventions apply to it")
+	public void attributeAndEffect() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H27");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H27_ManA");
+		// Comparator: 0.1 * 0.8^2 = 0.064, 1 - e^(-0.32) = 0.273851. Assessed (HbA1c 8 - 1 = 7): 0.1 * 0.7^2 = 0.049, 1 - e^(-0.245) = 0.217340
+		assertEquals(0.273851, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA without the intervention");
+		assertEquals(0.217340, proportionWith(run.assessedPatients(), manA), 0.02, "Proportion of patients with ManA with the intervention");
+	}
+
+	@Test
+	@DisplayName("H28. The attribute of the sex is the sex of each patient")
+	public void attributeOfSex() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H28");
+		// Half women (rate 0.2) and half men (rate 0.1): 0.5 * (1 - e^(-1)) + 0.5 * (1 - e^(-0.5)) = 0.512795
+		assertEquals(0.512795, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H28_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
+	}
 }

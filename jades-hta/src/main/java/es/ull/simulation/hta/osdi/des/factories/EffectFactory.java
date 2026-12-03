@@ -4,7 +4,9 @@ import java.util.Set;
 
 import es.ull.simulation.hta.interventions.Intervention;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
+import es.ull.simulation.hta.osdi.ontology.AttributeWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
+import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.params.Parameter;
@@ -32,6 +34,12 @@ public interface EffectFactory extends DESModelComponentFactory {
 		// TODO: Process all the causes. Currently, only interventions are considered as causes
 		final Set<IModelItemWrapper> interventionCauses = causes.stream().filter(c -> c instanceof InterventionWrapper).collect(java.util.stream.Collectors.toSet());
 		for (IModelItemWrapper modifiedParam : modifiedItems) {
+			// The effects on the mortality (instant death, reduction of the life expectancy, increased mortality rate) do not modify the value of
+			// an attribute (Attribute_LifeExpectancy exists only if the population declares its life expectancy): they modify the background
+			// mortality of the patients of the intervention (see OSDiIntervention)
+			if (modifiedParam instanceof AttributeWrapper && !EffectType.GENERAL_EFFECT.equals(effectWrapper.getEffectType())) {
+				continue;
+			}
 			final OperationParameterModifier mod = new OperationParameterModifier(effectWrapper.getOperation(modifiedParam), model, param.name());
 			for (IModelItemWrapper interventionCause : interventionCauses) {
 				final Intervention intervention = model.getIntervention(interventionCause.getShortName());

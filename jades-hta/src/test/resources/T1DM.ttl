@@ -257,7 +257,7 @@ osdi:T1DM_Manif_ALB1_RR rdf:type owl:NamedIndividual ,
                         osdi:dependsOn osdi:Attribute_HbA1c ,
                                        osdi:T1DM_BETA_Manif_ALB1 ;
                         osdi:hasDataItemType osdi:DI_RelativeRisk ;
-                        osdi:hasExpressionLanguage osdi:Exp_JEXL ;
+                        osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
                         osdi:includedByModel osdi:T1DM_StdModelDES ;
                         osdi:hasDescription "Relative risk expression for Microalbuminuria" ;
                         osdi:hasExpressionValue "(Attribute_HbA1c / 10) ^T1DM_BETA_Manif_ALB1" ;
@@ -393,7 +393,7 @@ osdi:T1DM_Manif_ALB2_RR rdf:type owl:NamedIndividual ,
                         osdi:dependsOn osdi:Attribute_HbA1c ,
                                        osdi:T1DM_BETA_Manif_ALB2 ;
                         osdi:hasDataItemType osdi:DI_RelativeRisk ;
-                        osdi:hasExpressionLanguage osdi:Exp_JEXL ;
+                        osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
                         osdi:includedByModel osdi:T1DM_StdModelDES ;
                         osdi:hasDescription "Relative risk expression for Macroalbuminuria" ;
                         osdi:hasExpressionValue "(Attribute_HbA1c / 10) ^T1DM_BETA_Manif_ALB2" ;
@@ -1158,7 +1158,7 @@ osdi:T1DM_Manif_NEU_RR rdf:type owl:NamedIndividual ,
                        osdi:dependsOn osdi:Attribute_HbA1c ,
                                       osdi:T1DM_BETA_Manif_NEU ;
                        osdi:hasDataItemType osdi:DI_RelativeRisk ;
-                       osdi:hasExpressionLanguage osdi:Exp_JEXL ;
+                       osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
                        osdi:includedByModel osdi:T1DM_StdModelDES ;
                        osdi:hasDescription "Relative risk expression for Neuropathy" ;
                        osdi:hasExpressionValue "(Attribute_HbA1c / 10) ^T1DM_BETA_Manif_NEU" ;
@@ -1753,7 +1753,7 @@ osdi:T1DM_Stage_CHD_Incidence_RR rdf:type owl:NamedIndividual ,
                                  osdi:dependsOn osdi:Attribute_HbA1c ,
                                                 osdi:T1DM_Stage_CHD_IncidenceBase_RR ;
                                  osdi:hasDataItemType osdi:DI_RelativeRisk ;
-                                 osdi:hasExpressionLanguage osdi:Exp_JEXL ;
+                                 osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
                                  osdi:includedByModel osdi:T1DM_StdModelDES ;
                                  osdi:hasDescription "RR for CHD-related complication, associated to a 1 PP increment of HbA1c with respect to 9.1" ;
                                  osdi:hasExpressionValue "T1DM_Stage_CHD_IncidenceBase_RR^(Attribute_HbA1c - 9.1)" ;

@@ -71,7 +71,8 @@ public class PopulationWrapper extends BaseModelItemWrapper implements IModelIte
         sexParameter = modelWrapper.getWrapperForPropertyAs(individualIRI, OSDiObjectProperty.HAS_SEX, ParameterWrapper.class);
         minAge = getOSDiWrapper().getDoubleValue(individualIRI, OSDiDataProperty.HAS_MIN_AGE);
         maxAge = getOSDiWrapper().getDoubleValue(individualIRI, OSDiDataProperty.HAS_MAX_AGE);
-        attributeValues = modelWrapper.getWrappersForPropertyAs(individualIRI, OSDiObjectProperty.HAS_ATTRIBUTE_VALUE, ParameterWrapper.class);
+        // The parameters that give the value of an attribute in the population (usesAttributeValue; hasAttributeValue goes from the attribute to its values)
+        attributeValues = modelWrapper.getWrappersForPropertyAs(individualIRI, OSDiObjectProperty.USES_ATTRIBUTE_VALUE, ParameterWrapper.class);
         // Just in case... Remove those attribute values that are already identified as age, sex or life expectancy parameters
         if (lifeExpectancy.isPresent()) {
             attributeValues.remove(lifeExpectancy.get());
