@@ -2576,3 +2576,183 @@ osdi:TD_H28_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationMod
         osdi:TD_H28_PopulationSex ;
     osdi:hasDescription "H28. The rate of ManA (0.1) is doubled for women (1 + Attribute_Sex): the attribute of the sex is the sex of each patient." .
 
+#  H29. Life expectancy of 30 years; the intervention reduces it by 5 years: its patients die after 25 years (horizon of 50 years).
+
+osdi:TD_H29_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "30.0"^^xsd:double .
+
+osdi:TD_H29_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H29_Treat_LER rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+osdi:TD_H29_Treat_LEREffect rdf:type owl:NamedIndividual , osdi:LifeExpectancyReductionEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:TD_H29_Treat_LER .
+
+osdi:TD_H29_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H29_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H29_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H29_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H29_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H29_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H29_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H29_PopulationSex ;
+    osdi:hasUtility osdi:TD_H29_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H29_LifeExpectancy .
+
+osdi:TD_H29_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H29_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H29_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" ;
+    osdi:hasEffect osdi:TD_H29_Treat_LEREffect .
+
+osdi:TD_H29_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H29_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H29_InterventionTreat , osdi:TD_H29_InterventionNone .
+
+osdi:TD_H29_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H29_Model ;
+    osdi:hasDescription "H29. Life expectancy of 30 years; the intervention reduces it by 5 years: its patients die after 25 years (horizon of 50 years)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H29_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H29_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H29_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H29_Disease ,
+        osdi:TD_H29_DiseaseCost ,
+        osdi:TD_H29_InterventionNone ,
+        osdi:TD_H29_InterventionTreat ,
+        osdi:TD_H29_LifeExpectancy ,
+        osdi:TD_H29_Population ,
+        osdi:TD_H29_PopulationAge ,
+        osdi:TD_H29_PopulationBaseUtility ,
+        osdi:TD_H29_PopulationSex ,
+        osdi:TD_H29_Treat_LER ,
+        osdi:TD_H29_Treat_LEREffect ;
+    osdi:hasDescription "H29. Life expectancy of 30 years; the intervention reduces it by 5 years: its patients die after 25 years (horizon of 50 years)." .
+
+#  H30. Life expectancy of 30 years; the intervention doubles the mortality rate: its patients die after 30 / 2 = 15 years (horizon of 50 years).
+
+osdi:TD_H30_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "30.0"^^xsd:double .
+
+osdi:TD_H30_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H30_Treat_IMR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TD_H30_Treat_IMREffect rdf:type owl:NamedIndividual , osdi:IncreasedMortalityRateEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:TD_H30_Treat_IMR .
+
+osdi:TD_H30_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H30_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H30_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H30_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H30_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H30_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H30_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H30_PopulationSex ;
+    osdi:hasUtility osdi:TD_H30_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H30_LifeExpectancy .
+
+osdi:TD_H30_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H30_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H30_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" ;
+    osdi:hasEffect osdi:TD_H30_Treat_IMREffect .
+
+osdi:TD_H30_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H30_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H30_InterventionTreat , osdi:TD_H30_InterventionNone .
+
+osdi:TD_H30_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H30_Model ;
+    osdi:hasDescription "H30. Life expectancy of 30 years; the intervention doubles the mortality rate: its patients die after 30 / 2 = 15 years (horizon of 50 years)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H30_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H30_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H30_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H30_Disease ,
+        osdi:TD_H30_DiseaseCost ,
+        osdi:TD_H30_InterventionNone ,
+        osdi:TD_H30_InterventionTreat ,
+        osdi:TD_H30_LifeExpectancy ,
+        osdi:TD_H30_Population ,
+        osdi:TD_H30_PopulationAge ,
+        osdi:TD_H30_PopulationBaseUtility ,
+        osdi:TD_H30_PopulationSex ,
+        osdi:TD_H30_Treat_IMR ,
+        osdi:TD_H30_Treat_IMREffect ;
+    osdi:hasDescription "H30. Life expectancy of 30 years; the intervention doubles the mortality rate: its patients die after 30 / 2 = 15 years (horizon of 50 years)." .
+

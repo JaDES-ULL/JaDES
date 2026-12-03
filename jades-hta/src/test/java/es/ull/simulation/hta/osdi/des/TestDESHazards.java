@@ -367,4 +367,31 @@ public class TestDESHazards {
 		// Half women (rate 0.2) and half men (rate 0.1): 0.5 * (1 - e^(-1)) + 0.5 * (1 - e^(-0.5)) = 0.512795
 		assertEquals(0.512795, proportionWith(run.comparatorPatients(), run.model().getDiseaseProgression("TD_H28_ManA")), 0.02, "Proportion of patients with ManA after 5 years");
 	}
+
+	@Test
+	@DisplayName("H29. A life expectancy reduction effect of the intervention reduces the life expectancy of its patients")
+	public void lifeExpectancyReductionOfIntervention() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H29");
+		// Without the intervention, every patient dies after 30 years (cost 30 * 1000, no discount); with it, after 30 - 5 = 25 years (cost 25000)
+		assertDeathCosts(run, 30000.0, 25000.0);
+	}
+
+	@Test
+	@DisplayName("H30. An increased mortality rate effect of the intervention divides the life expectancy of its patients")
+	public void increasedMortalityRateOfIntervention() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H30");
+		// Without the intervention, every patient dies after 30 years (cost 30000); with it, after 30 / 2 = 15 years (cost 15000)
+		assertDeathCosts(run, 30000.0, 15000.0);
+	}
+
+	private static void assertDeathCosts(DESTestSupport.Run run, double comparatorCost, double assessedCost) {
+		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients without the intervention");
+		assertEquals(1.0, proportionDead(run.assessedPatients()), 1e-9, "Proportion of dead patients with the intervention");
+		for (Patient pat : run.comparatorPatients()) {
+			assertEquals(comparatorCost, run.costs()[run.comparator().ordinal()][pat.getIdentifier()], 1.0, "Cost of patient " + pat.getIdentifier() + " without the intervention");
+		}
+		for (Patient pat : run.assessedPatients()) {
+			assertEquals(assessedCost, run.costs()[run.assessed().ordinal()][pat.getIdentifier()], 1.0, "Cost of patient " + pat.getIdentifier() + " with the intervention");
+		}
+	}
 }

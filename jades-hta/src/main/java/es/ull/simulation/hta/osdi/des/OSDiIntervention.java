@@ -24,6 +24,9 @@ import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationF
 import es.ull.simulation.hta.params.ParameterTemplate;
 import es.ull.simulation.hta.params.ParameterGroup;
 import es.ull.simulation.hta.params.StandardParameter;
+import es.ull.simulation.hta.params.modifiers.CompositeParameterModifier;
+import es.ull.simulation.hta.params.modifiers.ModifierOperation;
+import es.ull.simulation.hta.params.modifiers.OperationParameterModifier;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
@@ -59,6 +62,7 @@ public class OSDiIntervention extends Intervention {
 				EffectWrapper.sortForParameter(modifiedItem, effects);
 			}
 		}
+		initializeMortalityEffects(model);
 		this.paramMapping = new TreeMap<>();
 
 		this.costParametersHandler = new CostParametersHandler(interventionWrapper.getCosts());
@@ -131,6 +135,42 @@ public class OSDiIntervention extends Intervention {
 		return getModel().hasAcuteTarget() && getModel().getTargetProgression().get().equals(progression);
 	}
 	
+	/**
+	 * Applies the effects of the intervention on the mortality to the background mortality of its patients (phase 8 of
+	 * docs/plan_OSDi_1.4_transiciones.md), with the modifications of the intervention that every death submodel uses (see
+	 * {@link OSDiDeathSubmodel}): an increased mortality rate effect multiplies the mortality rate, and a life expectancy reduction effect subtracts
+	 * years from the life expectancy, as the effects of the progressions do. They do not modify an attribute. An instant death effect of an
+	 * intervention is not supported yet: it is ignored with a warning.
+	 * @param model The model
+	 */
+	private void initializeMortalityEffects(OSDiDESModel model) {
+		final CompositeParameterModifier mortalityRisk = new CompositeParameterModifier();
+		final CompositeParameterModifier lifeExpectancy = new CompositeParameterModifier();
+		for (EffectWrapper effect : effects) {
+			final String magnitude = effect.getEffectMagnitude().getShortName();
+			switch (effect.getEffectType()) {
+				case MORTALITY_RATE_EFFECT:
+					mortalityRisk.add(new OperationParameterModifier(ModifierOperation.MULTIPLY, model, magnitude));
+					break;
+				case LIFE_EXPECTANCY_REDUCTION_EFFECT:
+					lifeExpectancy.add(new OperationParameterModifier(ModifierOperation.SUBTRACT, model, magnitude));
+					break;
+				case INSTANT_DEATH_EFFECT:
+					log.warn("The instant death effect " + effect.getShortName() + " of the intervention " + name()
+						+ " is ignored: the discrete event simulation does not support instant death effects caused by an intervention yet.");
+					break;
+				default:
+					break;
+			}
+		}
+		if (!mortalityRisk.getModifiers().isEmpty()) {
+			setMortalityRiskModification(mortalityRisk);
+		}
+		if (!lifeExpectancy.getModifiers().isEmpty()) {
+			setLifeExpectancyModification(lifeExpectancy);
+		}
+	}
+
 	@Override
 	public void createParameters() {
 		for (EffectWrapper mod : effects) {
