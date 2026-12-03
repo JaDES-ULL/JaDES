@@ -169,18 +169,23 @@ Las convenciones de cada generador (supuestos, aproximaciones, rechazos y perfil
 
 - [comun.md](docs/generadores/comun.md): valores por defecto de la población (D10, P60, P63), operaciones de los efectos y utilidades absolutas.
 - [arbol.md](docs/generadores/arbol.md): estructura del árbol, edades, horizonte y pagos, muerte inmediata, agudas, objetivo, estrategias, resultados, efectos adversos y NBS.
-- [des.md](docs/generadores/des.md): estado del paciente, riesgos y rutas, mortalidad, objetivo, estrategias y detección, y las diferencias actuales con C1, C3, C5, C7 y C8 (fase 8).
-- [markov.md](docs/generadores/markov.md): perfil previsto.
+- [des.md](docs/generadores/des.md): forma canónica, riesgos y rutas (planificador por riesgo acumulado), mortalidad y atributos, objetivo, estrategias y detección, y lo que todavía difiere de la semántica decidida.
+- [markov.md](docs/generadorDocumenta ahí, y en el Javadoc, cada decisión de generación (regla 7).
 
-Documenta ahí, y en el Javadoc, cada decisión de generación (regla 7). Divergencias principales entre árbol y DES (detalle en cada documento):
+**Divergencias entre árbol y DES.** Salen de los perfiles de capacidades (`GeneratorProfile`, tabla en cada documento), que el analizador de adecuación usa para recomendar el tipo de modelo. El DES soporta las diez características (F1–F10); el árbol:
 
-- El DES no simula desarrollos e ignora las reglas de combinación; el árbol ignora `supersedesClinicalProgression` y rechaza `Pathway` y `hasInitialProportion` (N07).
-- Una manifestación sin riesgo está siempre activa en el árbol; en el DES solo ocurre por `hasInitialProportion`.
-- Agudas: el árbol cuenta un episodio (o los esperados con frecuencia); el DES, todos los que ocurran. Objetivo agudo (divergencia aceptada, P64): el árbol evalúa solo el episodio del tiempo 0.
-- Riesgos: el árbol toma una probabilidad como la de la vida de la hoja; el DES, como anual (C8 lo hará explícito).
-- Mortalidad de fondo: el árbol usa `hasLifeExpectancy`; el DES, tablas españolas fijas en el código.
-- El DES ignora los efectos cuya causa no es una intervención y no simula resultados de estrategias, efectos adversos ni pautas.
-- Trabajo futuro (DES con desarrollos): grupo de alternativas = sorteo categórico al inicio; coexistente con riesgo p = sorteo independiente; desarrollo sin riesgo = siempre presente; pagos del desarrollo = anuales mientras lo tenga; manifestación propia = riesgo solo para pacientes con ese desarrollo; manifestación sin riesgo = proporción inicial 1 en su contexto.
+- Soporta la heterogeneidad inicial (F1, una rama en la raíz por estado inicial) y la dependencia de la historia (F6, el camino es la historia).
+- Aproxima los riesgos que compiten (F2, probabilidades en todo el horizonte, sin orden temporal), las transiciones encadenadas (F3, ramas anidadas sin tiempos), las agudas recurrentes (F5, número esperado de episodios por los pagos de uno), los riesgos que dependen de la edad (F7, ventanas de edad) y la muerte como transición (F10: con riesgo en el tiempo, reduce la esperanza de vida con una tasa constante; disparada por un evento, es una rama de muerte en el evento).
+- No soporta las transiciones hacia atrás o ciclos (F4), la dependencia del tiempo en un estado (F8) ni los atributos individuales continuos (F9): esos modelos piden un DES.
+
+Divergencias que no son características del perfil (detalle en cada documento):
+
+- Mortalidad de fondo: los dos usan `hasLifeExpectancy`; sin ella, el DES usa tablas españolas fijas en el código (C9, hasta la 1.5). En el DES, la muerte solo se adelanta al cambiar el estado.
+- Desarrollos: el árbol los simula; el DES no (sin riesgo, pagos ni estado).
+- Objetivo agudo (divergencia aceptada, P64): el árbol evalúa solo el episodio del tiempo 0; el DES, todos.
+- El DES no simula resultados de estrategias, efectos adversos ni pautas (`Unsupported`), ignora los efectos generales de las progresiones y de la enfermedad sobre parámetros e ignora con aviso un `InstantDeathEffect` cuya causa es una intervención.
+
+rción inicial 1 en su contexto.
 
 ## Limitaciones y TODO pendientes
 
