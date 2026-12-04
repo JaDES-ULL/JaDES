@@ -168,7 +168,7 @@ final class StrategyOutcomeExpander {
                 leaf.link(node);
             }
             final NextStrategy next = outcome.next();
-            if (!next.isGroup()) {
+            if (!next.isRule()) {
                 final List<Pending> newPending = new ArrayList<>();
                 if (next.isPresent()) {
                     applyNextStrategy(node, current, outcome, next.alternatives().get(0).strategy(), newPending);
@@ -177,7 +177,8 @@ final class StrategyOutcomeExpander {
                 expandLeaf(node, newPending, active);
             }
             else {
-                // A group of alternative strategies: a branch per strategy, with its proportion (the strategy without proportion takes the rest)
+                // A rule of alternative strategies: a branch per strategy, with its proportion (the strategy without proportion takes the rest), and,
+                // with a null option, a branch without strategy that takes the rest
                 for (NextStrategy.Alternative alternative : next.alternatives()) {
                     final BranchDestinationNode branch = new BranchDestinationNode(model, "STRATEGY: " + alternative.strategy().getShortName());
                     if (alternative.proportion().isPresent()) {
@@ -190,6 +191,11 @@ final class StrategyOutcomeExpander {
                     applyNextStrategy(branch, current, outcome, alternative.strategy(), newPending);
                     newPending.addAll(rest);
                     expandLeaf(branch, newPending, active);
+                }
+                if (next.nullOption()) {
+                    final BranchDestinationNode branch = new BranchDestinationNode(model, "STRATEGY: " + next.name() + "_NullOption");
+                    node.link(branch);
+                    expandLeaf(branch, new ArrayList<>(rest), active);
                 }
             }
         }

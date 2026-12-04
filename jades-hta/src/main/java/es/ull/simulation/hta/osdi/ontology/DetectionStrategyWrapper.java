@@ -91,16 +91,16 @@ public class DetectionStrategyWrapper extends StrategyWrapper {
 
     /**
      * Returns the next strategy of a detection strategy or of one of its outcomes, which must be a single strategy.
-     * TODO: Support groups of alternative strategies in the chains of detection strategies of newborn screening models
+     * TODO: Support rules of alternative strategies in the chains of detection strategies of newborn screening models
      * @param next The next strategy
      * @param source The name of the detection strategy or outcome, for the messages
      * @return The next strategy, if any
-     * @throws UnsupportedOSDiFeatureException If the next strategy is a group of alternative strategies
+     * @throws UnsupportedOSDiFeatureException If the next strategy is a rule of alternative strategies
      */
     public static Optional<StrategyWrapper> requireSingle(NextStrategy next, String source) throws UnsupportedOSDiFeatureException {
-        if (next.isGroup()) {
-            throw new UnsupportedOSDiFeatureException(source + " is followed by the group of alternative strategies " + next.name()
-                + ". Groups of alternative strategies are not supported yet in the chains of detection strategies of newborn screening models.");
+        if (next.isRule()) {
+            throw new UnsupportedOSDiFeatureException(source + " is followed by the rule of alternative strategies " + next.name()
+                + ". Rules of alternative strategies are not supported yet in the chains of detection strategies of newborn screening models.");
         }
         return next.single();
     }

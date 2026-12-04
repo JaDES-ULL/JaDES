@@ -392,8 +392,8 @@ osdi:PBD_InterventionScreeningStrategies rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#PBD_ScreeningArmStrategies
 osdi:PBD_ScreeningArmStrategies rdf:type owl:NamedIndividual ,
-                                         osdi:Group ;
-                                osdi:hasGroupItem osdi:PBD_ScreeningStrategy ,
+                                         osdi:CoexistentCombinationRule ;
+                                osdi:hasCombinedItem osdi:PBD_ScreeningStrategy ,
                                                   osdi:PBD_ClinicalDiagnosis ;
                                 osdi:includedByModel osdi:PBD_ModelTree ;
                                 osdi:hasDescription "Detection strategies of the disease in the screening arm" .

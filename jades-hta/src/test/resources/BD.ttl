@@ -514,8 +514,8 @@ osdi:BD_InterventionScreeningStrategies rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningArmStrategies
 osdi:BD_ScreeningArmStrategies rdf:type owl:NamedIndividual ,
-                                        osdi:Group ;
-                               osdi:hasGroupItem osdi:PBD_ScreeningStrategy ,
+                                        osdi:CoexistentCombinationRule ;
+                               osdi:hasCombinedItem osdi:PBD_ScreeningStrategy ,
                                                  osdi:BD_ClinicalDiagnosis ;
                                osdi:includedByModel osdi:PBD_ModelTree ,
                                                     osdi:PBD_ModelTreeDebug ,

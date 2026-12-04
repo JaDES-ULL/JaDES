@@ -1823,8 +1823,8 @@ osdi:TD_D12_Screening_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D12_ArmStrategies
 osdi:TD_D12_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TD_D12_Screening ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TD_D12_Screening ,
         osdi:TD_D12_Diagnosis ;
     osdi:includedByModel osdi:TD_D12_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -1979,8 +1979,8 @@ osdi:TD_D13_Screening_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D13_ArmStrategies
 osdi:TD_D13_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TD_D13_Screening ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TD_D13_Screening ,
         osdi:TD_D13_Screening2 ,
         osdi:TD_D13_Diagnosis ;
     osdi:includedByModel osdi:TD_D13_Model ;

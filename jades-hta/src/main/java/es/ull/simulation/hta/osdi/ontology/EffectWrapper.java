@@ -106,10 +106,10 @@ public class EffectWrapper extends BaseModelItemWrapper {
 
 	/**
 	 * Initializes a strategy replacement effect (decision D2 of docs/osdi-1.3-diseno.md): it affects exactly one health condition, and it replaces
-	 * its strategies with exactly one strategy or group of strategies (hasReplacementStrategy). It does not use a magnitude: if it defines one,
+	 * its strategies with exactly one strategy or coexistent rule of strategies (hasReplacementStrategy), whose members replace the strategies of their types. It does not use a magnitude: if it defines one,
 	 * it is ignored with a warning. It modifies no parameter, so it defines no operation.
 	 * @throws MalformedOSDiModelException If the effect does not affect exactly one health condition, or does not define exactly one replacement
-	 * that is a strategy or a group of strategies.
+	 * that is a strategy or a rule of strategies (a group is rejected since OSDi 1.4).
 	 * @throws UnsupportedOSDiFeatureException If the strategies cannot be initialized.
 	 */
 	private void initializeStrategyReplacement() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
@@ -123,29 +123,11 @@ public class EffectWrapper extends BaseModelItemWrapper {
 		}
 		final Set<IModelItemWrapper> replacements = modelWrapper.getWrappersForProperty(individualIRI, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY);
 		if (replacements.size() != 1) {
-			throw new MalformedOSDiModelException(OSDiClass.STRATEGY_REPLACEMENT_EFFECT, individualIRI, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY, "A strategy replacement effect must define exactly one replacement strategy or group of strategies. Found: " + replacements);
+			throw new MalformedOSDiModelException(OSDiClass.STRATEGY_REPLACEMENT_EFFECT, individualIRI, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY, "A strategy replacement effect must define exactly one replacement strategy or rule of strategies. Found: " + replacements);
 		}
-		final IModelItemWrapper replacement = replacements.iterator().next();
-		final Set<IModelItemWrapper> strategies = new TreeSet<>();
-		if (replacement instanceof StrategyWrapper) {
-			strategies.add(replacement);
-		}
-		else if (getOSDiWrapper().isInstanceOf(replacement.getIndividualIRI(), OSDiClass.GROUP)) {
-			strategies.addAll(modelWrapper.getWrappersForProperty(replacement.getIndividualIRI(), OSDiObjectProperty.HAS_GROUP_ITEM));
-			if (strategies.isEmpty()) {
-				throw new MalformedOSDiModelException(OSDiClass.STRATEGY_REPLACEMENT_EFFECT, individualIRI, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY, "The group of strategies " + replacement.getShortName() + " has no items in the model.");
-			}
-		}
-		else {
-			throw new MalformedOSDiModelException(OSDiClass.STRATEGY_REPLACEMENT_EFFECT, individualIRI, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY, "The replacement " + replacement.getShortName() + " is neither a strategy nor a group of strategies.");
-		}
-		for (IModelItemWrapper strategy : strategies) {
-			if (!(strategy instanceof StrategyWrapper)) {
-				throw new MalformedOSDiModelException(OSDiClass.STRATEGY_REPLACEMENT_EFFECT, individualIRI, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY, "The group of strategies " + replacement.getShortName() + " includes " + strategy.getShortName() + ", which is not a strategy.");
-			}
-			strategy.initialize();
-			replacementStrategies.add((StrategyWrapper) strategy);
-		}
+		// A strategy, or a coexistent rule of strategies, whose members replace the strategies of their types
+		replacementStrategies.addAll(StrategyCombination.strategiesTogether(modelWrapper, replacements.iterator().next(),
+			"The replacement of the strategy replacement effect " + getShortName() + " (hasReplacementStrategy)"));
 	}
 
 	/**

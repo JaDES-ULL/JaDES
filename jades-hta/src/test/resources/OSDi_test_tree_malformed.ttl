@@ -2612,8 +2612,8 @@ osdi:TT_N20_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N20_ArmStrategies
 osdi:TT_N20_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N20_ScreeningStrategy ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N20_ScreeningStrategy ,
         osdi:TT_N20_Diagnosis ;
     osdi:includedByModel osdi:TT_N20_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -2771,8 +2771,8 @@ osdi:TT_N21_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N21_ArmStrategies
 osdi:TT_N21_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N21_ScreeningStrategy ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N21_ScreeningStrategy ,
         osdi:TT_N21_Diagnosis ;
     osdi:includedByModel osdi:TT_N21_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -2940,8 +2940,8 @@ osdi:TT_N22_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N22_ArmStrategies
 osdi:TT_N22_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N22_ScreeningStrategy ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N22_ScreeningStrategy ,
         osdi:TT_N22_Diagnosis ;
     osdi:includedByModel osdi:TT_N22_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -3547,8 +3547,8 @@ osdi:TT_N27_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N27_ArmStrategies
 osdi:TT_N27_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N27_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N27_S1 ,
         osdi:TT_N27_Diagnosis ;
     osdi:includedByModel osdi:TT_N27_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -3759,8 +3759,8 @@ osdi:TT_N28_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N28_ArmStrategies
 osdi:TT_N28_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N28_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N28_S1 ,
         osdi:TT_N28_Diagnosis ;
     osdi:includedByModel osdi:TT_N28_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -3968,8 +3968,8 @@ osdi:TT_N29_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N29_ArmStrategies
 osdi:TT_N29_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N29_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N29_S1 ,
         osdi:TT_N29_Diagnosis ;
     osdi:includedByModel osdi:TT_N29_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -4183,8 +4183,8 @@ osdi:TT_N30_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N30_ArmStrategies
 osdi:TT_N30_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N30_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N30_S1 ,
         osdi:TT_N30_Diagnosis ;
     osdi:includedByModel osdi:TT_N30_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -4633,7 +4633,7 @@ osdi:TT_N33_Disease rdf:type owl:NamedIndividual ,
 osdi:TT_N33_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TT_N33_Model ;
-    osdi:hasDescription "Group of strategies without proportions as the next strategy of an outcome." ;
+    osdi:hasDescription "Group of strategies as the next strategy of an outcome: a group is not a strategy since OSDi 1.4." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -4684,7 +4684,7 @@ osdi:TT_N33_Model rdf:type owl:NamedIndividual ,
         osdi:TT_N33_ManA_Cost ,
         osdi:TT_N33_ManA ,
         osdi:TT_N33_Disease ;
-    osdi:hasDescription "N33. Group of strategies without proportions as the next strategy of an outcome." .
+    osdi:hasDescription "N33. Group of strategies as the next strategy of an outcome: a group is not a strategy since OSDi 1.4." .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N34_R1_Proportion
@@ -4751,8 +4751,8 @@ osdi:TT_N34_R2 rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N34_Rescue
 osdi:TT_N34_Rescue rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_N34_R1 ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N34_R1 ,
         osdi:TT_N34_R2 ;
     osdi:hasDescription "Alternative rescue strategies" ;
     osdi:includedByModel osdi:TT_N34_Model .
@@ -4856,7 +4856,7 @@ osdi:TT_N34_Disease rdf:type owl:NamedIndividual ,
 osdi:TT_N34_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TT_N34_Model ;
-    osdi:hasDescription "Group of alternative strategies whose proportions do not add up to 1, without a member without proportion." ;
+    osdi:hasDescription "Rule of alternative strategies whose proportions do not add up to 1, without a member without proportion or a null option." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -4909,7 +4909,7 @@ osdi:TT_N34_Model rdf:type owl:NamedIndividual ,
         osdi:TT_N34_ManA_Cost ,
         osdi:TT_N34_ManA ,
         osdi:TT_N34_Disease ;
-    osdi:hasDescription "N34. Group of alternative strategies whose proportions do not add up to 1, without a member without proportion." .
+    osdi:hasDescription "N34. Rule of alternative strategies whose proportions do not add up to 1, without a member without proportion or a null option." .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N35_ManX_OnsetAge
@@ -5202,3 +5202,172 @@ osdi:TT_N37_Model rdf:type owl:NamedIndividual ,
 
 
 ###  Generated from the test specification of JaDES-HTA decision trees
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_S1
+osdi:TT_N38_S1 rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TT_N38_S1_Cost ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "Follow-up strategy of the disease" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_S1_Cost
+osdi:TT_N38_S1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the follow-up strategy S1" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_L1
+osdi:TT_N38_L1 rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_N38_L1_Cost ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "Treatment strategy of the disease" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_L1_Cost
+osdi:TT_N38_L1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the treatment strategy L1" ;
+    osdi:hasExpectedValue "300.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_S2
+osdi:TT_N38_S2 rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TT_N38_S2_Cost ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "New follow-up strategy" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_S2_Cost
+osdi:TT_N38_S2_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the follow-up strategy S2" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_L2
+osdi:TT_N38_L2 rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_N38_L2_Cost ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "New treatment strategy" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_L2_Cost
+osdi:TT_N38_L2_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the treatment strategy L2" ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_NewStrategies
+osdi:TT_N38_NewStrategies rdf:type owl:NamedIndividual ,
+        osdi:Group ;
+    osdi:hasGroupItem osdi:TT_N38_S2 ,
+        osdi:TT_N38_L2 ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "New follow-up and treatment strategies" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_Replacement
+osdi:TT_N38_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_N38_Disease ;
+    osdi:hasReplacementStrategy osdi:TT_N38_NewStrategies ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "Replaces the follow-up and treatment strategies of the disease by S2 and L2" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_InterventionTreat
+osdi:TT_N38_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasEffect osdi:TT_N38_Replacement ;
+    osdi:includedByModel osdi:TT_N38_Model ;
+    osdi:hasDescription "Replaces the follow-up and treatment strategies of the disease by S2 and L2" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_Disease
+osdi:TT_N38_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_N38_InterventionTreat ,
+        osdi:TT_N38_InterventionNone ;
+    osdi:hasStrategy osdi:TT_N38_S1 ,
+        osdi:TT_N38_L1 ;
+    osdi:includedByModel osdi:TT_N38_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_Experiment
+osdi:TT_N38_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_N38_Model ;
+    osdi:hasDescription "Strategy replacement by a group, which is not a strategy since OSDi 1.4: rejected." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_InterventionNone
+osdi:TT_N38_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_N38_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N38_Model
+osdi:TT_N38_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_N38_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_N38_InterventionNone ;
+    osdi:includesModelItem 
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_N38_InterventionNone ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_N38_S1 ,
+        osdi:TT_N38_S1_Cost ,
+        osdi:TT_N38_L1 ,
+        osdi:TT_N38_L1_Cost ,
+        osdi:TT_N38_S2 ,
+        osdi:TT_N38_S2_Cost ,
+        osdi:TT_N38_L2 ,
+        osdi:TT_N38_L2_Cost ,
+        osdi:TT_N38_NewStrategies ,
+        osdi:TT_N38_Replacement ,
+        osdi:TT_N38_InterventionTreat ,
+        osdi:TT_N38_Disease ;
+    osdi:hasDescription "N38. Strategy replacement by a group, which is not a strategy since OSDi 1.4: rejected." .

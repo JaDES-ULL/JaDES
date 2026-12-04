@@ -485,8 +485,8 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P40_Experiment", "Guideline of the strategy, used by a health technology without its own guideline",
                 leaves("TT_P40_", leaf(1.0)),
                 outcomes(71530.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
-        // The group replaces S1 by S2 (50) and L1 by L2 (20): 65 * (1000 + 50 + 20 + 100) = 76050
-        cases.add(tc(PAYOFFS, "TT_P41_Experiment", "Strategy replacement by a group: each member replaces the strategies of its type",
+        // The coexistent rule of strategies replaces S1 by S2 (50) and L1 by L2 (20): 65 * (1000 + 50 + 20 + 100) = 76050
+        cases.add(tc(PAYOFFS, "TT_P41_Experiment", "Strategy replacement by a coexistent rule of strategies: each member replaces the strategies of its type",
                 leaves("TT_P41_", leaf(1.0)),
                 outcomes(76050.0, 65.0, 55.25), outcomes(97500.0, 65.0, 55.25)));
         // Strategy outcomes (P42-P46). No discount. L1: 300 per year; success 0.6 (continues L1) or failure 0.4 (followed by L2, 500 per year), evaluated at 2 years.
@@ -588,10 +588,11 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P57_Experiment", "Costs in Canadian dollars of 1997, the year of the study: they are not updated with the CPI",
                 leaves("TT_P57_", leaf(1.0)),
                 outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
-        // P58 (phase 12): a group of alternative strategies as the next strategy of an outcome. Acute episode (2000), always present, treated with T (20):
-        // success 0.6 (resolves) or failure 0.4 (0.1 QALYs), followed by the group {R1 (0.7; 50), R2 (the rest; 300)}; R2 fails with 0.1, followed by H (1000).
+        // P58 (phase 12; a group in OSDi 1.3, a rule of alternatives since OSDi 1.4): a rule of alternative strategies as the next strategy of an outcome. Acute
+        // episode (2000), always present, treated with T (20): success 0.6 (resolves) or failure 0.4 (0.1 QALYs), followed by the rule {R1 (0.7; 50), R2 (the
+        // rest; 300)}; R2 fails with 0.1, followed by H (1000).
         // Comparator: 65000 + 2000 + 20 + 0.4 * (0.7 * 50 + 0.3 * (300 + 0.1 * 1000)) = 67082; QALYs 55.25 - 0.4 * 0.1 = 55.21. Assessed: + 6500
-        cases.add(tc(PAYOFFS, "TT_P58_Experiment", "Group of alternative rescue strategies after the failure of a treatment: R1 (0.7) or R2 (the rest), which has its own outcomes",
+        cases.add(tc(PAYOFFS, "TT_P58_Experiment", "Rule of alternative rescue strategies after the failure of a treatment: R1 (0.7) or R2 (the rest), which has its own outcomes",
                 leaves("TT_P58_", leaf(0.6, "ManA", "T_Success"), leaf(0.28, "ManA", "T_Failure", "R1"), leaf(0.108, "ManA", "T_Failure", "R2", "R2_Success"),
                     leaf(0.012, "ManA", "T_Failure", "R2", "R2_Failure")),
                 outcomes(73582.0, 65.0, 55.21), outcomes(67082.0, 65.0, 55.21)));
@@ -660,6 +661,13 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P69_Experiment", "Strategy outcome with a negative one-time QALY loss, which is a gain",
                 leaves("TT_P69_", leaf(0.6, "L1_Success"), leaf(0.4, "L1_Failure")),
                 outcomes(96440.0, 65.0, 55.45), outcomes(89940.0, 65.0, 55.45)));
+        // P70 (OSDi 1.4): P58 with a rule of alternatives with a null option: R1 (0.7; 50), R2 (0.2; 300, fails with 0.1, followed by H: 1000) or no rescue
+        // (the rest, 0.1). Comparator: 65000 + 2000 + 20 + 0.4 * (0.7 * 50 + 0.2 * (300 + 0.1 * 1000) + 0.1 * 0) = 67066; QALYs 55.25 - 0.4 * 0.1 = 55.21.
+        // Assessed: + 6500. Computed independently from the ontology.
+        cases.add(tc(PAYOFFS, "TT_P70_Experiment", "Rule of alternative rescue strategies with a null option: R1 (0.7), R2 (0.2) or no rescue (the rest)",
+                leaves("TT_P70_", leaf(0.6, "ManA", "T_Success"), leaf(0.28, "ManA", "T_Failure", "R1"), leaf(0.072, "ManA", "T_Failure", "R2", "R2_Success"),
+                    leaf(0.008, "ManA", "T_Failure", "R2", "R2_Failure"), leaf(0.04, "ManA", "T_Failure", "Rescue_NullOption")),
+                outcomes(73566.0, 65.0, 55.21), outcomes(67066.0, 65.0, 55.21)));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.
@@ -933,11 +941,13 @@ public final class DecisionTreeCatalog {
             // The risk of an adverse event is a probability per application of the strategy in decision trees (D6, D8).
             new MalformedCase(MALFORMED, "TT_N32_Experiment", "Adverse event whose risk is a time to event (not supported in decision trees)", UnsupportedOSDiFeatureException.class,
                 "The risk of the adverse event TT_N32_Diarrhoea of the strategy TT_N32_A is a time to event"),
-            // A group of strategies as the next strategy is a choice among alternatives: its members must declare their proportions (phase 12).
-            new MalformedCase(MALFORMED, "TT_N33_Experiment", "Group of strategies without proportions as the next strategy of an outcome", UnsupportedOSDiFeatureException.class,
-                "but its strategies do not declare their proportions (hasProportionWithinGroup)"),
-            new MalformedCase(MALFORMED, "TT_N34_Experiment", "Group of alternative strategies whose proportions do not add up to 1, without a member without proportion", MalformedOSDiModelException.class,
-                "and none of them takes the rest"),
+            // Since OSDi 1.4, a group only classifies items: a group of strategies is not a strategy (it was a choice among alternatives in phase 12).
+            new MalformedCase(MALFORMED, "TT_N33_Experiment", "Group of strategies as the next strategy of an outcome (not a strategy since OSDi 1.4)", MalformedOSDiModelException.class,
+                "refers to the group TT_N33_Rescue. Since OSDi 1.4, a group (Group) only classifies items and is not a strategy"),
+            new MalformedCase(MALFORMED, "TT_N34_Experiment", "Rule of alternative strategies whose proportions do not add up to 1, without a member without proportion or a null option",
+                MalformedOSDiModelException.class, "and neither a strategy nor a null option (hasNullOption) takes the rest"),
+            new MalformedCase(MALFORMED, "TT_N38_Experiment", "Group of strategies as the replacement of a strategy replacement effect (not a strategy since OSDi 1.4)",
+                MalformedOSDiModelException.class, "refers to the group TT_N38_NewStrategies. Since OSDi 1.4, a group (Group) only classifies items and is not a strategy"),
             // Every patient presents the target of the interventions at time 0 (D1, phase 15), so the target cannot define an onset or end age (as in the DES).
             new MalformedCase(MALFORMED, "TT_N35_Experiment", "Interventions whose target defines a temporal constraint (onset age)", UnsupportedOSDiFeatureException.class,
                 "The interventions of the model target TT_N35_ManX, which defines a temporal constraint (onset or end age)"),

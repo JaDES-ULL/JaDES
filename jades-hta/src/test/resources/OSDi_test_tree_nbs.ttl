@@ -150,8 +150,8 @@ osdi:TT_B01_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_B01_ArmStrategies
 osdi:TT_B01_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_B01_ScreeningStrategy ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B01_ScreeningStrategy ,
         osdi:TT_B01_Diagnosis ;
     osdi:includedByModel osdi:TT_B01_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -308,8 +308,8 @@ osdi:TT_B02_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_B02_ArmStrategies
 osdi:TT_B02_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_B02_ScreeningStrategy ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B02_ScreeningStrategy ,
         osdi:TT_B02_Diagnosis ;
     osdi:includedByModel osdi:TT_B02_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -495,8 +495,8 @@ osdi:TT_B03_Specificity rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_B03_ArmStrategies
 osdi:TT_B03_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_B03_ScreeningStrategy ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B03_ScreeningStrategy ,
         osdi:TT_B03_Diagnosis ,
         osdi:TT_B03_NewFollowUp ;
     osdi:includedByModel osdi:TT_B03_Model ;
@@ -730,8 +730,8 @@ osdi:TT_B04_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_B04_ArmStrategies
 osdi:TT_B04_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_B04_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B04_S1 ,
         osdi:TT_B04_Diagnosis ;
     osdi:includedByModel osdi:TT_B04_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -1007,8 +1007,8 @@ osdi:TT_B05_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_B05_ArmStrategies
 osdi:TT_B05_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_B05_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B05_S1 ,
         osdi:TT_B05_Diagnosis ;
     osdi:includedByModel osdi:TT_B05_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .
@@ -1236,8 +1236,8 @@ osdi:TT_B06_DiagnosisCost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_B06_ArmStrategies
 osdi:TT_B06_ArmStrategies rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:TT_B06_S1 ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B06_S1 ,
         osdi:TT_B06_Diagnosis ;
     osdi:includedByModel osdi:TT_B06_Model ;
     osdi:hasDescription "Detection strategies of the disease in the screening arm" .

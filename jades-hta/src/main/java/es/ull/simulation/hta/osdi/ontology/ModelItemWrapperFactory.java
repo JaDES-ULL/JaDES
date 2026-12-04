@@ -86,6 +86,11 @@ public final class ModelItemWrapperFactory {
         Objects.requireNonNull(modelWrapper);
         Objects.requireNonNull(individualIri);
 
+        // The combination rules of strategies (and the composite guidelines, which are rules too) share their classes (alternative, coexistent,
+        // sequential) with the rules of progressions, but they are read where they are used (see StrategyCombination), with a generic wrapper
+        if (wrap.isInstanceOf(individualIri, OSDiClass.COMBINATION_RULE) && !wrap.isProgressionCombinationRule(individualIri)) {
+            return defaultConstructor.apply(modelWrapper, individualIri);
+        }
         Set<IRI> candidateTypes = wrap.getTypes(individualIri, Imports.INCLUDED, InstanceCheckMode.ASSERTED_ALL);
         Optional<IRI> selected = selectBestRegisteredType(candidateTypes);
 
