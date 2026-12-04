@@ -4,51 +4,118 @@
   "experiment": "EVANS_Experiment",
   "modelType": "decisionTree",
   "currency": "CAD",
-  "year": 1997,
+  "year": 1995,
   "arms": {
     "assessed": "EVANS_InterventionSumatriptan",
     "comparator": "EVANS_InterventionCafergot"
   },
   "values": [
     {
-      "arm": "comparator", "measure": "cost", "value": 4.71497244, "source": "hand",
-      "note": "c + (1 - f) r c + 0.08 f (63.16 + 0.002 * 1093) with c = 1.32, f = 0.621, r = 0.297"
+      "arm": "comparator",
+      "measure": "cost",
+      "value": 4.71497244,
+      "source": "hand",
+      "note": "c + (1 - f) r c + 0.08 f (63.16 + 0.002 * 1093) with c = 1.32, f = 1 - (0.558 - 0.179) = 0.621, r = 0.406 - 0.109 = 0.297"
     },
     {
-      "arm": "comparator", "measure": "lifeYears", "value": 0.0027397260273972603, "source": "hand",
-      "note": "Time horizon of 24 hours (1/365 years)"
+      "arm": "comparator",
+      "measure": "lifeYears",
+      "value": 0.005479452054794521,
+      "source": "hand",
+      "note": "Time horizon of 48 hours (2/365 years), that of the cost-effectiveness analysis of the article"
     },
     {
-      "arm": "comparator", "measure": "qalys", "value": 0.0005514409753424658, "source": "hand",
-      "note": "(1 - 0.798724044) / 365, with a QALY loss of 1.3 f - 0.4 * 0.08 * 0.998 f + 0.1 (1 - f) r (x 1/365) and a base utility of 1"
+      "arm": "comparator",
+      "measure": "qalys",
+      "value": 0.0032911670027397258,
+      "source": "hand",
+      "note": "(2 - 0.798724044) / 365, with a base utility of 1 and a loss of 1.3 f - (1.3 - 0.9) * 0.08 * 0.998 f + 0.1 (1 - f) r (x 1/365): the attack (1.3), cancelled by the relief with the drug and replaced by 0.9 with the relief in the emergency department, and the recurrence (0.1)"
     },
     {
-      "arm": "assessed", "measure": "cost", "value": 22.05805736, "source": "hand",
+      "arm": "assessed",
+      "measure": "cost",
+      "value": 22.05805736,
+      "source": "hand",
       "note": "Same formula with c = 16.10, f = 0.442, r = 0.406"
     },
     {
-      "arm": "assessed", "measure": "lifeYears", "value": 0.0027397260273972603, "source": "hand",
-      "note": "Time horizon of 24 hours (1/365 years)"
+      "arm": "assessed",
+      "measure": "lifeYears",
+      "value": 0.005479452054794521,
+      "source": "hand",
+      "note": "Time horizon of 48 hours (2/365 years), that of the cost-effectiveness analysis of the article"
     },
     {
-      "arm": "assessed", "measure": "qalys", "value": 0.001142084690410959, "source": "hand",
-      "note": "0.416860912 / 365"
+      "arm": "assessed",
+      "measure": "qalys",
+      "value": 0.003881810717808219,
+      "source": "hand",
+      "note": "(2 - 0.583139088) / 365"
     },
     {
-      "measure": "incrementalCost", "value": 17.34308492, "source": "hand"
+      "measure": "incrementalCost",
+      "value": 17.34308492,
+      "source": "hand"
     },
     {
-      "measure": "incrementalQalys", "value": 0.0005906437150684931, "source": "hand",
+      "measure": "incrementalQalys",
+      "value": 0.0005906437150684931,
+      "source": "hand",
       "note": "0.215584956 / 365"
     },
     {
-      "measure": "icer", "value": 29363.02288087301, "source": "hand",
+      "measure": "icer",
+      "value": 29363.022880873006,
+      "source": "hand",
       "note": "17.34308492 / (0.215584956 / 365)"
     },
     {
-      "measure": "icer", "value": 29366, "source": "published", "tolerance": { "relative": 0.001 },
-      "where": "Evans et al. (1997), cost per QALY gained of sumatriptan versus caffeine/ergotamine (as recorded in phase 12 of docs/osdi-1.3-diseno.md; the table of the article is still to be checked)",
-      "note": "JaDES gives 29363: the difference comes from the rounding of the published inputs"
+      "arm": "comparator",
+      "measure": "cost",
+      "value": 4.71,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.005
+      },
+      "where": "Evans et al. (1997), table VI, expected cost of caffeine/ergotamine"
+    },
+    {
+      "arm": "assessed",
+      "measure": "cost",
+      "value": 22.06,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.005
+      },
+      "where": "Evans et al. (1997), table VI, expected cost of sumatriptan"
+    },
+    {
+      "measure": "incrementalCost",
+      "value": 17.34,
+      "source": "published",
+      "tolerance": {
+        "absolute": 0.005
+      },
+      "where": "Evans et al. (1997), base-case evaluation and table VII"
+    },
+    {
+      "measure": "incrementalQalys",
+      "value": 0.0006027397260273973,
+      "source": "published",
+      "tolerance": {
+        "absolute": 1.3698630136986302e-05
+      },
+      "where": "Evans et al. (1997), base-case evaluation: incremental utility of 0.22 per attack day"
+    },
+    {
+      "measure": "icer",
+      "value": 29366,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.001
+      },
+      "where": "Evans et al. (1997), table VII, cost-utility ratio from the perspective of the provincial health department",
+      "note": "JaDES gives 29363: the article uses a cost of the emergency department of 63.13 in the arm of caffeine/ergotamine (figure 1 and outcome I of table VI), with which the ratio is 29365.55"
     }
   ]
 }

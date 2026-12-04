@@ -10,7 +10,7 @@
 <https://w3id.org/ontologies-ULL/OSDi/examples/evans1997-migraine> rdf:type owl:Ontology ;
     owl:versionIRI <https://w3id.org/ontologies-ULL/OSDi/1.4/examples/evans1997-migraine> ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Validation example of OSDi: Evans KW, Boan JA, Evans JL, Shuaib A. Economic evaluation of oral sumatriptan compared with oral caffeine/ergotamine for migraine. PharmacoEconomics. 1997;12(5):565-577. Decision tree of a migraine attack treated with sumatriptan or caffeine/ergotamine, with rescue at home or in the emergency department and relapse after the relief. See README.md."@en ;
+    rdfs:comment "Validation example of OSDi: Evans KW, Boan JA, Evans JL, Shuaib A. Economic evaluation of oral sumatriptan compared with oral caffeine/ergotamine for migraine. PharmacoEconomics. 1997;12(5):565-577. A migraine attack treated with sumatriptan or caffeine/ergotamine: the relief within 2 hours cancels the loss of the attack and may be followed by a recurrence; without relief, the patient endures the attack or goes to the emergency department. See README.md."@en ;
     rdfs:label "OSDi validation example: Evans et al. (1997), sumatriptan versus caffeine/ergotamine for migraine"@en .
 
 #################################################################
@@ -23,9 +23,9 @@ osdi:EVANS_BaseUtility rdf:type owl:NamedIndividual ,
         osdi:Utility ;
     osdi:hasDataItemType osdi:DI_Generic_Utility ;
     osdi:appliesOneTime "false"^^xsd:boolean ;
-    osdi:hasDescription "Base utility of the patients of Evans et al. (1997)" ;
-    osdi:hasExpectedValue "1.0"^^xsd:double ;
     osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasDescription "Base utility of the patients: mild headache and no headache have the same utility, 1.0 (assumption 12 of Evans et al.)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -34,31 +34,59 @@ osdi:EVANS_Population rdf:type owl:NamedIndividual ,
         osdi:Population ;
     osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
     osdi:hasUtility osdi:EVANS_BaseUtility ;
-    osdi:hasDescription "Patients with a migraine attack (Evans et al., 1997). Age and sex are not declared: they do not affect the results" ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasMaxAge "65.0"^^xsd:double ;
+    osdi:hasDescription "Adults aged 18 to 65 years with moderate or severe migraine attacks, with or without aura (generalisability, Evans et al.). Their age and sex do not affect the results" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_EmergencyDepartmentCost
-osdi:EVANS_EmergencyDepartmentCost rdf:type owl:NamedIndividual ,
-        osdi:Cost ,
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_AttackDuration
+osdi:EVANS_AttackDuration rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:Currency_CanadianDollar ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "0.0027397260273972603"^^xsd:double ;
+    osdi:hasDescription "Mean duration of a migraine attack (24 hours, in years; assumption 4 of Evans et al.)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_AttackLoss
+osdi:EVANS_AttackLoss rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
     osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "Cost of a visit to the emergency department (CAD of 1997)" ;
-    osdi:hasExpectedValue "63.16"^^xsd:double ;
-    osdi:hasYear "1997"^^xsd:short ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.0035616438356164386"^^xsd:double ;
+    osdi:hasDescription "QALY loss of a whole migraine attack (1.3/365): the utility of the day of an average attack, measured with the Quality of Well-Being Scale, is 1 - 1.3 = -0.3 (table III of Evans et al.; outcomes C, E, H and J of table II). The strategies of the attack modify it with their effects" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Attack
+osdi:EVANS_Attack rdf:type owl:NamedIndividual ,
+        osdi:AcuteManifestation ;
+    osdi:hasDuration osdi:EVANS_AttackDuration ;
+    osdi:hasUtility osdi:EVANS_AttackLoss ;
+    osdi:hasDescription "Moderate or severe migraine attack. Every patient starts with one (it has no risk). Without relief, the patient misses a day of work, or is so incapacitated at work that it is equivalent (assumption 3 of Evans et al.)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Migraine
+osdi:EVANS_Migraine rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:EVANS_Attack ;
+    osdi:hasDescription "Migraine" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_HospitalizationCost
 osdi:EVANS_HospitalizationCost rdf:type owl:NamedIndividual ,
-        osdi:Cost ,
-        osdi:DeterministicParameter ;
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
     osdi:hasDataItemType osdi:Currency_CanadianDollar ;
     osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "Cost of the hospitalization after the failure of the emergency department (CAD of 1997)" ;
+    osdi:hasYear "1995"^^xsd:short ;
     osdi:hasExpectedValue "1093.0"^^xsd:double ;
-    osdi:hasYear "1997"^^xsd:short ;
+    osdi:hasDescription "Cost of a hospitalization after the failure of the emergency department (CAD of 1995)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -67,7 +95,7 @@ osdi:EVANS_Hospitalization rdf:type owl:NamedIndividual ,
         osdi:LineOfTherapy ;
     osdi:hasCategory osdi:TreatmentCat ;
     osdi:hasCost osdi:EVANS_HospitalizationCost ;
-    osdi:hasDescription "Hospitalization, without a QALY loss of its own" ;
+    osdi:hasDescription "Hospitalization. It does not relieve the attack within the day, so it does not modify its loss" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -75,8 +103,8 @@ osdi:EVANS_Hospitalization rdf:type owl:NamedIndividual ,
 osdi:EVANS_EmergencyDepartment_NoReliefRisk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Probability ;
-    osdi:hasDescription "Probability that the emergency department does not relieve the attack" ;
     osdi:hasExpectedValue "0.002"^^xsd:double ;
+    osdi:hasDescription "Probability of hospitalization while at the emergency department (assumption 14 of Evans et al.)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -89,15 +117,24 @@ osdi:EVANS_EmergencyDepartment_NoRelief rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:EVANS_Model .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_EmergencyDepartment_ReliefLoss
-osdi:EVANS_EmergencyDepartment_ReliefLoss rdf:type owl:NamedIndividual ,
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_EmergencyDepartmentReliefLoss
+osdi:EVANS_EmergencyDepartmentReliefLoss rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ,
         osdi:Utility ;
     osdi:hasDataItemType osdi:DI_Generic_Utility ;
     osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "Negative QALY loss of the relief in the emergency department: the relief shortens the day with pain (-0.4/365)" ;
-    osdi:hasExpectedValue "-0.0010958904109589042"^^xsd:double ;
     osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.002465753424657534"^^xsd:double ;
+    osdi:hasDescription "QALY loss of an attack relieved in the emergency department (0.9/365): the utility of the day is 0.1 (table II of Evans et al., outcomes D and I)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_EmergencyDepartmentReliefEffect
+osdi:EVANS_EmergencyDepartmentReliefEffect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:EVANS_AttackLoss ;
+    osdi:hasEffectMagnitude osdi:EVANS_EmergencyDepartmentReliefLoss ;
+    osdi:hasDescription "The relief in the emergency department replaces the loss of the attack by that of an attack relieved in the emergency department (an absolute value)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -105,8 +142,20 @@ osdi:EVANS_EmergencyDepartment_ReliefLoss rdf:type owl:NamedIndividual ,
 osdi:EVANS_EmergencyDepartment_Relief rdf:type owl:NamedIndividual ,
         osdi:SuccessOutcome ;
     osdi:resolvesHealthCondition "true"^^xsd:boolean ;
-    osdi:hasUtility osdi:EVANS_EmergencyDepartment_ReliefLoss ;
-    osdi:hasDescription "Relief in the emergency department. Assumption of Evans et al.: there is no follow-up after it, so there is no relapse" ;
+    osdi:hasEffect osdi:EVANS_EmergencyDepartmentReliefEffect ;
+    osdi:hasDescription "Relief in the emergency department (the default outcome): it resolves the attack. Assumption of Evans et al.: there is no follow-up after it, so there is no recurrence" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_EmergencyDepartmentCost
+osdi:EVANS_EmergencyDepartmentCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_CanadianDollar ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "1995"^^xsd:short ;
+    osdi:hasExpectedValue "63.16"^^xsd:double ;
+    osdi:hasDescription "Cost of a visit to the emergency department (CAD of 1995). The article uses 63.13 in the arm of caffeine/ergotamine (figure 1 and outcome I of table VI)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -114,8 +163,8 @@ osdi:EVANS_EmergencyDepartment_Relief rdf:type owl:NamedIndividual ,
 osdi:EVANS_EmergencyDepartment_Proportion rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Proportion ;
-    osdi:hasDescription "Proportion of the patients without relief who go to the emergency department" ;
     osdi:hasExpectedValue "0.08"^^xsd:double ;
+    osdi:hasDescription "Proportion of the patients without relief who go to the emergency department (assumption 13 of Evans et al.)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -125,48 +174,115 @@ osdi:EVANS_EmergencyDepartment rdf:type owl:NamedIndividual ,
     osdi:hasCategory osdi:TreatmentCat ;
     osdi:hasCost osdi:EVANS_EmergencyDepartmentCost ;
     osdi:hasProportionWithinGroup osdi:EVANS_EmergencyDepartment_Proportion ;
-    osdi:hasStrategyOutcome osdi:EVANS_EmergencyDepartment_Relief ,
-        osdi:EVANS_EmergencyDepartment_NoRelief ;
-    osdi:hasDescription "Visit to the emergency department, without a QALY loss of its own" ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Home_Proportion
-osdi:EVANS_Home_Proportion rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Proportion ;
-    osdi:hasDescription "Proportion of the patients without relief who stay at home" ;
-    osdi:hasExpectedValue "0.92"^^xsd:double ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Home
-osdi:EVANS_Home rdf:type owl:NamedIndividual ,
-        osdi:LineOfTherapy ;
-    osdi:hasCategory osdi:TreatmentCat ;
-    osdi:hasProportionWithinGroup osdi:EVANS_Home_Proportion ;
-    osdi:hasDescription "The patient stays at home, without cost or QALY loss of its own" ;
+    osdi:hasStrategyOutcome osdi:EVANS_EmergencyDepartment_Relief , osdi:EVANS_EmergencyDepartment_NoRelief ;
+    osdi:hasDescription "Visit to the emergency department" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Rescue
 osdi:EVANS_Rescue rdf:type owl:NamedIndividual ,
-        osdi:Group ;
-    osdi:hasGroupItem osdi:EVANS_Home ,
-        osdi:EVANS_EmergencyDepartment ;
-    osdi:hasDescription "Rescue after the failure of the drug: stay at home or go to the emergency department" ;
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:EVANS_EmergencyDepartment ;
+    osdi:hasNullOption "true"^^xsd:boolean ;
+    osdi:hasDescription "Rescue of an attack that the drug does not relieve: the patient goes to the emergency department or endures the attack and takes no other treatment (the null option, assumption 8 of Evans et al.), which keeps the loss of the whole attack" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_ReliefTime
+osdi:EVANS_ReliefTime rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "0.00022831050228310502"^^xsd:double ;
+    osdi:hasDescription "Time from the start of the drug to the evaluation of the relief (2 hours, in years): the primary efficacy measure is the conversion of a moderate or severe headache to mild or no headache at 2 hours" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanReliefProbability
+osdi:EVANS_SumatriptanReliefProbability rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.558"^^xsd:double ;
+    osdi:hasDescription "Probability of conversion of a moderate or severe headache to mild or no headache within 2 hours with oral sumatriptan, pooled from all the randomised controlled trials (Evans et al., efficacy rates 1)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_ReliefRiskDifference
+osdi:EVANS_ReliefRiskDifference rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RiskDifference ;
+    osdi:hasExpectedValue "0.179"^^xsd:double ;
+    osdi:hasDescription "Absolute risk difference of the primary efficacy measure between oral sumatriptan and oral caffeine/ergotamine (17.9 %, 95 % CI 9.1 to 26.8 %), from the only randomised controlled trial that compares them (table I of Evans et al.)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotReliefProbability
+osdi:EVANS_CafergotReliefProbability rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "EVANS_SumatriptanReliefProbability-EVANS_ReliefRiskDifference" ;
+    osdi:dependsOn osdi:EVANS_SumatriptanReliefProbability , osdi:EVANS_ReliefRiskDifference ;
+    osdi:hasDescription "Probability of relief within 2 hours with oral caffeine/ergotamine: that of sumatriptan minus the absolute risk difference (assumption 2 and efficacy rates 2 of Evans et al.: 55.8 % - 17.9 % = 37.9 %)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CancelFactor
+osdi:EVANS_CancelFactor rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:hasDescription "Factor that cancels a QALY loss" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_ReliefEffect
+osdi:EVANS_ReliefEffect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:EVANS_AttackLoss ;
+    osdi:hasEffectMagnitude osdi:EVANS_CancelFactor ;
+    osdi:hasDescription "The relief within 2 hours cancels the loss of the attack: mild headache and no headache have the same utility, 1.0 (assumption 12 of Evans et al.; outcomes A and F of table II)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_RecurrenceRisk
+osdi:EVANS_RecurrenceRisk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.406"^^xsd:double ;
+    osdi:hasDescription "Probability of recurrence of the headache within 48 hours after the relief with oral sumatriptan, among the patients who responded, pooled from all the clinical trials (Evans et al., recurrence rates 1). It is the base risk: the effect of caffeine/ergotamine subtracts its risk difference" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_RecurrenceRiskDifference
+osdi:EVANS_RecurrenceRiskDifference rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RiskDifference ;
+    osdi:hasExpectedValue "0.109"^^xsd:double ;
+    osdi:hasDescription "Absolute risk difference of the recurrence within 48 hours between oral sumatriptan and oral caffeine/ergotamine (10.9 %, 95 % CI 3.1 to 18.6 %; table I of Evans et al.)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_RecurrenceLoss
+osdi:EVANS_RecurrenceLoss rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.00027397260273972606"^^xsd:double ;
+    osdi:hasDescription "QALY loss of a recurrence (0.1/365): its relief is prompt and work is not missed (assumption 3 of Evans et al.), and the utility of the day is 0.9 (table II, outcomes B and G)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanDoseCost
 osdi:EVANS_SumatriptanDoseCost rdf:type owl:NamedIndividual ,
-        osdi:Cost ,
-        osdi:DeterministicParameter ;
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
     osdi:hasDataItemType osdi:Currency_CanadianDollar ;
     osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "Cost of a dose of sumatriptan (CAD of 1997)" ;
+    osdi:hasYear "1995"^^xsd:short ;
     osdi:hasExpectedValue "16.1"^^xsd:double ;
-    osdi:hasYear "1997"^^xsd:short ;
+    osdi:hasDescription "Cost of a dose of oral sumatriptan 100 mg (CAD of 1995; lowest price of the brand in a survey of 20 Canadian community pharmacies)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -175,45 +291,24 @@ osdi:EVANS_SumatriptanSecondDose rdf:type owl:NamedIndividual ,
         osdi:LineOfTherapy ;
     osdi:hasCategory osdi:TreatmentCat ;
     osdi:hasCost osdi:EVANS_SumatriptanDoseCost ;
-    osdi:hasDescription "Another dose of sumatriptan after the relapse. Assumption of Evans et al.: it always relieves the attack (no outcomes); it has no QALY loss of its own. It is another strategy because decision trees reject cycles" ;
+    osdi:hasDescription "Another dose of oral sumatriptan 100 mg for a recurrence (assumption 7 of Evans et al.). It always relieves the recurrence, whose loss already accounts for its prompt relief, so it has no outcomes" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanFollowUp_RelapseRisk
-osdi:EVANS_SumatriptanFollowUp_RelapseRisk rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Probability ;
-    osdi:hasDescription "Probability of relapse after the relief with sumatriptan, among the patients who responded" ;
-    osdi:hasExpectedValue "0.406"^^xsd:double ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanFollowUp_RelapseLoss
-osdi:EVANS_SumatriptanFollowUp_RelapseLoss rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ,
-        osdi:Utility ;
-    osdi:hasDataItemType osdi:DI_Generic_Utility ;
-    osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "QALY loss of the relapse (0.1/365)" ;
-    osdi:hasExpectedValue "0.00027397260273972606"^^xsd:double ;
-    osdi:isDisutility "true"^^xsd:boolean ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanFollowUp_Relapse
-osdi:EVANS_SumatriptanFollowUp_Relapse rdf:type owl:NamedIndividual ,
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanFollowUp_Recurrence
+osdi:EVANS_SumatriptanFollowUp_Recurrence rdf:type owl:NamedIndividual ,
         osdi:FailureOutcome ;
-    osdi:hasOutcomeRisk osdi:EVANS_SumatriptanFollowUp_RelapseRisk ;
-    osdi:hasUtility osdi:EVANS_SumatriptanFollowUp_RelapseLoss ;
+    osdi:hasOutcomeRisk osdi:EVANS_RecurrenceRisk ;
+    osdi:hasUtility osdi:EVANS_RecurrenceLoss ;
     osdi:followedByStrategy osdi:EVANS_SumatriptanSecondDose ;
-    osdi:hasDescription "Relapse after the relief with sumatriptan: another dose" ;
+    osdi:hasDescription "Recurrence of the headache after the relief with oral sumatriptan 100 mg: another dose" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanFollowUp_NoRelapse
-osdi:EVANS_SumatriptanFollowUp_NoRelapse rdf:type owl:NamedIndividual ,
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_SumatriptanFollowUp_NoRecurrence
+osdi:EVANS_SumatriptanFollowUp_NoRecurrence rdf:type owl:NamedIndividual ,
         osdi:SuccessOutcome ;
-    osdi:hasDescription "No relapse after the relief with sumatriptan" ;
+    osdi:hasDescription "No recurrence after the relief with oral sumatriptan 100 mg (the default outcome)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -221,49 +316,29 @@ osdi:EVANS_SumatriptanFollowUp_NoRelapse rdf:type owl:NamedIndividual ,
 osdi:EVANS_SumatriptanFollowUp rdf:type owl:NamedIndividual ,
         osdi:FollowUpStrategy ;
     osdi:hasCategory osdi:FollowUpCat ;
-    osdi:hasStrategyOutcome osdi:EVANS_SumatriptanFollowUp_Relapse ,
-        osdi:EVANS_SumatriptanFollowUp_NoRelapse ;
-    osdi:hasDescription "Follow-up after the relief with sumatriptan, without cost: its failure is the relapse (phase 10)" ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Sumatriptan_NoReliefRisk
-osdi:EVANS_Sumatriptan_NoReliefRisk rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Probability ;
-    osdi:hasDescription "Probability that sumatriptan does not relieve the attack" ;
-    osdi:hasExpectedValue "0.442"^^xsd:double ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Sumatriptan_NoReliefLoss
-osdi:EVANS_Sumatriptan_NoReliefLoss rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ,
-        osdi:Utility ;
-    osdi:hasDataItemType osdi:DI_Generic_Utility ;
-    osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "QALY loss of the attack that persists after sumatriptan (1.3/365)" ;
-    osdi:hasExpectedValue "0.0035616438356164386"^^xsd:double ;
-    osdi:isDisutility "true"^^xsd:boolean ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Sumatriptan_NoRelief
-osdi:EVANS_Sumatriptan_NoRelief rdf:type owl:NamedIndividual ,
-        osdi:FailureOutcome ;
-    osdi:hasOutcomeRisk osdi:EVANS_Sumatriptan_NoReliefRisk ;
-    osdi:hasUtility osdi:EVANS_Sumatriptan_NoReliefLoss ;
-    osdi:followedByStrategy osdi:EVANS_Rescue ;
-    osdi:hasDescription "sumatriptan does not relieve the attack: rescue" ;
+    osdi:hasStrategyOutcome osdi:EVANS_SumatriptanFollowUp_Recurrence , osdi:EVANS_SumatriptanFollowUp_NoRecurrence ;
+    osdi:hasDescription "Follow-up after the relief with oral sumatriptan 100 mg, without cost: its failure is the recurrence (the pattern of a relapse after the response, see FollowUpStrategy). One per drug, since each recurrence is treated with a dose of its drug" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Sumatriptan_Relief
 osdi:EVANS_Sumatriptan_Relief rdf:type owl:NamedIndividual ,
         osdi:SuccessOutcome ;
+    osdi:hasOutcomeRisk osdi:EVANS_SumatriptanReliefProbability ;
+    osdi:hasEvaluationTime osdi:EVANS_ReliefTime ;
     osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasEffect osdi:EVANS_ReliefEffect ;
     osdi:followedByStrategy osdi:EVANS_SumatriptanFollowUp ;
-    osdi:hasDescription "sumatriptan relieves the attack, followed by the follow-up of the relapse" ;
+    osdi:hasDescription "Relief within 2 hours with oral sumatriptan 100 mg: it resolves the attack and cancels its loss; the recurrence is followed up" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Sumatriptan_NoRelief
+osdi:EVANS_Sumatriptan_NoRelief rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasEvaluationTime osdi:EVANS_ReliefTime ;
+    osdi:followedByStrategy osdi:EVANS_Rescue ;
+    osdi:hasDescription "No relief within 2 hours with oral sumatriptan 100 mg (the default outcome): rescue" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -272,9 +347,8 @@ osdi:EVANS_Sumatriptan rdf:type owl:NamedIndividual ,
         osdi:LineOfTherapy ;
     osdi:hasCategory osdi:TreatmentCat ;
     osdi:hasCost osdi:EVANS_SumatriptanDoseCost ;
-    osdi:hasStrategyOutcome osdi:EVANS_Sumatriptan_Relief ,
-        osdi:EVANS_Sumatriptan_NoRelief ;
-    osdi:hasDescription "Treatment of the attack with sumatriptan" ;
+    osdi:hasStrategyOutcome osdi:EVANS_Sumatriptan_Relief , osdi:EVANS_Sumatriptan_NoRelief ;
+    osdi:hasDescription "Treatment of the attack with a dose of oral sumatriptan 100 mg" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -283,28 +357,19 @@ osdi:EVANS_SumatriptanReplacement rdf:type owl:NamedIndividual ,
         osdi:StrategyReplacementEffect ;
     osdi:affects osdi:EVANS_Attack ;
     osdi:hasReplacementStrategy osdi:EVANS_Sumatriptan ;
-    osdi:hasDescription "The attack is treated with sumatriptan" ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_InterventionSumatriptan
-osdi:EVANS_InterventionSumatriptan rdf:type owl:NamedIndividual ,
-        osdi:TherapeuticIntervention ;
-    osdi:hasEffect osdi:EVANS_SumatriptanReplacement ;
-    osdi:isInterventionOf osdi:EVANS_Attack ;
-    osdi:hasDescription "Treatment of the migraine attack with sumatriptan" ;
+    osdi:hasDescription "The attack is treated with oral sumatriptan 100 mg" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotDoseCost
 osdi:EVANS_CafergotDoseCost rdf:type owl:NamedIndividual ,
-        osdi:Cost ,
-        osdi:DeterministicParameter ;
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
     osdi:hasDataItemType osdi:Currency_CanadianDollar ;
     osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "Cost of a dose of caffeine/ergotamine (CAD of 1997)" ;
+    osdi:hasYear "1995"^^xsd:short ;
     osdi:hasExpectedValue "1.32"^^xsd:double ;
-    osdi:hasYear "1997"^^xsd:short ;
+    osdi:hasDescription "Cost of a dose of oral caffeine/ergotamine (CAD of 1995; lowest price of the brand in a survey of 20 Canadian community pharmacies)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -313,45 +378,24 @@ osdi:EVANS_CafergotSecondDose rdf:type owl:NamedIndividual ,
         osdi:LineOfTherapy ;
     osdi:hasCategory osdi:TreatmentCat ;
     osdi:hasCost osdi:EVANS_CafergotDoseCost ;
-    osdi:hasDescription "Another dose of caffeine/ergotamine after the relapse. Assumption of Evans et al.: it always relieves the attack (no outcomes); it has no QALY loss of its own. It is another strategy because decision trees reject cycles" ;
+    osdi:hasDescription "Another dose of oral caffeine/ergotamine for a recurrence (assumption 7 of Evans et al.). It always relieves the recurrence, whose loss already accounts for its prompt relief, so it has no outcomes" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotFollowUp_RelapseRisk
-osdi:EVANS_CafergotFollowUp_RelapseRisk rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Probability ;
-    osdi:hasDescription "Probability of relapse after the relief with caffeine/ergotamine, among the patients who responded" ;
-    osdi:hasExpectedValue "0.297"^^xsd:double ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotFollowUp_RelapseLoss
-osdi:EVANS_CafergotFollowUp_RelapseLoss rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ,
-        osdi:Utility ;
-    osdi:hasDataItemType osdi:DI_Generic_Utility ;
-    osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "QALY loss of the relapse (0.1/365)" ;
-    osdi:hasExpectedValue "0.00027397260273972606"^^xsd:double ;
-    osdi:isDisutility "true"^^xsd:boolean ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotFollowUp_Relapse
-osdi:EVANS_CafergotFollowUp_Relapse rdf:type owl:NamedIndividual ,
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotFollowUp_Recurrence
+osdi:EVANS_CafergotFollowUp_Recurrence rdf:type owl:NamedIndividual ,
         osdi:FailureOutcome ;
-    osdi:hasOutcomeRisk osdi:EVANS_CafergotFollowUp_RelapseRisk ;
-    osdi:hasUtility osdi:EVANS_CafergotFollowUp_RelapseLoss ;
+    osdi:hasOutcomeRisk osdi:EVANS_RecurrenceRisk ;
+    osdi:hasUtility osdi:EVANS_RecurrenceLoss ;
     osdi:followedByStrategy osdi:EVANS_CafergotSecondDose ;
-    osdi:hasDescription "Relapse after the relief with caffeine/ergotamine: another dose" ;
+    osdi:hasDescription "Recurrence of the headache after the relief with oral caffeine/ergotamine: another dose" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotFollowUp_NoRelapse
-osdi:EVANS_CafergotFollowUp_NoRelapse rdf:type owl:NamedIndividual ,
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotFollowUp_NoRecurrence
+osdi:EVANS_CafergotFollowUp_NoRecurrence rdf:type owl:NamedIndividual ,
         osdi:SuccessOutcome ;
-    osdi:hasDescription "No relapse after the relief with caffeine/ergotamine" ;
+    osdi:hasDescription "No recurrence after the relief with oral caffeine/ergotamine (the default outcome)" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -359,49 +403,29 @@ osdi:EVANS_CafergotFollowUp_NoRelapse rdf:type owl:NamedIndividual ,
 osdi:EVANS_CafergotFollowUp rdf:type owl:NamedIndividual ,
         osdi:FollowUpStrategy ;
     osdi:hasCategory osdi:FollowUpCat ;
-    osdi:hasStrategyOutcome osdi:EVANS_CafergotFollowUp_Relapse ,
-        osdi:EVANS_CafergotFollowUp_NoRelapse ;
-    osdi:hasDescription "Follow-up after the relief with caffeine/ergotamine, without cost: its failure is the relapse (phase 10)" ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Cafergot_NoReliefRisk
-osdi:EVANS_Cafergot_NoReliefRisk rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Probability ;
-    osdi:hasDescription "Probability that caffeine/ergotamine does not relieve the attack" ;
-    osdi:hasExpectedValue "0.621"^^xsd:double ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Cafergot_NoReliefLoss
-osdi:EVANS_Cafergot_NoReliefLoss rdf:type owl:NamedIndividual ,
-        osdi:DeterministicParameter ,
-        osdi:Utility ;
-    osdi:hasDataItemType osdi:DI_Generic_Utility ;
-    osdi:appliesOneTime "true"^^xsd:boolean ;
-    osdi:hasDescription "QALY loss of the attack that persists after caffeine/ergotamine (1.3/365)" ;
-    osdi:hasExpectedValue "0.0035616438356164386"^^xsd:double ;
-    osdi:isDisutility "true"^^xsd:boolean ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Cafergot_NoRelief
-osdi:EVANS_Cafergot_NoRelief rdf:type owl:NamedIndividual ,
-        osdi:FailureOutcome ;
-    osdi:hasOutcomeRisk osdi:EVANS_Cafergot_NoReliefRisk ;
-    osdi:hasUtility osdi:EVANS_Cafergot_NoReliefLoss ;
-    osdi:followedByStrategy osdi:EVANS_Rescue ;
-    osdi:hasDescription "caffeine/ergotamine does not relieve the attack: rescue" ;
+    osdi:hasStrategyOutcome osdi:EVANS_CafergotFollowUp_Recurrence , osdi:EVANS_CafergotFollowUp_NoRecurrence ;
+    osdi:hasDescription "Follow-up after the relief with oral caffeine/ergotamine, without cost: its failure is the recurrence (the pattern of a relapse after the response, see FollowUpStrategy). One per drug, since each recurrence is treated with a dose of its drug" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Cafergot_Relief
 osdi:EVANS_Cafergot_Relief rdf:type owl:NamedIndividual ,
         osdi:SuccessOutcome ;
+    osdi:hasOutcomeRisk osdi:EVANS_CafergotReliefProbability ;
+    osdi:hasEvaluationTime osdi:EVANS_ReliefTime ;
     osdi:resolvesHealthCondition "true"^^xsd:boolean ;
+    osdi:hasEffect osdi:EVANS_ReliefEffect ;
     osdi:followedByStrategy osdi:EVANS_CafergotFollowUp ;
-    osdi:hasDescription "caffeine/ergotamine relieves the attack, followed by the follow-up of the relapse" ;
+    osdi:hasDescription "Relief within 2 hours with oral caffeine/ergotamine: it resolves the attack and cancels its loss; the recurrence is followed up" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Cafergot_NoRelief
+osdi:EVANS_Cafergot_NoRelief rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasEvaluationTime osdi:EVANS_ReliefTime ;
+    osdi:followedByStrategy osdi:EVANS_Rescue ;
+    osdi:hasDescription "No relief within 2 hours with oral caffeine/ergotamine (the default outcome): rescue" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -410,9 +434,8 @@ osdi:EVANS_Cafergot rdf:type owl:NamedIndividual ,
         osdi:LineOfTherapy ;
     osdi:hasCategory osdi:TreatmentCat ;
     osdi:hasCost osdi:EVANS_CafergotDoseCost ;
-    osdi:hasStrategyOutcome osdi:EVANS_Cafergot_Relief ,
-        osdi:EVANS_Cafergot_NoRelief ;
-    osdi:hasDescription "Treatment of the attack with caffeine/ergotamine" ;
+    osdi:hasStrategyOutcome osdi:EVANS_Cafergot_Relief , osdi:EVANS_Cafergot_NoRelief ;
+    osdi:hasDescription "Treatment of the attack with a dose of oral caffeine/ergotamine" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -421,31 +444,34 @@ osdi:EVANS_CafergotReplacement rdf:type owl:NamedIndividual ,
         osdi:StrategyReplacementEffect ;
     osdi:affects osdi:EVANS_Attack ;
     osdi:hasReplacementStrategy osdi:EVANS_Cafergot ;
-    osdi:hasDescription "The attack is treated with caffeine/ergotamine" ;
+    osdi:hasDescription "The attack is treated with oral caffeine/ergotamine" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_CafergotRecurrenceEffect
+osdi:EVANS_CafergotRecurrenceEffect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:EVANS_RecurrenceRisk ;
+    osdi:hasEffectMagnitude osdi:EVANS_RecurrenceRiskDifference ;
+    osdi:hasDescription "The probability of recurrence after the relief with caffeine/ergotamine is that of sumatriptan minus the risk difference (recurrence rates 2 of Evans et al.: 40.6 % - 10.9 % = 29.7 %)" ;
+    osdi:includedByModel osdi:EVANS_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#EVANS_InterventionSumatriptan
+osdi:EVANS_InterventionSumatriptan rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:EVANS_SumatriptanReplacement ;
+    osdi:isInterventionOf osdi:EVANS_Attack ;
+    osdi:hasDescription "Treatment of the migraine attack with oral sumatriptan" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_InterventionCafergot
 osdi:EVANS_InterventionCafergot rdf:type owl:NamedIndividual ,
         osdi:TherapeuticIntervention ;
-    osdi:hasEffect osdi:EVANS_CafergotReplacement ;
+    osdi:hasEffect osdi:EVANS_CafergotReplacement , osdi:EVANS_CafergotRecurrenceEffect ;
     osdi:isInterventionOf osdi:EVANS_Attack ;
-    osdi:hasDescription "Treatment of the migraine attack with caffeine/ergotamine" ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Attack
-osdi:EVANS_Attack rdf:type owl:NamedIndividual ,
-        osdi:AcuteManifestation ;
-    osdi:hasDescription "Migraine attack: target of both interventions, so the tree starts with it" ;
-    osdi:includedByModel osdi:EVANS_Model .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Migraine
-osdi:EVANS_Migraine rdf:type owl:NamedIndividual ,
-        osdi:Disease ;
-    osdi:hasProgressionElement osdi:EVANS_Attack ;
-    osdi:hasDescription "Migraine" ;
+    osdi:hasDescription "Treatment of the migraine attack with oral caffeine/ergotamine" ;
     osdi:includedByModel osdi:EVANS_Model .
 
 
@@ -453,12 +479,12 @@ osdi:EVANS_Migraine rdf:type owl:NamedIndividual ,
 osdi:EVANS_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:EVANS_Model ;
-    osdi:hasDescription "Evans et al. (1997): sumatriptan versus caffeine/ergotamine for a migraine attack, with rescue at home or in the emergency department and relapse after the relief." ;
+    osdi:hasDescription "Evans et al. (1997): sumatriptan versus caffeine/ergotamine for a migraine attack, from the perspective of the health department. The time horizon is that of the cost-effectiveness analysis of the article (48 hours from the onset of the attack), which covers the recurrences within 48 hours." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
-    osdi:hasTimeHorizon "0.0027397260273972603"^^xsd:double ;
-    osdi:hasYear "1997"^^xsd:short .
+    osdi:hasTimeHorizon "0.005479452054794521"^^xsd:double ;
+    osdi:hasYear "1995"^^xsd:short .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#EVANS_Model
@@ -466,49 +492,52 @@ osdi:EVANS_Model rdf:type owl:NamedIndividual ,
         osdi:DecisionTreeModel ;
     osdi:hasAssessedIntervention osdi:EVANS_InterventionSumatriptan ;
     osdi:hasComparatorIntervention osdi:EVANS_InterventionCafergot ;
-    osdi:includesModelItem 
+    osdi:includesModelItem
         osdi:EVANS_BaseUtility ,
         osdi:EVANS_Population ,
-        osdi:EVANS_EmergencyDepartmentCost ,
+        osdi:EVANS_AttackDuration ,
+        osdi:EVANS_AttackLoss ,
+        osdi:EVANS_Attack ,
+        osdi:EVANS_Migraine ,
         osdi:EVANS_HospitalizationCost ,
         osdi:EVANS_Hospitalization ,
         osdi:EVANS_EmergencyDepartment_NoReliefRisk ,
         osdi:EVANS_EmergencyDepartment_NoRelief ,
-        osdi:EVANS_EmergencyDepartment_ReliefLoss ,
+        osdi:EVANS_EmergencyDepartmentReliefLoss ,
+        osdi:EVANS_EmergencyDepartmentReliefEffect ,
         osdi:EVANS_EmergencyDepartment_Relief ,
+        osdi:EVANS_EmergencyDepartmentCost ,
         osdi:EVANS_EmergencyDepartment_Proportion ,
         osdi:EVANS_EmergencyDepartment ,
-        osdi:EVANS_Home_Proportion ,
-        osdi:EVANS_Home ,
         osdi:EVANS_Rescue ,
+        osdi:EVANS_ReliefTime ,
+        osdi:EVANS_SumatriptanReliefProbability ,
+        osdi:EVANS_ReliefRiskDifference ,
+        osdi:EVANS_CafergotReliefProbability ,
+        osdi:EVANS_CancelFactor ,
+        osdi:EVANS_ReliefEffect ,
+        osdi:EVANS_RecurrenceRisk ,
+        osdi:EVANS_RecurrenceRiskDifference ,
+        osdi:EVANS_RecurrenceLoss ,
         osdi:EVANS_SumatriptanDoseCost ,
         osdi:EVANS_SumatriptanSecondDose ,
-        osdi:EVANS_SumatriptanFollowUp_RelapseRisk ,
-        osdi:EVANS_SumatriptanFollowUp_RelapseLoss ,
-        osdi:EVANS_SumatriptanFollowUp_Relapse ,
-        osdi:EVANS_SumatriptanFollowUp_NoRelapse ,
+        osdi:EVANS_SumatriptanFollowUp_Recurrence ,
+        osdi:EVANS_SumatriptanFollowUp_NoRecurrence ,
         osdi:EVANS_SumatriptanFollowUp ,
-        osdi:EVANS_Sumatriptan_NoReliefRisk ,
-        osdi:EVANS_Sumatriptan_NoReliefLoss ,
-        osdi:EVANS_Sumatriptan_NoRelief ,
         osdi:EVANS_Sumatriptan_Relief ,
+        osdi:EVANS_Sumatriptan_NoRelief ,
         osdi:EVANS_Sumatriptan ,
         osdi:EVANS_SumatriptanReplacement ,
-        osdi:EVANS_InterventionSumatriptan ,
         osdi:EVANS_CafergotDoseCost ,
         osdi:EVANS_CafergotSecondDose ,
-        osdi:EVANS_CafergotFollowUp_RelapseRisk ,
-        osdi:EVANS_CafergotFollowUp_RelapseLoss ,
-        osdi:EVANS_CafergotFollowUp_Relapse ,
-        osdi:EVANS_CafergotFollowUp_NoRelapse ,
+        osdi:EVANS_CafergotFollowUp_Recurrence ,
+        osdi:EVANS_CafergotFollowUp_NoRecurrence ,
         osdi:EVANS_CafergotFollowUp ,
-        osdi:EVANS_Cafergot_NoReliefRisk ,
-        osdi:EVANS_Cafergot_NoReliefLoss ,
-        osdi:EVANS_Cafergot_NoRelief ,
         osdi:EVANS_Cafergot_Relief ,
+        osdi:EVANS_Cafergot_NoRelief ,
         osdi:EVANS_Cafergot ,
         osdi:EVANS_CafergotReplacement ,
-        osdi:EVANS_InterventionCafergot ,
-        osdi:EVANS_Attack ,
-        osdi:EVANS_Migraine ;
-    osdi:hasDescription "Evans et al. (1997): sumatriptan versus caffeine/ergotamine for a migraine attack, with rescue at home or in the emergency department and relapse after the relief." .
+        osdi:EVANS_CafergotRecurrenceEffect ,
+        osdi:EVANS_InterventionSumatriptan ,
+        osdi:EVANS_InterventionCafergot ;
+    osdi:hasDescription "Evans et al. (1997): sumatriptan versus caffeine/ergotamine for a migraine attack." .
