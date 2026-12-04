@@ -146,6 +146,16 @@ public class TestConceptualValidator {
 		assertEquals(asIs.getDiagnostics(), asDES.getDiagnostics());
 	}
 
+	@Test
+	@DisplayName("The copies of the normalization of a model are not declared triples for another model that shares the same items")
+	void ignoresTheCopiesOfTheNormalizationOfAnotherModel() throws Exception {
+		// A fresh wrapper: the normalization changes it
+		final OSDiWrapper wrap = new OSDiWrapper.Builder().build(new StreamDocumentSource(Objects.requireNonNull(TestConceptualValidator.class.getResourceAsStream(MALFORMED))));
+		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, wrap.toIRI("TV_V15s_ModelA"));
+		final ValidationReport report = ConceptualValidator.validate(wrap, wrap.toIRI("TV_V15s_ModelB"));
+		assertTrue(report.getDiagnostics().isEmpty(), report.toString());
+	}
+
 	static Stream<Arguments> inventory() {
 		// No errors are expected in the existing test ontologies. OSDi_test.ttl had V2 (C10) until the beginning of phase 7, and T1DM.ttl had V7 (a
 		// probability and a relative risk as risk characterizations) until phase 8.1, when they were migrated. T1DM.ttl was migrated to the canonical

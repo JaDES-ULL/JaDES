@@ -620,7 +620,9 @@ public final class ConceptualValidator {
 					continue;
 				}
 				for (IRI pathway : pathwaysTowards(element)) {
-					if (!wrap.getValues(pathway, age).isEmpty()) {
+					// The copies of the ages of the element (A16), which the normalization of another model that shares the element may have asserted
+					// in the same wrapper, are not declared ages
+					if (wrap.getValues(pathway, age).stream().anyMatch(value -> !es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, pathway, age, value))) {
 						add(ConceptualRule.V15, name(element) + " and the pathway " + name(pathway) + " towards it both declare " + age.getShortName()
 							+ ". The ages of an element apply to every pathway towards it: declare the age in only one of them.", element, pathway);
 					}

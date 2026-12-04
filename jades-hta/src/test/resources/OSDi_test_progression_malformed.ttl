@@ -1880,3 +1880,40 @@ osdi:TV_OK8_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_OK8_E_Rate ,
         osdi:TV_OK8_E_RecurrencePathway .
 
+
+#  V15s. Two models share C, which declares an onset age, and the pathway towards it, which does not. The normalization of one model copies the
+#  age of C to the pathway (A16); the validation of the other one must not take that copy as declared (no diagnostics).
+
+osdi:TV_V15s_C_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TV_V15s_C_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V15s_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TV_V15s_C_Rate .
+
+osdi:TV_V15s_C rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V15s_C_Pathway ;
+    osdi:hasOnsetAge osdi:TV_V15s_C_OnsetAge .
+
+osdi:TV_V15s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V15s_C .
+
+osdi:TV_V15s_ModelA rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V15s. A model that shares C and its pathway with TV_V15s_ModelB." ;
+    osdi:includesModelItem osdi:TV_V15s_C ,
+        osdi:TV_V15s_C_OnsetAge ,
+        osdi:TV_V15s_C_Pathway ,
+        osdi:TV_V15s_C_Rate ,
+        osdi:TV_V15s_Disease .
+
+osdi:TV_V15s_ModelB rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V15s. A model that shares C and its pathway with TV_V15s_ModelA." ;
+    osdi:includesModelItem osdi:TV_V15s_C ,
+        osdi:TV_V15s_C_OnsetAge ,
+        osdi:TV_V15s_C_Pathway ,
+        osdi:TV_V15s_C_Rate ,
+        osdi:TV_V15s_Disease .
