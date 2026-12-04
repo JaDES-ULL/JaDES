@@ -15,6 +15,7 @@ import org.semanticweb.owlapi.model.IRI;
 import es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
@@ -343,16 +344,66 @@ public final class FeatureExtractor {
 		}
 	}
 
-	/** F8: a pathway with a duration other than zero */
+	/**
+	 * F8: a pathway with a duration other than zero. The exit transition of an acute episode (a pathway without destination that is not a death)
+	 * whose end does not change anything is not a dependence on the time spent in a state: e.g., the duration of an episode whose payoffs are
+	 * one-time and that no pathway depends on (see {@link #endMatters(IRI, CanonicalPathway)}). The end of a chronic element is a change of state
+	 */
 	private void findTimeInState() {
 		final IRI zero = wrap.toIRI(ProgressionNormalizer.DURATION_ZERO);
 		for (CanonicalPathway p : pathways.values()) {
+			if (p.destinations.isEmpty() && !p.death) {
+				final Set<IRI> ended = new TreeSet<>(p.origins);
+				ended.addAll(p.ends);
+				if (!ended.isEmpty() && ended.stream().allMatch(element -> wrap.isInstanceOf(element, OSDiClass.ACUTE_MANIFESTATION) && !endMatters(element, p))) {
+					continue;
+				}
+			}
 			for (IRI duration : p.durations) {
 				if (!duration.equals(zero)) {
 					add(KnowledgeFeature.F8, name(p.iri) + " happens after a time in its origin (" + name(duration) + ")", p.iri, duration);
 				}
 			}
 		}
+	}
+
+	/**
+	 * True if the end of a clinical progression element (by an exit transition) changes anything: another pathway starts from it or requires its presence or its absence;
+	 * it has annual costs or utilities, or effects, which stop when it ends; or one of its strategies (declared, or that an intervention assigns
+	 * to it) has annual costs or guidelines. One-time payoffs, and conditions on its history, do not depend on when it ends.
+	 */
+	private boolean endMatters(IRI element, CanonicalPathway exit) {
+		for (CanonicalPathway other : pathways.values()) {
+			if (other != exit && other.origins.contains(element) || other.requires.contains(element) || other.absences.contains(element)) {
+				return true;
+			}
+		}
+		if (!wrap.getValues(element, OSDiObjectProperty.HAS_EFFECT).isEmpty() || hasAnnualPayoffs(element)) {
+			return true;
+		}
+		final Set<IRI> strategies = new TreeSet<>(wrap.getValues(element, OSDiObjectProperty.HAS_STRATEGY));
+		for (IRI item : items) {
+			if (wrap.isInstanceOf(item, OSDiClass.STRATEGY_REPLACEMENT_EFFECT) && wrap.getValues(item, OSDiObjectProperty.AFFECTS).contains(element)) {
+				strategies.addAll(wrap.getValues(item, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY));
+			}
+		}
+		for (IRI strategy : strategies) {
+			final Set<IRI> all = new TreeSet<>(wrap.getValues(strategy, OSDiObjectProperty.HAS_COMBINED_ITEM));
+			all.add(strategy);
+			for (IRI s : all) {
+				if (hasAnnualPayoffs(s) || !wrap.getValues(s, OSDiObjectProperty.HAS_GUIDELINE).isEmpty()) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/** True if an item has a cost or a utility that is not one-time (appliesOneTime is false or not declared) */
+	private boolean hasAnnualPayoffs(IRI item) {
+		final Set<IRI> payoffs = new TreeSet<>(wrap.getValues(item, OSDiObjectProperty.HAS_COST));
+		payoffs.addAll(wrap.getValues(item, OSDiObjectProperty.HAS_UTILITY));
+		return payoffs.stream().anyMatch(p -> !wrap.getBooleanValue(p, OSDiDataProperty.APPLIES_ONE_TIME).orElse(false));
 	}
 
 	/** F9: the risk, frequency, duration or a risk modifier of a pathway depends on an attribute of the individual */

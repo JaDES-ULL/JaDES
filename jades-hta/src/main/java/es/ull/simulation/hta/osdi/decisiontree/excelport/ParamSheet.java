@@ -16,6 +16,8 @@ import es.ull.simulation.hta.osdi.decisiontree.excelport.HTAExcelModelFactory.Co
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ExpressionLanguageType;
+import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
+import es.ull.simulation.hta.osdi.ontology.ParameterNatureType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ProbabilisticExpressionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ProbabilityDistributionExpressionType;
@@ -156,11 +158,38 @@ public class ParamSheet implements SheetWrapper {
         SingleDiseaseAndPopulationModel model = modelBuilder.getModel();
         // Reset the first available row to the first cell of the parameters sheet
         this.firstAvailableParamRow = PARAMS_SHEET_FIRST_CELL[0];
-        // Iterate through all parameters in the model and insert them into the parameters sheet
+        // Iterate through all parameters in the model and insert them into the parameters sheet. The formula of a calculated parameter refers to
+        // the named cells of the parameters it depends on, which must exist when the formula is parsed: the calculated parameters are inserted
+        // after the rest, each one after the calculated parameters it depends on (dependsOn)
+        final java.util.LinkedHashMap<ParameterWrapper, ParameterGroup> calculated = new java.util.LinkedHashMap<>();
+        final java.util.Set<String> inserted = new java.util.HashSet<>();
         for (ParameterGroup type : ParameterGroup.values()) {
             for (ParameterWrapper param : model.getParameters(type)) {
-                insertParameter(param, type);
+                if (ParameterNatureType.CALCULATED.equals(param.getNature())) {
+                    calculated.put(param, type);
+                }
+                else {
+                    insertParameter(param, type);
+                    inserted.add(param.getShortName());
+                }
             }
+        }
+        while (!calculated.isEmpty()) {
+            ParameterWrapper next = null;
+            for (ParameterWrapper param : calculated.keySet()) {
+                final boolean ready = param.getOSDiWrapper().getValues(param.getIndividualIRI(), OSDiObjectProperty.DEPENDS_ON).stream()
+                    .allMatch(dependency -> inserted.contains(dependency.getShortForm()) || calculated.keySet().stream().noneMatch(p -> p.getIndividualIRI().equals(dependency)));
+                if (ready) {
+                    next = param;
+                    break;
+                }
+            }
+            if (next == null) {
+                throw new MalformedOSDiModelException("The calculated parameters " + calculated.keySet().stream().map(ParameterWrapper::getShortName).toList()
+                    + " depend on each other in a cycle (dependsOn).");
+            }
+            insertParameter(next, calculated.remove(next));
+            inserted.add(next.getShortName());
         }
     }
 

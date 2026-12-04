@@ -39,7 +39,8 @@ Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_tran
 - **Duraciones distintas de 0** (F8): `Unsupported` (el analizador rechaza el modelo, R22). Las edades de una ruta deben ser las de su elemento (las que copia A16); otras: `Unsupported`.
 - **Reglas secuenciales:** se leen en su forma canónica (A11): una ruta hacia el primer paso y una ruta con origen de cada paso al siguiente (R10). La duración de un paso (F8) no se soporta.
 - **`supersedesClinicalProgression`:** se lee en su forma canónica (A9): las rutas hacia el elemento que sustituye terminan el sustituido y, en un solo sentido, las rutas hacia el sustituido exigen la ausencia del otro (R04).
-- **`hasDuration` de una progresión:** es una transición de salida (A14), que depende del tiempo de permanencia (F8): el árbol no la soporta y el analizador lo rechaza.
+- **`hasDuration` de una progresión:** es una transición de salida (A14), que depende del tiempo de permanencia (F8): el árbol no la soporta y el analizador lo rechaza. Excepción: la duración de un episodio agudo cuyo final no cambia nada (pagos puntuales, sin efectos, sin estrategias con costes anuales o pautas, y sin rutas que partan de él o dependan de su presencia o ausencia) no es F8, y el árbol la ignora (F8c, F8d; Evans 1997).
+- **Parámetros calculados en el Excel:** su fórmula usa las celdas con nombre de los parámetros de los que depende (`dependsOn`), así que se escriben después del resto, en orden de dependencias; un ciclo entre parámetros calculados es `Malformed`.
 
 ## Edades, horizonte y pagos
 

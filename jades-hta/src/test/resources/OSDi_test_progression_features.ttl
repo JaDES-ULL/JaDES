@@ -418,6 +418,58 @@ osdi:TF_F8b_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TF_F8b_E_Duration ,
         osdi:TF_F8b_E_Risk .
 
+#  F8c. Expected features: none
+
+osdi:TF_F8c_A_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "0.0027397260273972603"^^xsd:double .
+
+osdi:TF_F8c_A_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TF_F8c_A rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasCost osdi:TF_F8c_A_Cost ;
+    osdi:hasDuration osdi:TF_F8c_A_Duration .
+
+osdi:TF_F8c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F8c_A .
+
+osdi:TF_F8c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F8c. A, an acute episode without risk, lasts 1 day and has a one-time cost: nothing depends on its end. Expected features: none." ;
+    osdi:includesModelItem osdi:TF_F8c_Disease ,
+        osdi:TF_F8c_A ,
+        osdi:TF_F8c_A_Cost ,
+        osdi:TF_F8c_A_Duration .
+
+#  F8d. Expected features: F8
+
+osdi:TF_F8d_A_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "0.0027397260273972603"^^xsd:double .
+
+osdi:TF_F8d_A_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TF_F8d_A rdf:type owl:NamedIndividual , osdi:AcuteManifestation ;
+    osdi:hasCost osdi:TF_F8d_A_Cost ;
+    osdi:hasDuration osdi:TF_F8d_A_Duration .
+
+osdi:TF_F8d_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TF_F8d_A .
+
+osdi:TF_F8d_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "F8d. A, an acute episode without risk, lasts 1 day and has an annual cost, which stops when it ends. Expected features: F8." ;
+    osdi:includesModelItem osdi:TF_F8d_Disease ,
+        osdi:TF_F8d_A ,
+        osdi:TF_F8d_A_Cost ,
+        osdi:TF_F8d_A_Duration .
+
 #  F9a. Expected features: F9
 
 osdi:TF_F9a_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;

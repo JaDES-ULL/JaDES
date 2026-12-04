@@ -56,6 +56,9 @@ public class TestFeatureExtractor {
 			Arguments.of("F7", EnumSet.of(KnowledgeFeature.F7)),
 			Arguments.of("F8", EnumSet.of(KnowledgeFeature.F8)),
 			Arguments.of("F8b", EnumSet.of(KnowledgeFeature.F4, KnowledgeFeature.F8)),
+			// The duration of an acute episode only matters if something depends on its end: annual payoffs, here
+			Arguments.of("F8c", EnumSet.noneOf(KnowledgeFeature.class)),
+			Arguments.of("F8d", EnumSet.of(KnowledgeFeature.F8)),
 			Arguments.of("F9a", EnumSet.of(KnowledgeFeature.F9)),
 			Arguments.of("F9b", EnumSet.of(KnowledgeFeature.F9)),
 			Arguments.of("F9c", EnumSet.noneOf(KnowledgeFeature.class)),
