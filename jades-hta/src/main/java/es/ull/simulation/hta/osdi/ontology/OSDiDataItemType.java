@@ -33,6 +33,7 @@ public enum OSDiDataItemType implements IOSDiComponentWrapper {
 	DI_RATE("DI_Rate", 0.0),
 	DI_RATIO("DI_Ratio", 1.0),
 	DI_RELATIVE_RISK("DI_RelativeRisk", 1.0),
+	DI_RISK_DIFFERENCE("DI_RiskDifference", 0.0),
 	DI_SENSITIVITY("DI_Sensitivity", 1.0),
 	DI_SPECIFICITY("DI_Specificity", 1.0),
 	DI_STANDARD_DEVIATION("DI_StandardDeviation", 0.0),
@@ -94,8 +95,8 @@ public enum OSDiDataItemType implements IOSDiComponentWrapper {
 
 	/**
 	 * Returns true if this type represents a relative magnitude, i.e., one that is defined with respect to another value: factors, ratios,
-	 * relative risks, hazard ratios, odds ratios and mean differences. When used as the magnitude of an effect, a relative magnitude always
-	 * modifies the affected parameter, instead of replacing it.
+	 * relative risks, hazard ratios, odds ratios, mean differences and risk differences. When used as the magnitude of an effect, a relative
+	 * magnitude always modifies the affected parameter, instead of replacing it.
 	 * @return true if this type represents a relative magnitude
 	 */
 	public boolean isRelative() {
@@ -106,6 +107,7 @@ public enum OSDiDataItemType implements IOSDiComponentWrapper {
 			case DI_HAZARD_RATIO:
 			case DI_ODDS_RATIO:
 			case DI_MEAN_DIFFERENCE:
+			case DI_RISK_DIFFERENCE:
 				return true;
 			default:
 				return false;

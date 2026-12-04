@@ -27,6 +27,7 @@ public enum OSDiDataProperty implements IOSDiComponentWrapper {
 	HAS_MAX_AGE("hasMaxAge"),
 	HAS_MIN_AGE("hasMinAge"),
 	HAS_MORTALITY_RATE_COMBINATION_METHOD("hasMortalityRateCombinationMethod"),
+	HAS_NULL_OPTION("hasNullOption"),
 	HAS_NULL_PROGRESSION("hasNullProgression"),
 	HAS_NUMBER_OF_PSA_RUNS("hasNumberOfPSARuns"),
 	HAS_NUMBER_OF_SIMULATED_INDIVIDUALS("hasNumberOfSimulatedIndividuals"),

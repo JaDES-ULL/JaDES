@@ -194,7 +194,7 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 	public static void createAlternativeInstances(OSDiDESModel model, Disease disease) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		final OSDiWrapper wrap = model.getOwlWrapper();
 		for (IRI rule : new TreeSet<>(wrap.getValues(model.getModelWrapper().getIndividualIRI(), OSDiObjectProperty.INCLUDES_MODEL_ITEM))) {
-			if (!wrap.isInstanceOf(rule, OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+			if (!wrap.isInstanceOf(rule, OSDiClass.ALTERNATIVE_COMBINATION_RULE) || !wrap.isProgressionCombinationRule(rule)) {
 				continue;
 			}
 			final java.util.List<IRI> memberIRIs = new ArrayList<>(new TreeSet<>(wrap.getValues(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT)));

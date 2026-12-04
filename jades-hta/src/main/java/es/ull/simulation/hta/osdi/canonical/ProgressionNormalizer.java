@@ -189,10 +189,20 @@ public final class ProgressionNormalizer {
 		return pathway;
 	}
 
+	/**
+	 * Returns true if a class is one of the combination rules, whose instances are only considered if they combine clinical progression
+	 * elements (a ProgressionCombinationRule is inferred from its members in OSDi 1.4, see OSDiWrapper#isProgressionCombinationRule)
+	 */
+	private static boolean isRuleClass(OSDiClass clazz) {
+		return clazz == OSDiClass.PROGRESSION_COMBINATION_RULE || clazz == OSDiClass.ALTERNATIVE_COMBINATION_RULE
+			|| clazz == OSDiClass.SEQUENTIAL_COMBINATION_RULE || clazz == OSDiClass.COEXISTENT_COMBINATION_RULE;
+	}
+
 	private Set<IRI> itemsOfClass(OSDiClass clazz) {
 		final Set<IRI> result = new TreeSet<>();
 		for (IRI item : items) {
-			if (wrap.isInstanceOf(item, clazz)) {
+			if (isRuleClass(clazz) ? wrap.isProgressionCombinationRule(item) && (clazz == OSDiClass.PROGRESSION_COMBINATION_RULE || wrap.isInstanceOf(item, clazz))
+					: wrap.isInstanceOf(item, clazz)) {
 				result.add(item);
 			}
 		}

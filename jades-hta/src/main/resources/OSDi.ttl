@@ -131,10 +131,11 @@ osdi:affects rdf:type owl:ObjectProperty ;
 
 ###  https://w3id.org/ontologies-ULL/OSDi#affectsProgressionElement
 osdi:affectsProgressionElement rdf:type owl:ObjectProperty ;
+                               rdfs:subPropertyOf osdi:hasCombinedItem ;
                                rdfs:domain osdi:ProgressionCombinationRule ;
                                rdfs:range osdi:ClinicalProgressionElement ;
-                               rdfs:comment "Links a progression combination rule with each of the clinical progression elements that it combines (its members). It is the only way to declare the members of a rule: hasProgressionElement must not be used for that purpose."@en ,
-                                            "Relaciona una regla de combinación de progresiones con cada uno de los elementos de progresión clínica que combina (sus miembros). Es la única forma de declarar los miembros de una regla: hasProgressionElement no debe usarse con ese fin."@es ;
+                               rdfs:comment "Links a progression combination rule with each of the clinical progression elements that it combines (its members). It is the only way to declare the members of a rule: hasProgressionElement must not be used for that purpose. It is the subproperty of hasCombinedItem for clinical progression elements."@en ,
+                                            "Relaciona una regla de combinación de progresiones con cada uno de los elementos de progresión clínica que combina (sus miembros). Es la única forma de declarar los miembros de una regla: hasProgressionElement no debe usarse con ese fin. Es la subpropiedad de hasCombinedItem para elementos de progresión clínica."@es ;
                                rdfs:label "afecta al elemento de progresión"@es ,
                                           "affects progression element"@en .
 
@@ -212,9 +213,13 @@ osdi:followedByStrategy rdf:type owl:ObjectProperty ;
                                                     osdi:StrategyOutcome
                                                   )
                                     ] ;
-                        rdfs:range osdi:Strategy ;
-                        rdfs:comment "For a strategy: the strategy scheduled after it ends, whatever its outcome, unless the outcome declares its own next strategy. For a detection strategy that only declares its sensitivity and specificity, the next strategy is applied to the positive results (e.g., a confirmatory diagnosis). For an outcome of a strategy (StrategyOutcome): the strategy that follows such outcome."@en ,
-                                     "Para una estrategia: la estrategia programada tras su final, sea cual sea su resultado, salvo que el resultado declare su propia estrategia siguiente. Para una estrategia de detección que solo declara su sensibilidad y especificidad, la estrategia siguiente se aplica a los resultados positivos (p. ej., un diagnóstico de confirmación). Para un resultado de una estrategia (StrategyOutcome): la estrategia que sigue a ese resultado."@es ;
+                        rdfs:range [ rdf:type owl:Class ;
+                                     owl:unionOf ( osdi:Strategy
+                                                   osdi:StrategyCombinationRule
+                                                 )
+                                   ] ;
+                        rdfs:comment "For a strategy: the strategy scheduled after it ends, whatever its outcome, unless the outcome declares its own next strategy. For a detection strategy that only declares its sensitivity and specificity, the next strategy is applied to the positive results (e.g., a confirmatory diagnosis). For an outcome of a strategy (StrategyOutcome): the strategy that follows such outcome. The next strategy may be a rule of strategies (e.g., alternative strategies with their proportions, see StrategyCombinationRule)."@en ,
+                                     "Para una estrategia: la estrategia programada tras su final, sea cual sea su resultado, salvo que el resultado declare su propia estrategia siguiente. Para una estrategia de detección que solo declara su sensibilidad y especificidad, la estrategia siguiente se aplica a los resultados positivos (p. ej., un diagnóstico de confirmación). Para un resultado de una estrategia (StrategyOutcome): la estrategia que sigue a ese resultado. La estrategia siguiente puede ser una regla de estrategias (p. ej., estrategias alternativas con sus proporciones, ver StrategyCombinationRule)."@es ;
                         rdfs:label "followed by strategy"@en ,
                                    "seguido por la estrategia"@es .
 
@@ -236,7 +241,11 @@ osdi:followsStrategy rdf:type owl:ObjectProperty ;
 ###  https://w3id.org/ontologies-ULL/OSDi#followedOnFailureBy
 osdi:followedOnFailureBy rdf:type owl:ObjectProperty ;
                          rdfs:domain osdi:Strategy ;
-                         rdfs:range osdi:Strategy ;
+                         rdfs:range [ rdf:type owl:Class ;
+                                      owl:unionOf ( osdi:Strategy
+                                                    osdi:StrategyCombinationRule
+                                                  )
+                                    ] ;
                          rdfs:comment "Short form (see failsIf): the strategy that follows the failure of a strategy."@en ,
                                       "Forma abreviada (ver failsIf): la estrategia que sigue al fracaso de una estrategia."@es ;
                          rdfs:label "followed on failure by"@en ,
@@ -246,7 +255,11 @@ osdi:followedOnFailureBy rdf:type owl:ObjectProperty ;
 ###  https://w3id.org/ontologies-ULL/OSDi#followedOnSuccessBy
 osdi:followedOnSuccessBy rdf:type owl:ObjectProperty ;
                          rdfs:domain osdi:Strategy ;
-                         rdfs:range osdi:Strategy ;
+                         rdfs:range [ rdf:type owl:Class ;
+                                      owl:unionOf ( osdi:Strategy
+                                                    osdi:StrategyCombinationRule
+                                                  )
+                                    ] ;
                          rdfs:comment "Short form (see failsIf): the strategy that follows the success of a strategy. To model a relapse after the response, the success is followed by a follow-up strategy (FollowUpStrategy) whose failure is the relapse, with the probability of relapse among the patients who responded; that failure may be followed by the treatment of the relapse."@en ,
                                       "Forma abreviada (ver failsIf): la estrategia que sigue al éxito de una estrategia. Para modelar una recaída tras la respuesta, el éxito va seguido de una estrategia de seguimiento (FollowUpStrategy) cuyo fracaso es la recaída, con la probabilidad de recaída entre los pacientes que respondieron; ese fracaso puede ir seguido del tratamiento de la recaída."@es ;
                          rdfs:label "followed on success by"@en ,
@@ -435,6 +448,22 @@ osdi:hasCategory rdf:type owl:ObjectProperty ;
                             "tiene categoría"@es .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#hasCombinedItem
+osdi:hasCombinedItem rdf:type owl:ObjectProperty ;
+                     rdfs:domain osdi:CombinationRule ;
+                     rdfs:range [ rdf:type owl:Class ;
+                                  owl:unionOf ( osdi:ClinicalProgressionElement
+                                                osdi:Guideline
+                                                osdi:Strategy
+                                                osdi:StrategyCombinationRule
+                                              )
+                                ] ;
+                     rdfs:comment "Links a combination rule with each of its members: clinical progression elements (see affectsProgressionElement), strategies, rules of strategies, or sub-guidelines (see hasSubGuideline). The members of a rule are of the same kind."@en ,
+                                  "Relaciona una regla de combinación con cada uno de sus miembros: elementos de progresión clínica (ver affectsProgressionElement), estrategias, reglas de estrategias o subpautas (ver hasSubGuideline). Los miembros de una regla son del mismo tipo."@es ;
+                     rdfs:label "has combined item"@en ,
+                                "combina el elemento"@es .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#hasComparatorIntervention
 osdi:hasComparatorIntervention rdf:type owl:ObjectProperty ;
                                rdfs:subPropertyOf osdi:includesModelItem ;
@@ -569,8 +598,8 @@ osdi:hasEffect rdf:type owl:ObjectProperty ;
 osdi:hasEffectMagnitude rdf:type owl:ObjectProperty ;
                         rdfs:domain osdi:Effect ;
                         rdfs:range osdi:Parameter ;
-                        rdfs:comment "Defines the parameter that defines the magnitude of the effect. The data item type of the magnitude defines how it is applied to each affected parameter or attribute (x) in a generic Effect: a factor (DI_Factor) or a ratio (DI_Ratio) multiplies (x * m); a relative risk (DI_RelativeRisk) or a hazard ratio (DI_HazardRatio) on a probability multiplies the equivalent constant rate, i.e., 1 - (1 - x)^m; a hazard ratio on a time to event multiplies its hazard (with an exponential time, it divides the mean time: x / m); an odds ratio (DI_OddsRatio) on a probability multiplies the odds, i.e., x * m / (1 - x + x * m); a mean difference (DI_MeanDifference) is subtracted (x - m). Any other type is an absolute value that replaces the affected item; DI_Continuous_Variable always replaces, and a type that does not match the type of the affected item is probably a modelling error. A relative magnitude always modifies the affected item, even if both share the same type. Statistics of the uncertainty (standard deviation, confidence limits) are not valid magnitudes. Use DI_Factor instead of DI_RelativeRisk to multiply a probability linearly (e.g., when the relative risk and the probability come from the same source and period)."@en ,
-                                     "Define el parámetro que define la magnitud del efecto. El tipo de dato de la magnitud define cómo se aplica a cada parámetro o atributo afectado (x) en un Effect genérico: un factor (DI_Factor) o una razón (DI_Ratio) multiplica (x * m); un riesgo relativo (DI_RelativeRisk) o un hazard ratio (DI_HazardRatio) sobre una probabilidad multiplica la tasa constante equivalente, es decir, 1 - (1 - x)^m; un hazard ratio sobre un tiempo hasta el evento multiplica su riesgo instantáneo (con un tiempo exponencial, divide el tiempo medio: x / m); una odds ratio (DI_OddsRatio) sobre una probabilidad multiplica la odds, es decir, x * m / (1 - x + x * m); una diferencia de medias (DI_MeanDifference) se resta (x - m). Cualquier otro tipo es un valor absoluto que sustituye al elemento afectado; DI_Continuous_Variable siempre sustituye, y un tipo que no coincida con el del elemento afectado es probablemente un error de modelado. Una magnitud relativa siempre modifica el elemento afectado, aunque ambos compartan el mismo tipo. Los estadísticos de la incertidumbre (desviación estándar, límites de confianza) no son magnitudes válidas. Usa DI_Factor en lugar de DI_RelativeRisk para multiplicar una probabilidad de forma lineal (p. ej., cuando el riesgo relativo y la probabilidad proceden de la misma fuente y periodo)."@es ;
+                        rdfs:comment "Defines the parameter that defines the magnitude of the effect. The data item type of the magnitude defines how it is applied to each affected parameter or attribute (x) in a generic Effect: a factor (DI_Factor) or a ratio (DI_Ratio) multiplies (x * m); a relative risk (DI_RelativeRisk) or a hazard ratio (DI_HazardRatio) on a probability multiplies the equivalent constant rate, i.e., 1 - (1 - x)^m; a hazard ratio on a time to event multiplies its hazard (with an exponential time, it divides the mean time: x / m); an odds ratio (DI_OddsRatio) on a probability multiplies the odds, i.e., x * m / (1 - x + x * m); a mean difference (DI_MeanDifference) or a risk difference (DI_RiskDifference) is subtracted (x - m). Any other type is an absolute value that replaces the affected item; DI_Continuous_Variable always replaces, and a type that does not match the type of the affected item is probably a modelling error. A relative magnitude always modifies the affected item, even if both share the same type. Statistics of the uncertainty (standard deviation, confidence limits) are not valid magnitudes. Use DI_Factor instead of DI_RelativeRisk to multiply a probability linearly (e.g., when the relative risk and the probability come from the same source and period)."@en ,
+                                     "Define el parámetro que define la magnitud del efecto. El tipo de dato de la magnitud define cómo se aplica a cada parámetro o atributo afectado (x) en un Effect genérico: un factor (DI_Factor) o una razón (DI_Ratio) multiplica (x * m); un riesgo relativo (DI_RelativeRisk) o un hazard ratio (DI_HazardRatio) sobre una probabilidad multiplica la tasa constante equivalente, es decir, 1 - (1 - x)^m; un hazard ratio sobre un tiempo hasta el evento multiplica su riesgo instantáneo (con un tiempo exponencial, divide el tiempo medio: x / m); una odds ratio (DI_OddsRatio) sobre una probabilidad multiplica la odds, es decir, x * m / (1 - x + x * m); una diferencia de medias (DI_MeanDifference) o una diferencia de riesgos (DI_RiskDifference) se resta (x - m). Cualquier otro tipo es un valor absoluto que sustituye al elemento afectado; DI_Continuous_Variable siempre sustituye, y un tipo que no coincida con el del elemento afectado es probablemente un error de modelado. Una magnitud relativa siempre modifica el elemento afectado, aunque ambos compartan el mismo tipo. Los estadísticos de la incertidumbre (desviación estándar, límites de confianza) no son magnitudes válidas. Usa DI_Factor en lugar de DI_RelativeRisk para multiplicar una probabilidad de forma lineal (p. ej., cuando el riesgo relativo y la probabilidad proceden de la misma fuente y periodo)."@es ;
                         rdfs:label "has magnitude effect"@en ,
                                    "tiene magnitud del efecto"@es .
 
@@ -809,12 +838,14 @@ osdi:hasProportionWithinGroup rdf:type owl:ObjectProperty ;
                               rdfs:subPropertyOf osdi:hasParameter ;
                               rdfs:domain [ rdf:type owl:Class ;
                                             owl:unionOf ( osdi:ClinicalProgressionElement
-                                                          osdi:GroupableModelItem
+                                                          osdi:Guideline
+                                                          osdi:Strategy
+                                                          osdi:StrategyCombinationRule
                                                         )
                                           ] ;
                               rdfs:range osdi:Parameter ;
-                              rdfs:comment "Defines the proportion of patients that present a certain characteristic within a group. For a member of an alternative combination rule, it is the proportion of the individuals that get that member when entering the context of the rule (see AlternativeCombinationRule); an element has a proportion in at most one alternative combination rule. For a strategy, it is the proportion of patients that receive it within a group of alternative strategies that follows a strategy or one of its outcomes (followedByStrategy, followedOnFailureBy, followedOnSuccessBy): each patient receives one of the strategies of the group, and at most one of them may lack this property, taking the rest. The proportion is a property of the strategy, so it is the same in every group the strategy belongs to."@en ,
-                                           "Define la proporción de pacientes que presentan una característica dentro de un grupo. Para un miembro de una regla de combinación de alternativas, es la proporción de los individuos que reciben ese miembro al entrar en el contexto de la regla (ver AlternativeCombinationRule); un elemento tiene proporción como mucho en una regla de combinación de alternativas. Para una estrategia, es la proporción de pacientes que la reciben dentro de un grupo de estrategias alternativas que sigue a una estrategia o a uno de sus resultados (followedByStrategy, followedOnFailureBy, followedOnSuccessBy): cada paciente recibe una de las estrategias del grupo, y como mucho una de ellas puede no declarar esta propiedad, con lo que se lleva el resto. La proporción es una propiedad de la estrategia, así que es la misma en todos los grupos a los que pertenece."@es ;
+                              rdfs:comment "The proportion of the individuals that get a member of an alternative combination rule when they reach its context (see AlternativeCombinationRule): a clinical progression element, a strategy or a sub-guideline. At most one member may lack it, and takes the rest, only if the rule has no null option (hasNullOption). The proportion is a property of the member, so a member has a proportion in at most one alternative combination rule. The name comes from previous versions, when the proportions of the strategies were declared within groups (Group)."@en ,
+                                           "La proporción de los individuos que reciben un miembro de una regla de combinación de alternativas al llegar a su contexto (ver AlternativeCombinationRule): un elemento de progresión clínica, una estrategia o una subpauta. Como mucho un miembro puede no declararla, y se lleva el resto, solo si la regla no tiene opción nula (hasNullOption). La proporción es una propiedad del miembro, así que un miembro tiene proporción como mucho en una regla de combinación de alternativas. El nombre viene de versiones anteriores, en las que las proporciones de las estrategias se declaraban dentro de grupos (Group)."@es ;
                               rdfs:label "has proportion within group"@en ,
                                          "tiene la proporción dentro del grupo"@es .
 
@@ -824,18 +855,11 @@ osdi:hasReplacementStrategy rdf:type owl:ObjectProperty ;
                             rdfs:domain osdi:StrategyReplacementEffect ;
                             rdfs:range [ rdf:type owl:Class ;
                                          owl:unionOf ( osdi:Strategy
-                                                       [ owl:intersectionOf ( osdi:Group
-                                                                              [ rdf:type owl:Restriction ;
-                                                                                owl:onProperty osdi:hasGroupItem ;
-                                                                                owl:allValuesFrom osdi:Strategy
-                                                                              ]
-                                                                            ) ;
-                                                         rdf:type owl:Class
-                                                       ]
+                                                       osdi:StrategyCombinationRule
                                                      )
                                        ] ;
-                            rdfs:comment "The strategy, or group of strategies, that replaces the strategies of the health condition affected by a strategy replacement effect."@en ,
-                                         "La estrategia, o grupo de estrategias, que sustituye a las estrategias de la condición de salud afectada por un efecto de sustitución de estrategia."@es ;
+                            rdfs:comment "The strategy, or rule of strategies (StrategyCombinationRule), that replaces the strategies of the health condition affected by a strategy replacement effect."@en ,
+                                         "La estrategia, o regla de estrategias (StrategyCombinationRule), que sustituye a las estrategias de la condición de salud afectada por un efecto de sustitución de estrategia."@es ;
                             rdfs:label "has replacement strategy"@en ,
                                        "tiene la estrategia de sustitución"@es .
 
@@ -917,30 +941,24 @@ osdi:hasStrategy rdf:type owl:ObjectProperty ;
                              ] ;
                  rdfs:range [ rdf:type owl:Class ;
                               owl:unionOf ( osdi:Strategy
-                                            [ owl:intersectionOf ( osdi:Group
-                                                                   [ rdf:type owl:Restriction ;
-                                                                     owl:onProperty osdi:hasGroupItem ;
-                                                                     owl:allValuesFrom osdi:Strategy
-                                                                   ]
-                                                                 ) ;
-                                              rdf:type owl:Class
-                                            ]
+                                            osdi:StrategyCombinationRule
                                           )
                             ] ;
-                 rdfs:comment "Defines a relationship between a health condition or strategy and a strategy, which can be either a simple strategy or a group of strategies. This property allows us to define the strategies that are applied to a health condition or strategy, as well as the strategies that are part of a group of strategies. Interventions do not declare strategies directly: they replace the strategies of a health condition through a StrategyReplacementEffect."@en ,
-                              "Define una relación entre una condición de salud o estrategia y una estrategia, que puede ser una estrategia simple o un grupo de estrategias. Esta propiedad permite definir las estrategias que se aplican a una condición de salud o estrategia, así como las estrategias que forman parte de un grupo de estrategias. Las intervenciones no declaran estrategias directamente: sustituyen las estrategias de una condición de salud mediante un StrategyReplacementEffect."@es ;
+                 rdfs:comment "Defines a relationship between a health condition or strategy and a strategy, which can be either a simple strategy or a rule of strategies (StrategyCombinationRule; e.g., strategies of different types that coexist, or alternative strategies). This property allows us to define the strategies that are applied to a health condition or that a strategy comprises. Interventions do not declare strategies directly: they replace the strategies of a health condition through a StrategyReplacementEffect."@en ,
+                              "Define una relación entre una condición de salud o estrategia y una estrategia, que puede ser una estrategia simple o una regla de estrategias (StrategyCombinationRule; p. ej., estrategias de tipos distintos que coexisten, o estrategias alternativas). Esta propiedad permite definir las estrategias que se aplican a una condición de salud o que comprende una estrategia. Las intervenciones no declaran estrategias directamente: sustituyen las estrategias de una condición de salud mediante un StrategyReplacementEffect."@es ;
                  rdfs:label "has strategy"@en ,
                             "tiene la estrategia"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#hasSubGuideline
 osdi:hasSubGuideline rdf:type owl:ObjectProperty ;
-                     rdfs:subPropertyOf <http://purl.obolibrary.org/obo/BFO_0000051> ;
+                     rdfs:subPropertyOf osdi:hasCombinedItem ,
+                                        <http://purl.obolibrary.org/obo/BFO_0000051> ;
                      owl:inverseOf osdi:isSubGuidelineOf ;
                      rdfs:domain osdi:Guideline ;
                      rdfs:range osdi:Guideline ;
-                     rdfs:comment "Relaciona una pauta con cada una de sus subpautas directas. Una pauta puede descomponerse recursivamente; la forma de combinar las subpautas se indica con hasSubGuidelineCombination. No es transitiva a propósito: usa la ruta SPARQL hasSubGuideline+ para obtener todos los descendientes."@es ,
-                                  "Relates a guideline to each of its direct sub-guidelines. A guideline may be decomposed recursively; the way sub-guidelines are combined is stated with hasSubGuidelineCombination. Intentionally not transitive: use the SPARQL path hasSubGuideline+ to retrieve all descendants."@en ;
+                     rdfs:comment "Relaciona una pauta con cada una de sus subpautas directas. Una pauta puede descomponerse recursivamente; la forma de combinar las subpautas se indica asertando la pauta compuesta como una regla de combinación (ver CompositeGuideline). No es transitiva a propósito: usa la ruta SPARQL hasSubGuideline+ para obtener todos los descendientes."@es ,
+                                  "Relates a guideline to each of its direct sub-guidelines. A guideline may be decomposed recursively; the way sub-guidelines are combined is stated by asserting the composite guideline as a combination rule (see CompositeGuideline). Intentionally not transitive: use the SPARQL path hasSubGuideline+ to retrieve all descendants."@en ;
                      rdfs:label "has sub-guideline"@en ,
                                 "tiene subpauta"@es .
 
@@ -950,8 +968,8 @@ osdi:hasSubGuidelineCombination rdf:type owl:ObjectProperty ,
                                          owl:FunctionalProperty ;
                                 rdfs:domain osdi:CompositeGuideline ;
                                 rdfs:range osdi:GuidelineCombinationMode ;
-                                rdfs:comment "Indica cómo se combinan las subpautas directas de una pauta compuesta: simultáneas, secuenciales (ordenadas con hasNext/hasPrevious) o alternativas excluyentes (seleccionadas por sus condiciones de aplicación)."@es ,
-                                             "States how the direct sub-guidelines of a composite guideline are combined: concurrently, sequentially (ordered with hasNext/hasPrevious) or as mutually exclusive alternatives (selected by their applicability conditions)."@en ;
+                                rdfs:comment "Obsoleto desde OSDi 1.4: aserta la pauta compuesta como regla de combinación de alternativas, de coexistencia o secuencial (ver CompositeGuideline). Indica cómo se combinan las subpautas directas de una pauta compuesta: simultáneas, secuenciales (ordenadas con hasNext/hasPrevious) o alternativas excluyentes (seleccionadas por sus condiciones de aplicación)."@es ,
+                                             "Deprecated since OSDi 1.4: assert the composite guideline as an alternative, coexistent or sequential combination rule (see CompositeGuideline). States how the direct sub-guidelines of a composite guideline are combined: concurrently, sequentially (ordered with hasNext/hasPrevious) or as mutually exclusive alternatives (selected by their applicability conditions)."@en ;
                                 rdfs:label "has sub-guideline combination"@en ,
                                            "tiene combinación de subpautas"@es .
 
@@ -1790,12 +1808,24 @@ osdi:hasMortalityRateCombinationMethod rdf:type owl:DatatypeProperty ;
                                                   "tiene el método de combinación de tasas de mortalidad"@es .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#hasNullOption
+osdi:hasNullOption rdf:type owl:DatatypeProperty ,
+                            owl:FunctionalProperty ;
+                   rdfs:domain osdi:AlternativeCombinationRule ;
+                   rdfs:range xsd:boolean ;
+                   rdfs:comment "Indicates that an alternative combination rule includes an option for \"none of the above\", which takes the rest of the proportion (1 minus the sum of the proportions of the members, see hasProportionWithinGroup) or, with applicability conditions, the individuals who meet none of them. The individuals who get the null option get no member of the rule: no clinical progression element, no strategy or no sub-guideline."@en ,
+                                "Indica que una regla de combinación de alternativas incluye una opción de «ninguna de las anteriores», que se lleva el resto de la proporción (1 menos la suma de las proporciones de los miembros, ver hasProportionWithinGroup) o, con condiciones de aplicación, los individuos que no cumplen ninguna. Los individuos que reciben la opción nula no reciben ningún miembro de la regla: ningún elemento de progresión clínica, ninguna estrategia o ninguna subpauta."@es ;
+                   rdfs:label "has null option"@en ,
+                              "tiene opción nula"@es .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#hasNullProgression
 osdi:hasNullProgression rdf:type owl:DatatypeProperty ;
+                        owl:equivalentProperty osdi:hasNullOption ;
                         rdfs:domain osdi:AlternativeCombinationRule ;
                         rdfs:range xsd:boolean ;
-                        rdfs:comment "Indicates that an alternative combination rule includes an option for \"none of the above\", which takes the rest of the proportion (1 minus the sum of the proportions of the members, see hasProportionWithinGroup)."@en ,
-                                     "Indica que una regla de combinación de alternativas incluye una opción de «ninguna de las anteriores», que se lleva el resto de la proporción (1 menos la suma de las proporciones de los miembros, ver hasProportionWithinGroup)."@es ;
+                        rdfs:comment "Name of hasNullOption in OSDi 1.3, when alternative combination rules only combined disease progressions. Equivalent to hasNullOption, which should be used instead."@en ,
+                                     "Nombre de hasNullOption en OSDi 1.3, cuando las reglas de combinación de alternativas solo combinaban progresiones de la enfermedad. Equivale a hasNullOption, que debe usarse en su lugar."@es ;
                         rdfs:label "has null progression"@en ,
                                    "tiene progresión nula"@es .
 
@@ -2139,16 +2169,16 @@ osdi:AgentBasedModel rdf:type owl:Class ;
 
 ###  https://w3id.org/ontologies-ULL/OSDi#AlternativeCombinationRule
 osdi:AlternativeCombinationRule rdf:type owl:Class ;
-                                rdfs:subClassOf osdi:ProgressionCombinationRule ,
+                                rdfs:subClassOf osdi:CombinationRule ,
                                                 [ rdf:type owl:Restriction ;
-                                                  owl:onProperty osdi:hasNullProgression ;
+                                                  owl:onProperty osdi:hasNullOption ;
                                                   owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
                                                   owl:onDataRange xsd:boolean
                                                 ] ;
-                                rdfs:comment "A set of disease progressions which are mutually exclusive alternatives, e.g., a mild and a severe development of certain disease. It describes heterogeneity: each individual gets one of its members (or none of them, see hasNullProgression) when entering the context of the rule (the disease or, for the manifestations of a development, that development), and it does not change afterwards; it is not a transition. Its members cannot supersede each other (supersedesClinicalProgression); that some individuals progress from one member to another is declared with a pathway with origin. The proportion of each member is declared with hasProportionWithinGroup; at most one member may lack it, and takes the rest, only if the rule has no null progression. A risk parameter of a member is a short form of its proportion. The context of the rule is the common parent of its members (hasSubProgression) or, if they have none, the disease. The member assigned to an individual appears when the context is entered or, if it declares hasOnsetAge, at that age. Competing events that exclude each other (the first one prevents the rest) are not alternatives: they are declared with pathways and requiresAbsenceOf. The proportions within the rule distribute the individuals that enter the context; those already in the context at the start may be distributed differently, with initial proportions (see hasInitialProportion)."@en ,
-                                             "Un conjunto de progresiones de la enfermedad que son alternativas mutuamente excluyentes, p. ej., un desarrollo leve y uno grave de cierta enfermedad. Describe heterogeneidad: cada individuo recibe uno de sus miembros (o ninguno, ver hasNullProgression) al entrar en el contexto de la regla (la enfermedad o, para las manifestaciones de un desarrollo, ese desarrollo), y no cambia después; no es una transición. Sus miembros no pueden reemplazarse entre sí (supersedesClinicalProgression); que algunos individuos progresen de un miembro a otro se declara con una ruta con origen. La proporción de cada miembro se declara con hasProportionWithinGroup; como mucho un miembro puede no declararla, y se lleva el resto, solo si la regla no tiene progresión nula. Un parámetro de riesgo de un miembro es una forma abreviada de su proporción. El contexto de la regla es el padre común de sus miembros (hasSubProgression) o, si no lo tienen, la enfermedad. El miembro asignado a un individuo aparece al entrar en el contexto o, si declara hasOnsetAge, al llegar a esa edad. Los eventos que compiten y se excluyen (el primero impide los demás) no son alternativas: se declaran con rutas y requiresAbsenceOf. Las proporciones dentro de la regla reparten a los individuos que entran en el contexto; los que ya están en el contexto al inicio pueden repartirse de otra forma, con proporciones iniciales (ver hasInitialProportion)."@es ;
-                                rdfs:label "Alternative disease progression set"@en ,
-                                           "Conjunto de progresiones de enfermedad alternativas"@es .
+                                rdfs:comment "A set of mutually exclusive alternatives: each individual gets one of its members, or none of them if the rule has a null option (hasNullOption), when it reaches the context of the rule (see CombinationRule). The member is chosen either by its proportion (hasProportionWithinGroup), which describes heterogeneity, or by its applicability conditions (application ages, hasConditionExpression), which must exclude each other (e.g., a different dose depending on age or weight); a rule does not mix both criteria. With proportions, at most one member may lack it, and takes the rest, only if the rule has no null option. With conditions, an individual who meets none of them gets the null option, and it is an error if the rule has none. For clinical progression elements (e.g., a mild and a severe development of a disease), the member is assigned when the individual enters the context (the disease or, for the manifestations of a development, that development), and it does not change afterwards; it is not a transition. Its members cannot supersede each other (supersedesClinicalProgression); that some individuals progress from one member to another is declared with a pathway with origin. A risk parameter of a member is a short form of its proportion. The member assigned to an individual appears when the context is entered or, if it declares hasOnsetAge, at that age. Competing events that exclude each other (the first one prevents the rest) are not alternatives: they are declared with pathways and requiresAbsenceOf. The proportions within the rule distribute the individuals that enter the context; those already in the context at the start may be distributed differently, with initial proportions (see hasInitialProportion). For strategies (e.g., after the failure of a treatment, a proportion of the patients go to the emergency department and the rest take no other treatment, the null option), the member is chosen each time the rule applies. For guidelines, the composite guideline applies exactly one of its sub-guidelines (or none, with a null option)."@en ,
+                                             "Un conjunto de alternativas mutuamente excluyentes: cada individuo recibe uno de sus miembros, o ninguno si la regla tiene una opción nula (hasNullOption), al llegar al contexto de la regla (ver CombinationRule). El miembro se elige o bien por su proporción (hasProportionWithinGroup), que describe heterogeneidad, o bien por sus condiciones de aplicación (edades de aplicación, hasConditionExpression), que deben excluirse entre sí (p. ej., una dosis distinta según la edad o el peso); una regla no mezcla ambos criterios. Con proporciones, como mucho un miembro puede no declararla, y se lleva el resto, solo si la regla no tiene opción nula. Con condiciones, un individuo que no cumple ninguna recibe la opción nula, y es un error si la regla no la tiene. Para elementos de progresión clínica (p. ej., un desarrollo leve y uno grave de una enfermedad), el miembro se asigna al entrar el individuo en el contexto (la enfermedad o, para las manifestaciones de un desarrollo, ese desarrollo), y no cambia después; no es una transición. Sus miembros no pueden reemplazarse entre sí (supersedesClinicalProgression); que algunos individuos progresen de un miembro a otro se declara con una ruta con origen. Un parámetro de riesgo de un miembro es una forma abreviada de su proporción. El miembro asignado a un individuo aparece al entrar en el contexto o, si declara hasOnsetAge, al llegar a esa edad. Los eventos que compiten y se excluyen (el primero impide los demás) no son alternativas: se declaran con rutas y requiresAbsenceOf. Las proporciones dentro de la regla reparten a los individuos que entran en el contexto; los que ya están en el contexto al inicio pueden repartirse de otra forma, con proporciones iniciales (ver hasInitialProportion). Para estrategias (p. ej., tras el fracaso de un tratamiento, una proporción de los pacientes va a urgencias y el resto no recibe ningún otro tratamiento, la opción nula), el miembro se elige cada vez que se aplica la regla. Para pautas, la pauta compuesta aplica exactamente una de sus subpautas (o ninguna, con opción nula)."@es ;
+                                rdfs:label "Alternative combination rule"@en ,
+                                           "Regla de combinación de alternativas"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#AtomicGuideline
@@ -2383,11 +2413,25 @@ osdi:ClinicalProgressionWithInitialProportion rdf:type owl:Class ;
 
 ###  https://w3id.org/ontologies-ULL/OSDi#CoexistentCombinationRule
 osdi:CoexistentCombinationRule rdf:type owl:Class ;
-                               rdfs:subClassOf osdi:ProgressionCombinationRule ;
-                               rdfs:comment "A set of disease progressions which can coexist at the same time, e.g. seizures and skin problems. It states explicitly the default behaviour: clinical progression elements that no rule combines are independent processes."@en ,
-                                            "Un conjunto de progresiones de la enfermedad que pueden coexistir al mismo tiempo, p. ej., crisis epilépticas y problemas de piel. Declara de forma explícita el comportamiento por defecto: los elementos de progresión clínica que no combina ninguna regla son procesos independientes."@es ;
-                               rdfs:label "Coexistent disease progression set"@en ,
-                                          "Conjunto de progresiones de enfermedad coexistentes"@es .
+                               rdfs:subClassOf osdi:CombinationRule ;
+                               rdfs:comment "A set of members that happen or apply at the same time. For clinical progression elements (e.g., seizures and skin problems), it states explicitly the default behaviour: clinical progression elements that no rule combines are independent processes. For strategies, all its members apply together (e.g., the detection and the treatment strategies of an arm); as a replacement (StrategyReplacementEffect), each member replaces the strategies of its type. For guidelines, all the sub-guidelines apply at the same time (e.g., two drugs given together), each one with its own start offset (hasStartOffset)."@en ,
+                                            "Un conjunto de miembros que ocurren o se aplican a la vez. Para elementos de progresión clínica (p. ej., crisis epilépticas y problemas de piel), declara de forma explícita el comportamiento por defecto: los elementos de progresión clínica que no combina ninguna regla son procesos independientes. Para estrategias, todos sus miembros se aplican juntos (p. ej., las estrategias de detección y de tratamiento de un brazo); como sustitución (StrategyReplacementEffect), cada miembro sustituye a las estrategias de su tipo. Para pautas, todas las subpautas se aplican a la vez (p. ej., dos fármacos administrados juntos), cada una con su propio desfase de inicio (hasStartOffset)."@es ;
+                               rdfs:label "Coexistent combination rule"@en ,
+                                          "Regla de combinación de coexistencia"@es .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#CombinationRule
+osdi:CombinationRule rdf:type owl:Class ;
+                     rdfs:subClassOf osdi:ModelItem ,
+                                     [ rdf:type owl:Restriction ;
+                                       owl:onProperty osdi:hasCombinedItem ;
+                                       owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+                                       owl:onClass osdi:ModelItem
+                                     ] ;
+                     rdfs:comment "A rule that combines a set of items of the same kind, its members (hasCombinedItem): clinical progression elements, strategies or guidelines. Its subclass states how the members combine: as mutually exclusive alternatives (AlternativeCombinationRule), at the same time (CoexistentCombinationRule) or one after another (SequentialCombinationRule); a rule must be asserted as one of them. The members of a rule of strategies may also be rules of strategies (e.g., an alternative between two sequences of strategies). The context of a rule is where it applies: for clinical progression elements, the common parent of its members (hasSubProgression) or, if they have none, the disease (see ProgressionCombinationRule); for strategies, the health condition, strategy, outcome or replacement that refers to it (hasStrategy, followedByStrategy, followedOnFailureBy, followedOnSuccessBy, hasReplacementStrategy), so the rule applies each time those strategies apply (see StrategyCombinationRule); for guidelines, the composite guideline, which is the rule itself (see CompositeGuideline). A group (Group) only classifies items: it does not combine them."@en ,
+                                  "Una regla que combina un conjunto de elementos del mismo tipo, sus miembros (hasCombinedItem): elementos de progresión clínica, estrategias o pautas. Su subclase indica cómo se combinan los miembros: como alternativas mutuamente excluyentes (AlternativeCombinationRule), a la vez (CoexistentCombinationRule) o uno tras otro (SequentialCombinationRule); una regla debe asertarse como una de ellas. Los miembros de una regla de estrategias pueden ser también reglas de estrategias (p. ej., una alternativa entre dos secuencias de estrategias). El contexto de una regla es donde se aplica: para elementos de progresión clínica, el padre común de sus miembros (hasSubProgression) o, si no lo tienen, la enfermedad (ver ProgressionCombinationRule); para estrategias, la condición de salud, estrategia, resultado o sustitución que la referencia (hasStrategy, followedByStrategy, followedOnFailureBy, followedOnSuccessBy, hasReplacementStrategy), así que la regla se aplica cada vez que se aplican esas estrategias (ver StrategyCombinationRule); para pautas, la pauta compuesta, que es la propia regla (ver CompositeGuideline). Un grupo (Group) solo clasifica elementos: no los combina."@es ;
+                     rdfs:label "Combination rule"@en ,
+                                "Regla de combinación"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#CompositeGuideline
@@ -2400,13 +2444,10 @@ osdi:CompositeGuideline rdf:type owl:Class ;
                                                                  ) ;
                                               rdf:type owl:Class
                                             ] ;
-                        rdfs:subClassOf osdi:Guideline ,
-                                        [ rdf:type owl:Restriction ;
-                                          owl:onProperty osdi:hasSubGuidelineCombination ;
-                                          owl:allValuesFrom osdi:GuidelineCombinationMode
-                                        ] ;
-                        rdfs:comment "A guideline made up of at least one sub-guideline. Inferred automatically. Values defined on a composite guideline (e.g. route, application age) are inherited by its sub-guidelines unless they redefine them."@en ,
-                                     "Pauta formada por al menos una subpauta. Se infiere automáticamente. Los valores definidos en una pauta compuesta (p. ej. vía, edad de aplicación) los heredan sus subpautas salvo que los redefinan."@es ;
+                        rdfs:subClassOf osdi:CombinationRule ,
+                                        osdi:Guideline ;
+                        rdfs:comment "A guideline made up of at least one sub-guideline. Inferred automatically. It is also a combination rule whose members are its sub-guidelines (hasSubGuideline is a subproperty of hasCombinedItem), and it must be asserted as an alternative, coexistent or sequential combination rule, which states how the sub-guidelines combine (see each rule). Values defined on a composite guideline (e.g. route, application age) are inherited by its sub-guidelines unless they redefine them. A composite guideline of OSDi 1.3 that declares the deprecated hasSubGuidelineCombination is read as the rule of that mode; if it is sequential and has no hasFirst, it starts with the sub-guideline without hasPrevious."@en ,
+                                     "Pauta formada por al menos una subpauta. Se infiere automáticamente. Es también una regla de combinación cuyos miembros son sus subpautas (hasSubGuideline es una subpropiedad de hasCombinedItem), y debe asertarse como regla de combinación de alternativas, de coexistencia o secuencial, que indica cómo se combinan las subpautas (ver cada regla). Los valores definidos en una pauta compuesta (p. ej. vía, edad de aplicación) los heredan sus subpautas salvo que los redefinan. Una pauta compuesta de OSDi 1.3 que declara la obsoleta hasSubGuidelineCombination se lee como la regla de ese modo; si es secuencial y no tiene hasFirst, empieza por la subpauta sin hasPrevious."@es ;
                         rdfs:label "Composite guideline"@en ,
                                    "Pauta compuesta"@es .
 
@@ -2959,8 +3000,8 @@ osdi:Group rdf:type owl:Class ;
                                  rdf:type owl:Class
                                ] ;
            rdfs:subClassOf osdi:ModelItem ;
-           rdfs:comment "A group of model items. Useful to categorize or 'putting together' manifestations (e.g. all the eye-related manifestations of diabetes) or other model items"@en ,
-                        "Un grupo de elementos del modelo. Útil para clasificar o «agrupar» manifestaciones (p. ej., todas las manifestaciones oculares de la diabetes) u otros elementos del modelo"@es ;
+           rdfs:comment "A group of model items, to classify them (e.g. all the eye-related manifestations of diabetes). A group has no behaviour: it does not combine its items. Alternatives, items that coexist and sequences are declared with combination rules (CombinationRule); since OSDi 1.4, a group of strategies is no longer a strategy, and a rule of strategies is used instead (StrategyCombinationRule)."@en ,
+                        "Un grupo de elementos del modelo, para clasificarlos (p. ej., todas las manifestaciones oculares de la diabetes). Un grupo no tiene comportamiento: no combina sus elementos. Las alternativas, los elementos que coexisten y las secuencias se declaran con reglas de combinación (CombinationRule); desde OSDi 1.4, un grupo de estrategias ya no es una estrategia, y se usa en su lugar una regla de estrategias (StrategyCombinationRule)."@es ;
            rdfs:label "Group"@en ,
                       "Grupo"@es .
 
@@ -2993,8 +3034,8 @@ osdi:GroupableModelItemWithProportion rdf:type owl:Class ;
                                                             rdf:type owl:Class
                                                           ] ;
                                       rdfs:subClassOf osdi:GroupableModelItem ;
-                                      rdfs:comment "A groupable model item that declares its proportion within the group (hasProportionWithinGroup)"@en ,
-                                                   "Un elemento del modelo agrupable que declara su proporción dentro del grupo (hasProportionWithinGroup)"@es ;
+                                      rdfs:comment "A groupable model item that declares a proportion (hasProportionWithinGroup). Deprecated since OSDi 1.4: proportions belong to the members of alternative combination rules, not to the items of groups."@en ,
+                                                   "Un elemento del modelo agrupable que declara una proporción (hasProportionWithinGroup). Obsoleto desde OSDi 1.4: las proporciones pertenecen a los miembros de las reglas de combinación de alternativas, no a los elementos de los grupos."@es ;
                                       rdfs:label "Elemento del modelo agrupable con proporción"@es ,
                                                  "Groupable model item with proportion"@en .
 
@@ -3081,8 +3122,8 @@ osdi:GuidelineCombinationMode rdf:type owl:Class ;
                                                   ] ;
                               owl:disjointWith osdi:Model ,
                                                osdi:ModelItem ;
-                              rdfs:comment "Closed set of ways in which the sub-guidelines of a composite guideline are combined."@en ,
-                                           "Conjunto cerrado de formas de combinar las subpautas de una pauta compuesta."@es ;
+                              rdfs:comment "Deprecated since OSDi 1.4: assert the composite guideline as an alternative, coexistent or sequential combination rule (see CompositeGuideline). Closed set of ways in which the sub-guidelines of a composite guideline are combined."@en ,
+                                           "Obsoleto desde OSDi 1.4: aserta la pauta compuesta como regla de combinación de alternativas, de coexistencia o secuencial (ver CompositeGuideline). Conjunto cerrado de formas de combinar las subpautas de una pauta compuesta."@es ;
                               rdfs:label "Guideline combination mode"@en ,
                                          "Modo de combinación de pautas"@es .
 
@@ -3858,15 +3899,24 @@ osdi:ProbabilityDistributionExpression rdf:type owl:Class ;
 
 ###  https://w3id.org/ontologies-ULL/OSDi#ProgressionCombinationRule
 osdi:ProgressionCombinationRule rdf:type owl:Class ;
-                                rdfs:subClassOf osdi:DiseaseProgressionElement ,
+                                owl:equivalentClass [ owl:intersectionOf ( osdi:CombinationRule
+                                                                           [ rdf:type owl:Restriction ;
+                                                                             owl:onProperty osdi:hasCombinedItem ;
+                                                                             owl:someValuesFrom osdi:ClinicalProgressionElement
+                                                                           ]
+                                                                         ) ;
+                                                      rdf:type owl:Class
+                                                    ] ;
+                                rdfs:subClassOf osdi:CombinationRule ,
+                                                osdi:DiseaseProgressionElement ,
                                                 [ rdf:type owl:Restriction ;
                                                   owl:onProperty osdi:affectsProgressionElement ;
                                                   owl:minQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
                                                   owl:onClass osdi:ClinicalProgressionElement
                                                 ] ;
-                                rdfs:comment "A rule that defines how to combine a set of disease progressions (exclusions, coexistence...)"@en ,
-                                             "Una regla que define cómo combinar un conjunto de progresiones de la enfermedad (exclusiones, coexistencia...)"@es ;
-                                rdfs:label "Pogression combination rule"@en ,
+                                rdfs:comment "A combination rule whose members are clinical progression elements (affectsProgressionElement). It is inferred from its members, and it is an element of the progression of the disease. Its context is the common parent of its members (hasSubProgression) or, if they have none, the disease."@en ,
+                                             "Una regla de combinación cuyos miembros son elementos de progresión clínica (affectsProgressionElement). Se infiere de sus miembros, y es un elemento de la progresión de la enfermedad. Su contexto es el padre común de sus miembros (hasSubProgression) o, si no lo tienen, la enfermedad."@es ;
+                                rdfs:label "Progression combination rule"@en ,
                                            "Regla de combinación de progresiones"@es .
 
 
@@ -3996,24 +4046,20 @@ osdi:SecondOrderUncertaintyParameter rdf:type owl:Class ;
 
 ###  https://w3id.org/ontologies-ULL/OSDi#SequentialCombinationRule
 osdi:SequentialCombinationRule rdf:type owl:Class ;
-                               rdfs:subClassOf osdi:ProgressionCombinationRule ,
+                               rdfs:subClassOf osdi:CombinationRule ,
                                                [ rdf:type owl:Restriction ;
-                                                 owl:onProperty osdi:affectsProgressionElement ;
-                                                 owl:allValuesFrom [ owl:intersectionOf ( osdi:ClinicalProgressionElement
-                                                                                          osdi:OrderedModelItem
-                                                                                        ) ;
-                                                                     rdf:type owl:Class
-                                                                   ]
+                                                 owl:onProperty osdi:hasCombinedItem ;
+                                                 owl:allValuesFrom osdi:OrderedModelItem
                                                ] ,
                                                [ rdf:type owl:Restriction ;
                                                  owl:onProperty osdi:hasFirst ;
                                                  owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-                                                 owl:onClass osdi:ClinicalProgressionElement
+                                                 owl:onClass osdi:OrderedModelItem
                                                ] ;
-                               rdfs:comment "A set of disease progressions that appear sequentially, e.g., the stages of a cancer. The first element is given by hasFirst and the order by hasNext/hasPrevious. Like the other combination rules, it must be asserted. The risk of each step after the first one is the risk of moving to it from the previous step, while the individual is in the previous step; the risk of the first step is that of entering the sequence from its context. The duration of a step (hasDuration) is its maximum time: when it expires, the individual moves to the next step if the next step has no risk (a deterministic change), or leaves the sequence if the next step has its own risk (both compete, and the first one wins). Without a duration, the individual stays in a step until the transition to the next one happens; the duration of the last step makes the individual leave the sequence. The individual is in at most one step of the sequence at a time: the first step only appears out of the sequence, and the individual may enter it again after leaving it. The rule only describes the progress forward: a transition backwards between steps (e.g., a remission) is declared with a pathway with origin. In canonical form, the rule is a set of pathways: towards the first step, without origin, requiring the absence of the other steps (requiresAbsenceOf); from each step to the next one (hasOrigin), with the risk of the next step or, if it has none, with the duration of the step (hasDuration); and an ExitTransition with the duration of a step whose next step has its own risk, or of the last step."@en ,
-                                            "Conjunto de progresiones de enfermedad que aparecen de forma secuencial, p. ej. los estadios de un cáncer. El primer elemento se indica con hasFirst y el orden con hasNext/hasPrevious. Como el resto de reglas de combinación, debe asertarse. El riesgo de cada paso posterior al primero es el de pasar a él desde el paso anterior, mientras el individuo está en el paso anterior; el riesgo del primer paso es el de entrar en la secuencia desde su contexto. La duración de un paso (hasDuration) es su tiempo máximo: al agotarse, el individuo pasa al paso siguiente si este no tiene riesgo (un cambio determinista), o sale de la secuencia si el paso siguiente tiene su propio riesgo (ambos compiten y gana el primero). Sin duración, el individuo permanece en un paso hasta que se produce la transición al siguiente; la duración del último paso hace que el individuo salga de la secuencia. La regla solo describe el avance: una transición hacia atrás entre pasos (p. ej., una remisión) se declara con una ruta con origen. En forma canónica, la regla es un conjunto de rutas: hacia el primer paso, sin origen; de cada paso al siguiente (hasOrigin), con el riesgo del paso siguiente o, si no lo tiene, con la duración del paso (hasDuration); y una ExitTransition con la duración de un paso cuyo siguiente tiene riesgo propio, o del último paso."@es ;
-                               rdfs:label "Conjunto de progresiones de enfermedad secuenciales"@es ,
-                                          "Sequential disease progression set"@en .
+                               rdfs:comment "A set of members that happen or apply one after another, in the order given by hasFirst and hasNext/hasPrevious. Like the other combination rules, it must be asserted. The order is a property of the members, so a member belongs to at most one sequence. For clinical progression elements (e.g., the stages of a cancer): The risk of each step after the first one is the risk of moving to it from the previous step, while the individual is in the previous step; the risk of the first step is that of entering the sequence from its context. The duration of a step (hasDuration) is its maximum time: when it expires, the individual moves to the next step if the next step has no risk (a deterministic change), or leaves the sequence if the next step has its own risk (both compete, and the first one wins). Without a duration, the individual stays in a step until the transition to the next one happens; the duration of the last step makes the individual leave the sequence. The individual is in at most one step of the sequence at a time: the first step only appears out of the sequence, and the individual may enter it again after leaving it. The rule only describes the progress forward: a transition backwards between steps (e.g., a remission) is declared with a pathway with origin. In canonical form, the rule is a set of pathways: towards the first step, without origin, requiring the absence of the other steps (requiresAbsenceOf); from each step to the next one (hasOrigin), with the risk of the next step or, if it has none, with the duration of the step (hasDuration); and an ExitTransition with the duration of a step whose next step has its own risk, or of the last step. For strategies, each member starts when the previous one ends, whatever its outcome (a short form of followedByStrategy between consecutive members), unless the outcome declares its own next strategy, which leaves the sequence. For guidelines (e.g., induction, then maintenance), each sub-guideline starts when the previous one ends, when its duration (hasDuration) or its number of applications (hasCount) is reached."@en ,
+                                            "Un conjunto de miembros que ocurren o se aplican uno tras otro, en el orden que indican hasFirst y hasNext/hasPrevious. Como el resto de reglas de combinación, debe asertarse. El orden es una propiedad de los miembros, así que un miembro pertenece como mucho a una secuencia. Para elementos de progresión clínica (p. ej., los estadios de un cáncer): El riesgo de cada paso posterior al primero es el de pasar a él desde el paso anterior, mientras el individuo está en el paso anterior; el riesgo del primer paso es el de entrar en la secuencia desde su contexto. La duración de un paso (hasDuration) es su tiempo máximo: al agotarse, el individuo pasa al paso siguiente si este no tiene riesgo (un cambio determinista), o sale de la secuencia si el paso siguiente tiene su propio riesgo (ambos compiten y gana el primero). Sin duración, el individuo permanece en un paso hasta que se produce la transición al siguiente; la duración del último paso hace que el individuo salga de la secuencia. La regla solo describe el avance: una transición hacia atrás entre pasos (p. ej., una remisión) se declara con una ruta con origen. En forma canónica, la regla es un conjunto de rutas: hacia el primer paso, sin origen; de cada paso al siguiente (hasOrigin), con el riesgo del paso siguiente o, si no lo tiene, con la duración del paso (hasDuration); y una ExitTransition con la duración de un paso cuyo siguiente tiene riesgo propio, o del último paso. Para estrategias, cada miembro empieza cuando termina el anterior, sea cual sea su resultado (forma abreviada de followedByStrategy entre miembros consecutivos), salvo que el resultado declare su propia estrategia siguiente, que sale de la secuencia. Para pautas (p. ej., inducción y después mantenimiento), cada subpauta empieza cuando termina la anterior, al alcanzar su duración (hasDuration) o su número de aplicaciones (hasCount)."@es ;
+                               rdfs:label "Sequential combination rule"@en ,
+                                          "Regla de combinación secuencial"@es .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#Stage
@@ -4053,10 +4099,7 @@ osdi:Strategy rdf:type owl:Class ;
                                 owl:onProperty osdi:followedByStrategy ;
                                 owl:allValuesFrom [ rdf:type owl:Class ;
                                                     owl:unionOf ( osdi:Strategy
-                                                                  [ rdf:type owl:Restriction ;
-                                                                    owl:onProperty osdi:hasGroupItem ;
-                                                                    owl:allValuesFrom osdi:Strategy
-                                                                  ]
+                                                                  osdi:StrategyCombinationRule
                                                                 )
                                                   ]
                               ] ,
@@ -4074,6 +4117,27 @@ osdi:Strategy rdf:type owl:Class ;
                          "Strategy"@en .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#StrategyCombinationRule
+osdi:StrategyCombinationRule rdf:type owl:Class ;
+                             owl:equivalentClass [ owl:intersectionOf ( osdi:CombinationRule
+                                                                        [ rdf:type owl:Restriction ;
+                                                                          owl:onProperty osdi:hasCombinedItem ;
+                                                                          owl:someValuesFrom [ rdf:type owl:Class ;
+                                                                             owl:unionOf ( osdi:Strategy
+                                                                                           osdi:StrategyCombinationRule
+                                                                                         )
+                                                                           ]
+                                                                        ]
+                                                                      ) ;
+                                                   rdf:type owl:Class
+                                                 ] ;
+                             rdfs:subClassOf osdi:CombinationRule ;
+                             rdfs:comment "A combination rule whose members are strategies or other rules of strategies. It is inferred from its members. It can be used wherever a strategy is expected: as the strategy of a health condition (hasStrategy), as the next strategy (followedByStrategy, followedOnFailureBy, followedOnSuccessBy) and as a replacement (hasReplacementStrategy). It applies each time that its context applies it (e.g., each episode of the acute manifestation whose strategy it is). The members of an alternative or sequential rule of strategies are of the same type (detection, follow-up or treatment); a coexistent rule may combine strategies of different types."@en ,
+                                          "Una regla de combinación cuyos miembros son estrategias u otras reglas de estrategias. Se infiere de sus miembros. Puede usarse dondequiera que se espera una estrategia: como estrategia de una condición de salud (hasStrategy), como estrategia siguiente (followedByStrategy, followedOnFailureBy, followedOnSuccessBy) y como sustitución (hasReplacementStrategy). Se aplica cada vez que su contexto la aplica (p. ej., en cada episodio de la manifestación aguda de la que es estrategia). Los miembros de una regla de alternativas o secuencial de estrategias son del mismo tipo (detección, seguimiento o tratamiento); una regla de coexistencia puede combinar estrategias de tipos distintos."@es ;
+                             rdfs:label "Strategy combination rule"@en ,
+                                        "Regla de combinación de estrategias"@es .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#StrategyReplacementEffect
 osdi:StrategyReplacementEffect rdf:type owl:Class ;
                                rdfs:subClassOf osdi:Effect ,
@@ -4087,19 +4151,12 @@ osdi:StrategyReplacementEffect rdf:type owl:Class ;
                                                  owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ;
                                                  owl:onClass [ rdf:type owl:Class ;
                                                                owl:unionOf ( osdi:Strategy
-                                                                             [ owl:intersectionOf ( osdi:Group
-                                                                                                    [ rdf:type owl:Restriction ;
-                                                                                                      owl:onProperty osdi:hasGroupItem ;
-                                                                                                      owl:allValuesFrom osdi:Strategy
-                                                                                                    ]
-                                                                                                  ) ;
-                                                                               rdf:type owl:Class
-                                                                             ]
+                                                                             osdi:StrategyCombinationRule
                                                                            )
                                                              ]
                                                ] ;
-                               rdfs:comment "An effect of an intervention that replaces the strategies of a health condition (affects: the disease or an element of its progression) with a new strategy or group of strategies (hasReplacementStrategy). It applies in the arm of the intervention and by type of strategy (detection, i.e. screening or diagnosis; follow-up; or treatment, i.e. line of therapy): the new strategy replaces the strategies of its same type that the health condition declares (hasStrategy), or it is assigned to the health condition if it had none of that type; the strategies of other types are kept. If the replacement is a group, each member replaces the strategies of its type. It does not use a magnitude (hasEffectMagnitude). Two strategy replacements of the same health condition in the same arm are an error. This is the only way for an intervention to declare strategies."@en ,
-                                            "Efecto de una intervención que sustituye las estrategias de una condición de salud (affects: la enfermedad o un elemento de su progresión) por una nueva estrategia o grupo de estrategias (hasReplacementStrategy). Se aplica en el brazo de la intervención y por tipo de estrategia (detección, es decir, cribado o diagnóstico; seguimiento; o tratamiento, es decir, línea de terapia): la nueva estrategia sustituye a las estrategias de su mismo tipo que declara la condición de salud (hasStrategy), o se le asigna si no tenía ninguna de ese tipo; las estrategias de otros tipos se mantienen. Si la sustitución es un grupo, cada miembro sustituye a las de su tipo. No usa magnitud (hasEffectMagnitude). Dos sustituciones de estrategia sobre la misma condición de salud en un mismo brazo son un error. Es la única forma de que una intervención declare estrategias."@es ;
+                               rdfs:comment "An effect of an intervention that replaces the strategies of a health condition (affects: the disease or an element of its progression) with a new strategy or rule of strategies (hasReplacementStrategy). It applies in the arm of the intervention and by type of strategy (detection, i.e. screening or diagnosis; follow-up; or treatment, i.e. line of therapy): the new strategy replaces the strategies of its same type that the health condition declares (hasStrategy), or it is assigned to the health condition if it had none of that type; the strategies of other types are kept. If the replacement is a coexistent rule of strategies, each member replaces the strategies of its type; the members of an alternative or sequential rule share their type, which is the one replaced. It does not use a magnitude (hasEffectMagnitude). Two strategy replacements of the same health condition in the same arm are an error. This is the only way for an intervention to declare strategies."@en ,
+                                            "Efecto de una intervención que sustituye las estrategias de una condición de salud (affects: la enfermedad o un elemento de su progresión) por una nueva estrategia o regla de estrategias (hasReplacementStrategy). Se aplica en el brazo de la intervención y por tipo de estrategia (detección, es decir, cribado o diagnóstico; seguimiento; o tratamiento, es decir, línea de terapia): la nueva estrategia sustituye a las estrategias de su mismo tipo que declara la condición de salud (hasStrategy), o se le asigna si no tenía ninguna de ese tipo; las estrategias de otros tipos se mantienen. Si la sustitución es una regla de coexistencia de estrategias, cada miembro sustituye a las de su tipo; los miembros de una regla de alternativas o secuencial comparten su tipo, que es el sustituido. No usa magnitud (hasEffectMagnitude). Dos sustituciones de estrategia sobre la misma condición de salud en un mismo brazo son un error. Es la única forma de que una intervención declare estrategias."@es ;
                                rdfs:label "Efecto de sustitución de estrategia"@es ,
                                           "Strategy replacement effect"@en .
 
@@ -4110,15 +4167,19 @@ osdi:StrategyOutcome rdf:type owl:Class ;
                                      [ rdf:type owl:Restriction ;
                                        owl:onProperty osdi:followedByStrategy ;
                                        owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
-                                       owl:onClass osdi:Strategy
+                                       owl:onClass [ rdf:type owl:Class ;
+                                                     owl:unionOf ( osdi:Strategy
+                                                                   osdi:StrategyCombinationRule
+                                                                 )
+                                                   ]
                                      ] ,
                                      [ rdf:type owl:Restriction ;
                                        owl:onProperty osdi:hasEvaluationTime ;
                                        owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
                                        owl:onClass osdi:Parameter
                                      ] ;
-                     rdfs:comment "One of the mutually exclusive outcomes of a strategy (hasStrategyOutcome). An outcome declares how likely it is (hasOutcomeRisk and its subproperties), the strategy that follows it (followedByStrategy), when it is evaluated (hasEvaluationTime), and its own effects, costs and utilities, which apply once, when the outcome happens (annual ones are not meaningful for an outcome: the payoffs after an outcome belong to the next strategy). An outcome must belong to one of the concrete subclasses. The chain of strategies that follow an outcome may go back to a strategy already applied (e.g., a retreatment after a relapse)."@en ,
-                                  "Uno de los resultados mutuamente excluyentes de una estrategia (hasStrategyOutcome). Un resultado declara su probabilidad (hasOutcomeRisk y sus subpropiedades), la estrategia que lo sigue (followedByStrategy), cuándo se evalúa (hasEvaluationTime) y sus efectos, costes y utilidades, que se aplican una vez, al producirse el resultado. Un resultado debe pertenecer a una de las subclases concretas. La cadena de estrategias que siguen a un resultado puede volver a una estrategia ya aplicada (p. ej., un nuevo tratamiento tras una recaída)."@es ;
+                     rdfs:comment "One of the mutually exclusive outcomes of a strategy (hasStrategyOutcome). An outcome declares how likely it is (hasOutcomeRisk and its subproperties), the strategy that follows it (followedByStrategy), when it is evaluated (hasEvaluationTime), and its own effects, costs and utilities, which apply once, when the outcome happens (annual ones are not meaningful for an outcome: the payoffs after an outcome belong to the next strategy). An outcome must belong to one of the concrete subclasses. The chain of strategies that follow an outcome may go back to a strategy already applied (e.g., a retreatment after a relapse). An effect of an outcome on a one-time payoff (a loss of QALYs or a cost) of the health condition that the outcome resolves applies to the episode that it resolves, although that payoff was added when the episode appeared, and not to later episodes (e.g., a relief that cancels the loss of a migraine attack)."@en ,
+                                  "Uno de los resultados mutuamente excluyentes de una estrategia (hasStrategyOutcome). Un resultado declara su probabilidad (hasOutcomeRisk y sus subpropiedades), la estrategia que lo sigue (followedByStrategy), cuándo se evalúa (hasEvaluationTime) y sus efectos, costes y utilidades, que se aplican una vez, al producirse el resultado. Un resultado debe pertenecer a una de las subclases concretas. La cadena de estrategias que siguen a un resultado puede volver a una estrategia ya aplicada (p. ej., un nuevo tratamiento tras una recaída). Un efecto de un resultado sobre un pago de una vez (una pérdida de AVAC o un coste) de la condición de salud que el resultado resuelve se aplica al episodio que resuelve, aunque ese pago se sumara al aparecer el episodio, y no a episodios posteriores (p. ej., un alivio que anula la pérdida de una crisis de migraña)."@es ;
                      rdfs:label "Resultado de una estrategia"@es ,
                                 "Strategy outcome"@en .
 
@@ -4619,6 +4680,15 @@ osdi:DI_RelativeRisk rdf:type owl:NamedIndividual ,
                                 "Riesgo relativo"@es .
 
 
+###  https://w3id.org/ontologies-ULL/OSDi#DI_RiskDifference
+osdi:DI_RiskDifference rdf:type owl:NamedIndividual ,
+                                osdi:DataItemType ;
+                       rdfs:comment "Absolute difference between two probabilities (e.g., the risk difference of a randomised controlled trial between two treatments). As the magnitude of an effect, it is subtracted from the affected probability (see hasEffectMagnitude)."@en ,
+                                    "Diferencia absoluta entre dos probabilidades (p. ej., la diferencia de riesgos de un ensayo clínico aleatorizado entre dos tratamientos). Como magnitud de un efecto, se resta de la probabilidad afectada (ver hasEffectMagnitude)."@es ;
+                       rdfs:label "Diferencia de riesgos"@es ,
+                                  "Risk difference"@en .
+
+
 ###  https://w3id.org/ontologies-ULL/OSDi#DI_Sensitivity
 osdi:DI_Sensitivity rdf:type owl:NamedIndividual ,
                              osdi:DataItemType ;
@@ -4737,8 +4807,8 @@ osdi:FollowUpCat rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#GuidelineCombination_Alternative
 osdi:GuidelineCombination_Alternative rdf:type owl:NamedIndividual ,
                                                osdi:GuidelineCombinationMode ;
-                                      osdi:hasDescription "A cada individuo se le aplica exactamente una subpauta, seleccionada por sus condiciones de aplicación (límites de edad y/o expresiones de condición), p. ej. una dosis distinta según la edad o el peso."@es ,
-                                                          "Exactly one sub-guideline applies to each individual, selected by its applicability conditions (application age bounds and/or condition expressions), e.g. a different dose depending on age or weight."@en ;
+                                      osdi:hasDescription "Obsoleto desde OSDi 1.4: equivale a AlternativeCombinationRule. A cada individuo se le aplica exactamente una subpauta, seleccionada por sus condiciones de aplicación (límites de edad y/o expresiones de condición), p. ej. una dosis distinta según la edad o el peso."@es ,
+                                                          "Deprecated since OSDi 1.4: equivalent to AlternativeCombinationRule. Exactly one sub-guideline applies to each individual, selected by its applicability conditions (application age bounds and/or condition expressions), e.g. a different dose depending on age or weight."@en ;
                                       rdfs:label "Alternativa"@es ,
                                                  "Alternative"@en .
 
@@ -4746,8 +4816,8 @@ osdi:GuidelineCombination_Alternative rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#GuidelineCombination_Concurrent
 osdi:GuidelineCombination_Concurrent rdf:type owl:NamedIndividual ,
                                               osdi:GuidelineCombinationMode ;
-                                     osdi:hasDescription "All sub-guidelines apply at the same time (e.g. two drugs given together). Each may have its own start offset."@en ,
-                                                         "Todas las subpautas se aplican a la vez (p. ej. dos fármacos administrados juntos). Cada una puede tener su propio desfase de inicio."@es ;
+                                     osdi:hasDescription "Deprecated since OSDi 1.4: equivalent to CoexistentCombinationRule. All sub-guidelines apply at the same time (e.g. two drugs given together). Each may have its own start offset."@en ,
+                                                         "Obsoleto desde OSDi 1.4: equivale a CoexistentCombinationRule. Todas las subpautas se aplican a la vez (p. ej. dos fármacos administrados juntos). Cada una puede tener su propio desfase de inicio."@es ;
                                      rdfs:label "Concurrent"@en ,
                                                 "Simultánea"@es .
 
@@ -4755,8 +4825,8 @@ osdi:GuidelineCombination_Concurrent rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#GuidelineCombination_Sequential
 osdi:GuidelineCombination_Sequential rdf:type owl:NamedIndividual ,
                                               osdi:GuidelineCombinationMode ;
-                                     osdi:hasDescription "Las subpautas se aplican una tras otra (p. ej. inducción y después mantenimiento). El orden se indica con hasNext/hasPrevious; la primera es la subpauta sin hasPrevious. Cada paso termina al alcanzar su duración o número de aplicaciones."@es ,
-                                                         "Sub-guidelines apply one after another (e.g. induction, then maintenance). The order is given by hasNext/hasPrevious; the first one is the sub-guideline with no hasPrevious. Each step ends when its duration or count is reached."@en ;
+                                     osdi:hasDescription "Obsoleto desde OSDi 1.4: equivale a SequentialCombinationRule. Las subpautas se aplican una tras otra (p. ej. inducción y después mantenimiento). El orden se indica con hasNext/hasPrevious; la primera es la subpauta sin hasPrevious. Cada paso termina al alcanzar su duración o número de aplicaciones."@es ,
+                                                         "Deprecated since OSDi 1.4: equivalent to SequentialCombinationRule. Sub-guidelines apply one after another (e.g. induction, then maintenance). The order is given by hasNext/hasPrevious; the first one is the sub-guideline with no hasPrevious. Each step ends when its duration or count is reached."@en ;
                                      rdfs:label "Secuencial"@es ,
                                                 "Sequential"@en .
 

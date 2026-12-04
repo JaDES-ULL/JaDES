@@ -463,6 +463,59 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 	}
 
 	/**
+	 * Returns true if the specified individual is a combination rule whose members are strategies or other rules of strategies. In OSDi, a
+	 * StrategyCombinationRule is inferred from its members, so it is not found among the asserted types: a combination rule (asserted as
+	 * alternative, coexistent or sequential) is a rule of strategies if it declares it, or if one of its members (hasCombinedItem) is a
+	 * strategy or a rule of strategies.
+	 * @param individualIRI The IRI of an individual in the ontology
+	 * @return true if the individual is a combination rule of strategies
+	 */
+	public boolean isStrategyCombinationRule(IRI individualIRI) {
+		return isStrategyCombinationRule(individualIRI, new java.util.HashSet<>());
+	}
+
+	private boolean isStrategyCombinationRule(IRI individualIRI, Set<IRI> visited) {
+		if (!visited.add(individualIRI) || !isInstanceOf(individualIRI, OSDiClass.COMBINATION_RULE)) {
+			return false;
+		}
+		if (isInstanceOf(individualIRI, OSDiClass.STRATEGY_COMBINATION_RULE)) {
+			return true;
+		}
+		for (IRI member : getValues(individualIRI, OSDiObjectProperty.HAS_COMBINED_ITEM)) {
+			if (isInstanceOf(member, OSDiClass.STRATEGY) || isStrategyCombinationRule(member, visited)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns true if the specified individual is a combination rule of clinical progression elements. In OSDi, a ProgressionCombinationRule is
+	 * inferred from its members, so it is not found among the asserted types: a combination rule (asserted as alternative, coexistent or
+	 * sequential) is a rule of progressions if it declares it, or if it is neither a rule of strategies nor a composite guideline (it may lack
+	 * members, or declare them with the deprecated hasProgressionElement).
+	 * @param individualIRI The IRI of an individual in the ontology
+	 * @return true if the individual is a combination rule of clinical progression elements
+	 */
+	public boolean isProgressionCombinationRule(IRI individualIRI) {
+		if (isInstanceOf(individualIRI, OSDiClass.PROGRESSION_COMBINATION_RULE)) {
+			return true;
+		}
+		return isInstanceOf(individualIRI, OSDiClass.COMBINATION_RULE) && !isInstanceOf(individualIRI, OSDiClass.GUIDELINE)
+			&& !isStrategyCombinationRule(individualIRI);
+	}
+
+	/**
+	 * Returns whether an alternative combination rule has a null option: hasNullOption or, with its name in OSDi 1.3, hasNullProgression
+	 * @param ruleIRI The IRI of the rule
+	 * @return The value of hasNullOption (or hasNullProgression), or empty if the rule declares neither
+	 */
+	public Optional<Boolean> getNullOption(IRI ruleIRI) {
+		final Optional<Boolean> value = getBooleanValue(ruleIRI, OSDiDataProperty.HAS_NULL_OPTION);
+		return value.isPresent() ? value : getBooleanValue(ruleIRI, OSDiDataProperty.HAS_NULL_PROGRESSION);
+	}
+
+	/**
 	 * Creates an individual of the specified class with the specified IRI.
 	 * @param clazz The class of the individual to create
 	 * @param individualIRI The IRI of the individual to create

@@ -57,7 +57,16 @@ public class DiseaseWrapper extends BaseModelItemWrapper implements HealthCondit
         this.developments.addAll(modelWrapper.getModelItemsByClassAs(OSDiClass.DEVELOPMENT, ClinicalProgressionWrapper.class, false));
         this.manifestations.addAll(modelWrapper.getModelItemsByClassAs(OSDiClass.MANIFESTATION, ClinicalProgressionWrapper.class, false));
         this.stages.addAll(modelWrapper.getModelItemsByClassAs(OSDiClass.STAGE, ClinicalProgressionWrapper.class, false));
-        this.combinationRules.addAll(modelWrapper.getAndInitializeModelItemsByClassAs(OSDiClass.PROGRESSION_COMBINATION_RULE, ProgressionCombinationRuleWrapper.class, false));
+        // A ProgressionCombinationRule is inferred from its members in OSDi 1.4, so the rules are collected by their asserted type and filtered
+        for (OSDiClass ruleClass : new OSDiClass[] { OSDiClass.PROGRESSION_COMBINATION_RULE, OSDiClass.ALTERNATIVE_COMBINATION_RULE,
+                OSDiClass.SEQUENTIAL_COMBINATION_RULE, OSDiClass.COEXISTENT_COMBINATION_RULE }) {
+            for (IModelItemWrapper item : modelWrapper.getModelItemsByClassAs(ruleClass, IModelItemWrapper.class, true)) {
+                if (item instanceof ProgressionCombinationRuleWrapper rule && getOSDiWrapper().isProgressionCombinationRule(rule.getIndividualIRI())) {
+                    rule.initialize();
+                    this.combinationRules.add(rule);
+                }
+            }
+        }
         populateReverseManifestationToDevelopmentMap(developments);
         // Populate the reverse clinical progression to combination rule map based on the combination rules defined in the model
         for (ProgressionCombinationRuleWrapper combinationRule : combinationRules) {

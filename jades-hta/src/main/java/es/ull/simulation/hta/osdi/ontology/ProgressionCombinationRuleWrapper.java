@@ -58,11 +58,11 @@ public class ProgressionCombinationRuleWrapper extends BaseModelItemWrapper {
 				break;
 			}
 		}
-		if (type == null && getOSDiWrapper().isInstanceOf(individualIRI, OSDiClass.PROGRESSION_COMBINATION_RULE)) {
+		if (type == null && getOSDiWrapper().isProgressionCombinationRule(individualIRI)) {
 			log.warn("Progression combination rule " + individualIRI + " is not a subclass of any known combination rule type. Defaulting to COEXISTENT.");
 			this.type = ProgressionCombinationRuleType.COEXISTENT;
 		}
-        this.hasNullProgression = getOSDiWrapper().getBooleanValue(individualIRI, OSDiDataProperty.HAS_NULL_PROGRESSION);
+        this.hasNullProgression = getOSDiWrapper().getNullOption(individualIRI);
         final Set<ClinicalProgressionWrapper> progressions = modelWrapper.getWrappersForPropertyAs(individualIRI, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT, ClinicalProgressionWrapper.class);
         if (progressions.isEmpty()) {
             throw new MalformedOSDiModelException("The combination rule " + individualIRI + " does not affect any progression element.");

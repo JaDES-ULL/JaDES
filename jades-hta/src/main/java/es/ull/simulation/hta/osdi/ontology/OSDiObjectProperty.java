@@ -30,6 +30,7 @@ public enum OSDiObjectProperty implements IOSDiComponentWrapper {
     HAS_ASSESSED_INTERVENTION("hasAssessedIntervention"),
 	HAS_ATTRIBUTE_VALUE("hasAttributeValue"),
 	HAS_CATEGORY("hasCategory"),
+	HAS_COMBINED_ITEM("hasCombinedItem"),
 	HAS_COMPARATOR_INTERVENTION("hasComparatorIntervention"),
 	HAS_CONDITION_EXPRESSION("hasConditionExpression"),
 	HAS_COST("hasCost"),

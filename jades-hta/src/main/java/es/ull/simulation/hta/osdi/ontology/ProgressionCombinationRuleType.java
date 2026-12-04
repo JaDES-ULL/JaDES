@@ -53,7 +53,7 @@ public enum ProgressionCombinationRuleType implements WrapsOSDiClass {
 				return type;
 			}
 		}
-		if (wrap.isInstanceOf(iri, OSDiClass.PROGRESSION_COMBINATION_RULE)) {
+		if (wrap.isProgressionCombinationRule(iri)) {
 			log.warn("Progression combination rule " + iri + " is not a subclass of any known combination rule type. Defaulting to COEXISTENT.");
 			return COEXISTENT;
 		}

@@ -15,7 +15,6 @@ import org.semanticweb.owlapi.model.IRI;
 import es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
-import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
@@ -197,9 +196,9 @@ public final class FeatureExtractor {
 	/** F1: an alternative combination rule with several outcomes, or an initial proportion */
 	private void findInitialHeterogeneity() {
 		for (IRI item : items) {
-			if (wrap.isInstanceOf(item, OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+			if (wrap.isInstanceOf(item, OSDiClass.ALTERNATIVE_COMBINATION_RULE) && wrap.isProgressionCombinationRule(item)) {
 				final int members = wrap.getValues(item, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT).size();
-				final boolean nullProgression = wrap.getBooleanValue(item, OSDiDataProperty.HAS_NULL_PROGRESSION).orElse(false);
+				final boolean nullProgression = wrap.getNullOption(item).orElse(false);
 				if (members + (nullProgression ? 1 : 0) >= 2) {
 					add(KnowledgeFeature.F1, "The alternative combination rule " + name(item) + " has " + members + " members"
 						+ (nullProgression ? " and a null progression" : ""), item);

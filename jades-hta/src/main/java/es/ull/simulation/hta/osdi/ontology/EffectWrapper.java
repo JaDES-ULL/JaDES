@@ -287,6 +287,11 @@ public class EffectWrapper extends BaseModelItemWrapper {
 				throw new MalformedOSDiModelException(context + ": an odds ratio can only modify a probability.");
 			case DI_MEAN_DIFFERENCE:
 				return ModifierOperation.SUBTRACT;
+			case DI_RISK_DIFFERENCE:
+				if (targetType.isProbability()) {
+					return ModifierOperation.SUBTRACT;
+				}
+				throw new MalformedOSDiModelException(context + ": a risk difference can only modify a probability.");
 			case DI_CONTINUOUS_VARIABLE:
 				return ModifierOperation.REPLACE;
 			case DI_UNDEFINED:

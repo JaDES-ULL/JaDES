@@ -14,7 +14,6 @@ import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
-import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -124,10 +123,20 @@ public final class ConceptualValidator {
 		return iri.getShortForm();
 	}
 
+	/**
+	 * Returns true if a class is one of the combination rules, whose instances are only considered if they combine clinical progression
+	 * elements (a ProgressionCombinationRule is inferred from its members in OSDi 1.4, see OSDiWrapper#isProgressionCombinationRule)
+	 */
+	private static boolean isRuleClass(OSDiClass clazz) {
+		return clazz == OSDiClass.PROGRESSION_COMBINATION_RULE || clazz == OSDiClass.ALTERNATIVE_COMBINATION_RULE
+			|| clazz == OSDiClass.SEQUENTIAL_COMBINATION_RULE || clazz == OSDiClass.COEXISTENT_COMBINATION_RULE;
+	}
+
 	private Set<IRI> rulesOfClass(OSDiClass clazz) {
 		final Set<IRI> rules = new TreeSet<>();
 		for (IRI item : items) {
-			if (wrap.isInstanceOf(item, clazz)) {
+			if (isRuleClass(clazz) ? wrap.isProgressionCombinationRule(item) && (clazz == OSDiClass.PROGRESSION_COMBINATION_RULE || wrap.isInstanceOf(item, clazz))
+					: wrap.isInstanceOf(item, clazz)) {
 				rules.add(item);
 			}
 		}
@@ -525,7 +534,7 @@ public final class ConceptualValidator {
 						+ proportions.stream().map(ConceptualValidator::name).toList() + " (hasProportionWithinGroup, or a risk parameter, which is its short form).", rule, member);
 				}
 			}
-			final boolean nullProgression = wrap.getBooleanValue(rule, OSDiDataProperty.HAS_NULL_PROGRESSION).orElse(false);
+			final boolean nullProgression = wrap.getNullOption(rule).orElse(false);
 			if (withoutProportion.size() > 1) {
 				add(ConceptualRule.V12, "Several members of the alternative combination rule " + name(rule) + " declare no proportion: "
 					+ withoutProportion.stream().map(ConceptualValidator::name).toList() + ". At most one member may lack it, and takes the rest.", rule);
@@ -678,7 +687,7 @@ public final class ConceptualValidator {
 			if (without.size() == members.size()) {
 				continue;
 			}
-			final boolean nullProgression = wrap.getBooleanValue(rule, OSDiDataProperty.HAS_NULL_PROGRESSION).orElse(false);
+			final boolean nullProgression = wrap.getNullOption(rule).orElse(false);
 			if (without.size() > 1) {
 				add(ConceptualRule.V13, "Some members of the alternative combination rule " + name(rule) + " declare an initial proportion, but several do not: "
 					+ without.stream().map(ConceptualValidator::name).toList() + ". At most one member may lack it, and takes the rest.", rule);
