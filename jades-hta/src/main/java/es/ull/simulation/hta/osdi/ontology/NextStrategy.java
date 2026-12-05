@@ -102,23 +102,50 @@ public record NextStrategy(List<Alternative> alternatives, Optional<IModelItemWr
             strategy.initialize();
             return new NextStrategy(List.of(new Alternative(strategy, Optional.empty())), Optional.empty(), false);
         }
-        final OSDiWrapper wrap = modelWrapper.getOSDiWrapper();
-        final String ruleName = "The rule of alternative strategies " + item.getShortName() + ", which follows " + individualIRI.getShortForm();
-        if (!wrap.isInstanceOf(item.getIndividualIRI(), OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
+        if (!modelWrapper.getOSDiWrapper().isInstanceOf(item.getIndividualIRI(), OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
             throw new UnsupportedOSDiFeatureException(source + " is the combination rule of strategies " + item.getShortName()
                 + ", which is not a rule of alternatives. Only rules of alternative strategies are supported yet as the next strategy.");
         }
+        return readAlternatives(modelWrapper, item, "which follows " + individualIRI.getShortForm(), "the next strategy of " + individualIRI.getShortForm() + " (" + property.getShortName() + ")");
+    }
+
+    /**
+     * Reads a rule of alternative strategies that an item declares as its strategy (hasStrategy): each patient with the item receives one of the
+     * strategies of the rule, with its proportion, or none of them with the null option (see {@link NextStrategy}).
+     * @param modelWrapper The model
+     * @param rule The rule of alternative strategies
+     * @param ownerIRI The item that declares the rule as its strategy
+     * @return The rule, as a choice among its strategies
+     * @throws MalformedOSDiModelException If the rule has members that are not strategies, more than one member without proportion, a member without
+     * proportion and a null option, or deterministic proportions that do not add up to 1 (to at most 1 with a null option)
+     * @throws UnsupportedOSDiFeatureException If the rule has other rules as members, or chooses its members by their applicability conditions
+     */
+    public static NextStrategy readStrategyChoice(ModelWrapper modelWrapper, IModelItemWrapper rule, IRI ownerIRI) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        return readAlternatives(modelWrapper, rule, "which is the strategy of " + ownerIRI.getShortForm(), "the strategy of " + ownerIRI.getShortForm() + " (hasStrategy)");
+    }
+
+    /**
+     * Reads the members of a rule of alternative strategies, with their proportions, and checks them.
+     * @param modelWrapper The model
+     * @param item The rule of alternative strategies
+     * @param context How the rule is used, for the messages (e.g., "which follows X")
+     * @param source Where the rule is used, for the messages of its members
+     * @return The rule, as a choice among its strategies
+     */
+    private static NextStrategy readAlternatives(ModelWrapper modelWrapper, IModelItemWrapper item, String context, String source) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final OSDiWrapper wrap = modelWrapper.getOSDiWrapper();
+        final String ruleName = "The rule of alternative strategies " + item.getShortName() + ", " + context;
         final boolean nullOption = wrap.getNullOption(item.getIndividualIRI()).orElse(false);
         final List<Alternative> withProportion = new ArrayList<>();
         final List<Alternative> withoutProportion = new ArrayList<>();
         double sum = 0.0;
         boolean deterministic = true;
-        for (StrategyWrapper strategy : StrategyCombination.members(modelWrapper, item, "the next strategy of " + individualIRI.getShortForm() + " (" + property.getShortName() + ")")) {
+        for (StrategyWrapper strategy : StrategyCombination.members(modelWrapper, item, source)) {
             final IRI strategyIRI = strategy.getIndividualIRI();
             if (!wrap.getValues(strategyIRI, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty() || !wrap.getValues(strategyIRI, OSDiObjectProperty.HAS_MIN_APPLICATION_AGE).isEmpty()
                     || !wrap.getValues(strategyIRI, OSDiObjectProperty.HAS_MAX_APPLICATION_AGE).isEmpty()) {
                 throw new UnsupportedOSDiFeatureException(ruleName + ", includes " + strategy.getShortName() + ", which declares applicability conditions. "
-                    + "Alternatives chosen by their applicability conditions are not supported yet as the next strategy.");
+                    + "Alternatives chosen by their applicability conditions are not supported yet.");
             }
             final Optional<ParameterWrapper> proportion = modelWrapper.getWrapperForPropertyAs(strategyIRI, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP, ParameterWrapper.class);
             if (proportion.isEmpty()) {
@@ -146,12 +173,10 @@ public record NextStrategy(List<Alternative> alternatives, Optional<IModelItemWr
                 + withoutProportion.get(0).strategy().getShortName() + " does not.");
         }
         if (deterministic && !nullOption && withoutProportion.isEmpty() && Math.abs(sum - 1.0) > 1e-9) {
-            throw new MalformedOSDiModelException("The proportions of the strategies of the rule of alternatives " + item.getShortName() + ", which follows " + individualIRI.getShortForm()
-                + ", add up to " + sum + " instead of 1, and neither a strategy nor a null option (hasNullOption) takes the rest.");
+            throw new MalformedOSDiModelException(ruleName + ", has proportions that add up to " + sum + " instead of 1, and neither a strategy nor a null option (hasNullOption) takes the rest.");
         }
         if (deterministic && sum > 1.0 + 1e-9) {
-            throw new MalformedOSDiModelException("The proportions of the strategies of the rule of alternatives " + item.getShortName() + ", which follows " + individualIRI.getShortForm()
-                + ", add up to " + sum + ", more than 1.");
+            throw new MalformedOSDiModelException(ruleName + ", has proportions that add up to " + sum + ", more than 1.");
         }
         final List<Alternative> alternatives = new ArrayList<>(withProportion);
         alternatives.addAll(withoutProportion);

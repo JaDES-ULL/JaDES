@@ -5371,3 +5371,167 @@ osdi:TT_N38_Model rdf:type owl:NamedIndividual ,
         osdi:TT_N38_InterventionTreat ,
         osdi:TT_N38_Disease ;
     osdi:hasDescription "N38. Strategy replacement by a group, which is not a strategy since OSDi 1.4: rejected." .
+
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_TA_Cost
+osdi:TT_N39_TA_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of TA" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_TA_Proportion
+osdi:TT_N39_TA_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_TA
+osdi:TT_N39_TA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_N39_TA_Cost ;
+    osdi:hasProportionWithinGroup osdi:TT_N39_TA_Proportion ;
+    osdi:hasDescription "Treatment TA" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_TB_Cost
+osdi:TT_N39_TB_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "One-time cost of TB" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_TB_Proportion
+osdi:TT_N39_TB_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TB" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_TB
+osdi:TT_N39_TB rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_N39_TB_Cost ;
+    osdi:hasProportionWithinGroup osdi:TT_N39_TB_Proportion ;
+    osdi:hasDescription "Treatment TB" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_Treatment
+osdi:TT_N39_Treatment rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_N39_TA , osdi:TT_N39_TB ;
+    osdi:hasDescription "Alternative treatments of ManA: each patient receives one of them" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_ManA_Risk
+osdi:TT_N39_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_ManA_OnsetAge
+osdi:TT_N39_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 30" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_ManA
+osdi:TT_N39_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasOnsetAge osdi:TT_N39_ManA_OnsetAge ;
+    osdi:hasRiskCharacterization osdi:TT_N39_ManA_Risk ;
+    osdi:hasStrategy osdi:TT_N39_Treatment ;
+    osdi:hasDescription "Chronic manifestation from 30 years" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_Disease
+osdi:TT_N39_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_N39_InterventionTreat , osdi:TT_N39_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_N39_ManA ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_InterventionTreat
+osdi:TT_N39_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_InterventionNone
+osdi:TT_N39_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_N39_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_Experiment
+osdi:TT_N39_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_N39_Model ;
+    osdi:hasDescription "Rule of alternative treatments as the strategy of a manifestation whose proportions do not add up to 1" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N39_Model
+osdi:TT_N39_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_N39_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_N39_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_N39_TA_Cost ,
+        osdi:TT_N39_TA_Proportion ,
+        osdi:TT_N39_TA ,
+        osdi:TT_N39_TB_Cost ,
+        osdi:TT_N39_TB_Proportion ,
+        osdi:TT_N39_TB ,
+        osdi:TT_N39_Treatment ,
+        osdi:TT_N39_ManA_Risk ,
+        osdi:TT_N39_ManA_OnsetAge ,
+        osdi:TT_N39_ManA ,
+        osdi:TT_N39_Disease ,
+        osdi:TT_N39_InterventionTreat ,
+        osdi:TT_N39_InterventionNone ;
+    osdi:hasDescription "N39. Rule of alternative treatments as the strategy of a manifestation whose proportions do not add up to 1" .

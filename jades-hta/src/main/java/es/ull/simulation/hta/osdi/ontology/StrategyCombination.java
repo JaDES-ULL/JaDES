@@ -50,6 +50,18 @@ public final class StrategyCombination {
 	}
 
 	/**
+	 * Returns true if an item is a rule of alternative strategies (an alternative combination rule whose members are strategies).
+	 * @param modelWrapper The model
+	 * @param item The item
+	 * @return true if the item is a rule of alternative strategies
+	 */
+	public static boolean isAlternativeRule(ModelWrapper modelWrapper, IModelItemWrapper item) {
+		final OSDiWrapper wrap = modelWrapper.getOSDiWrapper();
+		return !(item instanceof StrategyWrapper) && wrap.isInstanceOf(item.getIndividualIRI(), OSDiClass.ALTERNATIVE_COMBINATION_RULE)
+			&& wrap.isStrategyCombinationRule(item.getIndividualIRI());
+	}
+
+	/**
 	 * Returns the strategies that apply together when an item is used as a strategy: the item itself, if it is a strategy, or the members of a
 	 * coexistent rule of strategies
 	 * @param modelWrapper The model

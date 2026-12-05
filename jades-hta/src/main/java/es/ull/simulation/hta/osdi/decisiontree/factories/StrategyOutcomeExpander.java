@@ -22,6 +22,7 @@ import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts.GuidelineCost;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.AdverseEventWrapper;
+import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionType;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
@@ -78,8 +79,10 @@ final class StrategyOutcomeExpander {
             return new Pending(strategy, owner, start, chain, true);
         }
     }
-    /** A leaf of the tree, with the strategies with outcomes and the health conditions of its path */
-    private record Leaf(BranchDestinationNode node, List<Pending> pending, Set<IRI> activeHealthConditions) {}
+    /** A rule of alternative strategies of a health condition (hasStrategy), with the node of the health condition */
+    private record Choice(NextStrategy rule, BranchDestinationNode owner) {}
+    /** A leaf of the tree, with the rules of alternative strategies, the strategies with outcomes and the health conditions of its path */
+    private record Leaf(BranchDestinationNode node, List<Choice> choices, List<Pending> pending, Set<IRI> activeHealthConditions) {}
 
     private final Model model;
 
@@ -97,17 +100,21 @@ final class StrategyOutcomeExpander {
      */
     static void expand(Model model, BranchDestinationNode root) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
         final List<Leaf> leaves = new ArrayList<>();
-        collectLeaves(root, new ArrayList<>(), new HashSet<>(), leaves);
+        collectLeaves(root, new ArrayList<>(), new ArrayList<>(), new HashSet<>(), leaves);
         final StrategyOutcomeExpander expander = new StrategyOutcomeExpander(model);
         for (Leaf leaf : leaves) {
-            expander.expandLeaf(leaf.node(), leaf.pending(), leaf.activeHealthConditions());
+            expander.expandChoices(leaf.node(), leaf.choices(), 0, leaf.pending(), leaf.activeHealthConditions());
         }
     }
 
-    private static void collectLeaves(BranchDestinationNode node, List<Pending> pending, Set<IRI> active, List<Leaf> leaves) {
+    private static void collectLeaves(BranchDestinationNode node, List<Choice> choices, List<Pending> pending, Set<IRI> active, List<Leaf> leaves) {
         // Nothing is expanded after the death at the onset of a progression (see ProgressionDeathExpander)
         if (node.getDeathTime().isPresent()) {
             return;
+        }
+        final List<Choice> newChoices = new ArrayList<>(choices);
+        for (NextStrategy rule : node.getStrategyChoices()) {
+            newChoices.add(new Choice(rule, node));
         }
         final List<Pending> newPending = new ArrayList<>(pending);
         for (StrategyWrapper strategy : node.getOutcomeStrategies()) {
@@ -123,13 +130,81 @@ final class StrategyOutcomeExpander {
             children.add(node.getDefaultSuccessor());
         }
         if (children.isEmpty()) {
-            if (!newPending.isEmpty()) {
-                leaves.add(new Leaf(node, newPending, newActive));
+            if (!newPending.isEmpty() || !newChoices.isEmpty()) {
+                leaves.add(new Leaf(node, newChoices, newPending, newActive));
             }
             return;
         }
         for (BranchDestinationNode child : children) {
-            collectLeaves(child, newPending, newActive, leaves);
+            collectLeaves(child, newChoices, newPending, newActive, leaves);
+        }
+    }
+
+    /**
+     * Expands the rules of alternative strategies of the health conditions of the path (hasStrategy), from the i-th one, below a node: a branch
+     * per strategy of the rule, with its proportion (the strategy without proportion takes the rest), and, with a null option, a branch without
+     * strategy that takes the rest. The chosen strategy applies as the rest of strategies of its health condition, within the time window of the
+     * node of the health condition. When all the rules are expanded, the expansion continues with the pending strategies.
+     * @param node The node below which the rules are expanded
+     * @param choices The rules of alternative strategies of the path
+     * @param i The index of the next rule to expand
+     * @param pending The strategies with outcomes or adverse events pending to be expanded
+     * @param active The health conditions active in the path
+     */
+    private void expandChoices(BranchDestinationNode node, List<Choice> choices, int i, List<Pending> pending, Set<IRI> active)
+            throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
+        if (i == choices.size()) {
+            expandLeaf(node, pending, active);
+            return;
+        }
+        final Choice choice = choices.get(i);
+        for (NextStrategy.Alternative alternative : choice.rule().alternatives()) {
+            final BranchDestinationNode branch = new BranchDestinationNode(model, "STRATEGY: " + alternative.strategy().getShortName());
+            if (alternative.proportion().isPresent()) {
+                node.link(branch, alternative.proportion().get());
+            }
+            else {
+                node.link(branch);
+            }
+            final List<Pending> newPending = new ArrayList<>(pending);
+            applyChosenStrategy(branch, choice.owner(), alternative.strategy(), newPending);
+            expandChoices(branch, choices, i + 1, newPending, active);
+        }
+        if (choice.rule().nullOption()) {
+            final BranchDestinationNode branch = new BranchDestinationNode(model, "STRATEGY: " + choice.rule().name() + "_NullOption");
+            node.link(branch);
+            expandChoices(branch, choices, i + 1, pending, active);
+        }
+    }
+
+    /**
+     * Applies a strategy chosen from a rule of alternative strategies of a health condition: if it has no outcomes, its payoffs (including those
+     * that follow a guideline) are added to the branch, within the time window of the node of the health condition (as for an acute manifestation,
+     * its annual payoffs are ignored); if it has outcomes or adverse events, it is added to the pending strategies, from the start of such node.
+     * @param branch The branch of the chosen strategy
+     * @param owner The node of the health condition
+     * @param strategy The chosen strategy
+     * @param newPending The pending strategies, to which the strategy is added
+     */
+    private static void applyChosenStrategy(BranchDestinationNode branch, BranchDestinationNode owner, StrategyWrapper strategy, List<Pending> newPending) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        if (!strategy.hasOutcomes()) {
+            final PayoffWindow window = new PayoffWindow(owner, List.of(), Optional.empty());
+            final List<ParameterWrapper> costs = new ArrayList<>();
+            final List<GuidelineCost> guidelineCosts = new ArrayList<>();
+            StrategyCosts.collect(strategy, costs, guidelineCosts);
+            final List<ParameterWrapper> utilities = new ArrayList<>(strategy.getUtilities());
+            if (owner.getHealthCondition().isPresent() && owner.getHealthCondition().get() instanceof ClinicalProgressionWrapper progression
+                    && ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progression.getClinicalProgressionType())) {
+                final String name = "The strategy " + strategy.getShortName() + " of the acute manifestation " + progression.getShortName();
+                DiseaseSubTreeGenerator.removeAnnualPayoffs(name, costs);
+                DiseaseSubTreeGenerator.removeAnnualPayoffs(name, utilities);
+            }
+            costs.forEach(cost -> branch.getWindowedCosts().add(new WindowedPayoff(cost, window)));
+            guidelineCosts.forEach(cost -> branch.getWindowedGuidelineCosts().add(new BranchDestinationNode.WindowedGuidelineCost(cost, owner)));
+            utilities.forEach(utility -> branch.getWindowedDisutilities().add(new WindowedPayoff(utility, window)));
+        }
+        if (strategy.hasOutcomes() || strategy.hasAdverseEvents()) {
+            newPending.add(new Pending(strategy, owner, List.of(), Set.of(strategy.getIndividualIRI())));
         }
     }
 

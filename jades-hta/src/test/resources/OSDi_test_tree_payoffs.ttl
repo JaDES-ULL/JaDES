@@ -10430,3 +10430,792 @@ osdi:TT_P70_Model rdf:type owl:NamedIndividual ,
         osdi:TT_P70_R2_Failure ,
         osdi:TT_P70_R2_Success ;
     osdi:hasDescription "P70. Rule of alternative rescue strategies with a null option after the failure of a treatment: R1 (0.7), R2 (0.2), which has its own outcomes, or no rescue (the rest)." .
+
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_TA_Cost
+osdi:TT_P71_TA_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of TA" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_TA_Disutility
+osdi:TT_P71_TA_Disutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasDescription "Annual disutility of TA" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_TA_Proportion
+osdi:TT_P71_TA_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_TA
+osdi:TT_P71_TA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P71_TA_Cost ;
+    osdi:hasUtility osdi:TT_P71_TA_Disutility ;
+    osdi:hasProportionWithinGroup osdi:TT_P71_TA_Proportion ;
+    osdi:hasDescription "Treatment TA" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_TB_Cost
+osdi:TT_P71_TB_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "One-time cost of TB" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_TB
+osdi:TT_P71_TB rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P71_TB_Cost ;
+    osdi:hasDescription "Treatment TB, which takes the rest" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_Treatment
+osdi:TT_P71_Treatment rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_P71_TA , osdi:TT_P71_TB ;
+    osdi:hasDescription "Alternative treatments of ManA: each patient receives one of them" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_ManA_Risk
+osdi:TT_P71_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_ManA_OnsetAge
+osdi:TT_P71_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 30" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_ManA
+osdi:TT_P71_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasOnsetAge osdi:TT_P71_ManA_OnsetAge ;
+    osdi:hasRiskCharacterization osdi:TT_P71_ManA_Risk ;
+    osdi:hasStrategy osdi:TT_P71_Treatment ;
+    osdi:hasDescription "Chronic manifestation from 30 years" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_Disease
+osdi:TT_P71_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P71_InterventionTreat , osdi:TT_P71_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_P71_ManA ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_InterventionTreat
+osdi:TT_P71_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_InterventionNone
+osdi:TT_P71_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P71_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_Experiment
+osdi:TT_P71_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P71_Model ;
+    osdi:hasDescription "Rule of alternative treatments as the strategy of a chronic manifestation from 30 years: TA (0.3), with annual payoffs, or TB (the rest), with a one-time cost" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P71_Model
+osdi:TT_P71_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P71_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P71_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P71_TA_Cost ,
+        osdi:TT_P71_TA_Disutility ,
+        osdi:TT_P71_TA_Proportion ,
+        osdi:TT_P71_TA ,
+        osdi:TT_P71_TB_Cost ,
+        osdi:TT_P71_TB ,
+        osdi:TT_P71_Treatment ,
+        osdi:TT_P71_ManA_Risk ,
+        osdi:TT_P71_ManA_OnsetAge ,
+        osdi:TT_P71_ManA ,
+        osdi:TT_P71_Disease ,
+        osdi:TT_P71_InterventionTreat ,
+        osdi:TT_P71_InterventionNone ;
+    osdi:hasDescription "P71. Rule of alternative treatments as the strategy of a chronic manifestation from 30 years: TA (0.3), with annual payoffs, or TB (the rest), with a one-time cost" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_TA_Cost
+osdi:TT_P72_TA_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of TA" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_TA_Disutility
+osdi:TT_P72_TA_Disutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasDescription "Annual disutility of TA" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_TA_Proportion
+osdi:TT_P72_TA_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_TA
+osdi:TT_P72_TA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P72_TA_Cost ;
+    osdi:hasUtility osdi:TT_P72_TA_Disutility ;
+    osdi:hasProportionWithinGroup osdi:TT_P72_TA_Proportion ;
+    osdi:hasDescription "Treatment TA" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_G_Frequency
+osdi:TT_P72_G_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_G_Period
+osdi:TT_P72_G_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Period of 43800 hours (5 years)" ;
+    osdi:hasExpectedValue "43800.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_G
+osdi:TT_P72_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_P72_G_Frequency ;
+    osdi:hasPeriod osdi:TT_P72_G_Period ;
+    osdi:hasDescription "One application every 5 years" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_Device_Cost
+osdi:TT_P72_Device_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of the device" ;
+    osdi:hasExpectedValue "400.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_Device
+osdi:TT_P72_Device rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P72_Device_Cost ;
+    osdi:hasGuideline osdi:TT_P72_G ;
+    osdi:hasDescription "Device replaced every 5 years" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_TB_Proportion
+osdi:TT_P72_TB_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TB" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_TB
+osdi:TT_P72_TB rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasProportionWithinGroup osdi:TT_P72_TB_Proportion ;
+    osdi:usesHealthTechnology osdi:TT_P72_Device ;
+    osdi:hasDescription "Treatment TB, which uses the device" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_Treatment
+osdi:TT_P72_Treatment rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_P72_TA , osdi:TT_P72_TB ;
+    osdi:hasNullOption "true"^^xsd:boolean ;
+    osdi:hasDescription "Alternative treatments of ManA: each patient receives one of them" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_ManA_Risk
+osdi:TT_P72_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_ManA_OnsetAge
+osdi:TT_P72_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 30" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_ManA
+osdi:TT_P72_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasOnsetAge osdi:TT_P72_ManA_OnsetAge ;
+    osdi:hasRiskCharacterization osdi:TT_P72_ManA_Risk ;
+    osdi:hasStrategy osdi:TT_P72_Treatment ;
+    osdi:hasDescription "Chronic manifestation from 30 years" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_Disease
+osdi:TT_P72_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P72_InterventionTreat , osdi:TT_P72_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_P72_ManA ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_InterventionTreat
+osdi:TT_P72_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_InterventionNone
+osdi:TT_P72_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P72_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_Experiment
+osdi:TT_P72_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P72_Model ;
+    osdi:hasDescription "Rule of alternative treatments with a null option as the strategy of a chronic manifestation: TA (0.3), TB (0.5), whose technology follows a guideline, or none" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P72_Model
+osdi:TT_P72_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P72_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P72_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P72_TA_Cost ,
+        osdi:TT_P72_TA_Disutility ,
+        osdi:TT_P72_TA_Proportion ,
+        osdi:TT_P72_TA ,
+        osdi:TT_P72_G_Frequency ,
+        osdi:TT_P72_G_Period ,
+        osdi:TT_P72_G ,
+        osdi:TT_P72_Device_Cost ,
+        osdi:TT_P72_Device ,
+        osdi:TT_P72_TB_Proportion ,
+        osdi:TT_P72_TB ,
+        osdi:TT_P72_Treatment ,
+        osdi:TT_P72_ManA_Risk ,
+        osdi:TT_P72_ManA_OnsetAge ,
+        osdi:TT_P72_ManA ,
+        osdi:TT_P72_Disease ,
+        osdi:TT_P72_InterventionTreat ,
+        osdi:TT_P72_InterventionNone ;
+    osdi:hasDescription "P72. Rule of alternative treatments with a null option as the strategy of a chronic manifestation: TA (0.3), TB (0.5), whose technology follows a guideline, or none" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TA_Cost
+osdi:TT_P73_TA_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of TA" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TA_Proportion
+osdi:TT_P73_TA_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TA" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TA
+osdi:TT_P73_TA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P73_TA_Cost ;
+    osdi:hasProportionWithinGroup osdi:TT_P73_TA_Proportion ;
+    osdi:hasDescription "Treatment TA" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_H_Cost
+osdi:TT_P73_H_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of H" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_H
+osdi:TT_P73_H rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P73_H_Cost ;
+    osdi:hasDescription "Hospitalization after the failure of TC" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TC_FailureRisk
+osdi:TT_P73_TC_FailureRisk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of failure of TC" ;
+    osdi:hasExpectedValue "0.25"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TC_Failure
+osdi:TT_P73_TC_Failure rdf:type owl:NamedIndividual ,
+        osdi:FailureOutcome ;
+    osdi:hasOutcomeRisk osdi:TT_P73_TC_FailureRisk ;
+    osdi:followedByStrategy osdi:TT_P73_H ;
+    osdi:hasDescription "TC fails: hospitalization" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TC_Success
+osdi:TT_P73_TC_Success rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:hasDescription "TC succeeds" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TC_Cost
+osdi:TT_P73_TC_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "One-time cost of TC" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_TC
+osdi:TT_P73_TC rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P73_TC_Cost ;
+    osdi:hasStrategyOutcome osdi:TT_P73_TC_Success , osdi:TT_P73_TC_Failure ;
+    osdi:hasDescription "Treatment TC, which takes the rest" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_Treatment
+osdi:TT_P73_Treatment rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_P73_TA , osdi:TT_P73_TC ;
+    osdi:hasDescription "Alternative treatments of ManA: each patient receives one of them" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_ManA_Risk
+osdi:TT_P73_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_ManA_OnsetAge
+osdi:TT_P73_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 30" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_ManA
+osdi:TT_P73_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasOnsetAge osdi:TT_P73_ManA_OnsetAge ;
+    osdi:hasRiskCharacterization osdi:TT_P73_ManA_Risk ;
+    osdi:hasStrategy osdi:TT_P73_Treatment ;
+    osdi:hasDescription "Chronic manifestation from 30 years" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_Disease
+osdi:TT_P73_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P73_InterventionTreat , osdi:TT_P73_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_P73_ManA ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_InterventionTreat
+osdi:TT_P73_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_InterventionNone
+osdi:TT_P73_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P73_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_Experiment
+osdi:TT_P73_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P73_Model ;
+    osdi:hasDescription "Rule of alternative treatments as the strategy of a chronic manifestation: TA (0.4) or TC (the rest), which has its own outcomes" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P73_Model
+osdi:TT_P73_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P73_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P73_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P73_TA_Cost ,
+        osdi:TT_P73_TA_Proportion ,
+        osdi:TT_P73_TA ,
+        osdi:TT_P73_H_Cost ,
+        osdi:TT_P73_H ,
+        osdi:TT_P73_TC_FailureRisk ,
+        osdi:TT_P73_TC_Failure ,
+        osdi:TT_P73_TC_Success ,
+        osdi:TT_P73_TC_Cost ,
+        osdi:TT_P73_TC ,
+        osdi:TT_P73_Treatment ,
+        osdi:TT_P73_ManA_Risk ,
+        osdi:TT_P73_ManA_OnsetAge ,
+        osdi:TT_P73_ManA ,
+        osdi:TT_P73_Disease ,
+        osdi:TT_P73_InterventionTreat ,
+        osdi:TT_P73_InterventionNone ;
+    osdi:hasDescription "P73. Rule of alternative treatments as the strategy of a chronic manifestation: TA (0.4) or TC (the rest), which has its own outcomes" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TA_Cost
+osdi:TT_P74_TA_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of TA" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TA_Disutility
+osdi:TT_P74_TA_Disutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasDescription "Annual disutility of TA" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TA_Proportion
+osdi:TT_P74_TA_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of patients who receive TA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TA
+osdi:TT_P74_TA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P74_TA_Cost ;
+    osdi:hasUtility osdi:TT_P74_TA_Disutility ;
+    osdi:hasProportionWithinGroup osdi:TT_P74_TA_Proportion ;
+    osdi:hasDescription "Treatment TA" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TB_Cost
+osdi:TT_P74_TB_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "One-time cost of TB" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TB
+osdi:TT_P74_TB rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P74_TB_Cost ;
+    osdi:hasDescription "Treatment TB, which takes the rest" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TR_Cost
+osdi:TT_P74_TR_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of TR" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_TR
+osdi:TT_P74_TR rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_P74_TR_Cost ;
+    osdi:hasDescription "Treatment TR, which replaces the alternative treatments" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_Treatment
+osdi:TT_P74_Treatment rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_P74_TA , osdi:TT_P74_TB ;
+    osdi:hasDescription "Alternative treatments of ManA: each patient receives one of them" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_ManA_Risk
+osdi:TT_P74_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_ManA_OnsetAge
+osdi:TT_P74_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 30" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_ManA
+osdi:TT_P74_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasOnsetAge osdi:TT_P74_ManA_OnsetAge ;
+    osdi:hasRiskCharacterization osdi:TT_P74_ManA_Risk ;
+    osdi:hasStrategy osdi:TT_P74_Treatment ;
+    osdi:hasDescription "Chronic manifestation from 30 years" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_Replacement
+osdi:TT_P74_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_P74_ManA ;
+    osdi:hasReplacementStrategy osdi:TT_P74_TR ;
+    osdi:hasDescription "Replaces the treatments of ManA with TR" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_Disease
+osdi:TT_P74_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P74_InterventionTreat , osdi:TT_P74_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_P74_ManA ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_InterventionTreat
+osdi:TT_P74_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasEffect osdi:TT_P74_Replacement ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_InterventionNone
+osdi:TT_P74_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P74_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_Experiment
+osdi:TT_P74_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P74_Model ;
+    osdi:hasDescription "Rule of alternative treatments replaced by a single treatment in the assessed arm: the replacement replaces the whole rule" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P74_Model
+osdi:TT_P74_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P74_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P74_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P74_TA_Cost ,
+        osdi:TT_P74_TA_Disutility ,
+        osdi:TT_P74_TA_Proportion ,
+        osdi:TT_P74_TA ,
+        osdi:TT_P74_TB_Cost ,
+        osdi:TT_P74_TB ,
+        osdi:TT_P74_TR_Cost ,
+        osdi:TT_P74_TR ,
+        osdi:TT_P74_Treatment ,
+        osdi:TT_P74_ManA_Risk ,
+        osdi:TT_P74_ManA_OnsetAge ,
+        osdi:TT_P74_ManA ,
+        osdi:TT_P74_Replacement ,
+        osdi:TT_P74_Disease ,
+        osdi:TT_P74_InterventionTreat ,
+        osdi:TT_P74_InterventionNone ;
+    osdi:hasDescription "P74. Rule of alternative treatments replaced by a single treatment in the assessed arm: the replacement replaces the whole rule" .

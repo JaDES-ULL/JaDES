@@ -71,6 +71,34 @@ public final class StrategyReplacements {
     }
 
     /**
+     * Returns true if a strategy replacement replaces some of the given strategies, i.e., if a replacement strategy has the type of one of them
+     * (detection, follow-up or treatment). It is used for the rules of alternative strategies of a health condition: the replacement replaces the
+     * whole rule.
+     * @param strategies The strategies (e.g., the members of a rule of alternatives)
+     * @param replacement The replacement strategies, or null if there is no replacement
+     * @return true if the replacement replaces some of the strategies
+     */
+    public static boolean replacesAny(java.util.Collection<StrategyWrapper> strategies, Set<StrategyWrapper> replacement) {
+        if (replacement == null) {
+            return false;
+        }
+        final Set<StrategyKind> replacedKinds = new TreeSet<>();
+        for (StrategyWrapper strategy : replacement) {
+            replacedKinds.add(StrategyKind.of(strategy));
+        }
+        return strategies.stream().anyMatch(strategy -> replacedKinds.contains(StrategyKind.of(strategy)));
+    }
+
+    /**
+     * Returns true if a strategy is a detection strategy (screening or diagnosis).
+     * @param strategy The strategy
+     * @return true if the strategy is a detection strategy
+     */
+    public static boolean isDetection(StrategyWrapper strategy) {
+        return StrategyKind.DETECTION.equals(StrategyKind.of(strategy));
+    }
+
+    /**
      * The types of strategy used to decide which strategies a strategy replacement replaces.
      */
     private enum StrategyKind {

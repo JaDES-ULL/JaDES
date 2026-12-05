@@ -668,6 +668,28 @@ public final class DecisionTreeCatalog {
                 leaves("TT_P70_", leaf(0.6, "ManA", "T_Success"), leaf(0.28, "ManA", "T_Failure", "R1"), leaf(0.072, "ManA", "T_Failure", "R2", "R2_Success"),
                     leaf(0.008, "ManA", "T_Failure", "R2", "R2_Failure"), leaf(0.04, "ManA", "T_Failure", "Rescue_NullOption")),
                 outcomes(73566.0, 65.0, 55.21), outcomes(67066.0, 65.0, 55.21)));
+        // P71-P74 (phase 9, BD; values computed independently from the ontology): a rule of alternative strategies as the strategy of an element (hasStrategy). ManA: chronic, 0.5, from 30 years (Age0 20, so
+        // its window lasts 65 - 10 = 55 years). P71: TA (0.3; annual 200 and annual disutility 0.1) or TB (the rest; one-time 1000).
+        // Comparator: 65000 + 0.5 * (0.3 * 55 * 200 + 0.7 * 1000) = 67000; QALYs 55.25 - 0.15 * 55 * 0.1 = 54.425. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P71_Experiment", "Rule of alternative treatments as the strategy of a chronic manifestation: a branch per treatment, with its proportion",
+                leaves("TT_P71_", leaf(0.15, "ManA", "TA"), leaf(0.35, "ManA", "TB"), leaf(0.5)),
+                outcomes(73500.0, 65.0, 54.425), outcomes(67000.0, 65.0, 54.425)));
+        // P72: TA (0.3; as in P71), TB (0.5; a device of 400 every 5 years: 0.2 * 400 * 55 = 4400) or none (null option, 0.2).
+        // Comparator: 65000 + 0.5 * (0.3 * 11000 + 0.5 * 4400) = 67750; QALYs 54.425. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P72_Experiment", "Rule of alternative treatments with a null option as the strategy of a manifestation, with a guideline in a member",
+                leaves("TT_P72_", leaf(0.15, "ManA", "TA"), leaf(0.25, "ManA", "TB"), leaf(0.1, "ManA", "Treatment_NullOption"), leaf(0.5)),
+                outcomes(74250.0, 65.0, 54.425), outcomes(67750.0, 65.0, 54.425)));
+        // P73: TA (0.4; annual 200) or TC (the rest; one-time 500, fails with 0.25 followed by H: 1000; no evaluation time, so at the onset of ManA).
+        // Comparator: 65000 + 0.5 * (0.4 * 11000 + 0.6 * (500 + 0.25 * 1000)) = 67425; QALYs 55.25. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P73_Experiment", "Rule of alternative treatments as the strategy of a manifestation, with a member that has outcomes",
+                leaves("TT_P73_", leaf(0.2, "ManA", "TA"), leaf(0.225, "ManA", "TC", "TC_Success"), leaf(0.075, "ManA", "TC", "TC_Failure"), leaf(0.5)),
+                outcomes(73925.0, 65.0, 55.25), outcomes(67425.0, 65.0, 55.25)));
+        // P74: P71, but the assessed intervention replaces the treatments of ManA with TR (annual 50): the replacement replaces the whole rule.
+        // Comparator: as P71. Assessed: 65000 + 6500 + 0.5 * 55 * 50 = 72875; QALYs 55.25
+        cases.add(tc(PAYOFFS, "TT_P74_Experiment", "Rule of alternative treatments replaced by a single treatment in the assessed arm",
+                leaves("TT_P74_", leaf(0.15, "ManA", "TA"), leaf(0.35, "ManA", "TB"), leaf(0.5)),
+                outcomes(72875.0, 65.0, 55.25), outcomes(67000.0, 65.0, 54.425))
+                .withAssessedLeaves(leaves("TT_P74_", leaf(0.5, "ManA"), leaf(0.5))));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.
@@ -963,6 +985,8 @@ public final class DecisionTreeCatalog {
                 "refers to the group TT_N33_Rescue. Since OSDi 1.4, a group (Group) only classifies items and is not a strategy"),
             new MalformedCase(MALFORMED, "TT_N34_Experiment", "Rule of alternative strategies whose proportions do not add up to 1, without a member without proportion or a null option",
                 MalformedOSDiModelException.class, "and neither a strategy nor a null option (hasNullOption) takes the rest"),
+            new MalformedCase(MALFORMED, "TT_N39_Experiment", "Rule of alternative treatments as the strategy of a manifestation whose proportions do not add up to 1",
+                MalformedOSDiModelException.class, "The rule of alternative strategies TT_N39_Treatment, which is the strategy of TT_N39_ManA, has proportions that add up to"),
             new MalformedCase(MALFORMED, "TT_N38_Experiment", "Group of strategies as the replacement of a strategy replacement effect (not a strategy since OSDi 1.4)",
                 MalformedOSDiModelException.class, "refers to the group TT_N38_NewStrategies. Since OSDi 1.4, a group (Group) only classifies items and is not a strategy"),
             // Every patient presents the target of the interventions at time 0 (D1, phase 15), so the target cannot define an onset or end age (as in the DES).

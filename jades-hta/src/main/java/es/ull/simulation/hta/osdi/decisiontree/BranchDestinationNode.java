@@ -21,6 +21,7 @@ import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWithEffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWithStrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.ExpressionLanguageType;
+import es.ull.simulation.hta.osdi.ontology.NextStrategy;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ResourceUsageSKOSCategory;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
@@ -211,12 +212,36 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
     private final List<StrategyWrapper> outcomeStrategies = new ArrayList<>();
     /** The strategies without outcomes of the health condition of this node that have adverse events, which are expanded below the leaves (see StrategyOutcomeExpander) */
     private final List<StrategyWrapper> adverseEventStrategies = new ArrayList<>();
+    /**
+     * The rules of alternative strategies of the health condition of this node (hasStrategy): each patient receives one of their strategies, which
+     * are expanded below the leaves as branches with their proportions (see StrategyOutcomeExpander)
+     */
+    private final List<NextStrategy> strategyChoices = new ArrayList<>();
+    /** The costs of this node that apply according to a guideline, within the window of another node (the node of the health condition of the strategy) */
+    private final List<WindowedGuidelineCost> windowedGuidelineCosts = new ArrayList<>();
     /** The costs of this node that apply within a period */
     private final List<WindowedPayoff> windowedCosts = new ArrayList<>();
     /** The disutilities of this node that apply within a period */
     private final List<WindowedPayoff> windowedDisutilities = new ArrayList<>();
     /** The resolution of a health condition produced by this node, if any */
     private Optional<Resolution> resolution = Optional.empty();
+
+    /**
+     * A cost that applies according to a guideline (see {@link StrategyCosts.GuidelineCost}) within the time window of another node: e.g., the cost
+     * of a strategy chosen from a rule of alternatives, whose branch is below the leaves, but which applies from the start of the node of its health
+     * condition.
+     * @param cost The cost
+     * @param owner The node whose time window applies
+     */
+    public record WindowedGuidelineCost(StrategyCosts.GuidelineCost cost, BranchDestinationNode owner) {}
+
+    public List<NextStrategy> getStrategyChoices() {
+        return strategyChoices;
+    }
+
+    public List<WindowedGuidelineCost> getWindowedGuidelineCosts() {
+        return windowedGuidelineCosts;
+    }
 
     public Optional<HealthConditionWrapper> getHealthCondition() {
         return healthCondition;

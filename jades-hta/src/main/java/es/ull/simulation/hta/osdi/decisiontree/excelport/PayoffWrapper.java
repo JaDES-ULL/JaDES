@@ -313,6 +313,9 @@ public class PayoffWrapper {
         for (GuidelineCost cost : node.getGuidelineCosts()) {
             this.guidelineEntries.add(new GuidelineEntry(cost, constraint));
         }
+        for (BranchDestinationNode.WindowedGuidelineCost cost : node.getWindowedGuidelineCosts()) {
+            this.guidelineEntries.add(new GuidelineEntry(cost.cost(), cost.owner().getTemporalConstraint()));
+        }
         // Add disutility parameters from the node
         for (ParameterWrapper param : node.getDisutilityParameters()) {
             this.disutilityEntries.add(new ParameterEntry(param, constraint, node, null));

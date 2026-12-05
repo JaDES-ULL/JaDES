@@ -30,6 +30,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
+import es.ull.simulation.hta.osdi.ontology.NextStrategy;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForCost;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForUtility;
@@ -202,7 +203,34 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
      */
     private Set<StrategyWrapper> getArmStrategies(HealthConditionWrapper healthCondition) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        return StrategyReplacements.replaceByType(healthCondition.getStrategies(), armReplacements.get(healthCondition.getIndividualIRI()));
+        return StrategyReplacements.replaceByType(healthCondition.getStrategiesTogether(), armReplacements.get(healthCondition.getIndividualIRI()));
+    }
+
+    /**
+     * Returns the rules of alternative strategies of a health condition (hasStrategy) in the current arm of the tree: each patient with the health
+     * condition receives one of the strategies of each rule, with its proportion, or none of them with the null option. They are expanded below the
+     * leaves (see {@link StrategyOutcomeExpander}). A strategy replacement of the intervention of the arm that has the type of a member of a rule
+     * replaces the whole rule (see {@link #getArmStrategies(HealthConditionWrapper)}, which adds the replacement strategy).
+     * @param healthCondition A health condition (the disease or one of its progressions)
+     * @return The rules of alternative strategies of the health condition in the current arm
+     * @throws MalformedOSDiModelException If a rule is malformed
+     * @throws UnsupportedOSDiFeatureException If a rule includes detection strategies, or uses features not supported yet
+     */
+    private List<NextStrategy> getArmStrategyChoices(HealthConditionWrapper healthCondition) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final List<NextStrategy> choices = new ArrayList<>();
+        for (NextStrategy choice : healthCondition.getStrategyChoices()) {
+            final List<StrategyWrapper> members = choice.alternatives().stream().map(NextStrategy.Alternative::strategy).toList();
+            for (StrategyWrapper member : members) {
+                if (StrategyReplacements.isDetection(member)) {
+                    throw new UnsupportedOSDiFeatureException("The rule of alternative strategies " + choice.name() + " of " + healthCondition.getShortName() + " includes the detection strategy "
+                        + member.getShortName() + ". Rules of alternative detection strategies are not supported yet in decision trees.");
+                }
+            }
+            if (!StrategyReplacements.replacesAny(members, armReplacements.get(healthCondition.getIndividualIRI()))) {
+                choices.add(choice);
+            }
+        }
+        return choices;
     }
 
     /**
@@ -232,6 +260,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         rootNode.setHealthCondition(diseaseWrapper);
         rootNode.updateCosts(diseaseWrapper, getArmStrategies(diseaseWrapper), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
         rootNode.updateUtility(diseaseWrapper, getArmStrategies(diseaseWrapper), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
+        rootNode.getStrategyChoices().addAll(getArmStrategyChoices(diseaseWrapper));
         rootNode.updateEffects(diseaseWrapper, EffectType.GENERAL_EFFECT);
         rootNode.updateEffects(diseaseWrapper, EffectType.MORTALITY_RATE_EFFECT);
         rootNode.updateEffects(diseaseWrapper, EffectType.LIFE_EXPECTANCY_REDUCTION_EFFECT);
@@ -1154,6 +1183,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         }
         node.updateCosts(progression, getArmStrategies(progression), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
         node.updateUtility(progression, getArmStrategies(progression), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
+        node.getStrategyChoices().addAll(getArmStrategyChoices(progression));
         // The instant deaths of the progression are branches of their own, at its onset (see ProgressionDeathExpander)
         node.updateEffectsOfProgression(progression);
         if (ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progression.getClinicalProgressionType())) {
