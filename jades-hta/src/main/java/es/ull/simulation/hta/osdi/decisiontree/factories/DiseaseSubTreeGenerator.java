@@ -142,7 +142,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                     + ". A manifestation that depends on a development is not supported as the target of the interventions in decision trees.");
             }
         }
-        if (target.getTemporalConstraintForProgression().isPresent()) {
+        if (getAppearanceWindow(target).isPresent()) {
             throw new UnsupportedOSDiFeatureException("The interventions of the model target " + target.getShortName() + ", which defines a temporal constraint (onset or end age)."
                 + " Every patient presents the target of the interventions at time 0, so such constraint is not supported in decision trees.");
         }
@@ -448,6 +448,41 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     }
 
     /**
+     * Returns the window in which a clinical progression element may appear: its onset and end ages or, for the ages that it does not declare, those of
+     * the window shared by its pathways (see {@link CanonicalProgressionRisk#windowOnset()}). The window is used to convert a rate, or a probability
+     * over a period, into the probability of appearing.
+     * @param progression The clinical progression element
+     * @return The window of appearance, if any age bounds it
+     */
+    private Optional<TemporalConstraint> getAppearanceWindow(ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Optional<TemporalConstraint> own = progression.getTemporalConstraintForProgression();
+        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI());
+        Optional<ParameterWrapper> onset = own.flatMap(TemporalConstraint::startTime);
+        Optional<ParameterWrapper> end = own.flatMap(TemporalConstraint::endTime);
+        if (onset.isEmpty() && risk.windowOnset().isPresent()) {
+            onset = Optional.of(getParameter(risk.windowOnset().get(), progression));
+        }
+        if (end.isEmpty() && risk.windowEnd().isPresent()) {
+            end = Optional.of(getParameter(risk.windowEnd().get(), progression));
+        }
+        return (onset.isEmpty() && end.isEmpty()) ? Optional.empty() : Optional.of(new TemporalConstraint(onset, end));
+    }
+
+    /**
+     * Returns the window in which the payoffs of a clinical progression element apply in the tree: from its onset age, or from the onset age of the
+     * window of its pathways if it does not declare one (the tree places the appearance at the start of its window, an approximation F7), to its own
+     * end age. The end of the window of its pathways only bounds its appearance: once it appears, it lasts until its own end age, if any.
+     * @param progression The clinical progression element
+     * @return The window of its payoffs, if any age bounds it
+     */
+    private Optional<TemporalConstraint> getPayoffWindow(ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Optional<TemporalConstraint> own = progression.getTemporalConstraintForProgression();
+        final Optional<ParameterWrapper> onset = getAppearanceWindow(progression).flatMap(TemporalConstraint::startTime);
+        final Optional<ParameterWrapper> end = own.flatMap(TemporalConstraint::endTime);
+        return (onset.isEmpty() && end.isEmpty()) ? Optional.empty() : Optional.of(new TemporalConstraint(onset, end));
+    }
+
+    /**
      * Returns the elements in the history of a branch of the tree, from the root to a node (and the disease): the path is the history
      * @param node The last node of the branch
      * @return The elements in the history of the branch
@@ -658,7 +693,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                     + " has an initial proportion (hasInitialProportion), which is conditional on its context. It is not supported yet in decision trees.");
             }
         }
-        if (progression.getTemporalConstraintForProgression().isPresent()) {
+        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI());
+        if (progression.getTemporalConstraintForProgression().isPresent() || risk.windowOnset().isPresent() || risk.windowEnd().isPresent()) {
             throw new UnsupportedOSDiFeatureException(progression.getShortName() + " has an initial proportion (hasInitialProportion) and an onset or end age."
                 + " A prevalent case would start at time 0, not at its onset age, which is not supported yet in decision trees.");
         }
@@ -734,7 +770,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         if (!(parentTreeModel instanceof SinglePopulationModel model)) {
             throw new UnsupportedOSDiFeatureException("A pathway triggered by the episodes of an acute manifestation is only supported in decision trees of a single population.");
         }
-        final Optional<TemporalConstraint> constraint = progression.getTemporalConstraintForProgression();
+        final Optional<TemporalConstraint> constraint = getAppearanceWindow(progression);
         try {
             return AbstractModelFactory.getWindowProbabilityParameter(new AbstractModelFactory.WindowProbability(AbstractModelFactory.getTriggeredRateParameter(probability, frequency),
                 Optional.empty(), model.getLifeExpectancy(), model.getPopulationWrapper().getAgeParameter(), model.getDefaultInitialAge(),
@@ -749,7 +785,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * Converts a risk parameter into a probability parameter for a branch of the tree. A rate (DI_Rate), or a probability over a reference
      * period (DI_Probability with hasReferencePeriod), becomes the probability that the event happens within the time window of the pathway
      * (see {@link AbstractModelFactory.WindowProbability}); the window is that of the element (its onset and end ages, which the normalization
-     * copies to its pathways, A16). A lifetime probability (DI_LifetimeProbability) is used as it is.
+     * copies to its pathways, A16) or, for the ages that the element does not declare, that of its pathways (see {@link #getAppearanceWindow}).
+     * A lifetime probability (DI_LifetimeProbability) is used as it is.
      * The risk modifiers of the pathway apply to the risk first (see {@link AbstractModelFactory.ModifiedRisk}).
      * @param originalParam The risk parameter
      * @param modifiers The risk modifiers of the pathway
@@ -768,7 +805,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             if (!(parentTreeModel instanceof SinglePopulationModel model)) {
                 throw new UnsupportedOSDiFeatureException("The risk " + param.getShortName() + " is a rate or a probability over a period, which is only supported in decision trees of a single population.");
             }
-            final Optional<TemporalConstraint> constraint = progression.getTemporalConstraintForProgression();
+            final Optional<TemporalConstraint> constraint = getAppearanceWindow(progression);
             final Optional<ParameterWrapper> onset = constraint.isPresent() ? constraint.get().startTime() : Optional.empty();
             final Optional<ParameterWrapper> end = constraint.isPresent() ? constraint.get().endTime() : Optional.empty();
             try {
@@ -1034,7 +1071,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws MalformedSimulationModelException If the simulation model is malformed, such as if the progression does not define valid cost or disutility parameters.
      */
     public BranchDestinationNode generateNode(ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
-        final Optional<TemporalConstraint> temporalConstraint = progression.getTemporalConstraintForProgression();
+        final Optional<TemporalConstraint> temporalConstraint = getPayoffWindow(progression);
         final BranchDestinationNode node = new BranchDestinationNode(parentTreeModel, progression.getClinicalProgressionType() + ": " + progression.getShortName());
         node.setHealthCondition(progression);
         if (temporalConstraint.isPresent()) {

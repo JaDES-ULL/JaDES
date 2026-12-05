@@ -1592,3 +1592,150 @@ osdi:TT_R23_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R23. The risk of ManA is modified by a relative risk that depends on the age of the individual (F9), which decision trees do not support." .
 
+#  R24. ManA, without ages of its own, has a lifetime probability of 0.3 within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20).
+
+osdi:TT_R24_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Lifetime probability of ManA within the window of its pathway" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R24_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R24_Pathway_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TT_R24_Pathway_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TT_R24_ManA_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TT_R24_ManA_Risk ;
+    osdi:hasOnsetAge osdi:TT_R24_Pathway_OnsetAge ;
+    osdi:hasEndAge osdi:TT_R24_Pathway_EndAge ;
+    osdi:hasDescription "ManA may appear between 40 and 60 years of age" .
+
+osdi:TT_R24_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R24_ManA_Pathway ;
+    osdi:hasCost osdi:TT_R24_ManA_Cost ;
+    osdi:hasDescription "A chronic manifestation without ages of its own: it appears within the window of its pathway and lasts for life" .
+
+osdi:TT_R24_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R24_InterventionTreat , osdi:TT_R24_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R24_ManA .
+
+osdi:TT_R24_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R24_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R24_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R24_Model ;
+    osdi:hasDescription "ManA, without ages of its own, has a lifetime probability of 0.3 within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R24_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R24_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R24_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R24_Disease ,
+        osdi:TT_R24_InterventionNone ,
+        osdi:TT_R24_InterventionTreat ,
+        osdi:TT_R24_ManA ,
+        osdi:TT_R24_ManA_Cost ,
+        osdi:TT_R24_ManA_Pathway ,
+        osdi:TT_R24_ManA_Risk ,
+        osdi:TT_R24_Pathway_EndAge ,
+        osdi:TT_R24_Pathway_OnsetAge ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R24. ManA, without ages of its own, has a lifetime probability of 0.3 within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20)." .
+
+#  R25. ManA, without ages of its own, has a rate of 0.02 per year within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20).
+
+osdi:TT_R25_ManA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Rate of ManA within the window of its pathway" ;
+    osdi:hasExpectedValue "0.02"^^xsd:double .
+
+osdi:TT_R25_ManA_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManA" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R25_Pathway_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TT_R25_Pathway_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TT_R25_ManA_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TT_R25_ManA_Risk ;
+    osdi:hasOnsetAge osdi:TT_R25_Pathway_OnsetAge ;
+    osdi:hasEndAge osdi:TT_R25_Pathway_EndAge ;
+    osdi:hasDescription "ManA may appear between 40 and 60 years of age" .
+
+osdi:TT_R25_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R25_ManA_Pathway ;
+    osdi:hasCost osdi:TT_R25_ManA_Cost ;
+    osdi:hasDescription "A chronic manifestation without ages of its own: it appears within the window of its pathway and lasts for life" .
+
+osdi:TT_R25_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R25_InterventionTreat , osdi:TT_R25_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R25_ManA .
+
+osdi:TT_R25_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R25_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R25_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R25_Model ;
+    osdi:hasDescription "ManA, without ages of its own, has a rate of 0.02 per year within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R25_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R25_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R25_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R25_Disease ,
+        osdi:TT_R25_InterventionNone ,
+        osdi:TT_R25_InterventionTreat ,
+        osdi:TT_R25_ManA ,
+        osdi:TT_R25_ManA_Cost ,
+        osdi:TT_R25_ManA_Pathway ,
+        osdi:TT_R25_ManA_Risk ,
+        osdi:TT_R25_Pathway_EndAge ,
+        osdi:TT_R25_Pathway_OnsetAge ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R25. ManA, without ages of its own, has a rate of 0.02 per year within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20)." .

@@ -49,9 +49,15 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
  * @param frequency The parameter of the frequency of the episodes of the element, if any
  * @param recurrence True if the episodes with the frequency are the next ones, after a first episode
  * @param initialProportion The initial proportion of the element, if any
+ * @param windowOnset The onset age of the window of appearance of the element, if the element declares no onset age but its pathways do: all of
+ * them must share it. A chronic element may appear within the window of its pathways and last for life, after it (e.g., a feature that becomes
+ * apparent in the second year of life and is irreversible)
+ * @param windowEnd The end age of the window of appearance of the element, if the element declares no end age but its pathways do: all of them must
+ * share it
  * @author Iván Castilla Rodríguez
  */
-record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optional<IRI> frequency, boolean recurrence, Optional<IRI> initialProportion) {
+record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optional<IRI> frequency, boolean recurrence, Optional<IRI> initialProportion,
+		Optional<IRI> windowOnset, Optional<IRI> windowEnd) {
 
 	/**
 	 * A pathway through which an element appears, as a decision tree reads it
@@ -119,6 +125,8 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 		final List<TreePathway> pathways = new ArrayList<>();
 		IRI frequency = null;
 		boolean recurrence = false;
+		// The ages of the pathways, for each age that the element does not declare: they must be the same in all of them (the window of appearance)
+		final java.util.Map<OSDiObjectProperty, Set<IRI>> window = new java.util.EnumMap<>(OSDiObjectProperty.class);
 		for (IRI pathway : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (!wrap.isInstanceOf(pathway, OSDiClass.PATHWAY)) {
 				continue;
@@ -144,10 +152,21 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 			}
 			final Set<IRI> absences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
 			absences.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
-			// The window of a pathway is that of its element (its ages, which the normalization copies to its pathways, A16)
+			// The window of a pathway is that of its element (its ages, which the normalization copies to its pathways, A16). If the element does not
+			// declare an age, its pathways may declare it, as long as all of them share the same window of appearance
 			for (OSDiObjectProperty age : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE }) {
-				if (!wrap.getValues(pathway, age).equals(wrap.getValues(element, age))) {
-					throw unsupported(pathway, element, "a pathway with ages (" + age.getShortName() + ") different from those of its element");
+				final Set<IRI> elementAge = wrap.getValues(element, age);
+				final Set<IRI> pathwayAge = wrap.getValues(pathway, age);
+				if (!elementAge.isEmpty()) {
+					if (!pathwayAge.equals(elementAge)) {
+						throw unsupported(pathway, element, "a pathway with ages (" + age.getShortName() + ") different from those of its element");
+					}
+				}
+				else if (window.containsKey(age) && !window.get(age).equals(pathwayAge)) {
+					throw unsupported(pathway, element, "a pathway whose window of appearance (" + age.getShortName() + ") differs from that of other pathways towards the same element");
+				}
+				else {
+					window.put(age, pathwayAge);
 				}
 			}
 			final Set<IRI> durations = wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION);
@@ -195,7 +214,9 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 		}
 		final Set<IRI> initialProportions = wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION);
 		final Optional<IRI> initialProportion = initialProportions.isEmpty() ? Optional.empty() : Optional.of(initialProportions.iterator().next());
-		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence, initialProportion);
+		final Optional<IRI> windowOnset = window.getOrDefault(OSDiObjectProperty.HAS_ONSET_AGE, Set.of()).stream().findFirst();
+		final Optional<IRI> windowEnd = window.getOrDefault(OSDiObjectProperty.HAS_END_AGE, Set.of()).stream().findFirst();
+		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence, initialProportion, windowOnset, windowEnd);
 	}
 
 	private static UnsupportedOSDiFeatureException unsupported(IRI pathway, IRI element, String what) {

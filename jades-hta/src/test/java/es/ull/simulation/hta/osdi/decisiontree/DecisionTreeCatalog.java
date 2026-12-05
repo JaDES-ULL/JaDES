@@ -789,6 +789,17 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R15_Experiment", "Rate within an age window",
                 leaves("TT_R15_", leaf(0.3296799540, "ManA"), leaf(0.6703200460)),
                 outcomes(72159.35991, 65.0, 55.25), outcomes(65659.35991, 65.0, 55.25)));
+        // Windows of appearance declared by the pathways of an element without ages (Vallejo-Torres et al., 2015): the element appears at the start of
+        // the window of its pathway (40, an approximation F7) and lasts for life, since it declares no end age: its annual cost of 100 applies from 40 to
+        // 85 (Age0 20, LE 65), 4500. Values computed independently from the ontology.
+        // R24: lifetime probability 0.3 within the window. Comparator: 65000 + 0.3 * 4500 = 66350. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R24_Experiment", "Lifetime probability within the window of appearance of the pathway of an element without ages",
+                leaves("TT_R24_", leaf(0.3, "ManA"), leaf(0.7)),
+                outcomes(72850.0, 65.0, 55.25), outcomes(66350.0, 65.0, 55.25)));
+        // R25: rate 0.02 within the window of 20 years: P = 1 - exp(-0.4) = 0.3296799540, as R15. Comparator: 65000 + P * 4500 = 66483.55979
+        cases.add(tc(PATHWAYS, "TT_R25_Experiment", "Rate within the window of appearance of the pathway of an element without ages",
+                leaves("TT_R25_", leaf(0.3296799540, "ManA"), leaf(0.6703200460)),
+                outcomes(72983.55979, 65.0, 55.25), outcomes(66483.55979, 65.0, 55.25)));
         // Risk modifiers (phase 7.5b): a relative risk multiplies a rate; on a probability, it multiplies the underlying constant rate, 1 - (1 - p)^RR.
         // R16: lifetime probability 0.2 with RR 1.5: P = 1 - 0.8^1.5 = 0.2844582472. Comparator: 65000 + P * 6500 = 66848.97861. Assessed: + 6500
         cases.add(tc(PATHWAYS, "TT_R16_Experiment", "Relative risk on a lifetime probability",
