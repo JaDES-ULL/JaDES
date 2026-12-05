@@ -11219,3 +11219,579 @@ osdi:TT_P74_Model rdf:type owl:NamedIndividual ,
         osdi:TT_P74_InterventionTreat ,
         osdi:TT_P74_InterventionNone ;
     osdi:hasDescription "P74. Rule of alternative treatments replaced by a single treatment in the assessed arm: the replacement replaces the whole rule" .
+
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_G1_Frequency
+osdi:TT_P75_G1_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_G1_Period
+osdi:TT_P75_G1_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Period of 8760 hours (1 year)" ;
+    osdi:hasExpectedValue "8760.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Age30
+osdi:TT_P75_Age30 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Age 30" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Age50
+osdi:TT_P75_Age50 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Age 50" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_G1
+osdi:TT_P75_G1 rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_P75_G1_Frequency ;
+    osdi:hasPeriod osdi:TT_P75_G1_Period ;
+    osdi:hasMinApplicationAge osdi:TT_P75_Age30 ;
+    osdi:hasMaxApplicationAge osdi:TT_P75_Age50 ;
+    osdi:hasDescription "One application per year, from 30 (included) to 50 (excluded) years of age" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Age25
+osdi:TT_P75_Age25 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Age 25" ;
+    osdi:hasExpectedValue "25.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_G2
+osdi:TT_P75_G2 rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasMinApplicationAge osdi:TT_P75_Age25 ;
+    osdi:hasDescription "A single application, from 25 years of age" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Age18
+osdi:TT_P75_Age18 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Age 18" ;
+    osdi:hasExpectedValue "18.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_G3
+osdi:TT_P75_G3 rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasMaxApplicationAge osdi:TT_P75_Age18 ;
+    osdi:hasDescription "A single application, before 18 years of age" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_T1_Cost
+osdi:TT_P75_T1_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T1" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_T1
+osdi:TT_P75_T1 rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P75_T1_Cost ;
+    osdi:hasGuideline osdi:TT_P75_G1 ;
+    osdi:hasDescription "Technology applied every year between 30 and 50 years" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_T2_Cost
+osdi:TT_P75_T2_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T2" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_T2
+osdi:TT_P75_T2 rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P75_T2_Cost ;
+    osdi:hasGuideline osdi:TT_P75_G2 ;
+    osdi:hasDescription "Technology applied once from 25 years" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_T3_Cost
+osdi:TT_P75_T3_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T3" ;
+    osdi:hasExpectedValue "700.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_T3
+osdi:TT_P75_T3 rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P75_T3_Cost ;
+    osdi:hasGuideline osdi:TT_P75_G3 ;
+    osdi:hasDescription "Technology applied once before 18 years" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_S
+osdi:TT_P75_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P75_T1 , osdi:TT_P75_T2 , osdi:TT_P75_T3 ;
+    osdi:hasDescription "Follow-up strategy of the disease" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Disease
+osdi:TT_P75_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P75_InterventionTreat , osdi:TT_P75_InterventionNone ;
+    osdi:hasStrategy osdi:TT_P75_S ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_InterventionTreat
+osdi:TT_P75_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_InterventionNone
+osdi:TT_P75_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P75_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Experiment
+osdi:TT_P75_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P75_Model ;
+    osdi:hasDescription "Guidelines with application ages: an annual application between 30 and 50 years, one application from 25 years, and one application before 18 years (never applied)" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P75_Model
+osdi:TT_P75_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P75_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P75_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P75_G1_Frequency ,
+        osdi:TT_P75_G1_Period ,
+        osdi:TT_P75_Age30 ,
+        osdi:TT_P75_Age50 ,
+        osdi:TT_P75_G1 ,
+        osdi:TT_P75_Age25 ,
+        osdi:TT_P75_G2 ,
+        osdi:TT_P75_Age18 ,
+        osdi:TT_P75_G3 ,
+        osdi:TT_P75_T1_Cost ,
+        osdi:TT_P75_T1 ,
+        osdi:TT_P75_T2_Cost ,
+        osdi:TT_P75_T2 ,
+        osdi:TT_P75_T3_Cost ,
+        osdi:TT_P75_T3 ,
+        osdi:TT_P75_S ,
+        osdi:TT_P75_Disease ,
+        osdi:TT_P75_InterventionTreat ,
+        osdi:TT_P75_InterventionNone ;
+    osdi:hasDescription "P75. Guidelines with application ages: an annual application between 30 and 50 years, one application from 25 years, and one application before 18 years (never applied)" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_GA_Frequency
+osdi:TT_P76_GA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_FourYears
+osdi:TT_P76_FourYears rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Period of 4 years (35040 hours)" ;
+    osdi:hasExpectedValue "35040.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_Age36
+osdi:TT_P76_Age36 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Age 36" ;
+    osdi:hasExpectedValue "36.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_GB_Frequency
+osdi:TT_P76_GB_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_SixYears
+osdi:TT_P76_SixYears rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Period of 6 years (52560 hours)" ;
+    osdi:hasExpectedValue "52560.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_GA
+osdi:TT_P76_GA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_P76_GA_Frequency ;
+    osdi:hasPeriod osdi:TT_P76_FourYears ;
+    osdi:hasMaxApplicationAge osdi:TT_P76_Age36 ;
+    osdi:hasNext osdi:TT_P76_GB ;
+    osdi:hasDescription "An application every 4 years until 36 years of age" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_GB
+osdi:TT_P76_GB rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_P76_GB_Frequency ;
+    osdi:hasPeriod osdi:TT_P76_SixYears ;
+    osdi:hasDescription "An application every 6 years" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_G
+osdi:TT_P76_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ,
+        osdi:SequentialCombinationRule ;
+    osdi:hasSubGuideline osdi:TT_P76_GA , osdi:TT_P76_GB ;
+    osdi:hasFirst osdi:TT_P76_GA ;
+    osdi:hasDescription "An application every 4 years until 36 years of age, and then an application every 6 years" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_T_Cost
+osdi:TT_P76_T_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T" ;
+    osdi:hasExpectedValue "120.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_T
+osdi:TT_P76_T rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P76_T_Cost ;
+    osdi:hasGuideline osdi:TT_P76_G ;
+    osdi:hasDescription "Technology applied according to the composite guideline" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_S
+osdi:TT_P76_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P76_T ;
+    osdi:hasDescription "Follow-up strategy of the disease" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_Disease
+osdi:TT_P76_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P76_InterventionTreat , osdi:TT_P76_InterventionNone ;
+    osdi:hasStrategy osdi:TT_P76_S ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_InterventionTreat
+osdi:TT_P76_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_InterventionNone
+osdi:TT_P76_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P76_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_Experiment
+osdi:TT_P76_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P76_Model ;
+    osdi:hasDescription "Sequential composite guideline: an application every 4 years until 36 years of age, and then every 6 years" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P76_Model
+osdi:TT_P76_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P76_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P76_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P76_GA_Frequency ,
+        osdi:TT_P76_FourYears ,
+        osdi:TT_P76_Age36 ,
+        osdi:TT_P76_GB_Frequency ,
+        osdi:TT_P76_SixYears ,
+        osdi:TT_P76_GA ,
+        osdi:TT_P76_GB ,
+        osdi:TT_P76_G ,
+        osdi:TT_P76_T_Cost ,
+        osdi:TT_P76_T ,
+        osdi:TT_P76_S ,
+        osdi:TT_P76_Disease ,
+        osdi:TT_P76_InterventionTreat ,
+        osdi:TT_P76_InterventionNone ;
+    osdi:hasDescription "P76. Sequential composite guideline: an application every 4 years until 36 years of age, and then every 6 years" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GA_Frequency
+osdi:TT_P77_GA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GA_Period
+osdi:TT_P77_GA_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Period of 8760 hours (1 year)" ;
+    osdi:hasExpectedValue "8760.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GA_Duration
+osdi:TT_P77_GA_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Duration of 10 years" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GA
+osdi:TT_P77_GA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_P77_GA_Frequency ;
+    osdi:hasPeriod osdi:TT_P77_GA_Period ;
+    osdi:hasDuration osdi:TT_P77_GA_Duration ;
+    osdi:hasDescription "One application per year during 10 years" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GB_Frequency
+osdi:TT_P77_GB_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Two applications per year (no period)" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GB_Count
+osdi:TT_P77_GB_Count rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Ten applications" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GB_StartOffset
+osdi:TT_P77_GB_StartOffset rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasDescription "Three years after the start" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_GB
+osdi:TT_P77_GB rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_P77_GB_Frequency ;
+    osdi:hasCount osdi:TT_P77_GB_Count ;
+    osdi:hasStartOffset osdi:TT_P77_GB_StartOffset ;
+    osdi:hasDescription "Two applications per year from year 3, 10 applications in total" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_G
+osdi:TT_P77_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasSubGuideline osdi:TT_P77_GA , osdi:TT_P77_GB ;
+    osdi:hasDescription "Both sub-guidelines apply together" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_T_Cost
+osdi:TT_P77_T_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T" ;
+    osdi:hasExpectedValue "60.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_T
+osdi:TT_P77_T rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P77_T_Cost ;
+    osdi:hasGuideline osdi:TT_P77_G ;
+    osdi:hasDescription "Technology applied according to the composite guideline" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_S
+osdi:TT_P77_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P77_T ;
+    osdi:hasDescription "Follow-up strategy of the disease" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_Disease
+osdi:TT_P77_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P77_InterventionTreat , osdi:TT_P77_InterventionNone ;
+    osdi:hasStrategy osdi:TT_P77_S ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_InterventionTreat
+osdi:TT_P77_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_InterventionNone
+osdi:TT_P77_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P77_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_Experiment
+osdi:TT_P77_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P77_Model ;
+    osdi:hasDescription "Coexistent composite guideline: an application per year during 10 years, together with 2 applications per year from year 3 until 10 applications" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P77_Model
+osdi:TT_P77_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P77_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P77_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P77_GA_Frequency ,
+        osdi:TT_P77_GA_Period ,
+        osdi:TT_P77_GA_Duration ,
+        osdi:TT_P77_GA ,
+        osdi:TT_P77_GB_Frequency ,
+        osdi:TT_P77_GB_Count ,
+        osdi:TT_P77_GB_StartOffset ,
+        osdi:TT_P77_GB ,
+        osdi:TT_P77_G ,
+        osdi:TT_P77_T_Cost ,
+        osdi:TT_P77_T ,
+        osdi:TT_P77_S ,
+        osdi:TT_P77_Disease ,
+        osdi:TT_P77_InterventionTreat ,
+        osdi:TT_P77_InterventionNone ;
+    osdi:hasDescription "P77. Coexistent composite guideline: an application per year during 10 years, together with 2 applications per year from year 3 until 10 applications" .

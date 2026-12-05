@@ -387,14 +387,60 @@ public class PayoffWrapper {
     }
 
     /**
-     * Returns the formula of a cost that applies according to a guideline (see {@link GuidelineCost}). The guideline starts at the start of the
-     * node that contributed it (MAX(0, Onset - Age0), or 0 if the node has no onset age) plus the start offset of the guideline, and it is
-     * limited to the end of the node (MIN(LY, End - Age0), or LY if the node has no end age). With r = frequency * 8760 / period applications per year:
+     * The time interval of a guideline (see {@link GuidelineCost}), as text formulas, in years since the start of the simulation.
+     * @param start The start of the guideline (its first application)
+     * @param end The end of the guideline, i.e., when the next sub-guideline of a sequence starts; never before the start
+     * @param limits The formulas that the start must not exceed for the guideline to apply at all: the end of the node, and the maximum age (excluded)
+     * @param rate The number of applications per year, if the guideline has a frequency
+     */
+    private record GuidelineSpan(String start, String end, List<String> limits, Optional<String> rate) {}
+
+    /**
+     * Returns the time interval of a guideline. A guideline starts at the start of the node that contributed it (MAX(0, Onset - Age0), or 0 if the
+     * node has no onset age) or, if it follows another sub-guideline in a sequential composite guideline, at the end of the previous one; plus its
+     * start offset; and not before its minimum application age, MAX(start, MinAge - Age0). It ends at the earliest of the end of the node
+     * (MIN(LY, End - Age0), or LY if the node has no end age), its maximum application age (MaxAge - Age0, excluded), start + duration and
+     * start + count / r. A guideline without frequency ends at its start.
+     * @param cost The cost of the guideline
+     * @param nodeStart The start of the node
+     * @param nodeEnd The end of the node
+     * @return The time interval of the guideline
+     * @throws MalformedOSDiModelException If more than one effect of the path replaces the same parameter.
+     */
+    private GuidelineSpan getGuidelineSpan(GuidelineCost cost, String nodeStart, String nodeEnd) throws MalformedOSDiModelException {
+        final String base = cost.previous().isPresent() ? getGuidelineSpan(cost.previous().get(), nodeStart, nodeEnd).end() : nodeStart;
+        String start = cost.startOffset().isPresent() ? "(" + base + " + " + getParameterTextFormula(cost.startOffset().get()) + ")" : base;
+        if (cost.minAge().isPresent()) {
+            start = ExcelFormulaLibrary.MAX.getFormula(start + ", " + getParameterTextFormula(cost.minAge().get()) + " - " + populationAgeName);
+        }
+        final ArrayList<String> limits = new ArrayList<>();
+        limits.add(nodeEnd);
+        if (cost.maxAge().isPresent()) {
+            limits.add("(" + getParameterTextFormula(cost.maxAge().get()) + " - " + populationAgeName + ")");
+        }
+        if (cost.frequency().isEmpty()) {
+            return new GuidelineSpan(start, start, limits, Optional.empty());
+        }
+        final String frequency = getParameterTextFormula(cost.frequency().get());
+        final String rate = cost.period().isPresent() ? "(" + frequency + " * " + HOURS_PER_YEAR + " / " + getParameterTextFormula(cost.period().get()) + ")" : frequency;
+        final ArrayList<String> ends = new ArrayList<>(limits);
+        if (cost.duration().isPresent()) {
+            ends.add(start + " + " + getParameterTextFormula(cost.duration().get()));
+        }
+        if (cost.count().isPresent()) {
+            ends.add(start + " + " + getParameterTextFormula(cost.count().get()) + " / " + rate);
+        }
+        final String end = (ends.size() == 1) ? ends.get(0) : ExcelFormulaLibrary.MIN.getFormula(String.join(", ", ends));
+        return new GuidelineSpan(start, ExcelFormulaLibrary.MAX.getFormula(start + ", " + end), limits, Optional.of(rate));
+    }
+
+    /**
+     * Returns the formula of a cost that applies according to a guideline (see {@link GuidelineCost}), within its time interval (see
+     * {@link #getGuidelineSpan}). With r = frequency * 8760 / period applications per year:
      * <ul>
-     * <li>With a frequency, the cost is an annual payoff r * c from the start to MIN(end of the node, start + duration, start + count / r), where
-     * the missing terms are ignored: PV(rate, Duration, -r * c) / (1 + rate) ^ Start.</li>
+     * <li>With a frequency, the cost is an annual payoff r * c from the start to the end of the guideline: PV(rate, End - Start, -r * c) / (1 + rate) ^ Start.</li>
      * <li>Without a frequency, the cost is a one-time payoff N * c at the start, where N is the count (1 by default), only if the start is not
-     * after the end of the node: N * c / (1 + rate) ^ Start.</li>
+     * after the end of the node and is before the maximum application age: N * c / (1 + rate) ^ Start.</li>
      * </ul>
      * @param entry The cost and the temporal constraint of the node that contributed it.
      * @param cellUndiscountedLY The cell reference for the undiscounted life years.
@@ -409,25 +455,16 @@ public class PayoffWrapper {
         final Optional<ParameterWrapper> endAge = (entry.constraint() == null) ? Optional.empty() : entry.constraint().endTime();
         final String nodeStart = onsetAge.isPresent() ? ExcelFormulaLibrary.MAX.getFormula("0, " + onsetAge.get().getShortName() + " - " + populationAgeName) : "0";
         final String nodeEnd = endAge.isPresent() ? ExcelFormulaLibrary.MIN.getFormula(ly + ", " + endAge.get().getShortName() + " - " + populationAgeName) : ly;
-        final String start = cost.startOffset().isPresent() ? "(" + nodeStart + " + " + getParameterTextFormula(cost.startOffset().get()) + ")" : nodeStart;
+        final GuidelineSpan span = getGuidelineSpan(cost, nodeStart, nodeEnd);
         final String unitCost = getParameterTextFormula(cost.unitCost());
-        if (cost.frequency().isEmpty()) {
+        if (span.rate().isEmpty()) {
             final String amount = cost.count().isPresent() ? "(" + getParameterTextFormula(cost.count().get()) + " * " + unitCost + ")" : unitCost;
-            return ExcelFormulaLibrary.IF.getFormula(start + " <= " + nodeEnd, FormulaLibrary.PUNCTUAL_DISCOUNT.getFormula(amount, discount, start), "0");
+            final String condition = (span.limits().size() == 1) ? span.start() + " <= " + span.limits().get(0)
+                : ExcelFormulaLibrary.AND.getFormula(span.start() + " <= " + span.limits().get(0) + ", " + span.start() + " < " + span.limits().get(1));
+            return ExcelFormulaLibrary.IF.getFormula(condition, FormulaLibrary.PUNCTUAL_DISCOUNT.getFormula(amount, discount, span.start()), "0");
         }
-        final String frequency = getParameterTextFormula(cost.frequency().get());
-        final String rate = cost.period().isPresent() ? "(" + frequency + " * " + HOURS_PER_YEAR + " / " + getParameterTextFormula(cost.period().get()) + ")" : frequency;
-        final ArrayList<String> ends = new ArrayList<>();
-        ends.add(nodeEnd);
-        if (cost.duration().isPresent()) {
-            ends.add(start + " + " + getParameterTextFormula(cost.duration().get()));
-        }
-        if (cost.count().isPresent()) {
-            ends.add(start + " + " + getParameterTextFormula(cost.count().get()) + " / " + rate);
-        }
-        final String end = (ends.size() == 1) ? nodeEnd : ExcelFormulaLibrary.MIN.getFormula(String.join(", ", ends));
-        final String duration = ExcelFormulaLibrary.MAX.getFormula("0, " + end + " - " + start);
-        return FormulaLibrary.FUTURE_CONT_DISCOUNT.getFormula(discount, duration, "(" + rate + " * " + unitCost + ")", start);
+        final String duration = ExcelFormulaLibrary.MAX.getFormula("0, " + span.end() + " - " + span.start());
+        return FormulaLibrary.FUTURE_CONT_DISCOUNT.getFormula(discount, duration, "(" + span.rate().get() + " * " + unitCost + ")", span.start());
     }
 
     /**

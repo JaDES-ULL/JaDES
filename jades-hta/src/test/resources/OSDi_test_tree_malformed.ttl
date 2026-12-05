@@ -5535,3 +5535,277 @@ osdi:TT_N39_Model rdf:type owl:NamedIndividual ,
         osdi:TT_N39_InterventionTreat ,
         osdi:TT_N39_InterventionNone ;
     osdi:hasDescription "N39. Rule of alternative treatments as the strategy of a manifestation whose proportions do not add up to 1" .
+
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_GA_Frequency
+osdi:TT_N40_GA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per year (no period)" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_GB_Frequency
+osdi:TT_N40_GB_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per year (no period)" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_GA
+osdi:TT_N40_GA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_N40_GA_Frequency ;
+    osdi:hasNext osdi:TT_N40_GB ;
+    osdi:hasDescription "One application per year" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_GB
+osdi:TT_N40_GB rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_N40_GB_Frequency ;
+    osdi:hasDescription "One application per year again" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_G
+osdi:TT_N40_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ,
+        osdi:SequentialCombinationRule ;
+    osdi:hasSubGuideline osdi:TT_N40_GA , osdi:TT_N40_GB ;
+    osdi:hasDescription "One application per year, and then one application per year again" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_T_Cost
+osdi:TT_N40_T_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_T
+osdi:TT_N40_T rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_N40_T_Cost ;
+    osdi:hasGuideline osdi:TT_N40_G ;
+    osdi:hasDescription "Technology applied according to the composite guideline" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_S
+osdi:TT_N40_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_N40_T ;
+    osdi:hasDescription "Follow-up strategy of the disease" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_Disease
+osdi:TT_N40_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_N40_InterventionTreat , osdi:TT_N40_InterventionNone ;
+    osdi:hasStrategy osdi:TT_N40_S ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_InterventionTreat
+osdi:TT_N40_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_InterventionNone
+osdi:TT_N40_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_N40_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_Experiment
+osdi:TT_N40_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_N40_Model ;
+    osdi:hasDescription "Sequential composite guideline that does not declare its first sub-guideline (hasFirst)" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N40_Model
+osdi:TT_N40_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_N40_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_N40_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_N40_GA_Frequency ,
+        osdi:TT_N40_GB_Frequency ,
+        osdi:TT_N40_GA ,
+        osdi:TT_N40_GB ,
+        osdi:TT_N40_G ,
+        osdi:TT_N40_T_Cost ,
+        osdi:TT_N40_T ,
+        osdi:TT_N40_S ,
+        osdi:TT_N40_Disease ,
+        osdi:TT_N40_InterventionTreat ,
+        osdi:TT_N40_InterventionNone ;
+    osdi:hasDescription "N40. Sequential composite guideline that does not declare its first sub-guideline (hasFirst)" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_GA_Frequency
+osdi:TT_N41_GA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per year (no period)" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_GA
+osdi:TT_N41_GA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_N41_GA_Frequency ;
+    osdi:hasDescription "One application per year" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_GB_Frequency
+osdi:TT_N41_GB_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per year (no period)" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_GB
+osdi:TT_N41_GB rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_N41_GB_Frequency ;
+    osdi:hasDescription "One application per year, too" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_G
+osdi:TT_N41_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasSubGuideline osdi:TT_N41_GA , osdi:TT_N41_GB ;
+    osdi:hasDescription "One of the sub-guidelines" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_T_Cost
+osdi:TT_N41_T_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of T" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_T
+osdi:TT_N41_T rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_N41_T_Cost ;
+    osdi:hasGuideline osdi:TT_N41_G ;
+    osdi:hasDescription "Technology applied according to the composite guideline" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_S
+osdi:TT_N41_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_N41_T ;
+    osdi:hasDescription "Follow-up strategy of the disease" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_Disease
+osdi:TT_N41_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_N41_InterventionTreat , osdi:TT_N41_InterventionNone ;
+    osdi:hasStrategy osdi:TT_N41_S ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_InterventionTreat
+osdi:TT_N41_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_InterventionNone
+osdi:TT_N41_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_N41_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_Experiment
+osdi:TT_N41_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_N41_Model ;
+    osdi:hasDescription "Alternative composite guideline (not supported yet)" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N41_Model
+osdi:TT_N41_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_N41_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_N41_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_N41_GA_Frequency ,
+        osdi:TT_N41_GA ,
+        osdi:TT_N41_GB_Frequency ,
+        osdi:TT_N41_GB ,
+        osdi:TT_N41_G ,
+        osdi:TT_N41_T_Cost ,
+        osdi:TT_N41_T ,
+        osdi:TT_N41_S ,
+        osdi:TT_N41_Disease ,
+        osdi:TT_N41_InterventionTreat ,
+        osdi:TT_N41_InterventionNone ;
+    osdi:hasDescription "N41. Alternative composite guideline (not supported yet)" .

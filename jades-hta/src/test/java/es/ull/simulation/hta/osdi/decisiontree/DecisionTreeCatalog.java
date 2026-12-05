@@ -690,6 +690,22 @@ public final class DecisionTreeCatalog {
                 leaves("TT_P74_", leaf(0.15, "ManA", "TA"), leaf(0.35, "ManA", "TB"), leaf(0.5)),
                 outcomes(72875.0, 65.0, 55.25), outcomes(67000.0, 65.0, 54.425))
                 .withAssessedLeaves(leaves("TT_P74_", leaf(0.5, "ManA"), leaf(0.5))));
+        // P75-P77 (phase 9, BD; values computed independently from the ontology): guidelines with application ages and composite guidelines, in the follow-up strategy of the disease (both arms; the disease
+        // lasts the whole life, from 20 to 85 years). P75: T1 (100) every year from 30 to 50 years: 20 * 100 = 2000; T2 (500) once from 25 years: 500;
+        // T3 (700) once before 18 years: never. Comparator: 65000 + 2500 = 67500. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P75_Experiment", "Guidelines with application ages: the minimum age delays the start and the maximum age ends the guideline",
+                leaves("TT_P75_", leaf(1.0)),
+                outcomes(74000.0, 65.0, 55.25), outcomes(67500.0, 65.0, 55.25)));
+        // P76: T (120) every 4 years until 36 years (16 years: 0.25 * 16 * 120 = 480) and then every 6 years until death (49 years: 49 / 6 * 120 = 980).
+        // Comparator: 65000 + 1460 = 66460. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P76_Experiment", "Sequential composite guideline: each sub-guideline starts when the previous one ends (at its maximum age)",
+                leaves("TT_P76_", leaf(1.0)),
+                outcomes(72960.0, 65.0, 55.25), outcomes(66460.0, 65.0, 55.25)));
+        // P77: T (60) every year during 10 years (600), together with 2 per year from year 3 until 10 applications (5 years: 2 * 5 * 60 = 600).
+        // Comparator: 65000 + 1200 = 66200. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P77_Experiment", "Coexistent composite guideline: its sub-guidelines apply together",
+                leaves("TT_P77_", leaf(1.0)),
+                outcomes(72700.0, 65.0, 55.25), outcomes(66200.0, 65.0, 55.25)));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.
@@ -948,8 +964,12 @@ public final class DecisionTreeCatalog {
             new MalformedCase(MALFORMED, "TT_N18_Experiment", "Generic effect that affects a health condition", MalformedOSDiModelException.class,
                 "Only a strategy replacement effect (StrategyReplacementEffect) can affect a health condition"),
             // The decision tree does not support yet sub-guidelines, condition expressions or application ages in a guideline.
-            new MalformedCase(MALFORMED, "TT_N19_Experiment", "Guideline with sub-guidelines (not supported yet)", UnsupportedOSDiFeatureException.class,
-                "The guideline TT_N19_G1 defines hasSubGuideline"),
+            new MalformedCase(MALFORMED, "TT_N19_Experiment", "Composite guideline with its own scheduling (a count; not supported yet)", UnsupportedOSDiFeatureException.class,
+                "The composite guideline TT_N19_G1 defines hasCount"),
+            new MalformedCase(MALFORMED, "TT_N40_Experiment", "Sequential composite guideline without its first sub-guideline (hasFirst)", MalformedOSDiModelException.class,
+                "The sequential composite guideline TT_N40_G must declare one of its sub-guidelines as its first one (hasFirst)"),
+            new MalformedCase(MALFORMED, "TT_N41_Experiment", "Alternative composite guideline (not supported yet)", UnsupportedOSDiFeatureException.class,
+                "The composite guideline TT_N41_G is an alternative combination rule of guidelines"),
             // Detection properties are declared by the detection strategies, and the disease detected by an intervention is its target.
             new MalformedCase(MALFORMED, "TT_N20_Experiment", "Screening intervention with a sensitivity", MalformedOSDiModelException.class,
                 "The detection intervention TT_N20_Screening declares hasSensitivity"),
