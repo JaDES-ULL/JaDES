@@ -1,0 +1,1674 @@
+@prefix : <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix xml: <http://www.w3.org/XML/1998/namespace> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix osdi: <https://w3id.org/ontologies-ULL/OSDi#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@base <https://w3id.org/ontologies-ULL/OSDi/examples/vallejotorres2015-biotinidase> .
+
+<https://w3id.org/ontologies-ULL/OSDi/examples/vallejotorres2015-biotinidase> rdf:type owl:Ontology ;
+    owl:versionIRI <https://w3id.org/ontologies-ULL/OSDi/1.4/examples/vallejotorres2015-biotinidase> ;
+    owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
+    rdfs:comment "Validation example of OSDi: Vallejo-Torres L, Castilla I, Couce ML, et al. Cost-effectiveness analysis of a national newborn screening program for biotinidase deficiency. Pediatrics. 2015;136(2):e424-e432. Biotinidase deficiency, profound or partial, with newborn screening or clinical detection, treatment with biotin and follow-up. Two models: the assumption of the article (BD_ModelArticle) and the knowledge without it (BD_ModelKnowledge). See README.md."@en ;
+    rdfs:label "OSDi validation example: Vallejo-Torres et al. (2015), newborn screening for biotinidase deficiency"@en .
+
+#################################################################
+#    Individuals
+#################################################################
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PopulationAge
+osdi:BD_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:hasDescription "Age of the newborns" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PopulationFemaleProportion
+osdi:BD_PopulationFemaleProportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of girls among the newborns" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PopulationLifeExpectancy
+osdi:BD_PopulationLifeExpectancy rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasUncertaintyCharacterization osdi:BD_PopulationLifeExpectancy_Uncertainty ;
+    osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
+    osdi:hasExpectedValue "82.272854"^^xsd:double ;
+    osdi:hasDescription "Life expectancy of the general Spanish population born in 2012 (INE)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PopulationLifeExpectancy_Uncertainty
+osdi:BD_PopulationLifeExpectancy_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:GammaDistributionExpression ;
+    osdi:hasAlfaParameter "25.0"^^xsd:double ;
+    osdi:hasThetaParameter "3.29091416"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PopulationUtility
+osdi:BD_PopulationUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.8861"^^xsd:double ;
+    osdi:hasDescription "Quality of life norm of the Spanish population (ENSE, 15 to 24 years old), applied for the whole life (Excel model, sheet 'Utilidades')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BirthPrevalence
+osdi:BD_BirthPrevalence rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:hasUncertaintyCharacterization osdi:BD_BirthPrevalence_Uncertainty ;
+    osdi:isTrueEpidemiologicalParameterEstimate "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "4.436532627924645e-05"^^xsd:double ;
+    osdi:hasDescription "Birth prevalence of biotinidase deficiency, profound or partial: 24 cases among 540 963 newborns screened in Galicia between April 1987 and October 2013 (8 profound, 16 partial)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BirthPrevalence_Uncertainty
+osdi:BD_BirthPrevalence_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "24.0"^^xsd:double ;
+    osdi:hasBetaParameter "540939.0"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Population
+osdi:BD_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:BD_PopulationAge ;
+    osdi:hasSex osdi:BD_PopulationFemaleProportion ;
+    osdi:hasLifeExpectancy osdi:BD_PopulationLifeExpectancy ;
+    osdi:hasUtility osdi:BD_PopulationUtility ;
+    osdi:hasEpidemiologicalParameter osdi:BD_BirthPrevalence ;
+    osdi:hasSize "450000"^^xsd:int ;
+    osdi:hasGeographicalContext "Spain @https://www.wikidata.org/wiki/q29" ;
+    osdi:hasDescription "A national birth cohort of 450 000 newborns in Spain" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningTestCost
+osdi:BD_ScreeningTestCost rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasUncertaintyCharacterization osdi:BD_ScreeningTestCost_Uncertainty ;
+    osdi:hasExpectedValue "0.8928002500485912"^^xsd:double ;
+    osdi:hasDescription "Cost of a screening test of biotinidase activity: reagent, equipment and staff time (Excel model, sheet 'Screening test cost'; 1.23 USD in table 2 of the article) (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningTestCost_Uncertainty
+osdi:BD_ScreeningTestCost_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:UniformDistributionExpression ;
+    osdi:hasLowerLimitParameter "0.5"^^xsd:double ;
+    osdi:hasUpperLimitParameter "2.5"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BloodExtractionCost
+osdi:BD_BloodExtractionCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "3.93"^^xsd:double ;
+    osdi:hasDescription "Cost of a blood extraction (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_EnzymaticDeterminationCost
+osdi:BD_EnzymaticDeterminationCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasDescription "Cost of the quantitative enzymatic determination of biotinidase activity in serum and plasma (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_MutationAnalysisCost
+osdi:BD_MutationAnalysisCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "400.0"^^xsd:double ;
+    osdi:hasDescription "Cost of the analysis of mutations of the biotinidase gene (BTD) (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BiotinTabletCost
+osdi:BD_BiotinTabletCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "0.09075"^^xsd:double ;
+    osdi:hasDescription "Cost of a 5-mg tablet of biotin (3.63 per box of 40) (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OrganicAcidsCost
+osdi:BD_OrganicAcidsCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "220.0"^^xsd:double ;
+    osdi:hasDescription "Cost of an analysis of organic acids (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_AcylcarnitinesCost
+osdi:BD_AcylcarnitinesCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "231.0"^^xsd:double ;
+    osdi:hasDescription "Cost of an analysis of acylcarnitines in plasma (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SpecialistVisitCost
+osdi:BD_SpecialistVisitCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "106.5"^^xsd:double ;
+    osdi:hasDescription "Cost of a successive visit to a specialist (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_AudiometryCost
+osdi:BD_AudiometryCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "43.9"^^xsd:double ;
+    osdi:hasDescription "Cost of an audiometry (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_VisualAcuityTestCost
+osdi:BD_VisualAcuityTestCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "15.35672"^^xsd:double ;
+    osdi:hasDescription "Cost of a visual acuity test (ophthalmoscopy) (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_VisuallyEvokedPotentialsCost
+osdi:BD_VisuallyEvokedPotentialsCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "129.938394"^^xsd:double ;
+    osdi:hasDescription "Cost of visually evoked potentials (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BrainstemEvokedPotentialsCost
+osdi:BD_BrainstemEvokedPotentialsCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "298.05"^^xsd:double ;
+    osdi:hasDescription "Cost of brainstem evoked potentials (the Excel model uses the tariff of 2010, not updated to 2013) (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HospitalizationCost
+osdi:BD_HospitalizationCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "3665.55747"^^xsd:double ;
+    osdi:hasDescription "Cost of a hospitalization with code 266 of the ICD-9 (deficiency of B-complex components) (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_IntensiveCareDeathCost
+osdi:BD_IntensiveCareDeathCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "19146.72"^^xsd:double ;
+    osdi:hasDescription "Cost of a hospitalization in a pediatric intensive care unit with discharge status of death (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CochlearImplantCost
+osdi:BD_CochlearImplantCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "39457.0102"^^xsd:double ;
+    osdi:hasDescription "Cost of a cochlear implant (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAidCost
+osdi:BD_HearingAidCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "1114.53"^^xsd:double ;
+    osdi:hasDescription "Cost of a hearing aid (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SpeechTherapistVisitCost
+osdi:BD_SpeechTherapistVisitCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "4.74164"^^xsd:double ;
+    osdi:hasDescription "Cost of a visit to a speech and language therapist (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_MRICost
+osdi:BD_MRICost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "243.725338"^^xsd:double ;
+    osdi:hasDescription "Cost of a magnetic resonance imaging (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ElectroencephalographyCost
+osdi:BD_ElectroencephalographyCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "83.3"^^xsd:double ;
+    osdi:hasDescription "Cost of an electroencephalography (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_KaryotypeCost
+osdi:BD_KaryotypeCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "169.78418333333335"^^xsd:double ;
+    osdi:hasDescription "Cost of a karyotype test (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_GenomicHybridizationCost
+osdi:BD_GenomicHybridizationCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasExpectedValue "614.715"^^xsd:double ;
+    osdi:hasDescription "Cost of comparative genomic hybridization arrays (EUR of 2013, Excel model, sheet 'Unit costs')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ProfoundProportion
+osdi:BD_ProfoundProportion rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasUncertaintyCharacterization osdi:BD_ProfoundProportion_Uncertainty ;
+    osdi:hasExpectedValue "0.3333333333333333"^^xsd:double ;
+    osdi:hasDescription "Proportion of profound cases (less than 10 % of mean normal activity) among the cases of biotinidase deficiency: 8 of the 24 cases of Galicia" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ProfoundProportion_Uncertainty
+osdi:BD_ProfoundProportion_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "8.0"^^xsd:double ;
+    osdi:hasBetaParameter "16.0"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Profound
+osdi:BD_Profound rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:BD_ProfoundProportion ;
+    osdi:hasSubProgression osdi:BD_Seizures , osdi:BD_Hypotonia , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss , osdi:BD_OpticAtrophy ;
+    osdi:hasStrategy osdi:BD_ProfoundManagement ;
+    osdi:hasDescription "Profound biotinidase deficiency (less than 10 % of mean normal activity in serum). Most untreated children experience clinical symptoms. Once diagnosed, it is treated with biotin and followed up for life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Partial
+osdi:BD_Partial rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasStrategy osdi:BD_PartialManagement ;
+    osdi:hasDescription "Partial biotinidase deficiency (10 % to 30 % of normal activity). Its symptoms are usually milder and occur only under metabolic stress; the base case of the article assumes, conservatively, that it has none. Once diagnosed, it is treated with biotin and followed up for life (current practice in Galicia)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Forms
+osdi:BD_Forms rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:BD_Profound , osdi:BD_Partial ;
+    osdi:hasDescription "A newborn with biotinidase deficiency has either the profound or the partial form (the partial one takes the rest)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Disease
+osdi:BD_Disease rdf:type owl:NamedIndividual ,
+        osdi:RareDisease ;
+    osdi:hasProgressionElement osdi:BD_Profound , osdi:BD_Partial , osdi:BD_Forms , osdi:BD_Seizures , osdi:BD_Hypotonia , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss , osdi:BD_OpticAtrophy ;
+    osdi:hasDeathTransition osdi:BD_ProfoundDeath ;
+    osdi:hasRefToDO "do:856" ;
+    osdi:hasRefToICD "icd:E53.8" ;
+    osdi:hasRefToOMIM "omim:253260" ;
+    osdi:hasRefToORDO "ordo:79241" ;
+    osdi:hasRefToGARD "https://rarediseases.info.nih.gov/diseases/894/index" ;
+    osdi:hasDescription "Biotinidase deficiency: an autosomal recessive inherited disorder in which biotin is not recycled" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Age0
+osdi:BD_Age0 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:hasDescription "Birth (in years)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Age1
+osdi:BD_Age1 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasDescription "One year of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Age2
+osdi:BD_Age2 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:hasDescription "Two years of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SeizuresDisutility
+osdi:BD_SeizuresDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.04"^^xsd:double ;
+    osdi:hasDescription "Disutility of a mild seizure disorder (Carroll and Downs, 2009; table 2 of the article). It applies during the first year of life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Seizures_Risk
+osdi:BD_Seizures_Risk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_Seizures_Risk_Uncertainty ;
+    osdi:hasExpectedValue "0.564"^^xsd:double ;
+    osdi:hasDescription "Probability of seizures in clinically diagnosed profound BD (table 1 of the article; sources 22, 25, 27, 29, 30), within its window of onset" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Seizures_Risk_Uncertainty
+osdi:BD_Seizures_Risk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "64.97941020793951"^^xsd:double ;
+    osdi:hasBetaParameter "50.232310018903604"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Seizures_Pathway
+osdi:BD_Seizures_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:BD_Seizures_Risk ;
+    osdi:hasDescription "Onset of seizures in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Seizures
+osdi:BD_Seizures rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:BD_Seizures_Pathway ;
+    osdi:hasOnsetAge osdi:BD_Age0 ;
+    osdi:hasEndAge osdi:BD_Age1 ;
+    osdi:hasCost osdi:BD_HospitalizationCost ;
+    osdi:hasUtility osdi:BD_SeizuresDisutility ;
+    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
+    osdi:hasDescription "Seizures. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Hypotonia_Risk
+osdi:BD_Hypotonia_Risk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_Hypotonia_Risk_Uncertainty ;
+    osdi:hasExpectedValue "0.4570000000000001"^^xsd:double ;
+    osdi:hasDescription "Probability of hypotonia in clinically diagnosed profound BD (table 1 of the article; sources 22, 27, 30), within its window of onset" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Hypotonia_Risk_Uncertainty
+osdi:BD_Hypotonia_Risk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "16.827713763145862"^^xsd:double ;
+    osdi:hasBetaParameter "19.99441700960219"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Hypotonia_Pathway
+osdi:BD_Hypotonia_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:BD_Hypotonia_Risk ;
+    osdi:hasDescription "Onset of hypotonia in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Hypotonia
+osdi:BD_Hypotonia rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:BD_Hypotonia_Pathway ;
+    osdi:hasOnsetAge osdi:BD_Age0 ;
+    osdi:hasEndAge osdi:BD_Age1 ;
+    osdi:hasCost osdi:BD_HospitalizationCost ;
+    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
+    osdi:hasDescription "Hypotonia. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. No utility weight is available. It lasts at most until 1 year of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SkinProblems_Risk
+osdi:BD_SkinProblems_Risk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_SkinProblems_Risk_Uncertainty ;
+    osdi:hasExpectedValue "0.4099999999999999"^^xsd:double ;
+    osdi:hasDescription "Probability of skin problems in clinically diagnosed profound BD (table 1 of the article; sources 22, 27, 29, 30), within its window of onset" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SkinProblems_Risk_Uncertainty
+osdi:BD_SkinProblems_Risk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "23.803623046875"^^xsd:double ;
+    osdi:hasBetaParameter "34.25399414062501"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SkinProblems_Pathway
+osdi:BD_SkinProblems_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:BD_SkinProblems_Risk ;
+    osdi:hasDescription "Onset of skin problems in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SkinProblems
+osdi:BD_SkinProblems rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:BD_SkinProblems_Pathway ;
+    osdi:hasOnsetAge osdi:BD_Age0 ;
+    osdi:hasEndAge osdi:BD_Age1 ;
+    osdi:hasCost osdi:BD_HospitalizationCost ;
+    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
+    osdi:hasDescription "Skin problems. An acute feature (skin rash, alopecia) that resolves rapidly after the treatment with biotin; it requires one hospitalization. No utility weight is available. It lasts at most until 1 year of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitDiagnosisCost
+osdi:BD_CognitiveDeficitDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "BD_SpecialistVisitCost+BD_ElectroencephalographyCost+BD_MRICost+BD_KaryotypeCost+BD_GenomicHybridizationCost" ;
+    osdi:dependsOn osdi:BD_SpecialistVisitCost , osdi:BD_ElectroencephalographyCost , osdi:BD_MRICost , osdi:BD_KaryotypeCost , osdi:BD_GenomicHybridizationCost ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Tests at the diagnosis of a cognitive deficit: a specialist visit, electroencephalography, MRI, karyotype and comparative genomic hybridization arrays" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitAnnualCost
+osdi:BD_CognitiveDeficitAnnualCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "2*BD_SpecialistVisitCost+BD_SpeechTherapistVisitCost" ;
+    osdi:dependsOn osdi:BD_SpecialistVisitCost , osdi:BD_SpeechTherapistVisitCost ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Annual cost of a cognitive deficit: two specialist visits and a visit to a speech and language therapist (Excel model)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitDisutility
+osdi:BD_CognitiveDeficitDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.07"^^xsd:double ;
+    osdi:hasDescription "Disutility of a mild mental retardation (Carroll and Downs, 2009; table 2 of the article)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitLifeExpectancyReductionMagnitude
+osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasUncertaintyCharacterization osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude_Uncertainty ;
+    osdi:hasExpectedValue "9.6"^^xsd:double ;
+    osdi:hasDescription "Years of life expectancy lost with a cognitive deficit (Bittles et al., 2002, with the approximation of Carroll and Downs, 2006)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitLifeExpectancyReductionMagnitude_Uncertainty
+osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:GammaDistributionExpression ;
+    osdi:hasAlfaParameter "25.0"^^xsd:double ;
+    osdi:hasThetaParameter "0.384"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitLifeExpectancyReduction
+osdi:BD_CognitiveDeficitLifeExpectancyReduction rdf:type owl:NamedIndividual ,
+        osdi:LifeExpectancyReductionEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude ;
+    osdi:hasDescription "A cognitive deficit reduces the life expectancy" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficit_Risk
+osdi:BD_CognitiveDeficit_Risk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_CognitiveDeficit_Risk_Uncertainty ;
+    osdi:hasExpectedValue "0.557"^^xsd:double ;
+    osdi:hasDescription "Probability of cognitive deficit (developmental delay) in clinically diagnosed profound BD (table 1 of the article; sources 29, 30), within its window of onset" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficit_Risk_Uncertainty
+osdi:BD_CognitiveDeficit_Risk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "4.491312470156107"^^xsd:double ;
+    osdi:hasBetaParameter "3.5720851423324143"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficit_Pathway
+osdi:BD_CognitiveDeficit_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:BD_CognitiveDeficit_Risk ;
+    osdi:hasOnsetAge osdi:BD_Age1 ;
+    osdi:hasEndAge osdi:BD_Age2 ;
+    osdi:hasDescription "Onset of cognitive deficit (developmental delay) in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficit
+osdi:BD_CognitiveDeficit rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:BD_CognitiveDeficit_Pathway ;
+    osdi:hasCost osdi:BD_CognitiveDeficitDiagnosisCost , osdi:BD_CognitiveDeficitAnnualCost ;
+    osdi:hasUtility osdi:BD_CognitiveDeficitDisutility ;
+    osdi:hasEffect osdi:BD_CognitiveDeficitLifeExpectancyReduction ;
+    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
+    osdi:hasDescription "Cognitive deficit (developmental delay). A chronic feature, irreversible once it occurs" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLossDiagnosisCost
+osdi:BD_HearingLossDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "BD_SpecialistVisitCost+BD_AudiometryCost+BD_BrainstemEvokedPotentialsCost" ;
+    osdi:dependsOn osdi:BD_SpecialistVisitCost , osdi:BD_AudiometryCost , osdi:BD_BrainstemEvokedPotentialsCost ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Tests at the diagnosis of a hearing loss: a specialist visit, an audiometry and brainstem evoked potentials" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLossAnnualCost
+osdi:BD_HearingLossAnnualCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "BD_SpecialistVisitCost+BD_AudiometryCost+BD_SpeechTherapistVisitCost" ;
+    osdi:dependsOn osdi:BD_SpecialistVisitCost , osdi:BD_AudiometryCost , osdi:BD_SpeechTherapistVisitCost ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Annual cost of a hearing loss: a specialist visit, an audiometry and a visit to a speech and language therapist" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLossDisutility
+osdi:BD_HearingLossDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.01"^^xsd:double ;
+    osdi:hasDescription "Disutility of a mild hearing loss (Carroll and Downs, 2009; table 2 of the article)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLoss_Risk
+osdi:BD_HearingLoss_Risk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_HearingLoss_Risk_Uncertainty ;
+    osdi:hasExpectedValue "0.515"^^xsd:double ;
+    osdi:hasDescription "Probability of sensorineural hearing loss in clinically diagnosed profound BD (table 1 of the article; sources 6, 8, 22, 27-30), within its window of onset" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLoss_Risk_Uncertainty
+osdi:BD_HearingLoss_Risk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "64.77246922975299"^^xsd:double ;
+    osdi:hasBetaParameter "60.99931568238873"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLoss_Pathway
+osdi:BD_HearingLoss_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:BD_HearingLoss_Risk ;
+    osdi:hasOnsetAge osdi:BD_Age1 ;
+    osdi:hasEndAge osdi:BD_Age2 ;
+    osdi:hasDescription "Onset of sensorineural hearing loss in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLoss
+osdi:BD_HearingLoss rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:BD_HearingLoss_Pathway ;
+    osdi:hasCost osdi:BD_HearingLossDiagnosisCost , osdi:BD_HearingLossAnnualCost ;
+    osdi:hasUtility osdi:BD_HearingLossDisutility ;
+    osdi:hasStrategy osdi:BD_ClinicalDiagnosis , osdi:BD_HearingLossTreatment ;
+    osdi:hasDescription "Sensorineural hearing loss. A chronic feature, irreversible once it occurs. Severe cases need a cochlear implant, and the rest hearing aids" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophyDiagnosisCost
+osdi:BD_OpticAtrophyDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "BD_SpecialistVisitCost+BD_VisualAcuityTestCost+BD_VisuallyEvokedPotentialsCost" ;
+    osdi:dependsOn osdi:BD_SpecialistVisitCost , osdi:BD_VisualAcuityTestCost , osdi:BD_VisuallyEvokedPotentialsCost ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Tests at the diagnosis of an optic atrophy: a specialist visit, a visual acuity test and visually evoked potentials" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophyAnnualCost
+osdi:BD_OpticAtrophyAnnualCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "BD_SpecialistVisitCost+BD_VisualAcuityTestCost" ;
+    osdi:dependsOn osdi:BD_SpecialistVisitCost , osdi:BD_VisualAcuityTestCost ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Annual cost of an optic atrophy: an extra ophthalmologic visit and evaluation" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophy_Risk
+osdi:BD_OpticAtrophy_Risk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_OpticAtrophy_Risk_Uncertainty ;
+    osdi:hasExpectedValue "0.175"^^xsd:double ;
+    osdi:hasDescription "Probability of optic atrophy (vision loss) in clinically diagnosed profound BD (table 1 of the article; sources 8, 26, 27, 29, 30), within its window of onset" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophy_Risk_Uncertainty
+osdi:BD_OpticAtrophy_Risk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "21.44683671196252"^^xsd:double ;
+    osdi:hasBetaParameter "101.10651592782331"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophy_Pathway
+osdi:BD_OpticAtrophy_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:hasParameter osdi:BD_OpticAtrophy_Risk ;
+    osdi:hasOnsetAge osdi:BD_Age1 ;
+    osdi:hasEndAge osdi:BD_Age2 ;
+    osdi:hasDescription "Onset of optic atrophy (vision loss) in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophy
+osdi:BD_OpticAtrophy rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:BD_OpticAtrophy_Pathway ;
+    osdi:hasCost osdi:BD_OpticAtrophyDiagnosisCost , osdi:BD_OpticAtrophyAnnualCost ;
+    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
+    osdi:hasDescription "Optic atrophy (vision loss). A chronic feature, irreversible once it occurs. The base case uses no disutility for it (Carroll and Downs, 2009, give the same utility as the population norm)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_DeathRisk
+osdi:BD_DeathRisk rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasUncertaintyCharacterization osdi:BD_DeathRisk_Uncertainty ;
+    osdi:hasExpectedValue "0.0641025641025641"^^xsd:double ;
+    osdi:hasDescription "Probability of death in profound cases that are not diagnosed: 5 of 78 cases (Salbert et al., 1993; table 1 of the article), within the first year of life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_DeathRisk_Uncertainty
+osdi:BD_DeathRisk_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "5.0"^^xsd:double ;
+    osdi:hasBetaParameter "73.0"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ProfoundDeath
+osdi:BD_ProfoundDeath rdf:type owl:NamedIndividual ,
+        osdi:DeathTransition ;
+    osdi:hasParameter osdi:BD_DeathRisk ;
+    osdi:requires osdi:BD_Profound ;
+    osdi:hasOnsetAge osdi:BD_Age0 ;
+    osdi:hasEndAge osdi:BD_Age1 ;
+    osdi:hasCost osdi:BD_IntensiveCareDeathCost ;
+    osdi:hasDescription "Infant death of an untreated profound case, during the first year of life (an assumption, as the acute symptoms), after a hospitalization in a pediatric intensive care unit" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SevereHearingLossProportion
+osdi:BD_SevereHearingLossProportion rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasUncertaintyCharacterization osdi:BD_SevereHearingLossProportion_Uncertainty ;
+    osdi:hasExpectedValue "0.5454545454545454"^^xsd:double ;
+    osdi:hasDescription "Proportion of severe (profound) hearing loss among the cases of hearing loss of BD, which need a cochlear implant: 6 of 11 (Genc et al., 2007)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SevereHearingLossProportion_Uncertainty
+osdi:BD_SevereHearingLossProportion_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "6.0"^^xsd:double ;
+    osdi:hasBetaParameter "5.0"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_CochlearImplant
+osdi:BD_CochlearImplant rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:BD_CochlearImplantCost ;
+    osdi:hasProportionWithinGroup osdi:BD_SevereHearingLossProportion ;
+    osdi:hasDescription "A cochlear implant for a severe hearing loss" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAidReplacementCost
+osdi:BD_HearingAidReplacementCost rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "BD_HearingAidCost+BD_AudiometryCost+BD_SpecialistVisitCost" ;
+    osdi:dependsOn osdi:BD_HearingAidCost , osdi:BD_AudiometryCost , osdi:BD_SpecialistVisitCost ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2013"^^xsd:short ;
+    osdi:hasDescription "Cost of each replacement of the hearing aids: a hearing aid, an audiometry and a specialist visit (Excel model, sheet 'Hearing problem cost')" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAid
+osdi:BD_HearingAid rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_HearingAidReplacementCost ;
+    osdi:hasDescription "Hearing aids, with their fitting (an audiometry and a specialist visit)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_FourYearPeriod
+osdi:BD_FourYearPeriod rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "35040.0"^^xsd:double ;
+    osdi:hasDescription "A period of 4 years (in hours, the unit of hasPeriod)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SixYearPeriod
+osdi:BD_SixYearPeriod rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "52560.0"^^xsd:double ;
+    osdi:hasDescription "A period of 6 years (in hours, the unit of hasPeriod)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OneApplication
+osdi:BD_OneApplication rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasDescription "One application per period" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Age16
+osdi:BD_Age16 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "16.0"^^xsd:double ;
+    osdi:hasDescription "Sixteen years of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAidsUntil16
+osdi:BD_HearingAidsUntil16 rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:BD_OneApplication ;
+    osdi:hasPeriod osdi:BD_FourYearPeriod ;
+    osdi:hasMaxApplicationAge osdi:BD_Age16 ;
+    osdi:hasNext osdi:BD_HearingAidsAfter16 ;
+    osdi:hasDescription "Hearing aids are changed every 4 years up to 16 years of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAidsAfter16
+osdi:BD_HearingAidsAfter16 rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:BD_OneApplication ;
+    osdi:hasPeriod osdi:BD_SixYearPeriod ;
+    osdi:hasDescription "Hearing aids are changed every 6 years after 16 years of age" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAidsSchedule
+osdi:BD_HearingAidsSchedule rdf:type owl:NamedIndividual ,
+        osdi:CompositeGuideline ,
+        osdi:SequentialCombinationRule ;
+    osdi:hasSubGuideline osdi:BD_HearingAidsUntil16 , osdi:BD_HearingAidsAfter16 ;
+    osdi:hasFirst osdi:BD_HearingAidsUntil16 ;
+    osdi:hasDescription "Hearing aids are changed every 4 years up to 16 years of age and every 6 years thereafter (the Excel model changes them at 1, 5, 9, 13 and 17 years, and then every 6 years from 22)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingAids
+osdi:BD_HearingAids rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:usesHealthTechnology osdi:BD_HearingAid ;
+    osdi:hasGuideline osdi:BD_HearingAidsSchedule ;
+    osdi:hasDescription "Hearing aids for a moderate hearing loss (the rest of the cases)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLossTreatment
+osdi:BD_HearingLossTreatment rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:hasCombinedItem osdi:BD_CochlearImplant , osdi:BD_HearingAids ;
+    osdi:hasDescription "Treatment of a hearing loss: a cochlear implant for the severe cases, or hearing aids for the rest, based on the proportions of profound and moderate hearing loss" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningTest
+osdi:BD_ScreeningTest rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:detects osdi:BD_Disease ;
+    osdi:hasCost osdi:BD_ScreeningTestCost ;
+    osdi:hasSensitivity osdi:Constant_Sensitivity1 ;
+    osdi:hasSpecificity osdi:BD_ScreeningTestSpecificity ;
+    osdi:followedByStrategy osdi:BD_ScreeningRetest ;
+    osdi:hasDescription "Newborn screening test: biotinidase activity in blood-saturated filter paper samples (enzymatic assay or semiquantitative fluorometric determination), within the current NBS program. Its positive results are recalled for a second test. 100 % coverage" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_RecallRate
+osdi:BD_RecallRate rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasUncertaintyCharacterization osdi:BD_RecallRate_Uncertainty ;
+    osdi:hasExpectedValue "0.0044126770757936095"^^xsd:double ;
+    osdi:hasDescription "Recall rate of the screening test: proportion of the newborns with a positive first test (Galicia; 0.441 % in table 1 of the article)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_RecallRate_Uncertainty
+osdi:BD_RecallRate_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "1707.0"^^xsd:double ;
+    osdi:hasBetaParameter "385133.0"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningTestSpecificity
+osdi:BD_ScreeningTestSpecificity rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "1-(BD_RecallRate-BD_BirthPrevalence)/(1-BD_BirthPrevalence)" ;
+    osdi:dependsOn osdi:BD_RecallRate , osdi:BD_BirthPrevalence ;
+    osdi:hasDescription "Specificity of the first screening test, such that its positive results (all the cases, since the sensitivity is 1, and the false positives) are the recall rate" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningSpecificity
+osdi:BD_ScreeningSpecificity rdf:type owl:NamedIndividual ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasUncertaintyCharacterization osdi:BD_ScreeningSpecificity_Uncertainty ;
+    osdi:hasExpectedValue "0.9999352976953039"^^xsd:double ;
+    osdi:hasDescription "Specificity of the whole screening (two positive tests): 35 false positives among 540 939 newborns without BD screened in Galicia (99.994 % in table 1 of the article; no false negative was identified)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningSpecificity_Uncertainty
+osdi:BD_ScreeningSpecificity_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:BetaDistributionExpression ;
+    osdi:hasAlfaParameter "540904.0"^^xsd:double ;
+    osdi:hasBetaParameter "35.0"^^xsd:double ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningRetestSpecificity
+osdi:BD_ScreeningRetestSpecificity rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "1-(1-BD_ScreeningSpecificity)/(1-BD_ScreeningTestSpecificity)" ;
+    osdi:dependsOn osdi:BD_ScreeningSpecificity , osdi:BD_ScreeningTestSpecificity ;
+    osdi:hasDescription "Specificity of the second screening test among the recalled newborns without BD, such that both tests together have the specificity of the screening" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningRetestFalsePositiveRate
+osdi:BD_ScreeningRetestFalsePositiveRate rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "1-BD_ScreeningRetestSpecificity" ;
+    osdi:dependsOn osdi:BD_ScreeningRetestSpecificity ;
+    osdi:hasDescription "Probability that the second screening test is positive in a recalled newborn without BD (1 - its specificity)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningRetest_Positive
+osdi:BD_ScreeningRetest_Positive rdf:type owl:NamedIndividual ,
+        osdi:PositiveDetectionOutcome ;
+    osdi:hasRiskIfDiseased osdi:Constant_Sensitivity1 ;
+    osdi:hasRiskIfNotDiseased osdi:BD_ScreeningRetestFalsePositiveRate ;
+    osdi:hasEffect osdi:BD_EarlyDetectionEffect ;
+    osdi:followedByStrategy osdi:BD_ScreeningConfirmation ;
+    osdi:hasDescription "Second positive screening result: the newborn is detected by the screening and undergoes the diagnostic tests. The cases of BD detected by the screening (true positives, since the confirmation is perfect) are treated before the symptoms appear" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningRetest_Negative
+osdi:BD_ScreeningRetest_Negative rdf:type owl:NamedIndividual ,
+        osdi:NegativeDetectionOutcome ;
+    osdi:hasDescription "Negative second screening result (the default outcome): the detection ends" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningRetest
+osdi:BD_ScreeningRetest rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:detects osdi:BD_Disease ;
+    osdi:hasCost osdi:BD_ScreeningTestCost , osdi:BD_BloodExtractionCost ;
+    osdi:hasStrategyOutcome osdi:BD_ScreeningRetest_Positive , osdi:BD_ScreeningRetest_Negative ;
+    osdi:hasDescription "Second screening test of the recalled newborns, with a new blood sample. After 2 positive results, the newborn undergoes the diagnostic tests" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_EarlyDetectionEffect
+osdi:BD_EarlyDetectionEffect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:BD_Seizures_Risk , osdi:BD_Hypotonia_Risk , osdi:BD_SkinProblems_Risk , osdi:BD_CognitiveDeficit_Risk , osdi:BD_HearingLoss_Risk , osdi:BD_OpticAtrophy_Risk , osdi:BD_DeathRisk ;
+    osdi:hasEffectMagnitude osdi:BD_NoRiskFactor ;
+    osdi:hasDescription "Assumption of the article: the cases detected through newborn screening and treated remain asymptomatic and do not die of BD (several case series), whereas the cases detected clinically follow the whole natural history" ;
+    osdi:includedByModel osdi:BD_ModelArticle .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BiotinEffect
+osdi:BD_BiotinEffect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:BD_Seizures_Risk , osdi:BD_Hypotonia_Risk , osdi:BD_SkinProblems_Risk , osdi:BD_CognitiveDeficit_Risk , osdi:BD_HearingLoss_Risk , osdi:BD_OpticAtrophy_Risk , osdi:BD_DeathRisk ;
+    osdi:hasEffectMagnitude osdi:BD_NoRiskFactor ;
+    osdi:hasDescription "The treatment with biotin prevents the symptoms and the death of BD that have not happened yet when it starts, whatever the way of detection (several case series show that the cases treated early remain asymptomatic)" ;
+    osdi:includedByModel osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_NoRiskFactor
+osdi:BD_NoRiskFactor rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:hasDescription "Factor that cancels a risk" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningConfirmation
+osdi:BD_ScreeningConfirmation rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:detects osdi:BD_Disease ;
+    osdi:hasCost osdi:BD_ScreeningTestCost , osdi:BD_BloodExtractionCost , osdi:BD_EnzymaticDeterminationCost , osdi:BD_MutationAnalysisCost ;
+    osdi:hasSensitivity osdi:Constant_Sensitivity1 ;
+    osdi:hasSpecificity osdi:Constant_Specificity1 ;
+    osdi:hasDescription "Confirmation after 2 positive screening tests, which is perfect (it confirms the cases and rules out the false positives): a third test and the diagnostic tests (quantitative enzymatic determination of biotinidase activity in serum and plasma, and analysis of mutations of the biotinidase gene), with a new blood sample" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ClinicalDiagnosis
+osdi:BD_ClinicalDiagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:detects osdi:BD_Disease ;
+    osdi:hasCost osdi:BD_ScreeningTestCost , osdi:BD_BloodExtractionCost , osdi:BD_EnzymaticDeterminationCost , osdi:BD_MutationAnalysisCost ;
+    osdi:hasSensitivity osdi:Constant_Sensitivity1 ;
+    osdi:hasSpecificity osdi:Constant_Specificity1 ;
+    osdi:hasDescription "Clinical diagnosis of BD when a symptom appears: the same tests as the confirmation of the screening. The article states it for the acute symptoms; for the chronic ones, it is an assumption of the Excel model, in which every symptomatic case is diagnosed and treated" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ScreeningReplacement
+osdi:BD_ScreeningReplacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:BD_Disease ;
+    osdi:hasReplacementStrategy osdi:BD_ScreeningTest ;
+    osdi:hasDescription "In the screening arm, the newborns are screened for BD" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Biotin
+osdi:BD_Biotin rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_BiotinTabletCost ;
+    osdi:hasDescription "A 5-mg tablet of oral biotin" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OneDayPeriod
+osdi:BD_OneDayPeriod rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "24.0"^^xsd:double ;
+    osdi:hasDescription "A period of 1 day (in hours, the unit of hasPeriod)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OneWeekPeriod
+osdi:BD_OneWeekPeriod rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "168.0"^^xsd:double ;
+    osdi:hasDescription "A period of 1 week (in hours, the unit of hasPeriod)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_TwoApplications
+osdi:BD_TwoApplications rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:hasDescription "Two applications per period" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OneYearPeriod
+osdi:BD_OneYearPeriod rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "8760.0"^^xsd:double ;
+    osdi:hasDescription "A period of 1 year (in hours, the unit of hasPeriod)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_TwoYearPeriod
+osdi:BD_TwoYearPeriod rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "17520.0"^^xsd:double ;
+    osdi:hasDescription "A period of 2 years (in hours, the unit of hasPeriod)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BiotinProfoundGuideline
+osdi:BD_BiotinProfoundGuideline rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:BD_TwoApplications ;
+    osdi:hasPeriod osdi:BD_OneDayPeriod ;
+    osdi:hasDescription "10 mg of oral biotin per day (two 5-mg tablets; 730 tablets per year in the Excel model), for life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BiotinPartialGuideline
+osdi:BD_BiotinPartialGuideline rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:BD_OneApplication ;
+    osdi:hasPeriod osdi:BD_OneWeekPeriod ;
+    osdi:hasDescription "5 mg of oral biotin per week (52 tablets per year in the Excel model), for life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ProfoundBiotin
+osdi:BD_ProfoundBiotin rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:usesHealthTechnology osdi:BD_Biotin ;
+    osdi:hasGuideline osdi:BD_BiotinProfoundGuideline ;
+    osdi:hasEffect osdi:BD_BiotinEffect ;
+    osdi:hasDescription "Lifelong treatment of profound BD with oral biotin" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PartialBiotin
+osdi:BD_PartialBiotin rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:usesHealthTechnology osdi:BD_Biotin ;
+    osdi:hasGuideline osdi:BD_BiotinPartialGuideline ;
+    osdi:hasDescription "Lifelong treatment of partial BD with oral biotin" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_OrganicAcidsAnalysis
+osdi:BD_OrganicAcidsAnalysis rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_OrganicAcidsCost ;
+    osdi:hasDescription "An analysis of organic acids" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_AcylcarnitinesAnalysis
+osdi:BD_AcylcarnitinesAnalysis rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_AcylcarnitinesCost ;
+    osdi:hasDescription "An analysis of acylcarnitines in plasma" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_SpecialistVisit
+osdi:BD_SpecialistVisit rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_SpecialistVisitCost ;
+    osdi:hasDescription "A visit to the medical geneticist or metabolic specialist" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_Audiometry
+osdi:BD_Audiometry rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_AudiometryCost ;
+    osdi:hasDescription "An audiometry" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_VisualAcuityTest
+osdi:BD_VisualAcuityTest rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:BD_VisualAcuityTestCost ;
+    osdi:hasDescription "An ophthalmologic evaluation (visual acuity test)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_AnnualEvaluation
+osdi:BD_AnnualEvaluation rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:BD_OneApplication ;
+    osdi:hasPeriod osdi:BD_OneYearPeriod ;
+    osdi:hasDescription "Annual evaluations, for life. As every annual payoff, the cost of each year is counted at its end, so the first evaluation is counted 1 year after the start of the follow-up, as in the Excel model" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_BiennialEvaluation
+osdi:BD_BiennialEvaluation rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:BD_OneApplication ;
+    osdi:hasPeriod osdi:BD_TwoYearPeriod ;
+    osdi:hasDescription "Evaluations every 2 years, for life. The decision tree spreads their cost over the years (half of it every year, counted at the end of each year), as the Excel model does" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ProfoundFollowUp
+osdi:BD_ProfoundFollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:BD_OrganicAcidsCost , osdi:BD_AcylcarnitinesCost ;
+    osdi:usesHealthTechnology osdi:BD_OrganicAcidsAnalysis , osdi:BD_AcylcarnitinesAnalysis , osdi:BD_SpecialistVisit , osdi:BD_Audiometry , osdi:BD_VisualAcuityTest ;
+    osdi:hasGuideline osdi:BD_AnnualEvaluation ;
+    osdi:hasDescription "Follow-up of profound BD: testing of organic acids and acylcarnitines at the diagnosis, and annual ophthalmologic, auditory and specialist evaluations and analyses, for life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PartialFollowUp
+osdi:BD_PartialFollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:BD_OrganicAcidsCost , osdi:BD_AcylcarnitinesCost ;
+    osdi:usesHealthTechnology osdi:BD_OrganicAcidsAnalysis , osdi:BD_AcylcarnitinesAnalysis , osdi:BD_SpecialistVisit , osdi:BD_Audiometry , osdi:BD_VisualAcuityTest ;
+    osdi:hasGuideline osdi:BD_BiennialEvaluation ;
+    osdi:hasDescription "Follow-up of partial BD: testing of organic acids and acylcarnitines at the diagnosis, and the same evaluations as in profound BD every 2 years, for life" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ProfoundManagement
+osdi:BD_ProfoundManagement rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:BD_ProfoundBiotin , osdi:BD_ProfoundFollowUp ;
+    osdi:hasDescription "Treatment and follow-up of a diagnosed profound case" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_PartialManagement
+osdi:BD_PartialManagement rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:BD_PartialBiotin , osdi:BD_PartialFollowUp ;
+    osdi:hasDescription "Treatment and follow-up of a diagnosed partial case" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_InterventionScreening
+osdi:BD_InterventionScreening rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:isInterventionOf osdi:BD_Disease ;
+    osdi:hasEffect osdi:BD_ScreeningReplacement ;
+    osdi:hasDescription "Adding BD to the national newborn screening program" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_InterventionNoScreening
+osdi:BD_InterventionNoScreening rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:isInterventionOf osdi:BD_Disease ;
+    osdi:hasDescription "No screening for BD: the cases are only diagnosed clinically, when a symptom appears" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ExperimentArticle
+osdi:BD_ExperimentArticle rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:BD_ModelArticle ;
+    osdi:hasDescription "Base case of Vallejo-Torres et al. (2015): lifetime costs (EUR of 2013) and QALYs of a Spanish birth cohort with and without newborn screening for BD, from the perspective of the Spanish National Health Service, with a discount of 3 %. With several symptoms, the utility is the lowest one (MAX disutility)." ;
+    osdi:hasDiscountForCosts "0.03"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.03"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "MAX" ;
+    osdi:hasYear "2013"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ExperimentKnowledge
+osdi:BD_ExperimentKnowledge rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:BD_ModelKnowledge ;
+    osdi:hasDescription "The base case of Vallejo-Torres et al. (2015) without the assumption that only the cases detected by screening remain asymptomatic: the treatment with biotin prevents the symptoms and the death that have not happened yet when it starts." ;
+    osdi:hasDiscountForCosts "0.03"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.03"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "MAX" ;
+    osdi:hasYear "2013"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ModelArticle
+osdi:BD_ModelArticle rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:BD_InterventionScreening ;
+    osdi:hasComparatorIntervention osdi:BD_InterventionNoScreening ;
+    osdi:includesModelItem
+        osdi:Constant_Sensitivity1 ,
+        osdi:Constant_Specificity1 ,
+        osdi:BD_PopulationAge ,
+        osdi:BD_PopulationFemaleProportion ,
+        osdi:BD_PopulationLifeExpectancy ,
+        osdi:BD_PopulationLifeExpectancy_Uncertainty ,
+        osdi:BD_PopulationUtility ,
+        osdi:BD_BirthPrevalence ,
+        osdi:BD_BirthPrevalence_Uncertainty ,
+        osdi:BD_Population ,
+        osdi:BD_ScreeningTestCost ,
+        osdi:BD_ScreeningTestCost_Uncertainty ,
+        osdi:BD_BloodExtractionCost ,
+        osdi:BD_EnzymaticDeterminationCost ,
+        osdi:BD_MutationAnalysisCost ,
+        osdi:BD_BiotinTabletCost ,
+        osdi:BD_OrganicAcidsCost ,
+        osdi:BD_AcylcarnitinesCost ,
+        osdi:BD_SpecialistVisitCost ,
+        osdi:BD_AudiometryCost ,
+        osdi:BD_VisualAcuityTestCost ,
+        osdi:BD_VisuallyEvokedPotentialsCost ,
+        osdi:BD_BrainstemEvokedPotentialsCost ,
+        osdi:BD_HospitalizationCost ,
+        osdi:BD_IntensiveCareDeathCost ,
+        osdi:BD_CochlearImplantCost ,
+        osdi:BD_HearingAidCost ,
+        osdi:BD_SpeechTherapistVisitCost ,
+        osdi:BD_MRICost ,
+        osdi:BD_ElectroencephalographyCost ,
+        osdi:BD_KaryotypeCost ,
+        osdi:BD_GenomicHybridizationCost ,
+        osdi:BD_ProfoundProportion ,
+        osdi:BD_ProfoundProportion_Uncertainty ,
+        osdi:BD_Profound ,
+        osdi:BD_Partial ,
+        osdi:BD_Forms ,
+        osdi:BD_Disease ,
+        osdi:BD_Age0 ,
+        osdi:BD_Age1 ,
+        osdi:BD_Age2 ,
+        osdi:BD_SeizuresDisutility ,
+        osdi:BD_Seizures_Risk ,
+        osdi:BD_Seizures_Risk_Uncertainty ,
+        osdi:BD_Seizures_Pathway ,
+        osdi:BD_Seizures ,
+        osdi:BD_Hypotonia_Risk ,
+        osdi:BD_Hypotonia_Risk_Uncertainty ,
+        osdi:BD_Hypotonia_Pathway ,
+        osdi:BD_Hypotonia ,
+        osdi:BD_SkinProblems_Risk ,
+        osdi:BD_SkinProblems_Risk_Uncertainty ,
+        osdi:BD_SkinProblems_Pathway ,
+        osdi:BD_SkinProblems ,
+        osdi:BD_CognitiveDeficitDiagnosisCost ,
+        osdi:BD_CognitiveDeficitAnnualCost ,
+        osdi:BD_CognitiveDeficitDisutility ,
+        osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude ,
+        osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude_Uncertainty ,
+        osdi:BD_CognitiveDeficitLifeExpectancyReduction ,
+        osdi:BD_CognitiveDeficit_Risk ,
+        osdi:BD_CognitiveDeficit_Risk_Uncertainty ,
+        osdi:BD_CognitiveDeficit_Pathway ,
+        osdi:BD_CognitiveDeficit ,
+        osdi:BD_HearingLossDiagnosisCost ,
+        osdi:BD_HearingLossAnnualCost ,
+        osdi:BD_HearingLossDisutility ,
+        osdi:BD_HearingLoss_Risk ,
+        osdi:BD_HearingLoss_Risk_Uncertainty ,
+        osdi:BD_HearingLoss_Pathway ,
+        osdi:BD_HearingLoss ,
+        osdi:BD_OpticAtrophyDiagnosisCost ,
+        osdi:BD_OpticAtrophyAnnualCost ,
+        osdi:BD_OpticAtrophy_Risk ,
+        osdi:BD_OpticAtrophy_Risk_Uncertainty ,
+        osdi:BD_OpticAtrophy_Pathway ,
+        osdi:BD_OpticAtrophy ,
+        osdi:BD_DeathRisk ,
+        osdi:BD_DeathRisk_Uncertainty ,
+        osdi:BD_ProfoundDeath ,
+        osdi:BD_SevereHearingLossProportion ,
+        osdi:BD_SevereHearingLossProportion_Uncertainty ,
+        osdi:BD_CochlearImplant ,
+        osdi:BD_HearingAidReplacementCost ,
+        osdi:BD_HearingAid ,
+        osdi:BD_FourYearPeriod ,
+        osdi:BD_SixYearPeriod ,
+        osdi:BD_OneApplication ,
+        osdi:BD_Age16 ,
+        osdi:BD_HearingAidsUntil16 ,
+        osdi:BD_HearingAidsAfter16 ,
+        osdi:BD_HearingAidsSchedule ,
+        osdi:BD_HearingAids ,
+        osdi:BD_HearingLossTreatment ,
+        osdi:BD_ScreeningTest ,
+        osdi:BD_RecallRate ,
+        osdi:BD_RecallRate_Uncertainty ,
+        osdi:BD_ScreeningTestSpecificity ,
+        osdi:BD_ScreeningSpecificity ,
+        osdi:BD_ScreeningSpecificity_Uncertainty ,
+        osdi:BD_ScreeningRetestSpecificity ,
+        osdi:BD_ScreeningRetestFalsePositiveRate ,
+        osdi:BD_ScreeningRetest_Positive ,
+        osdi:BD_ScreeningRetest_Negative ,
+        osdi:BD_ScreeningRetest ,
+        osdi:BD_EarlyDetectionEffect ,
+        osdi:BD_NoRiskFactor ,
+        osdi:BD_ScreeningConfirmation ,
+        osdi:BD_ClinicalDiagnosis ,
+        osdi:BD_ScreeningReplacement ,
+        osdi:BD_Biotin ,
+        osdi:BD_OneDayPeriod ,
+        osdi:BD_OneWeekPeriod ,
+        osdi:BD_TwoApplications ,
+        osdi:BD_OneYearPeriod ,
+        osdi:BD_TwoYearPeriod ,
+        osdi:BD_BiotinProfoundGuideline ,
+        osdi:BD_BiotinPartialGuideline ,
+        osdi:BD_ProfoundBiotin ,
+        osdi:BD_PartialBiotin ,
+        osdi:BD_OrganicAcidsAnalysis ,
+        osdi:BD_AcylcarnitinesAnalysis ,
+        osdi:BD_SpecialistVisit ,
+        osdi:BD_Audiometry ,
+        osdi:BD_VisualAcuityTest ,
+        osdi:BD_AnnualEvaluation ,
+        osdi:BD_BiennialEvaluation ,
+        osdi:BD_ProfoundFollowUp ,
+        osdi:BD_PartialFollowUp ,
+        osdi:BD_ProfoundManagement ,
+        osdi:BD_PartialManagement ,
+        osdi:BD_InterventionScreening ,
+        osdi:BD_InterventionNoScreening ;
+    osdi:hasDescription "Vallejo-Torres et al. (2015), with the assumption of the article: only the cases detected through newborn screening and treated remain asymptomatic; the cases diagnosed clinically follow the whole natural history." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#BD_ModelKnowledge
+osdi:BD_ModelKnowledge rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:BD_InterventionScreening ;
+    osdi:hasComparatorIntervention osdi:BD_InterventionNoScreening ;
+    osdi:includesModelItem
+        osdi:Constant_Sensitivity1 ,
+        osdi:Constant_Specificity1 ,
+        osdi:BD_PopulationAge ,
+        osdi:BD_PopulationFemaleProportion ,
+        osdi:BD_PopulationLifeExpectancy ,
+        osdi:BD_PopulationLifeExpectancy_Uncertainty ,
+        osdi:BD_PopulationUtility ,
+        osdi:BD_BirthPrevalence ,
+        osdi:BD_BirthPrevalence_Uncertainty ,
+        osdi:BD_Population ,
+        osdi:BD_ScreeningTestCost ,
+        osdi:BD_ScreeningTestCost_Uncertainty ,
+        osdi:BD_BloodExtractionCost ,
+        osdi:BD_EnzymaticDeterminationCost ,
+        osdi:BD_MutationAnalysisCost ,
+        osdi:BD_BiotinTabletCost ,
+        osdi:BD_OrganicAcidsCost ,
+        osdi:BD_AcylcarnitinesCost ,
+        osdi:BD_SpecialistVisitCost ,
+        osdi:BD_AudiometryCost ,
+        osdi:BD_VisualAcuityTestCost ,
+        osdi:BD_VisuallyEvokedPotentialsCost ,
+        osdi:BD_BrainstemEvokedPotentialsCost ,
+        osdi:BD_HospitalizationCost ,
+        osdi:BD_IntensiveCareDeathCost ,
+        osdi:BD_CochlearImplantCost ,
+        osdi:BD_HearingAidCost ,
+        osdi:BD_SpeechTherapistVisitCost ,
+        osdi:BD_MRICost ,
+        osdi:BD_ElectroencephalographyCost ,
+        osdi:BD_KaryotypeCost ,
+        osdi:BD_GenomicHybridizationCost ,
+        osdi:BD_ProfoundProportion ,
+        osdi:BD_ProfoundProportion_Uncertainty ,
+        osdi:BD_Profound ,
+        osdi:BD_Partial ,
+        osdi:BD_Forms ,
+        osdi:BD_Disease ,
+        osdi:BD_Age0 ,
+        osdi:BD_Age1 ,
+        osdi:BD_Age2 ,
+        osdi:BD_SeizuresDisutility ,
+        osdi:BD_Seizures_Risk ,
+        osdi:BD_Seizures_Risk_Uncertainty ,
+        osdi:BD_Seizures_Pathway ,
+        osdi:BD_Seizures ,
+        osdi:BD_Hypotonia_Risk ,
+        osdi:BD_Hypotonia_Risk_Uncertainty ,
+        osdi:BD_Hypotonia_Pathway ,
+        osdi:BD_Hypotonia ,
+        osdi:BD_SkinProblems_Risk ,
+        osdi:BD_SkinProblems_Risk_Uncertainty ,
+        osdi:BD_SkinProblems_Pathway ,
+        osdi:BD_SkinProblems ,
+        osdi:BD_CognitiveDeficitDiagnosisCost ,
+        osdi:BD_CognitiveDeficitAnnualCost ,
+        osdi:BD_CognitiveDeficitDisutility ,
+        osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude ,
+        osdi:BD_CognitiveDeficitLifeExpectancyReductionMagnitude_Uncertainty ,
+        osdi:BD_CognitiveDeficitLifeExpectancyReduction ,
+        osdi:BD_CognitiveDeficit_Risk ,
+        osdi:BD_CognitiveDeficit_Risk_Uncertainty ,
+        osdi:BD_CognitiveDeficit_Pathway ,
+        osdi:BD_CognitiveDeficit ,
+        osdi:BD_HearingLossDiagnosisCost ,
+        osdi:BD_HearingLossAnnualCost ,
+        osdi:BD_HearingLossDisutility ,
+        osdi:BD_HearingLoss_Risk ,
+        osdi:BD_HearingLoss_Risk_Uncertainty ,
+        osdi:BD_HearingLoss_Pathway ,
+        osdi:BD_HearingLoss ,
+        osdi:BD_OpticAtrophyDiagnosisCost ,
+        osdi:BD_OpticAtrophyAnnualCost ,
+        osdi:BD_OpticAtrophy_Risk ,
+        osdi:BD_OpticAtrophy_Risk_Uncertainty ,
+        osdi:BD_OpticAtrophy_Pathway ,
+        osdi:BD_OpticAtrophy ,
+        osdi:BD_DeathRisk ,
+        osdi:BD_DeathRisk_Uncertainty ,
+        osdi:BD_ProfoundDeath ,
+        osdi:BD_SevereHearingLossProportion ,
+        osdi:BD_SevereHearingLossProportion_Uncertainty ,
+        osdi:BD_CochlearImplant ,
+        osdi:BD_HearingAidReplacementCost ,
+        osdi:BD_HearingAid ,
+        osdi:BD_FourYearPeriod ,
+        osdi:BD_SixYearPeriod ,
+        osdi:BD_OneApplication ,
+        osdi:BD_Age16 ,
+        osdi:BD_HearingAidsUntil16 ,
+        osdi:BD_HearingAidsAfter16 ,
+        osdi:BD_HearingAidsSchedule ,
+        osdi:BD_HearingAids ,
+        osdi:BD_HearingLossTreatment ,
+        osdi:BD_ScreeningTest ,
+        osdi:BD_RecallRate ,
+        osdi:BD_RecallRate_Uncertainty ,
+        osdi:BD_ScreeningTestSpecificity ,
+        osdi:BD_ScreeningSpecificity ,
+        osdi:BD_ScreeningSpecificity_Uncertainty ,
+        osdi:BD_ScreeningRetestSpecificity ,
+        osdi:BD_ScreeningRetestFalsePositiveRate ,
+        osdi:BD_ScreeningRetest_Positive ,
+        osdi:BD_ScreeningRetest_Negative ,
+        osdi:BD_ScreeningRetest ,
+        osdi:BD_BiotinEffect ,
+        osdi:BD_NoRiskFactor ,
+        osdi:BD_ScreeningConfirmation ,
+        osdi:BD_ClinicalDiagnosis ,
+        osdi:BD_ScreeningReplacement ,
+        osdi:BD_Biotin ,
+        osdi:BD_OneDayPeriod ,
+        osdi:BD_OneWeekPeriod ,
+        osdi:BD_TwoApplications ,
+        osdi:BD_OneYearPeriod ,
+        osdi:BD_TwoYearPeriod ,
+        osdi:BD_BiotinProfoundGuideline ,
+        osdi:BD_BiotinPartialGuideline ,
+        osdi:BD_ProfoundBiotin ,
+        osdi:BD_PartialBiotin ,
+        osdi:BD_OrganicAcidsAnalysis ,
+        osdi:BD_AcylcarnitinesAnalysis ,
+        osdi:BD_SpecialistVisit ,
+        osdi:BD_Audiometry ,
+        osdi:BD_VisualAcuityTest ,
+        osdi:BD_AnnualEvaluation ,
+        osdi:BD_BiennialEvaluation ,
+        osdi:BD_ProfoundFollowUp ,
+        osdi:BD_PartialFollowUp ,
+        osdi:BD_ProfoundManagement ,
+        osdi:BD_PartialManagement ,
+        osdi:BD_InterventionScreening ,
+        osdi:BD_InterventionNoScreening ;
+    osdi:hasDescription "Vallejo-Torres et al. (2015), without the assumption of the article: the treatment with biotin prevents the symptoms and the death that have not happened yet when it starts, whatever the way of detection." .
+
+

@@ -1,0 +1,61 @@
+{
+  "case": "vallejotorres2015-biotinidase",
+  "ontology": "vallejotorres2015-biotinidase.ttl",
+  "experiment": "BD_ExperimentArticle",
+  "modelType": "decisionTree",
+  "currency": "EUR",
+  "year": 2013,
+  "arms": {
+    "assessed": "BD_InterventionScreening",
+    "comparator": "BD_InterventionNoScreening"
+  },
+  "values": [
+    {
+      "arm": "assessed",
+      "measure": "cost",
+      "value": 1.5694966710179452,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.01
+      },
+      "where": "the original Excel model of the article (Modelo Biotinidasa - pediatrics revision base case nuevo2.xlsm, discount of 3 %), sheet 'Resultados', per newborn in EUR of 2013, cell P14: screening 0.9146, diagnosis 0.0545, treatment and follow-up 0.6004, complications 0; the differences of JaDES are explained in the README (results and known differences)"
+    },
+    {
+      "arm": "comparator",
+      "measure": "cost",
+      "value": 0.6592934112185714,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.01
+      },
+      "where": "the original Excel model of the article (Modelo Biotinidasa - pediatrics revision base case nuevo2.xlsm, discount of 3 %), sheet 'Resultados', per newborn in EUR of 2013, cell Q14: diagnosis 0.0072, treatment and follow-up 0.3050, complications 0.3471; the differences of JaDES are explained in the README (results and known differences)"
+    },
+    {
+      "measure": "incrementalCost",
+      "value": 0.9102032597993737,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.02
+      },
+      "where": "the original Excel model of the article (Modelo Biotinidasa - pediatrics revision base case nuevo2.xlsm, discount of 3 %), sheet 'Resultados', per newborn in EUR of 2013, cell R14; 557 044 USD for 450 000 newborns in the text of the article (1.24 USD per newborn); the tolerance of 2 % covers the differences explained in the README (mainly the sign of the biotin in the follow-up of the partial cases in the Excel model)"
+    },
+    {
+      "measure": "incrementalQalys",
+      "value": 5.016327578033497e-05,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.05
+      },
+      "where": "the original Excel model of the article (Modelo Biotinidasa - pediatrics revision base case nuevo2.xlsm, discount of 3 %), sheet 'Resultados', per newborn in EUR of 2013, cell E10; 22.573 QALYs for 450 000 newborns in table 3 of the article; the tolerance of 5 % covers the differences explained in the README (mainly the Excel model counts the utility of each year at its start, and JaDES at its end: -2.9 %)"
+    },
+    {
+      "measure": "icer",
+      "value": 18144.813025870848,
+      "source": "published",
+      "tolerance": {
+        "relative": 0.05
+      },
+      "where": "Vallejo-Torres et al. (2015), table 3: 24 677 USD per QALY, i.e., 18 145 EUR with the conversion of the article (1 EUR = 1.36 USD); the Excel model gives 18 144.81 (sheet 'Resultados', cell R32); the tolerance of 5 % covers the differences of the incremental cost and QALYs explained in the README"
+    }
+  ]
+}
