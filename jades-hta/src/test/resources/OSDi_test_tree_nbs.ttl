@@ -74,7 +74,10 @@ osdi:TT_NbsPopulation rdf:type owl:NamedIndividual ,
         osdi:TT_B03_BirthPrevalence ,
         osdi:TT_B04_BirthPrevalence ,
         osdi:TT_B05_BirthPrevalence ,
-        osdi:TT_B06_BirthPrevalence ;
+        osdi:TT_B06_BirthPrevalence ,
+        osdi:TT_B07_BirthPrevalence ,
+        osdi:TT_B08_BirthPrevalence ,
+        osdi:TT_B09_BirthPrevalence ;
     osdi:hasLifeExpectancy osdi:TT_NewbornLifeExpectancy ;
     osdi:hasSex osdi:TT_PopulationSex ;
     osdi:hasUtility osdi:TT_PopulationBaseUtility ;
@@ -1323,3 +1326,808 @@ osdi:TT_B06_Model rdf:type owl:NamedIndividual ,
 
 
 ###  Generated from the test specification of JaDES-HTA decision trees
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_BirthPrevalence
+osdi:TT_B07_BirthPrevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:isParameterOf osdi:TT_NbsPopulation , osdi:TT_B07_Disease ;
+    osdi:hasDescription "Birth prevalence of the disease" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_DiagnosisCost
+osdi:TT_B07_DiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the confirmatory diagnosis of the screening" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Diagnosis
+osdi:TT_B07_Diagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B07_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B07_DiagnosisCost ;
+    osdi:hasDescription "Confirmatory diagnosis of the positive results of the screening" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Sensitivity
+osdi:TT_B07_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Specificity
+osdi:TT_B07_Specificity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasDescription "Specificity of the screening test" ;
+    osdi:hasExpectedValue "0.95"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ScreeningCost
+osdi:TT_B07_ScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ScreeningStrategy
+osdi:TT_B07_ScreeningStrategy rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:detects osdi:TT_B07_Disease ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:hasCost osdi:TT_B07_ScreeningCost ;
+    osdi:hasSensitivity osdi:TT_B07_Sensitivity ;
+    osdi:hasSpecificity osdi:TT_B07_Specificity ;
+    osdi:hasDescription "Screening test" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ArmStrategies
+osdi:TT_B07_ArmStrategies rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B07_ScreeningStrategy , osdi:TT_B07_Diagnosis ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Replacement
+osdi:TT_B07_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_B07_Disease ;
+    osdi:hasReplacementStrategy osdi:TT_B07_ArmStrategies ;
+    osdi:hasDescription "In the screening arm, the disease is screened and confirmed" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Screening
+osdi:TT_B07_Screening rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:hasEffect osdi:TT_B07_Replacement ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_NoScreening
+osdi:TT_B07_NoScreening rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:hasDescription "No screening: only clinical diagnosis, when a manifestation appears" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ClinicalDiagnosisCost
+osdi:TT_B07_ClinicalDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the clinical diagnosis" ;
+    osdi:hasExpectedValue "300.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ClinicalDiagnosis
+osdi:TT_B07_ClinicalDiagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B07_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B07_ClinicalDiagnosisCost ;
+    osdi:hasDescription "Clinical diagnosis of the disease when a manifestation appears" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_FollowUpCost
+osdi:TT_B07_FollowUpCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of the follow-up of the disease" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_FollowUp
+osdi:TT_B07_FollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TT_B07_FollowUpCost ;
+    osdi:hasDescription "Follow-up of the diagnosed disease" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ManA_Risk
+osdi:TT_B07_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ManA_OnsetAge
+osdi:TT_B07_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 2.0" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ManA
+osdi:TT_B07_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_B07_ManA_Risk ;
+    osdi:hasOnsetAge osdi:TT_B07_ManA_OnsetAge ;
+    osdi:hasStrategy osdi:TT_B07_ClinicalDiagnosis ;
+    osdi:hasDescription "Manifestation from 2 years, which leads to the diagnosis" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ManB_Risk
+osdi:TT_B07_ManB_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManB" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ManB_OnsetAge
+osdi:TT_B07_ManB_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 5.0" ;
+    osdi:hasExpectedValue "5.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_ManB
+osdi:TT_B07_ManB rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_B07_ManB_Risk ;
+    osdi:hasOnsetAge osdi:TT_B07_ManB_OnsetAge ;
+    osdi:hasStrategy osdi:TT_B07_ClinicalDiagnosis ;
+    osdi:hasDescription "Manifestation from 5 years, which leads to the diagnosis" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Disease
+osdi:TT_B07_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_B07_Screening , osdi:TT_B07_NoScreening ;
+    osdi:hasProgressionElement osdi:TT_B07_ManA , osdi:TT_B07_ManB ;
+    osdi:hasStrategy osdi:TT_B07_FollowUp ;
+    osdi:hasDescription "Disease detected by newborn screening or, without it, clinically" ;
+    osdi:includedByModel osdi:TT_B07_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Experiment
+osdi:TT_B07_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_B07_Model ;
+    osdi:hasDescription "Clinical diagnosis at the first manifestation that diagnoses the disease: the follow-up of the disease only applies from the diagnosis, and undiagnosed patients do not pay it" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B07_Model
+osdi:TT_B07_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_B07_Screening ;
+    osdi:hasComparatorIntervention osdi:TT_B07_NoScreening ;
+    osdi:includesModelItem 
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_NbsPopulation ,
+        osdi:TT_NewbornPopulationAge ,
+        osdi:TT_NewbornLifeExpectancy ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_B07_BirthPrevalence ,
+        osdi:TT_B07_DiagnosisCost ,
+        osdi:TT_B07_Diagnosis ,
+        osdi:TT_B07_Sensitivity ,
+        osdi:TT_B07_Specificity ,
+        osdi:TT_B07_ScreeningCost ,
+        osdi:TT_B07_ScreeningStrategy ,
+        osdi:TT_B07_ArmStrategies ,
+        osdi:TT_B07_Replacement ,
+        osdi:TT_B07_Screening ,
+        osdi:TT_B07_NoScreening ,
+        osdi:TT_B07_ClinicalDiagnosisCost ,
+        osdi:TT_B07_ClinicalDiagnosis ,
+        osdi:TT_B07_FollowUpCost ,
+        osdi:TT_B07_FollowUp ,
+        osdi:TT_B07_ManA_Risk ,
+        osdi:TT_B07_ManA_OnsetAge ,
+        osdi:TT_B07_ManA ,
+        osdi:TT_B07_ManB_Risk ,
+        osdi:TT_B07_ManB_OnsetAge ,
+        osdi:TT_B07_ManB ,
+        osdi:TT_B07_Disease ;
+    osdi:hasDescription "B07. Clinical diagnosis at the first manifestation that diagnoses the disease: the follow-up of the disease only applies from the diagnosis, and undiagnosed patients do not pay it" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_BirthPrevalence
+osdi:TT_B08_BirthPrevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:isParameterOf osdi:TT_NbsPopulation , osdi:TT_B08_Disease ;
+    osdi:hasDescription "Birth prevalence of the disease" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_DiagnosisCost
+osdi:TT_B08_DiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the confirmatory diagnosis of the screening" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Diagnosis
+osdi:TT_B08_Diagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B08_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B08_DiagnosisCost ;
+    osdi:hasDescription "Confirmatory diagnosis of the positive results of the screening" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Sensitivity
+osdi:TT_B08_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Specificity
+osdi:TT_B08_Specificity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasDescription "Specificity of the screening test" ;
+    osdi:hasExpectedValue "0.95"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ScreeningCost
+osdi:TT_B08_ScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ScreeningStrategy
+osdi:TT_B08_ScreeningStrategy rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:detects osdi:TT_B08_Disease ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:hasCost osdi:TT_B08_ScreeningCost ;
+    osdi:hasSensitivity osdi:TT_B08_Sensitivity ;
+    osdi:hasSpecificity osdi:TT_B08_Specificity ;
+    osdi:hasDescription "Screening test" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ArmStrategies
+osdi:TT_B08_ArmStrategies rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B08_ScreeningStrategy , osdi:TT_B08_Diagnosis ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Replacement
+osdi:TT_B08_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_B08_Disease ;
+    osdi:hasReplacementStrategy osdi:TT_B08_ArmStrategies ;
+    osdi:hasDescription "In the screening arm, the disease is screened and confirmed" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Screening
+osdi:TT_B08_Screening rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:hasEffect osdi:TT_B08_Replacement ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_NoScreening
+osdi:TT_B08_NoScreening rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:hasDescription "No screening: only clinical diagnosis, when a manifestation appears" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ClinicalDiagnosisCost
+osdi:TT_B08_ClinicalDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the clinical diagnosis" ;
+    osdi:hasExpectedValue "300.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ClinicalDiagnosis
+osdi:TT_B08_ClinicalDiagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B08_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B08_ClinicalDiagnosisCost ;
+    osdi:hasDescription "Clinical diagnosis of the disease when a manifestation appears" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_G_Frequency
+osdi:TT_B08_G_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "One application per year (no period)" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_G
+osdi:TT_B08_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TT_B08_G_Frequency ;
+    osdi:hasDescription "One application per year" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_X_Cost
+osdi:TT_B08_X_Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of each application of X" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_X
+osdi:TT_B08_X rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_B08_X_Cost ;
+    osdi:hasGuideline osdi:TT_B08_G ;
+    osdi:hasDescription "Technology applied every year" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_TreatmentCost
+osdi:TT_B08_TreatmentCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Annual cost of the treatment" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Treatment
+osdi:TT_B08_Treatment rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TT_B08_TreatmentCost ;
+    osdi:usesHealthTechnology osdi:TT_B08_X ;
+    osdi:hasDescription "Treatment of the development, once diagnosed" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ManA_Risk
+osdi:TT_B08_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_ManA
+osdi:TT_B08_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_B08_ManA_Risk ;
+    osdi:hasStrategy osdi:TT_B08_ClinicalDiagnosis ;
+    osdi:hasDescription "Manifestation without onset age, which leads to the diagnosis" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_DevA
+osdi:TT_B08_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasSubProgression osdi:TT_B08_ManA ;
+    osdi:hasStrategy osdi:TT_B08_Treatment ;
+    osdi:hasDescription "Development, always present" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Disease
+osdi:TT_B08_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_B08_Screening , osdi:TT_B08_NoScreening ;
+    osdi:hasProgressionElement osdi:TT_B08_DevA , osdi:TT_B08_ManA ;
+    osdi:hasDescription "Disease detected by newborn screening or, without it, clinically" ;
+    osdi:includedByModel osdi:TT_B08_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Experiment
+osdi:TT_B08_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_B08_Model ;
+    osdi:hasDescription "Clinical diagnosis at a manifestation without onset age: the treatment of a development, including a guideline, applies from the start in the diagnosed branches only" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B08_Model
+osdi:TT_B08_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_B08_Screening ;
+    osdi:hasComparatorIntervention osdi:TT_B08_NoScreening ;
+    osdi:includesModelItem 
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_NbsPopulation ,
+        osdi:TT_NewbornPopulationAge ,
+        osdi:TT_NewbornLifeExpectancy ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_B08_BirthPrevalence ,
+        osdi:TT_B08_DiagnosisCost ,
+        osdi:TT_B08_Diagnosis ,
+        osdi:TT_B08_Sensitivity ,
+        osdi:TT_B08_Specificity ,
+        osdi:TT_B08_ScreeningCost ,
+        osdi:TT_B08_ScreeningStrategy ,
+        osdi:TT_B08_ArmStrategies ,
+        osdi:TT_B08_Replacement ,
+        osdi:TT_B08_Screening ,
+        osdi:TT_B08_NoScreening ,
+        osdi:TT_B08_ClinicalDiagnosisCost ,
+        osdi:TT_B08_ClinicalDiagnosis ,
+        osdi:TT_B08_G_Frequency ,
+        osdi:TT_B08_G ,
+        osdi:TT_B08_X_Cost ,
+        osdi:TT_B08_X ,
+        osdi:TT_B08_TreatmentCost ,
+        osdi:TT_B08_Treatment ,
+        osdi:TT_B08_ManA_Risk ,
+        osdi:TT_B08_ManA ,
+        osdi:TT_B08_DevA ,
+        osdi:TT_B08_Disease ;
+    osdi:hasDescription "B08. Clinical diagnosis at a manifestation without onset age: the treatment of a development, including a guideline, applies from the start in the diagnosed branches only" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_BirthPrevalence
+osdi:TT_B09_BirthPrevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:isParameterOf osdi:TT_NbsPopulation , osdi:TT_B09_Disease ;
+    osdi:hasDescription "Birth prevalence of the disease" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_DiagnosisCost
+osdi:TT_B09_DiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the confirmatory diagnosis of the screening" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Diagnosis
+osdi:TT_B09_Diagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B09_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B09_DiagnosisCost ;
+    osdi:hasDescription "Confirmatory diagnosis of the positive results of the screening" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Sensitivity
+osdi:TT_B09_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Specificity
+osdi:TT_B09_Specificity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasDescription "Specificity of the screening test" ;
+    osdi:hasExpectedValue "0.95"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ScreeningCost
+osdi:TT_B09_ScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ScreeningStrategy
+osdi:TT_B09_ScreeningStrategy rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:detects osdi:TT_B09_Disease ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:hasCost osdi:TT_B09_ScreeningCost ;
+    osdi:hasSensitivity osdi:TT_B09_Sensitivity ;
+    osdi:hasSpecificity osdi:TT_B09_Specificity ;
+    osdi:hasDescription "Screening test" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ArmStrategies
+osdi:TT_B09_ArmStrategies rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B09_ScreeningStrategy , osdi:TT_B09_Diagnosis ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Replacement
+osdi:TT_B09_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_B09_Disease ;
+    osdi:hasReplacementStrategy osdi:TT_B09_ArmStrategies ;
+    osdi:hasDescription "In the screening arm, the disease is screened and confirmed" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Screening
+osdi:TT_B09_Screening rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:hasEffect osdi:TT_B09_Replacement ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_NoScreening
+osdi:TT_B09_NoScreening rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:hasDescription "No screening: only clinical diagnosis, when a manifestation appears" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ClinicalDiagnosis1Cost
+osdi:TT_B09_ClinicalDiagnosis1Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the clinical diagnosis" ;
+    osdi:hasExpectedValue "300.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ClinicalDiagnosis1
+osdi:TT_B09_ClinicalDiagnosis1 rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B09_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B09_ClinicalDiagnosis1Cost ;
+    osdi:hasDescription "Clinical diagnosis at ManA" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ClinicalDiagnosis2Cost
+osdi:TT_B09_ClinicalDiagnosis2Cost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Cost ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:hasDescription "Cost of the clinical diagnosis" ;
+    osdi:hasExpectedValue "400.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ClinicalDiagnosis2
+osdi:TT_B09_ClinicalDiagnosis2 rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B09_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B09_ClinicalDiagnosis2Cost ;
+    osdi:hasDescription "Clinical diagnosis at ManB" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ManA_Risk
+osdi:TT_B09_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManA" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ManA_OnsetAge
+osdi:TT_B09_ManA_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 2.0" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ManA
+osdi:TT_B09_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_B09_ManA_Risk ;
+    osdi:hasOnsetAge osdi:TT_B09_ManA_OnsetAge ;
+    osdi:hasStrategy osdi:TT_B09_ClinicalDiagnosis1 ;
+    osdi:hasDescription "Manifestation diagnosed with ClinicalDiagnosis1" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ManB_Risk
+osdi:TT_B09_ManB_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of ManB" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ManB_OnsetAge
+osdi:TT_B09_ManB_OnsetAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Age 5.0" ;
+    osdi:hasExpectedValue "5.0"^^xsd:double ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_ManB
+osdi:TT_B09_ManB rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_B09_ManB_Risk ;
+    osdi:hasOnsetAge osdi:TT_B09_ManB_OnsetAge ;
+    osdi:hasStrategy osdi:TT_B09_ClinicalDiagnosis2 ;
+    osdi:hasDescription "Manifestation diagnosed with ClinicalDiagnosis2" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Disease
+osdi:TT_B09_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_B09_Screening , osdi:TT_B09_NoScreening ;
+    osdi:hasProgressionElement osdi:TT_B09_ManA , osdi:TT_B09_ManB ;
+    osdi:hasDescription "Disease detected by newborn screening or, without it, clinically" ;
+    osdi:includedByModel osdi:TT_B09_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Experiment
+osdi:TT_B09_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_B09_Model ;
+    osdi:hasDescription "Two manifestations of a branch that diagnose the disease with different strategies (not supported yet)" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B09_Model
+osdi:TT_B09_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_B09_Screening ;
+    osdi:hasComparatorIntervention osdi:TT_B09_NoScreening ;
+    osdi:includesModelItem 
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_NbsPopulation ,
+        osdi:TT_NewbornPopulationAge ,
+        osdi:TT_NewbornLifeExpectancy ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_B09_BirthPrevalence ,
+        osdi:TT_B09_DiagnosisCost ,
+        osdi:TT_B09_Diagnosis ,
+        osdi:TT_B09_Sensitivity ,
+        osdi:TT_B09_Specificity ,
+        osdi:TT_B09_ScreeningCost ,
+        osdi:TT_B09_ScreeningStrategy ,
+        osdi:TT_B09_ArmStrategies ,
+        osdi:TT_B09_Replacement ,
+        osdi:TT_B09_Screening ,
+        osdi:TT_B09_NoScreening ,
+        osdi:TT_B09_ClinicalDiagnosis1Cost ,
+        osdi:TT_B09_ClinicalDiagnosis1 ,
+        osdi:TT_B09_ClinicalDiagnosis2Cost ,
+        osdi:TT_B09_ClinicalDiagnosis2 ,
+        osdi:TT_B09_ManA_Risk ,
+        osdi:TT_B09_ManA_OnsetAge ,
+        osdi:TT_B09_ManA ,
+        osdi:TT_B09_ManB_Risk ,
+        osdi:TT_B09_ManB_OnsetAge ,
+        osdi:TT_B09_ManB ,
+        osdi:TT_B09_Disease ;
+    osdi:hasDescription "B09. Two manifestations of a branch that diagnose the disease with different strategies (not supported yet)" .

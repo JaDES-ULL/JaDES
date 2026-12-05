@@ -165,6 +165,8 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
 
     /** Expression of the synthetic parameters that mark a time that cannot be earlier than an age (see {@link #notBeforeAge(ParameterWrapper)}) */
     private static final String NOT_BEFORE_AGE = "NOT_BEFORE_AGE";
+    /** The expression of the synthetic parameters that mark a time that cannot be earlier than the earliest of several ages (see {@link #notBeforeEarliestAge(List)}) */
+    private static final String NOT_BEFORE_EARLIEST_AGE = "NOT_BEFORE_EARLIEST_AGE";
 
     /**
      * Returns a mark for a list of times of a {@link PayoffWindow} or a {@link Resolution}: the time accumulated so far cannot be earlier than the
@@ -178,6 +180,31 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
         dependants.add(age);
         return new ParameterWrapper.SyntheticBuilder(age.getModelWrapper(), "NotBefore_" + age.getShortName(),
             new ParameterWrapper.CalculatedParameterData(NOT_BEFORE_AGE, dependants, new ArrayList<>(), ExpressionLanguageType.EXCEL)).build();
+    }
+
+    /**
+     * Creates a mark of a time that cannot be earlier than the earliest of several ages, i.e., time = MAX(time, MIN(ages) - initial age of the
+     * population). It is used, e.g., for the clinical diagnosis of the disease, at the onset of the first manifestation that diagnoses it. The mark is
+     * a synthetic parameter that is not registered in the model.
+     * @param ages The ages
+     * @return The mark
+     */
+    public static ParameterWrapper notBeforeEarliestAge(List<ParameterWrapper> ages) {
+        final ArrayList<ParameterWrapper> dependants = new ArrayList<>(ages);
+        return new ParameterWrapper.SyntheticBuilder(ages.get(0).getModelWrapper(), "NotBeforeEarliest_" + String.join("_", ages.stream().map(ParameterWrapper::getShortName).toList()),
+            new ParameterWrapper.CalculatedParameterData(NOT_BEFORE_EARLIEST_AGE, dependants, new ArrayList<>(), ExpressionLanguageType.EXCEL)).build();
+    }
+
+    /**
+     * Returns the ages of a mark created by {@link #notBeforeEarliestAge(List)}.
+     * @param time A time of a list of times
+     * @return The ages of the mark; empty if the time is not such a mark
+     */
+    public static List<ParameterWrapper> getNotBeforeEarliestAges(ParameterWrapper time) {
+        if (time.isSynthetic() && time.getParameterNatureData() instanceof ParameterWrapper.CalculatedParameterData data && NOT_BEFORE_EARLIEST_AGE.equals(data.expression())) {
+            return data.dependantParameters();
+        }
+        return List.of();
     }
 
     /**
@@ -219,6 +246,14 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
     private final List<NextStrategy> strategyChoices = new ArrayList<>();
     /** The costs of this node that apply according to a guideline, within the window of another node (the node of the health condition of the strategy) */
     private final List<WindowedGuidelineCost> windowedGuidelineCosts = new ArrayList<>();
+    /**
+     * The follow-up and treatment strategies of the health condition of this node that only apply once the disease is diagnosed (the disease and its
+     * developments, when the patient has not been detected at the start, e.g., in the arm without screening of a newborn screening model). They are
+     * applied below the leaves, from the clinical diagnosis (see ClinicalDiagnosisExpander)
+     */
+    private final List<StrategyWrapper> deferredStrategies = new ArrayList<>();
+    /** The strategy that diagnoses the disease when the manifestation of this node appears (clinical diagnosis), if any (see ClinicalDiagnosisExpander) */
+    private Optional<StrategyWrapper> clinicalDiagnosis = Optional.empty();
     /** The costs of this node that apply within a period */
     private final List<WindowedPayoff> windowedCosts = new ArrayList<>();
     /** The disutilities of this node that apply within a period */
@@ -232,8 +267,26 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
      * condition.
      * @param cost The cost
      * @param owner The node whose time window applies
+     * @param from The times whose sum gives the start of the guideline since the start of the owner (empty for the start of the owner; it may
+     * include marks such as {@link #notBeforeEarliestAge(List)})
      */
-    public record WindowedGuidelineCost(StrategyCosts.GuidelineCost cost, BranchDestinationNode owner) {}
+    public record WindowedGuidelineCost(StrategyCosts.GuidelineCost cost, BranchDestinationNode owner, List<ParameterWrapper> from) {
+        public WindowedGuidelineCost(StrategyCosts.GuidelineCost cost, BranchDestinationNode owner) {
+            this(cost, owner, List.of());
+        }
+    }
+
+    public List<StrategyWrapper> getDeferredStrategies() {
+        return deferredStrategies;
+    }
+
+    public Optional<StrategyWrapper> getClinicalDiagnosis() {
+        return clinicalDiagnosis;
+    }
+
+    public void setClinicalDiagnosis(StrategyWrapper clinicalDiagnosis) {
+        this.clinicalDiagnosis = Optional.of(clinicalDiagnosis);
+    }
 
     public List<NextStrategy> getStrategyChoices() {
         return strategyChoices;

@@ -23,7 +23,7 @@ Las decisiones tal como quedaron al implementarlas, según el registro hasta la 
 
 **Pendientes de decidir:**
 
-- Qué ocurre con los falsos negativos del cribado: diagnóstico clínico tardío, muerte sin diagnóstico o falsa sensación de seguridad. Hoy no pagan diagnóstico. Bloquea la fase 23.
+- Qué ocurre con los falsos negativos del cribado: diagnóstico clínico tardío, muerte sin diagnóstico o falsa sensación de seguridad. Desde la fase 9 del plan de OSDi 1.4, los árboles los diagnostican como sin cribado (diagnóstico propio de la enfermedad en 0 o diagnóstico clínico en la primera manifestación que lo produce); la falsa sensación de seguridad y la muerte sin diagnóstico siguen sin representarse. Bloquea la fase 23 (DES).
 - Las siete decisiones de la detección en el DES (fase 23), descritas en «Fases pendientes».
 - Los cribados de varias enfermedades (paneles), que no caben porque cada intervención tiene un solo objetivo.
 - El objetivo en una manifestación propia de uno o varios desarrollos: qué desarrollos presenta el paciente.
@@ -240,7 +240,7 @@ Bloqueada hasta decidir qué les ocurre a los falsos negativos (véase «Pendien
 - La sensibilidad y especificidad de la estrategia de diagnóstico no se usan: el diagnóstico se supone perfecto.
 
 **Pendiente:**
-- Falsos negativos del cribado: hoy no pagan diagnóstico. Lo que les ocurre depende de la enfermedad (diagnóstico clínico tardío o muerte sin diagnóstico, en parte por una falsa sensación de seguridad tras el cribado). Equipararlos siempre a la detección clínica podría ser engañoso, así que se revisará en una fase posterior.
+- Falsos negativos del cribado: hasta la fase 9 del plan de OSDi 1.4 no pagaban diagnóstico; desde entonces, en los árboles, se diagnostican como sin cribado. Lo que les ocurre depende de la enfermedad (diagnóstico clínico tardío o muerte sin diagnóstico, en parte por una falsa sensación de seguridad tras el cribado). Equipararlos siempre a la detección clínica podría ser engañoso, así que se revisará en una fase posterior.
 - Cribados de varias enfermedades (paneles): D1 limita cada intervención a un objetivo y cada sustitución a una condición, así que no caben. El NBS solo admite una enfermedad.
 - `followedByStrategy` (de cribado a confirmación) sigue ignorándose, a la espera de D4.
 - El DES no aplica los costes de las estrategias de detección.

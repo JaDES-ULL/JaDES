@@ -20,6 +20,7 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionType;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
+import es.ull.simulation.hta.osdi.ontology.DetectionStrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
@@ -38,6 +39,7 @@ import es.ull.simulation.hta.osdi.ontology.ProgressionCombinationRuleType;
 import es.ull.simulation.hta.osdi.ontology.ProgressionCombinationRuleWrapper;
 import es.ull.simulation.hta.osdi.ontology.ResourceUsageSKOSCategory;
 import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
+import es.ull.simulation.hta.osdi.ontology.StrategyType;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.TemporalConstraint;
 
@@ -85,6 +87,11 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * (see {@link #generate(String, Map)}).
      */
     private Map<IRI, Set<StrategyWrapper>> armReplacements = Map.of();
+    /**
+     * The own costs of the disease with the diagnosis category, if the patients of the current arm are not detected at the start and are only
+     * diagnosed clinically, at the first manifestation that diagnoses the disease (see {@link #generate(String, Map, Optional)}); empty otherwise
+     */
+    private Optional<Collection<ParameterWrapper>> clinicalDiagnosisCosts = Optional.empty();
 
     /**
      * Constructs a disease part for the given NBS tree model and part name.
@@ -183,12 +190,88 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
      */
     public BranchDestinationNode generate(String name, Map<IRI, Set<StrategyWrapper>> replacements) throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
+        return generate(name, replacements, Optional.empty());
+    }
+
+    /**
+     * Generates the sub-tree of the disease for an arm of the tree (see {@link #generate(String, Map)}), optionally for patients that are not
+     * detected at the start and are only diagnosed clinically (phase 9: e.g., the arm without screening or the false negatives of a newborn
+     * screening model). The disease and its developments are latent: their follow-up and treatment strategies only apply from the diagnosis, which
+     * happens at the onset of the first manifestation of the branch whose strategies include a diagnosis strategy of the disease; the diagnosis is
+     * paid once, then. A branch without such manifestations is never diagnosed, so it does not pay the diagnosis nor the follow-up and treatment
+     * of the disease and its developments (see {@link ClinicalDiagnosisExpander}). The strategies of the manifestations apply from their onset, as usual.
+     * @param name The name of the root node of the sub-tree
+     * @param replacements The strategies that replace those of each health condition in this arm, indexed by the IRI of the health condition
+     * @param clinicalDiagnosisCosts The own costs of the disease with the diagnosis category, if the patients are only diagnosed clinically; empty if
+     * they are detected at the start
+     * @return The root node of the sub-tree
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws MalformedSimulationModelException If the simulation model is malformed
+     * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
+     */
+    public BranchDestinationNode generate(String name, Map<IRI, Set<StrategyWrapper>> replacements, Optional<Collection<ParameterWrapper>> clinicalDiagnosisCosts)
+            throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
         this.armReplacements = replacements;
+        this.clinicalDiagnosisCosts = clinicalDiagnosisCosts;
         try {
             return generateArm(name);
         }
         finally {
             this.armReplacements = Map.of();
+            this.clinicalDiagnosisCosts = Optional.empty();
+        }
+    }
+
+    /**
+     * Adds the strategies of a health condition in the current arm to its node: the costs and utilities of its follow-up and treatment strategies,
+     * and its rules of alternative strategies. If the patients are only diagnosed clinically (see {@link #generate(String, Map, Optional)}), the
+     * follow-up and treatment strategies of the disease and its developments are deferred to the diagnosis, and a manifestation records the
+     * strategy that diagnoses the disease when it appears, if any.
+     * @param node The node of the health condition
+     * @param healthCondition The health condition
+     * @throws MalformedOSDiModelException If the OSDi model is malformed
+     * @throws UnsupportedOSDiFeatureException If the latent health condition has rules of alternative strategies, or a manifestation has several
+     * diagnosis strategies of the disease, when the patients are only diagnosed clinically
+     */
+    private void addArmStrategies(BranchDestinationNode node, HealthConditionWrapper healthCondition) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Set<ResourceUsageSKOSCategory> categories = Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT);
+        final Set<StrategyWrapper> strategies = getArmStrategies(healthCondition);
+        final List<NextStrategy> choices = getArmStrategyChoices(healthCondition);
+        final boolean latent = (healthCondition instanceof DiseaseWrapper)
+            || (healthCondition instanceof ClinicalProgressionWrapper progression && ClinicalProgressionType.DEVELOPMENT.equals(progression.getClinicalProgressionType()));
+        if (clinicalDiagnosisCosts.isPresent() && latent) {
+            // TODO: Support the rules of alternative strategies of the disease and its developments when they are diagnosed clinically
+            if (!choices.isEmpty()) {
+                throw new UnsupportedOSDiFeatureException("The patients of the arm are only diagnosed clinically, so the strategies of " + healthCondition.getShortName()
+                    + " apply from the diagnosis, but its rules of alternative strategies (" + choices.stream().map(NextStrategy::name).toList() + ") are not supported yet then.");
+            }
+            node.updateCosts(healthCondition, Set.of(), categories, true);
+            node.updateUtility(healthCondition, Set.of(), categories);
+            final Set<StrategyWrapper> selected = new TreeSet<>();
+            for (ResourceUsageSKOSCategory category : categories) {
+                selected.addAll(healthCondition.getOSDiWrapper().<StrategyWrapper>filterModelItemsWithSKOSCategory(strategies, category));
+            }
+            node.getDeferredStrategies().addAll(selected);
+            return;
+        }
+        node.updateCosts(healthCondition, strategies, categories, true);
+        node.updateUtility(healthCondition, strategies, categories);
+        node.getStrategyChoices().addAll(choices);
+        if (clinicalDiagnosisCosts.isPresent()) {
+            final List<StrategyWrapper> diagnoses = new ArrayList<>();
+            for (StrategyWrapper strategy : strategies) {
+                if (StrategyType.DIAGNOSIS_STRATEGY.equals(strategy.getStrategyType()) && strategy instanceof DetectionStrategyWrapper detection
+                        && (detection.getDetectedDisease().isEmpty() || detection.getDetectedDisease().get().getIndividualIRI().equals(diseaseWrapper.getIndividualIRI()))) {
+                    diagnoses.add(strategy);
+                }
+            }
+            if (diagnoses.size() > 1) {
+                throw new UnsupportedOSDiFeatureException("The manifestation " + healthCondition.getShortName() + " has several strategies that diagnose " + diseaseWrapper.getShortName()
+                    + " (" + diagnoses + "). Only one clinical diagnosis per manifestation is supported.");
+            }
+            if (!diagnoses.isEmpty()) {
+                node.setClinicalDiagnosis(diagnoses.get(0));
+            }
         }
     }
 
@@ -258,9 +341,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         }
         final BranchDestinationNode rootNode = new BranchDestinationNode(parentTreeModel, name);
         rootNode.setHealthCondition(diseaseWrapper);
-        rootNode.updateCosts(diseaseWrapper, getArmStrategies(diseaseWrapper), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
-        rootNode.updateUtility(diseaseWrapper, getArmStrategies(diseaseWrapper), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
-        rootNode.getStrategyChoices().addAll(getArmStrategyChoices(diseaseWrapper));
+        addArmStrategies(rootNode, diseaseWrapper);
         rootNode.updateEffects(diseaseWrapper, EffectType.GENERAL_EFFECT);
         rootNode.updateEffects(diseaseWrapper, EffectType.MORTALITY_RATE_EFFECT);
         rootNode.updateEffects(diseaseWrapper, EffectType.LIFE_EXPECTANCY_REDUCTION_EFFECT);
@@ -349,6 +430,10 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         attachDeathTransitions(rootNode);
         // The instant deaths of the progressions are expanded below the leaves, at the onset of each progression (phase 16)
         ProgressionDeathExpander.expand(parentTreeModel, rootNode);
+        // The clinical diagnosis, and the strategies of the disease and its developments from then on, are applied below the leaves (phase 9)
+        if (clinicalDiagnosisCosts.isPresent()) {
+            ClinicalDiagnosisExpander.expand(rootNode, clinicalDiagnosisCosts.get());
+        }
         // The outcomes of the strategies are expanded below the leaves (decision D4), except below a death
         StrategyOutcomeExpander.expand(parentTreeModel, rootNode);
         return rootNode;
@@ -1181,9 +1266,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         if (temporalConstraint.isPresent()) {
             node.setTemporalConstraint(temporalConstraint.get());
         }
-        node.updateCosts(progression, getArmStrategies(progression), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
-        node.updateUtility(progression, getArmStrategies(progression), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
-        node.getStrategyChoices().addAll(getArmStrategyChoices(progression));
+        addArmStrategies(node, progression);
         // The instant deaths of the progression are branches of their own, at its onset (see ProgressionDeathExpander)
         node.updateEffectsOfProgression(progression);
         if (ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progression.getClinicalProgressionType())) {

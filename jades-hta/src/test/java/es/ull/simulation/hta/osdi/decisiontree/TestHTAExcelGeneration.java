@@ -111,22 +111,33 @@ public class TestHTAExcelGeneration {
             }),
             // Newborn screening with detection strategies (OSDi_test_tree_nbs.ttl). Birth prevalence 0.01; screening: sensitivity 0.9 and specificity 0.95;
             // diagnosis: 500 for true and false positives (screening) or for the patients with the disease (no screening); disease: 1000 per year during 80 years.
-            // False negatives do not pay a diagnosis (see docs/osdi-1.3-diseno.md). No discount; life years = 80 and QALYs = 0.85 * 80 = 68 in both arms.
-            // Screening: 10 + 0.01 * 0.9 * 500 + 0.01 * 80000 + 0.99 * 0.05 * 500 = 839.25. No screening: 0.01 * (500 + 80000) = 805
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B01_Experiment", "testB01.xlsm", NBSModel.class, nbsArms(839.25, 805.0)),
+            // Since phase 9, the false negatives are diagnosed as in the arm without screening: here, at the start, with the diagnosis of the disease itself
+            // (500). No discount; life years = 80 and QALYs = 0.85 * 80 = 68 in both arms. Values recomputed independently from the ontology in phase 9.
+            // Screening: 10 + 0.01 * 0.9 * 500 + 0.01 * 80000 + 0.99 * 0.05 * 500 + 0.01 * 0.1 * 500 = 839.75. No screening: 0.01 * (500 + 80000) = 805
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B01_Experiment", "testB01.xlsm", NBSModel.class, nbsArms(839.75, 805.0)),
             // The screening test costs 4 per application, applied twice according to its guideline: 8 instead of 10
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B02_Experiment", "testB02.xlsm", NBSModel.class, nbsArms(837.25, 805.0)),
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B02_Experiment", "testB02.xlsm", NBSModel.class, nbsArms(837.75, 805.0)),
             // The disease has a follow-up of 200 per year, replaced by 50 per year in the screening arm: + 0.01 * 80 * 50 = 40 (screening); + 0.01 * 80 * 200 = 160 (no screening)
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B03_Experiment", "testB03.xlsm", NBSModel.class, nbsArms(879.25, 965.0)),
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B03_Experiment", "testB03.xlsm", NBSModel.class, nbsArms(879.75, 965.0)),
             // Explicit detection outcomes of the screening test (positive: 0.9 if diseased, 0.05 if not; negative by default), equivalent to B01
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B04_Experiment", "testB04.xlsm", NBSModel.class, nbsArms(839.25, 805.0)),
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B04_Experiment", "testB04.xlsm", NBSModel.class, nbsArms(839.75, 805.0)),
             // S1 (10): positive 0.85 / 0.04; inconclusive 0.10 / 0.05, with a QALY loss of 0.01, followed by S2 (15): positive 0.95 / 0.02; negative by default.
             // Inconclusive: 0.01 * 0.10 + 0.99 * 0.05 = 0.0505. Screening: 10 + 0.0505 * 15 + 0.01 * (0.85 + 0.10 * 0.95) * 500 + 0.99 * (0.04 + 0.05 * 0.02) * 500
-            // + 800 = 10 + 0.7575 + 4.725 + 20.295 + 800 = 835.7775. QALYs: 68 - 0.0505 * 0.01 = 67.999495
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B05_Experiment", "testB05.xlsm", NBSModel.class, nbsArms(835.7775, 67.999495, 805.0)),
+            // + 800 + false negatives 0.01 * (0.05 + 0.10 * 0.05) * 500 = 10 + 0.7575 + 4.725 + 20.295 + 800 + 0.275 = 836.0525. QALYs: 68 - 0.0505 * 0.01 = 67.999495
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B05_Experiment", "testB05.xlsm", NBSModel.class, nbsArms(836.0525, 67.999495, 805.0)),
             // S1 as in B05, but its inconclusive results go directly to the (perfect) diagnosis.
-            // Screening: 10 + 0.01 * (0.85 + 0.10) * 500 + 0.99 * (0.04 + 0.05) * 500 + 800 = 10 + 4.75 + 44.55 + 800 = 859.3. QALYs: 68 - 0.0505 * 0.01 = 67.999495
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B06_Experiment", "testB06.xlsm", NBSModel.class, nbsArms(859.3, 67.999495, 805.0))
+            // Screening: 10 + 0.01 * (0.85 + 0.10) * 500 + 0.99 * (0.04 + 0.05) * 500 + 800 + 0.01 * 0.05 * 500 = 10 + 4.75 + 44.55 + 800 + 0.25 = 859.55.
+            // QALYs: 68 - 0.0505 * 0.01 = 67.999495
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B06_Experiment", "testB06.xlsm", NBSModel.class, nbsArms(859.55, 67.999495, 805.0)),
+            // Phase 9: clinical diagnosis (values computed independently from the ontology). B07: the disease has no diagnosis of its own, and a follow-up of
+            // 200 per year that only applies once diagnosed. ManA (0.5, from 2 years) and ManB (0.4, from 5 years) diagnose it (300). Diseased without
+            // screening: A (0.5): 300 + 200 * 78 = 15900; B only (0.2): 300 + 200 * 75 = 15300; neither (0.3): never diagnosed. 0.5 * 15900 + 0.2 * 15300 = 11010.
+            // No screening: 0.01 * (80000 + 11010) = 910.1. Screening: 10 + 0.009 * (500 + 16000) + 0.0495 * 500 + 0.001 * 11010 + 800 = 994.26
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B07_Experiment", "testB07.xlsm", NBSModel.class, nbsArms(994.26, 910.1)),
+            // B08: a development (always) with a treatment of 100 per year and a technology of 50 applied every year (guideline), from the diagnosis. ManA
+            // (0.5, without onset age) diagnoses the disease (300): 0.5 * (300 + 150 * 80) = 6150. No screening: 0.01 * (80000 + 6150) = 861.5.
+            // Screening: 10 + 0.009 * (500 + 12000) + 0.0495 * 500 + 0.001 * 6150 + 800 = 953.4
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B08_Experiment", "testB08.xlsm", NBSModel.class, nbsArms(953.4, 861.5))
         );
     }
 

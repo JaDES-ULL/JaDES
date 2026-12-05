@@ -14,6 +14,7 @@ import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
 import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts;
+import es.ull.simulation.hta.osdi.decisiontree.factories.DiseaseSubTreeGenerator;
 import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts.GuidelineCost;
 import es.ull.simulation.hta.osdi.decisiontree.factories.InterventionGenerator;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
@@ -312,8 +313,19 @@ public class NBSScreeningInterventionBuilder extends InterventionGenerator {
                     + ", which is ignored: a negative result ends the detection in newborn screening models.");
             }
             if (diseased) {
-                // TODO: Decide what happens with the false negatives (see docs/osdi-1.3-diseno.md)
-                return ((NBSModel) getParentTreeModel()).getDiseaseGenerator().generate("False negative " + disease.getShortName() + suffix, arm.getReplacements());
+                // The false negatives are diagnosed as in the arm without screening (phase 9): at the start, with the diagnosis strategy of the disease
+                // itself, if any; otherwise, only clinically, at the first manifestation that diagnoses the disease
+                final DiseaseSubTreeGenerator generator = ((NBSModel) getParentTreeModel()).getDiseaseGenerator();
+                if (arm.getUndetectedDiagnosis().isPresent()) {
+                    final BranchDestinationNode node = generator.generate("False negative " + disease.getShortName() + suffix, arm.getReplacements());
+                    final List<ParameterWrapper> costs = new ArrayList<>(arm.getOwnDiagnosisCosts());
+                    final List<GuidelineCost> guidelineCosts = new ArrayList<>();
+                    StrategyCosts.collect(arm.getUndetectedDiagnosis().get(), costs, guidelineCosts);
+                    node.addCostParameters(costs);
+                    node.addGuidelineCosts(guidelineCosts);
+                    return node;
+                }
+                return generator.generate("False negative " + disease.getShortName() + suffix, arm.getReplacements(), Optional.of(arm.getOwnDiagnosisCosts()));
             }
             return new BranchDestinationNode(getParentTreeModel(), "True negative" + suffix);
         }

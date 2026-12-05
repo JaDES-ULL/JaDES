@@ -57,6 +57,11 @@ public final class NBSDetectionArm {
     private final Optional<DetectionStrategyWrapper> diagnosisStrategy;
     /** The own costs of the disease with the diagnosis category */
     private final Set<ParameterWrapper> ownDiagnosisCosts;
+    /**
+     * The diagnosis strategy of the disease itself, without the strategy replacements of the arm, if any: the patients that the arm does not detect
+     * (the false negatives of the screening) are diagnosed with it at the start, as in the arm without screening (see {@link #getUndetectedDiagnosis()})
+     */
+    private final Optional<DetectionStrategyWrapper> undetectedDiagnosis;
     /** The costs paid by each patient diagnosed */
     private final List<ParameterWrapper> diagnosisCosts = new ArrayList<>();
     /** The costs paid by each patient diagnosed, which apply according to a guideline */
@@ -77,6 +82,7 @@ public final class NBSDetectionArm {
         this.screeningStrategy = getDetectionStrategy(intervention, disease, strategies, StrategyType.SCREENING_STRATEGY);
         this.diagnosisStrategy = getDetectionStrategy(intervention, disease, strategies, StrategyType.DIAGNOSIS_STRATEGY);
         this.ownDiagnosisCosts = ownDiagnosisCosts;
+        this.undetectedDiagnosis = getDetectionStrategy(intervention, disease, disease.getStrategies(), StrategyType.DIAGNOSIS_STRATEGY);
         // TODO: Support diagnosis strategies with explicit outcomes (see docs/known-limitations.md)
         if (diagnosisStrategy.isPresent() && diagnosisStrategy.get().hasExplicitOutcomes()) {
             throw new UnsupportedOSDiFeatureException("The diagnosis strategy " + diagnosisStrategy.get().getShortName() + " of the arm of the intervention " + intervention.getShortName()
@@ -146,6 +152,32 @@ public final class NBSDetectionArm {
      */
     public Optional<DetectionStrategyWrapper> getScreeningStrategy() {
         return screeningStrategy;
+    }
+
+    /**
+     * Returns true if the diseased patients of this arm are diagnosed at the start, i.e., if the arm has a diagnosis strategy of the disease. In the
+     * arm without screening, if not, they are only diagnosed clinically (see {@link DiseaseSubTreeGenerator#generate(String, Map, Optional)}).
+     * @return true if the diseased patients of this arm are diagnosed at the start
+     */
+    public boolean diagnosesAtStart() {
+        return diagnosisStrategy.isPresent();
+    }
+
+    /**
+     * Returns the own costs of the disease with the diagnosis category, which every diagnosis pays.
+     * @return The own costs of the disease with the diagnosis category
+     */
+    public Set<ParameterWrapper> getOwnDiagnosisCosts() {
+        return ownDiagnosisCosts;
+    }
+
+    /**
+     * Returns the diagnosis strategy of the disease itself, without the strategy replacements of the arm, if any. The patients that the arm does not
+     * detect (the false negatives of the screening) are diagnosed with it at the start; without it, they are only diagnosed clinically.
+     * @return The diagnosis strategy of the disease itself, if any
+     */
+    public Optional<DetectionStrategyWrapper> getUndetectedDiagnosis() {
+        return undetectedDiagnosis;
     }
 
     /**

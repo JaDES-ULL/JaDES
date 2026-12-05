@@ -1,5 +1,6 @@
 package es.ull.simulation.hta.osdi.decisiontree.nbsdecisiontree;
 
+import java.util.Optional;
 import java.util.Set;
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
@@ -39,10 +40,17 @@ public class NBSNoScreeningInterventionBuilder extends InterventionGenerator {
         noScreeningPopulationNode.updateCosts(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
         noScreeningPopulationNode.updateUtility(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
         noScreeningPopulationNode.updateEffects(getInterventionWrapper());
-        // The patients with the disease are diagnosed with the diagnosis strategy of the arm (see NBSDetectionArm)
+        // The patients with the disease are diagnosed at the start with the diagnosis strategy of the arm, if any (see NBSDetectionArm); otherwise,
+        // they are only diagnosed clinically, at the first manifestation that diagnoses the disease (phase 9)
         final NBSDetectionArm arm = parentTreeModel.getDetectionArm(getInterventionWrapper());
-        final BranchDestinationNode diseaseNode = parentTreeModel.getDiseaseGenerator().generate("Has the disease", arm.getReplacements());
-        arm.addDiagnosisCosts(diseaseNode);
+        final BranchDestinationNode diseaseNode;
+        if (arm.diagnosesAtStart()) {
+            diseaseNode = parentTreeModel.getDiseaseGenerator().generate("Has the disease", arm.getReplacements());
+            arm.addDiagnosisCosts(diseaseNode);
+        }
+        else {
+            diseaseNode = parentTreeModel.getDiseaseGenerator().generate("Has the disease", arm.getReplacements(), Optional.of(arm.getOwnDiagnosisCosts()));
+        }
         
         noScreeningPopulationNode.link(diseaseNode, birthPrevalenceParam);
         // Adds a default branch for those not affected by the disease

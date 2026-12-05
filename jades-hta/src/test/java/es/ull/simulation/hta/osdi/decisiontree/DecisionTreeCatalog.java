@@ -973,6 +973,9 @@ public final class DecisionTreeCatalog {
             // Detection properties are declared by the detection strategies, and the disease detected by an intervention is its target.
             new MalformedCase(MALFORMED, "TT_N20_Experiment", "Screening intervention with a sensitivity", MalformedOSDiModelException.class,
                 "The detection intervention TT_N20_Screening declares hasSensitivity"),
+            // Phase 9: the tree does not know which manifestation of a branch appears first, so it supports one clinical diagnosis strategy per branch
+            new MalformedCase("/OSDi_test_tree_nbs.ttl", "TT_B09_Experiment", "Two manifestations of a branch that diagnose the disease with different strategies", UnsupportedOSDiFeatureException.class,
+                "diagnose the disease with different strategies"),
             new MalformedCase(MALFORMED, "TT_N21_Experiment", "Screening strategy in the arm without screening", MalformedOSDiModelException.class,
                 "uses the screening strategy TT_N21_ScreeningStrategy, but it is not a screening intervention"),
             new MalformedCase(MALFORMED, "TT_N22_Experiment", "Detection intervention that declares the disease it detects", MalformedOSDiModelException.class,

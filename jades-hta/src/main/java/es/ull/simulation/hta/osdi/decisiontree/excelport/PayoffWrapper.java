@@ -61,7 +61,11 @@ public class PayoffWrapper {
      * @param cost The cost that applies according to a guideline
      * @param constraint The temporal constraint of the node that contributed the cost (may be null)
      */
-    private record GuidelineEntry(GuidelineCost cost, TemporalConstraint constraint) {}
+    private record GuidelineEntry(GuidelineCost cost, TemporalConstraint constraint, List<ParameterWrapper> from) {
+        GuidelineEntry(GuidelineCost cost, TemporalConstraint constraint) {
+            this(cost, constraint, List.of());
+        }
+    }
     /**
      * Hours per year, used to translate the period of a guideline (in hours) into years.
      */
@@ -314,7 +318,7 @@ public class PayoffWrapper {
             this.guidelineEntries.add(new GuidelineEntry(cost, constraint));
         }
         for (BranchDestinationNode.WindowedGuidelineCost cost : node.getWindowedGuidelineCosts()) {
-            this.guidelineEntries.add(new GuidelineEntry(cost.cost(), cost.owner().getTemporalConstraint()));
+            this.guidelineEntries.add(new GuidelineEntry(cost.cost(), cost.owner().getTemporalConstraint(), cost.from()));
         }
         // Add disutility parameters from the node
         for (ParameterWrapper param : node.getDisutilityParameters()) {
@@ -453,7 +457,7 @@ public class PayoffWrapper {
         final String ly = cellUndiscountedLY.formatAsString();
         final Optional<ParameterWrapper> onsetAge = (entry.constraint() == null) ? Optional.empty() : entry.constraint().startTime();
         final Optional<ParameterWrapper> endAge = (entry.constraint() == null) ? Optional.empty() : entry.constraint().endTime();
-        final String nodeStart = onsetAge.isPresent() ? ExcelFormulaLibrary.MAX.getFormula("0, " + onsetAge.get().getShortName() + " - " + populationAgeName) : "0";
+        final String nodeStart = addTimes(onsetAge.isPresent() ? ExcelFormulaLibrary.MAX.getFormula("0, " + onsetAge.get().getShortName() + " - " + populationAgeName) : "0", entry.from());
         final String nodeEnd = endAge.isPresent() ? ExcelFormulaLibrary.MIN.getFormula(ly + ", " + endAge.get().getShortName() + " - " + populationAgeName) : ly;
         final GuidelineSpan span = getGuidelineSpan(cost, nodeStart, nodeEnd);
         final String unitCost = getParameterTextFormula(cost.unitCost());
@@ -861,8 +865,18 @@ public class PayoffWrapper {
         for (ParameterWrapper time : times) {
             // A mark of a time that cannot be earlier than an age (e.g., the onset of a health condition that makes a strategy fail, D5)
             final Optional<ParameterWrapper> age = BranchDestinationNode.getNotBeforeAge(time);
+            final List<ParameterWrapper> earliest = BranchDestinationNode.getNotBeforeEarliestAges(time);
             if (age.isPresent()) {
                 formula = ExcelFormulaLibrary.MAX.getFormula(formula + ", " + getParameterTextFormula(age.get()) + " - " + populationAgeName);
+            }
+            // A mark of a time that cannot be earlier than the earliest of several ages (e.g., the clinical diagnosis at the first manifestation)
+            else if (!earliest.isEmpty()) {
+                final List<String> ages = new ArrayList<>();
+                for (ParameterWrapper earliestAge : earliest) {
+                    ages.add(getParameterTextFormula(earliestAge));
+                }
+                final String min = (ages.size() == 1) ? ages.get(0) : ExcelFormulaLibrary.MIN.getFormula(String.join(", ", ages));
+                formula = ExcelFormulaLibrary.MAX.getFormula(formula + ", " + min + " - " + populationAgeName);
             }
             else {
                 formula = "(" + formula + " + " + getParameterTextFormula(time) + ")";
