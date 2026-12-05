@@ -800,6 +800,12 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R25_Experiment", "Rate within the window of appearance of the pathway of an element without ages",
                 leaves("TT_R25_", leaf(0.3296799540, "ManA"), leaf(0.6703200460)),
                 outcomes(72983.55979, 65.0, 55.25), outcomes(66483.55979, 65.0, 55.25)));
+        // R26: a death transition with a lifetime probability of 0.1 within the ages of 30 and 40 is a branch of death at the start of its window
+        // (Age0 20: 10 years), with a cost of 1000 at the death. LY: 0.1 * 10 + 0.9 * 65 = 59.5. Comparator: 0.1 * (10 * 1000 + 1000) + 0.9 * 65000 =
+        // 59600; QALYs 0.85 * 59.5 = 50.575. Assessed: + 100 * 59.5. Values computed independently from the ontology.
+        cases.add(tc(PATHWAYS, "TT_R26_Experiment", "Death transition with a lifetime probability within a window of ages: a branch of death at its start",
+                leaves("TT_R26_", death(0.1), leaf(0.9)),
+                outcomes(65550.0, 59.5, 50.575), outcomes(59600.0, 59.5, 50.575)));
         // Risk modifiers (phase 7.5b): a relative risk multiplies a rate; on a probability, it multiplies the underlying constant rate, 1 - (1 - p)^RR.
         // R16: lifetime probability 0.2 with RR 1.5: P = 1 - 0.8^1.5 = 0.2844582472. Comparator: 65000 + P * 6500 = 66848.97861. Assessed: + 6500
         cases.add(tc(PATHWAYS, "TT_R16_Experiment", "Relative risk on a lifetime probability",

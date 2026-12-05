@@ -343,6 +343,22 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
         this.deathTime = Optional.of(deathTime);
     }
 
+    /** True if this node represents an instant death that does not come from an instant death effect (see {@link #isInstantDeath()}) */
+    private boolean instantDeath = false;
+
+    /**
+     * Returns true if this node represents an instant death that does not come from an instant death effect: the death of a death transition with a
+     * lifetime probability within a window of ages, which happens at the start of the window (see {@link #getDeathTime()}).
+     * @return true if this node represents such an instant death
+     */
+    public boolean isInstantDeath() {
+        return instantDeath;
+    }
+
+    public void setInstantDeath(boolean instantDeath) {
+        this.instantDeath = instantDeath;
+    }
+
     /** The instant deaths at the onset of the clinical progression represented by this node (see {@link #getOnsetDeathEffects()}) */
     private final List<EffectWrapper> onsetDeathEffects = new ArrayList<>();
 

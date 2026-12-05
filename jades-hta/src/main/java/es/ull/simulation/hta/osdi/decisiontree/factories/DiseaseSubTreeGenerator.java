@@ -565,17 +565,21 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     /**
      * Attaches the death transitions of the disease to the leaves of its sub-tree where their conditions hold (phase 7.5c, option F): each one adds
      * its constant rate to the mortality of the leaf (see {@link BranchDestinationNode#getDeathRates()}). Its risk must be a rate, or a probability
-     * over a reference period (rate = -ln(1 - p) / T); its risk modifiers apply to it. The death transitions triggered by the onset of an element
+     * over a reference period (rate = -ln(1 - p) / T); its risk modifiers apply to it. A death transition whose risk is a lifetime probability
+     * (DI_LifetimeProbability) is a branch of death below the leaves where its conditions hold, at the start of its window of ages (an approximation
+     * F7, as for the elements), with its costs (see {@link #expandWindowDeaths}). The death transitions triggered by the onset of an element
      * that the normalization derives from an instant death effect (A6) are not read here: they are expanded below the leaves (see
      * {@link ProgressionDeathExpander}).
      * @param rootNode The root node of the sub-tree of the disease
      * @throws MalformedOSDiModelException If the OSDi model is malformed
      * @throws UnsupportedOSDiFeatureException If a death transition is not supported in decision trees
+     * @throws MalformedSimulationModelException If the simulation model is malformed
      */
-    private void attachDeathTransitions(BranchDestinationNode rootNode) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+    private void attachDeathTransitions(BranchDestinationNode rootNode) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
         final OSDiWrapper wrap = getOSDiWrapper();
         final List<IRI> deaths = new ArrayList<>(new TreeSet<>(wrap.getValues(diseaseWrapper.getIndividualIRI(), OSDiObjectProperty.HAS_DEATH_TRANSITION)));
         final Map<IRI, BranchDestinationNode.DeathRate> rates = new java.util.TreeMap<>();
+        final Map<IRI, WindowDeath> windowDeaths = new java.util.TreeMap<>();
         for (IRI death : deaths) {
             if (!wrap.getValues(death, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
                 if (es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, death)) {
@@ -589,6 +593,19 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             }
             final ParameterWrapper risk = getParameter(risks.iterator().next(), diseaseWrapper.getShortName(), death);
             final Optional<ParameterWrapper> period = risk.getModelWrapper().getWrapperForPropertyAs(risk.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD, ParameterWrapper.class);
+            if (OSDiDataItemType.DI_LIFETIME_PROBABILITY.equals(risk.getDataItemType())) {
+                if (!wrap.getValues(death, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
+                    throw new UnsupportedOSDiFeatureException("The death transition " + death.getShortForm() + " has a lifetime probability with risk modifiers, which is not supported yet in decision trees.");
+                }
+                final Set<IRI> onsets = wrap.getValues(death, OSDiObjectProperty.HAS_ONSET_AGE);
+                final Optional<ParameterWrapper> onset = onsets.isEmpty() ? Optional.empty() : Optional.of(getParameter(onsets.iterator().next(), diseaseWrapper.getShortName(), death));
+                final List<ParameterWrapper> costs = new ArrayList<>();
+                for (IRI cost : wrap.getValues(death, OSDiObjectProperty.HAS_COST)) {
+                    costs.add(getParameter(cost, diseaseWrapper.getShortName(), death));
+                }
+                windowDeaths.put(death, new WindowDeath(risk, onset, costs));
+                continue;
+            }
             if (!(OSDiDataItemType.DI_RATE.equals(risk.getDataItemType()) || (OSDiDataItemType.DI_PROBABILITY.equals(risk.getDataItemType()) && period.isPresent()))) {
                 throw new UnsupportedOSDiFeatureException("The risk " + risk.getShortName() + " of the death transition " + death.getShortForm() + " is not a rate or a probability over a period."
                     + " Decision trees add the constant rate of a death transition to the mortality, so they only support such risks.");
@@ -602,6 +619,64 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         }
         if (!rates.isEmpty()) {
             attachDeathTransitions(rootNode, rates);
+        }
+        if (!windowDeaths.isEmpty()) {
+            expandWindowDeaths(rootNode, windowDeaths);
+        }
+    }
+
+    /**
+     * A death transition whose risk is a lifetime probability within a window of ages
+     * @param risk The lifetime probability
+     * @param onset The onset age of its window, if any; otherwise, the death happens at the start of the model
+     * @param costs The costs of the death transition, which apply once, at the death
+     */
+    private record WindowDeath(ParameterWrapper risk, Optional<ParameterWrapper> onset, List<ParameterWrapper> costs) {}
+
+    /**
+     * Expands the death transitions with a lifetime probability below the leaves of a node where their conditions hold: the leaf splits into the
+     * death, with the probability, at the start of the window of the death transition (an approximation F7) and with its costs, and the survival.
+     * Several such death transitions are expanded one after the other.
+     * @param node The node
+     * @param deaths The death transitions with a lifetime probability
+     */
+    private void expandWindowDeaths(BranchDestinationNode node, Map<IRI, WindowDeath> deaths) throws MalformedSimulationModelException {
+        final List<BranchDestinationNode> children = new ArrayList<>(node.getSuccessors());
+        if (node.getDefaultSuccessor() != null) {
+            children.add(node.getDefaultSuccessor());
+        }
+        if (!children.isEmpty()) {
+            for (BranchDestinationNode child : children) {
+                expandWindowDeaths(child, deaths);
+            }
+            return;
+        }
+        final OSDiWrapper wrap = getOSDiWrapper();
+        final Set<IRI> present = getPresentElements(node);
+        final Set<IRI> history = getHistory(node);
+        BranchDestinationNode leaf = node;
+        for (Map.Entry<IRI, WindowDeath> entry : deaths.entrySet()) {
+            final IRI death = entry.getKey();
+            final Set<IRI> presences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES));
+            presences.addAll(wrap.getValues(death, OSDiObjectProperty.HAS_ORIGIN));
+            final Set<IRI> absences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+            absences.addAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+            if (!present.containsAll(presences) || !history.containsAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_HISTORY_OF))
+                || absences.stream().anyMatch(history::contains)) {
+                continue;
+            }
+            final WindowDeath windowDeath = entry.getValue();
+            final BranchDestinationNode deathNode = new BranchDestinationNode(parentTreeModel, "Death from " + death.getShortForm());
+            if (windowDeath.onset().isPresent()) {
+                deathNode.setTemporalConstraint(new TemporalConstraint(windowDeath.onset(), Optional.empty()));
+            }
+            deathNode.setInstantDeath(true);
+            deathNode.setDeathTime(new BranchDestinationNode.PayoffWindow(deathNode, List.of(), Optional.empty()));
+            deathNode.addCostParameters(windowDeath.costs());
+            leaf.link(deathNode, windowDeath.risk());
+            final BranchDestinationNode alive = new BranchDestinationNode(parentTreeModel, "Alive (" + death.getShortForm() + ")");
+            leaf.link(alive);
+            leaf = alive;
         }
     }
 

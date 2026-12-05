@@ -1739,3 +1739,72 @@ osdi:TT_R25_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_R25_Pathway_OnsetAge ,
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R25. ManA, without ages of its own, has a rate of 0.02 per year within the window of its pathway, between 40 and 60 years of age, and an annual cost of 100 for life after it appears (the population starts at 20)." .
+
+#  R26. A death transition with a lifetime probability of 0.1 within the ages of 30 and 40, and a cost of 1000 at the death (the population starts at 20).
+
+osdi:TT_R26_Death_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of dying of the disease between 30 and 40 years of age" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TT_R26_Death_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the death" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R26_Death_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "30.0"^^xsd:double .
+
+osdi:TT_R26_Death_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TT_R26_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:hasTransitionRisk osdi:TT_R26_Death_Risk ;
+    osdi:hasOnsetAge osdi:TT_R26_Death_OnsetAge ;
+    osdi:hasEndAge osdi:TT_R26_Death_EndAge ;
+    osdi:hasCost osdi:TT_R26_Death_Cost ;
+    osdi:hasDescription "Death of the disease between 30 and 40 years of age" .
+
+osdi:TT_R26_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R26_InterventionTreat , osdi:TT_R26_InterventionNone ;
+    osdi:hasDeathTransition osdi:TT_R26_Death .
+
+osdi:TT_R26_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R26_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R26_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R26_Model ;
+    osdi:hasDescription "A death transition with a lifetime probability of 0.1 within the ages of 30 and 40, and a cost of 1000 at the death (the population starts at 20)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R26_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R26_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R26_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R26_Death ,
+        osdi:TT_R26_Death_Cost ,
+        osdi:TT_R26_Death_EndAge ,
+        osdi:TT_R26_Death_OnsetAge ,
+        osdi:TT_R26_Death_Risk ,
+        osdi:TT_R26_Disease ,
+        osdi:TT_R26_InterventionNone ,
+        osdi:TT_R26_InterventionTreat ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R26. A death transition with a lifetime probability of 0.1 within the ages of 30 and 40, and a cost of 1000 at the death (the population starts at 20)." .

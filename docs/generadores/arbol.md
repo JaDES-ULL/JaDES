@@ -17,7 +17,7 @@ Confirmado en la fase 6 de [plan_OSDi_1.4_transiciones.md](../plan_OSDi_1.4_tran
 | F7 | Riesgos que dependen de la edad o del tiempo | Aproxima (ventanas) |
 | F8 | Dependencia del tiempo de permanencia | No soporta |
 | F9 | Atributos individuales continuos | No soporta (un atributo es una característica de cada individuo y un árbol no es un modelo individual: el valor medio sería un análisis endeble; mejor un DES; decidido en la fase 7.6) |
-| F10 | Muerte como transición, con mortalidad absoluta | Aproxima (reducción de la esperanza de vida, con tasa constante) |
+| F10 | Muerte como transición, con mortalidad absoluta | Aproxima (reducción de la esperanza de vida, con tasa constante; rama de muerte al inicio de su ventana si es una probabilidad de toda la vida) |
 
 ## Estructura del árbol
 
@@ -60,7 +60,7 @@ Un `InstantDeathEffect` de un desarrollo o una manifestación ocurre en su apari
 
 ## Muerte como transición (fase 7.5c)
 
-Una `DeathTransition` de la enfermedad que no está disparada suma su tasa constante λ a la mortalidad de las hojas donde se cumplen sus condiciones (opción F de la fase 7): con μ = 1/LE la mortalidad de fondo, la esperanza de vida de la hoja es LE/(IMR + Σλ·LE), con IMR la razón de tasas combinada de la hoja (1 si no hay). Supone que la tasa actúa desde el tiempo 0 y que la mortalidad es constante (R18). El riesgo debe ser una tasa o una probabilidad con periodo (λ = −ln(1 − p)/T), con sus modificadores; una probabilidad de toda la vida no se puede convertir en tasa: `Unsupported`. Las transiciones de muerte disparadas que deriva la normalización de un `InstantDeathEffect` (A6) siguen la sección anterior; una disparada declarada por el usuario: `Unsupported`.
+Una `DeathTransition` de la enfermedad que no está disparada suma su tasa constante λ a la mortalidad de las hojas donde se cumplen sus condiciones (opción F de la fase 7): con μ = 1/LE la mortalidad de fondo, la esperanza de vida de la hoja es LE/(IMR + Σλ·LE), con IMR la razón de tasas combinada de la hoja (1 si no hay). Supone que la tasa actúa desde el tiempo 0 y que la mortalidad es constante (R18). El riesgo debe ser una tasa o una probabilidad con periodo (λ = −ln(1 − p)/T), con sus modificadores; una probabilidad de toda la vida no se convierte en tasa: es una rama de muerte, con esa probabilidad, al inicio de su ventana de edades (o en el tiempo 0 si no tiene edad de inicio; aproximación F7, como la aparición de los elementos), bajo las hojas donde se cumplen sus condiciones; la vida del camino acaba ahí y se paga el coste de la transición (R26; Vallejo-Torres et al., 2015). Con modificadores de riesgo: `Unsupported`. Las transiciones de muerte disparadas que deriva la normalización de un `InstantDeathEffect` (A6) siguen la sección anterior; una disparada declarada por el usuario: `Unsupported`.
 
 ## Manifestaciones agudas
 

@@ -79,6 +79,11 @@ public class PayoffWrapper {
      */
     private final ArrayList<PayoffWindow> deathTimes;
     /**
+     * The number of nodes along the path that represent an instant death that does not come from an instant death effect (see
+     * {@link BranchDestinationNode#isInstantDeath()}).
+     */
+    private int instantDeathNodes;
+    /**
      * The list of probabilities associated with this node, which is used to calculate the expected value of the decision represented by this node.
      */
     private final ArrayList<CellReference> probabilities;
@@ -132,6 +137,7 @@ public class PayoffWrapper {
         this.guidelineEntries = new ArrayList<>();
         this.resolutions = new ArrayList<>();
         this.deathTimes = new ArrayList<>();
+        this.instantDeathNodes = 0;
         this.disutilityEntries = new ArrayList<>();
         this.effects = new TreeSet<>();
         this.effectEntries = new ArrayList<>();
@@ -151,6 +157,7 @@ public class PayoffWrapper {
         this.guidelineEntries = new ArrayList<>(original.guidelineEntries);
         this.resolutions = new ArrayList<>(original.resolutions);
         this.deathTimes = new ArrayList<>(original.deathTimes);
+        this.instantDeathNodes = original.instantDeathNodes;
         this.disutilityEntries = new ArrayList<>(original.disutilityEntries);
         this.effects = new TreeSet<>(original.effects);
         this.effectEntries = new ArrayList<>(original.effectEntries);
@@ -299,6 +306,9 @@ public class PayoffWrapper {
         }
         node.getResolution().ifPresent(resolutions::add);
         node.getDeathTime().ifPresent(deathTimes::add);
+        if (node.isInstantDeath()) {
+            instantDeathNodes++;
+        }
         // Add the costs that apply according to a guideline
         for (GuidelineCost cost : node.getGuidelineCosts()) {
             this.guidelineEntries.add(new GuidelineEntry(cost, constraint));
@@ -592,7 +602,7 @@ public class PayoffWrapper {
         final ArrayList<String> mortalityRateTexts = new ArrayList<>();
         final Set<String> lerKeys = new TreeSet<>();
 
-        int instantDeaths = 0;
+        int instantDeaths = instantDeathNodes;
         for (EffectWrapper effect : effectEntries) {
             switch (effect.getEffectType()) {
                 case INSTANT_DEATH_EFFECT:
