@@ -31,8 +31,8 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
  * It is not part of the normal build (tag "validation", excluded by default): run it with {@code mvn -pl jades-hta -am test -Pvalidation}.
  * </p>
  * <p>
- * Expected values: "published" values are compared with their tolerance (relative or absolute); values computed by hand ("hand") with the tolerance
- * of the tests (relative 1e-8). Measures: cost, lifeYears and qalys of an arm (assessed or comparator); incrementalCost, incrementalQalys and icer.
+ * Expected values: "published" values are compared with their tolerance, relative to the expected value or absolute (use an absolute tolerance for a
+ * value close to 0); values computed by hand ("hand") with the tolerance of the tests (relative 1e-8, absolute below 1). Measures: cost, lifeYears and qalys of an arm (assessed or comparator); incrementalCost, incrementalQalys and icer.
  * </p>
  */
 @OSDiTest
@@ -93,7 +93,14 @@ public class TestValidationExamples {
                 tolerance = HAND_TOLERANCE;
             }
             final double difference = actual - expectedValue;
-            final boolean passes = relative ? Math.abs(difference) <= tolerance * Math.max(1.0, Math.abs(expectedValue)) : Math.abs(difference) <= tolerance;
+            final boolean passes;
+            if ("published".equals(source)) {
+                // A published relative tolerance is relative to the expected value, however small it is
+                passes = relative ? Math.abs(difference) <= tolerance * Math.abs(expectedValue) : Math.abs(difference) <= tolerance;
+            }
+            else {
+                passes = DecisionTreeTestSupport.close(expectedValue, actual);
+            }
             final String label = arm.isEmpty() ? measure : measure + " (" + arm + ")";
             rows.add(String.format(Locale.ROOT, "| %s | %s | %s | %.10g | %.10g | %.4g | %s%s | %s |", name, label, source, expectedValue, actual, difference,
                 relative ? "relative " : "absolute ", fmt(tolerance), passes ? "yes" : "**no**"));
