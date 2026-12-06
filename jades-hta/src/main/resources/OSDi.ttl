@@ -30,7 +30,7 @@
                                                      "The only restrictions without cardinality are indicative and indicate which properties apply to each class. OSDi represents knowledge about a disease, its progression, the population and the interventions, independently of the type of model: the generation of a specific model from OSDi (its assumptions, approximations and limitations) is the responsibility of each tool."@en ;
                                         rdfs:label "OSDi"@en ,
                                                    "OSDi"@es ;
-                                        owl:versionInfo "1.4-dev" .
+                                        owl:versionInfo "1.4" .
 
 #################################################################
 #    Annotation properties

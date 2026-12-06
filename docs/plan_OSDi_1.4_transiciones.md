@@ -457,18 +457,20 @@ Pendiente:
 - **Pautas periódicas: continuo frente a discreto.** El árbol reparte el coste de cada aplicación a lo largo de su periodo y lo cuenta al final de cada año. Para los audífonos supone unos 62 € por caso. Decidir si las aplicaciones se cuentan como discretas, al inicio de cada periodo.
 - **Coco y los casos D, C, H y F.**
 
-## Fase 10: migración de los ficheros existentes
+## Fase 10: migración de los ficheros existentes — hecha, salvo el punto 3
 
-1. Revisa con el validador conceptual todas las ontologías de prueba de `jades-hta/src/test/resources/` y los ejemplos de validación de `jades-hta/examples/` (`evans1997-migraine` y `coco2007-otitis`).
+1. Revisa con el validador conceptual todas las ontologías de prueba de `jades-hta/src/test/resources/` y los ejemplos de validación de `jades-hta/examples/` (`evans1997-migraine` y `coco2007-otitis`). Hecho: las ontologías de prueba no tienen errores (salvo V12, a propósito, en los casos malformados del árbol), y los modelos de los tres ejemplos (con `vallejotorres2015-biotinidase`) no tienen ningún diagnóstico; `TestConceptualValidator` lo comprueba.
 2. (Hecho al principio de la fase 7.) En `OSDi_test.ttl`, el par Severe/Normal incumple V2: quita `TEST_SevereDevelopment supersedes TEST_NormalDevelopment` y mantén las alternativas (C10). Solo lo usan tests del árbol, que ignora `supersedes`, así que no debe cambiar ningún resultado.
-3. Declara la referencia temporal de cada riesgo (C8d): los casos de árbol (`DI_Incidence`) pasan a `DI_LifetimeProbability` y no cambia ningún valor esperado; T1DM y los casos D, a `DI_Probability` con `hasReferencePeriod` de 1 año; PBD y BD, a `DI_LifetimeProbability`. En Coco, la probabilidad de mastoiditis es por episodio de OMA (C5, C8a). Las proporciones iniciales pasan a `DI_Prevalence` (W10).
+3. Declara la referencia temporal de cada riesgo (C8d): los casos de árbol (`DI_Incidence`) pasan a `DI_LifetimeProbability` y no cambia ningún valor esperado; T1DM y los casos D, a `DI_Probability` con `hasReferencePeriod` de 1 año; PBD y BD, a `DI_LifetimeProbability`. En Coco, la probabilidad de mastoiditis es por episodio de OMA (C5, C8a). Las proporciones iniciales pasan a `DI_Prevalence` (W10). Pendiente tras publicar la 1.4: quedan unos 150 `DI_Incidence` sin periodo en ocho ficheros de prueba del árbol, que solo producen avisos W3. No afecta a nada publicado: PBD, T1DM y los ejemplos ya declaran su referencia temporal.
 4. (Se hace al principio de la fase 8.) En T1DM: los RR dependientes de HbA1c pasan a `hasRiskModifier` (CHD, NEU, ALB1, ALB2 y la ruta ALB1 → ALB2), y la ruta ALB1 → ALB2 usa `hasOrigin ALB1` además de `ALB2 supersedes ALB1` (C7).
-5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). El ejemplo de Coco (`coco2007-otitis`) todavía no está publicado: se publica por primera vez con la 1.4. Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
+5. Los ejemplos tienen copias publicadas en el repositorio de OSDi (`examples/` y `docs/<versión>/examples/`). El ejemplo de Coco (`coco2007-otitis`) todavía no está publicado: se publica por primera vez con la 1.4. Decisión al publicar la 1.4: Coco no se publica hasta que JaDES lo genere; se publican Evans y el nuevo `vallejotorres2015-biotinidase`. Si cambia alguno, la copia de `jades-hta/examples/` se actualiza aquí y la publicada, en la fase 11.
 6. Haz un commit por fichero.
-7. Conecta el validador conceptual a la generación: antes de generar, `ConceptualValidator.validate(...).throwIfErrors()`, y los avisos al log. Actualiza `TestConceptualValidator.inventoryOfCurrentOntologies`, que ya no debe encontrar errores.
+7. Conecta el validador conceptual a la generación: antes de generar, `ConceptualValidator.validate(...).throwIfErrors()`, y los avisos al log. Actualiza `TestConceptualValidator.inventoryOfCurrentOntologies`, que ya no debe encontrar errores. Hecho: el validador se ejecuta al normalizar cada modelo, antes de generarlo (`ProgressionNormalizer`).
 
-## Fase 11: publicación de la 1.4
+## Fase 11: publicación de la 1.4 — hecha (2026-12-06)
 
 1. Quita la marca de borrador (`owl:versionInfo "1.4"`; `owl:versionIRI .../OSDi/1.4` y `owl:priorVersion .../1.3.1` ya están desde el borrador) y añade una nota de cambios en `docs/`. Prepara la publicación en el repositorio de OSDi (ontología y ejemplos) y, tras publicarla, registra la huella de la 1.4 en `PUBLISHED_SHA256`.
 2. Actualiza `CLAUDE.md`: versión, semántica conceptual (C1–C12 y la forma canónica), convenciones de cada generador, perfiles y limitaciones.
 3. Ejecuta la suite completa. No hagas push.
+
+Hecho: antes se publicó la 1.3.1, que estaba lista desde el 29 de noviembre y esperaba a que w3id aceptara versiones de tres números (PR #7408 de `perma-id/w3id.org`). La 1.4 se publicó en el repositorio de OSDi con `OSDi.ttl`, `individuals/PBD.ttl`, `individuals/T1DM.ttl`, los ejemplos de Evans y de la biotinidasa y su `CHANGELOG.md`; la huella de la 1.4 está en `PUBLISHED_SHA256`. Esta vez se hizo push, a petición del usuario.
