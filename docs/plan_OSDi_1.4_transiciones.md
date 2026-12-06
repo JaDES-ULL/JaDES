@@ -400,25 +400,62 @@ Commits: `9429235` (OSDi_test.ttl), `62daaf4` (T1DM a la fase 8), 7.1 `3ec09dc` 
 9. Actualiza las divergencias entre árbol y DES de `CLAUDE.md`. Ahora deben explicarse a partir de los perfiles. Hecho: se explican a partir de los perfiles (el DES soporta F1–F10), más las divergencias que no son características del perfil.
 10. Usa tests con semilla fija y tolerancias estadísticas, y compara con soluciones analíticas cuando las haya.
 
-## Fase 9: ejemplos de referencia
+## Fase 9: ejemplos de referencia — en curso
 
-Crea `jades-hta/src/test/resources/OSDi_test_progression_examples.ttl`, con prefijo `TP_<caso>_` y un experimento por caso.
+El plan inicial era un fichero de test (`OSDi_test_progression_examples.ttl`, prefijo `TP_<caso>_`) con casos inventados. En su lugar, los casos se modelan como **ejemplos de validación** a partir de estudios publicados y muy citados, en `jades-hta/examples/<caso>/` (estructura de la fase 18 de `docs/osdi-1.3-diseno.md`: ttl, `catalog-v001.xml`, README y `expected-results.json`).
 
-- Cada caso se escribe **una sola vez, como conocimiento**, sin adaptarlo a ningún generador.
-- Las variantes abreviada y canónica solo sirven para comprobar que la normalización es equivalente.
+Cómo se trabaja cada ejemplo:
+- **Se escribe una sola vez, como conocimiento.** No se copia la estructura del árbol del artículo ni se adapta a ningún generador.
+- **Modelar es simplificar.** Por ejemplo, OSDi no tiene subprogresiones, así que dos tratamientos según la gravedad son una regla de alternativas con la proporción de cada uno.
+- **Un fichero puede tener varios modelos del mismo conocimiento.** Por ejemplo, uno con el supuesto del artículo y otro sin él.
+- **Solo el caso base.** Los análisis de sensibilidad y los escenarios quedan fuera (OSDi no tiene escenarios).
+- **Cada bloqueo de JaDES se analiza paso a paso.**
+  - Primero se mira si OSDi o JaDES ya lo cubren.
+  - Si no, se presentan alternativas y se espera la aprobación.
+  - Cada cambio va en su propio commit, con casos de test nuevos cuyos valores calcula a mano un subagente que no ha visto la implementación.
+- **Comparación con lo publicado.** `TestValidationExamples` (`-Pvalidation`) compara con los resultados publicados o con el modelo original, con tolerancias justificadas. El README del ejemplo explica cada diferencia.
 
-| Caso | Enfermedad | Qué pone a prueba | Adecuación esperada (que hay que confirmar) |
+| Caso | Ejemplo | Qué pone a prueba | Estado |
 |---|---|---|---|
-| R | Déficit de biotinidasa (cribado neonatal) | Alternativas profundo/parcial, proporción inicial, edad de inicio | Árbol, Markov y DES |
-| M | Migraña (Evans 1997) | Rutas por intervención, manifestación aguda propia de un desarrollo | Árbol (el más natural), DES |
-| D | Diabetes tipo 1 | Procesos coexistentes, riesgo según el origen, dependencia de la historia, HbA1c | DES; Markov con aproximaciones; árbol con aproximaciones importantes |
-| C | Cáncer por estadios | Estadio al diagnóstico, saltos, `DeathTransition`, recurrencia | Markov y DES; árbol no, por la recurrencia |
-| H | Hepatitis C | Fibrosis F0–F4, riesgos que compiten, "F4 curado" | Markov y DES |
-| F | Insuficiencia cardiaca | Clases que suben y bajan, frecuencia de exacerbaciones según el origen | Markov y DES; árbol no |
+| M | `evans1997-migraine` (Evans et al., 1997) | Episodio agudo con duración, resultados de estrategias que resuelven o sustituyen la pérdida, regla de alternativas con opción nula, diferencia de riesgos | Árbol hecho: reproduce la tabla VII (29 363 frente a 29 366 CAD/AVAC). DES no: no simula los resultados de las estrategias. |
+| R | `vallejotorres2015-biotinidase` (Vallejo-Torres et al., 2015) | Formas profunda/parcial alternativas, ventanas de aparición, muerte infantil, cribado con dos pruebas y confirmación, diagnóstico clínico, reglas de estrategias y pautas compuestas | Árbol hecho (`BD_ModelArticle`). DES (`BD_ModelKnowledge`) pendiente. |
+| — | `coco2007-otitis` (Coco, 2007) | Episodio agudo, no asistencia, eventos adversos, odds ratio, complicación por `Pathway`, cuatro brazos | Representado; no generado todavía. |
+| D | Diabetes tipo 1 | Procesos coexistentes, riesgo según el origen, dependencia de la historia, HbA1c | `T1DM.ttl` migrado en la 8.6. Falta un ejemplo publicado. |
+| C | Cáncer por estadios | Estadio al diagnóstico, saltos, `DeathTransition`, recurrencia | Pendiente. |
+| H | Hepatitis C | Fibrosis F0–F4, riesgos que compiten, "F4 curado" | Pendiente. |
+| F | Insuficiencia cardiaca | Clases que suben y bajan, frecuencia de exacerbaciones según el origen | Pendiente. |
 
-Los tests comprueban dos cosas:
-- el informe de adecuación de cada caso;
-- los resultados en los generadores que lo soportan, con valores calculados a mano.
+Hecho en el caso M:
+- **Evans como conocimiento** (`f46dfbd`): un único episodio con la pérdida del ataque completo, efectos de los resultados y rescate como alternativas con opción nula.
+- **Generación del árbol** (`57bf2f2`): episodios agudos con duración y parámetros calculados encadenados.
+- **Reglas de combinación unificadas** de la 1.4 (`ac02b9a`, `f073c25`).
+
+Hecho en el caso R, árbol. Bloqueos resueltos, uno por commit:
+1. **Ventana de aparición de las rutas** de un elemento (`5835f1e`). Un síntoma que se manifiesta en el segundo año de vida y es irreversible aparece al inicio de la ventana y dura hasta su propia edad de fin.
+2. **Muerte con probabilidad de toda la vida dentro de una ventana** (`42482af`). Es una rama de muerte al inicio de la ventana, con sus costes una sola vez.
+3. **Reglas de alternativas como `hasStrategy`** (`9b311e5`), con las proporciones de los miembros y opción nula. Ejemplo: implante coclear o audífonos.
+4. **Edades de aplicación y pautas compuestas secuenciales** (`c6a5c52`). Ejemplo: audífonos cada 4 años hasta los 16 y cada 6 después.
+5. **Diagnóstico clínico en los árboles de cribado neonatal** (`8017f05`).
+   - El seguimiento y el tratamiento de la enfermedad latente se aplican desde el diagnóstico.
+   - Sin cribado, el diagnóstico ocurre al aparecer el primer síntoma con una estrategia de diagnóstico que detecta la enfermedad.
+   - Los falsos negativos se tratan como sin cribado.
+6. **Tolerancias relativas de verdad** en la validación (`cc13e12`).
+7. **El ejemplo** (`2925e8e`). Resultado frente al Excel original del artículo:
+   - costes por brazo: +0,5 % con cribado y −0,3 % sin cribado;
+   - AVAC incrementales: −3,4 %;
+   - ICER: 18 994 frente a 18 145 €/AVAC (+4,7 %).
+
+   Las diferencias están explicadas en su README:
+   - el Excel cuenta la utilidad de cada año al principio;
+   - el Excel resta la biotina del seguimiento de los casos parciales;
+   - el Excel cobra el manejo desde el nacimiento a todo sintomático, mientras que JaDES diagnostica en el primer síntoma.
+
+   Las revisiones anuales empiezan en el diagnóstico, sin desfase: como todo pago anual, se cuentan al final de cada año.
+
+Pendiente:
+- **R en el DES** (`BD_ModelKnowledge`): analizar sus limitaciones (desarrollos, pautas, diagnóstico clínico) con el mismo método. Los falsos negativos y la falsa sensación de seguridad siguen sin decidir para el DES (`docs/osdi-1.3-diseno.md`).
+- **Pautas periódicas: continuo frente a discreto.** El árbol reparte el coste de cada aplicación a lo largo de su periodo y lo cuenta al final de cada año. Para los audífonos supone unos 62 € por caso. Decidir si las aplicaciones se cuentan como discretas, al inicio de cada periodo.
+- **Coco y los casos D, C, H y F.**
 
 ## Fase 10: migración de los ficheros existentes
 
