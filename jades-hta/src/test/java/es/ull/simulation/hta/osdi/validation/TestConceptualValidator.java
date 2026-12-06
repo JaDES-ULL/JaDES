@@ -193,4 +193,31 @@ public class TestConceptualValidator {
 		}
 		assertEquals(expectedErrors, errors, "Unexpected errors in " + resource + ":" + System.lineSeparator() + all);
 	}
+
+	/** The ontologies of the validation examples (examples/&lt;case&gt;/&lt;case&gt;.ttl), whose folder can be changed with the property jades.examples.dir */
+	static Stream<java.nio.file.Path> examples() throws Exception {
+		final java.nio.file.Path dir = java.nio.file.Paths.get(System.getProperty("jades.examples.dir", "examples"));
+		assertTrue(java.nio.file.Files.isDirectory(dir), "The folder of the validation examples does not exist: " + dir.toAbsolutePath());
+		try (Stream<java.nio.file.Path> paths = java.nio.file.Files.walk(dir, 2)) {
+			final java.util.List<java.nio.file.Path> files = paths.filter(p -> p.toString().endsWith(".ttl")).sorted().toList();
+			assertFalse(files.isEmpty(), "No validation example found in " + dir.toAbsolutePath());
+			return files.stream();
+		}
+	}
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("examples")
+	@DisplayName("Inventory: the models of the validation examples have no conceptual diagnostics (phase 10)")
+	void validationExamplesHaveNoDiagnostics(java.nio.file.Path file) throws Exception {
+		final OSDiWrapper wrap;
+		try (java.io.InputStream stream = java.nio.file.Files.newInputStream(file)) {
+			wrap = new OSDiWrapper.Builder().build(new StreamDocumentSource(stream));
+		}
+		final Set<IRI> models = wrap.getIndividualsOfClass(OSDiClass.MODEL);
+		assertFalse(models.isEmpty(), "No model in " + file);
+		for (IRI model : models) {
+			final ValidationReport report = ConceptualValidator.validate(wrap, model);
+			assertTrue(report.getDiagnostics().isEmpty(), file + ": " + report);
+		}
+	}
 }
