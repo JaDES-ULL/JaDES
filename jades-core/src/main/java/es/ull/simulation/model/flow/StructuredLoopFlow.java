@@ -10,7 +10,7 @@ import es.ull.simulation.model.Simulation;
  * Meets the Structured Loop pattern (WFP21). 
  * @author ycallero
  */
-// TODO: Consider merge StructuredLoopFlows into PredefinedStructuredFlows
+// TODO(P-54): consider merging StructuredLoopFlows into PredefinedStructuredFlows
 public abstract class StructuredLoopFlow extends AbstractStructuredFlow {
 	
 	/**

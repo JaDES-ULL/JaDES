@@ -47,7 +47,7 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 		final Set<ClinicalProgressionWrapper> developments = diseaseWrapper.getDevelopments();
 		for (ClinicalProgressionWrapper developmentWrapper : developments) {
 			DevelopmentFactory.getDevelopmentInstance(model, developmentWrapper, disease);
-			// TODO: Developments are not simulated yet in the DES, so their payoffs and effects are not applied
+			// TODO(P-17): developments are not simulated yet in the DES, so their payoffs and effects are not applied
 			if (!developmentWrapper.getCosts().isEmpty() || !developmentWrapper.getStrategies().isEmpty()
 				|| !developmentWrapper.getUtilities().isEmpty() || !developmentWrapper.getEffects().isEmpty()) {
 				log.warn("The costs, utilities and effects of the development " + developmentWrapper.getShortName() + " are ignored by the DES.");

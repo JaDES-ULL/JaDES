@@ -462,7 +462,7 @@ public class Resource extends VariableStoreSimulationObject implements IResource
 		            engine.incValidTimeTableEntries();
 				}
 				else {
-					/* FIXME: Check whether it works when using a condition to end simulation:
+					/* TODO(P-53): check whether it works when using a condition to end simulation:
 					should I use simul.getEndTs() instead of Long.MAX_VALUE?*/
 			        DiscreteCycleIterator iter = ((es.ull.simulation.utils.cycle.Cycle) tte.getCycle().getCycle())
 						.iterator(getTs(), Long.MAX_VALUE);
@@ -477,7 +477,7 @@ public class Resource extends VariableStoreSimulationObject implements IResource
 			}
 			Collection<TimeTableEntry> cancelPeriodEntries = resourceAvailability.getCancellationPeriodEntries();
 			for (TimeTableEntry tte : cancelPeriodEntries) {
-				/* FIXME: Check whether it works when using a condition to end simulation:
+				/* TODO(P-53): check whether it works when using a condition to end simulation:
 				 should I use simul.getEndTs() instead of Long.MAX_VALUE?*/
 		        final DiscreteCycleIterator iter = ((es.ull.simulation.utils.cycle.Cycle) tte.getCycle().getCycle())
 					.iterator(getTs(), Long.MAX_VALUE);

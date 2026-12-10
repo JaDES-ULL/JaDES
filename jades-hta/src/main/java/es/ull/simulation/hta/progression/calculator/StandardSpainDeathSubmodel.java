@@ -26,7 +26,7 @@ public class StandardSpainDeathSubmodel implements TimeToEventCalculator {
 	private final static double BETA_DEATH[] = new double[] {0.093286762, 0.099683525};
 	private final RandomNumber rng = PatientCommonRandomNumbers.getRNG();
 	/** A random value [0, 1] for each patient (useful for common numbers techniques) and simulation */
-	// FIXME: To be coherent, the same value should be generated for the same patient in every simulation
+	// TODO(P-48): to be coherent, the same value should be generated for the same patient in every simulation
 	private final double[][] rnd;
 
 	/**
@@ -69,7 +69,7 @@ public class StandardSpainDeathSubmodel implements TimeToEventCalculator {
 		imr = imrModif.getModifiedValue(pat, imr);
 		
 		final double time = Math.min(GompertzVariate.generateGompertz(ALPHA_DEATH[pat.getSex()], BETA_DEATH[pat.getSex()], pat.getAge(), rnd[simulId][pat.getIdentifier()] / imr), Population.DEF_MAX_AGE - age);
-		// TODO: Check that this works properly
+		// TODO(P-48): check how the life expectancy reduction is applied
 		return Math.max(0.0,  Math.min(leModif.getModifiedValue(pat, time) - ler, Population.DEF_MAX_AGE - age));			
 	}
 }

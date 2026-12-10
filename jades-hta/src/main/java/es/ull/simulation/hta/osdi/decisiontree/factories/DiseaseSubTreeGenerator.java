@@ -240,7 +240,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         final boolean latent = (healthCondition instanceof DiseaseWrapper)
             || (healthCondition instanceof ClinicalProgressionWrapper progression && ClinicalProgressionType.DEVELOPMENT.equals(progression.getClinicalProgressionType()));
         if (clinicalDiagnosisCosts.isPresent() && latent) {
-            // TODO: Support the rules of alternative strategies of the disease and its developments when they are diagnosed clinically
+            // TODO(P-32): support the rules of alternative strategies of the disease and its developments when they are diagnosed clinically
             if (!choices.isEmpty()) {
                 throw new UnsupportedOSDiFeatureException("The patients of the arm are only diagnosed clinically, so the strategies of " + healthCondition.getShortName()
                     + " apply from the diagnosis, but its rules of alternative strategies (" + choices.stream().map(NextStrategy::name).toList() + ") are not supported yet then.");
@@ -374,8 +374,6 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             pendingManifestations.removeAll(diseaseWrapper.getManifestationsLinkedToDevelopment(development));
             if (diseaseWrapper.getCombinationRuleForClinicalProgression(development).isEmpty()) {
                 defaultCoexistentDevelopments.add(development);
-                // TODO: This was done when these actions were processed in disease wrapper. Check if it is still necessary to do it here or if it can be removed.
-                //this.reverseCombinationRuleComponents.put(development, defaultCoexistentDevelopments);
             }
         }
         // Do the same for manifestations
@@ -384,8 +382,6 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             // Only manifestations not affected by any combination rule
             if (diseaseWrapper.getCombinationRuleForClinicalProgression(manifestation).isEmpty()) {
                 defaultCoexistentManifestations.add(manifestation);
-                // TODO: This was done when these actions were processed in disease wrapper. Check if it is still necessary to do it here or if it can be removed.
-                //this.reverseCombinationRuleComponents.put(manifestation, defaultCoexistentManifestations);
             }
         }
 

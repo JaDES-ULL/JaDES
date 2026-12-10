@@ -64,7 +64,7 @@ class SimulationTimeFunctionTest {
 
     @Test
     void shouldCallSetParameters_withNoEffect() {
-        // Test setParameters method (currently a no-op / TODO method)
+        // Test setParameters method (currently a no-op, P-54)
         SimulationTimeFunction function = new SimulationTimeFunction(
             TimeUnit.DAY,
             "ConstantVariate",

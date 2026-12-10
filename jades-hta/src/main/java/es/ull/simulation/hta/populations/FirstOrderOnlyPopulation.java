@@ -13,7 +13,7 @@ import simkit.random.RandomVariate;
 /**
  * A basic class to generate non-correlated information about patients who can either suffer or not a specific disease. During an {@link HTAExperiment experiment}, 
  * using this population ensures that the individuals created have always the same characteristics, regardless of the run.
- * TODO: Currently using arrays to store the information for each patient. In following versions, the patient generators should use the same information for the 
+ * TODO(P-52): currently using arrays
  * already created patients, instead of invoking this class.
  * @author Iván Castilla Rodríguez
  *
@@ -81,7 +81,7 @@ public abstract class FirstOrderOnlyPopulation extends Population {
 
 	/**
 	 * Creates and returns a distribution that represents the probability of having a disease according to the population characteristics.
-	 * TODO: Should be changed to a "time to disease" distribution to fully connect with the concepts of prevalence and incidence. If prevalence were
+	 * TODO(P-52): should be changed to a "time to disease" distribution
 	 * used, time to would be 0 for prevalent and MAX for non-prevalent; if incidence were used, different times to event would be created. The latter
 	 * would also require a new type of patient event and patient info.  
 	 * @return a distribution that represents the probability of having a disease according to the population characteristics

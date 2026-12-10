@@ -12,7 +12,7 @@ import es.ull.simulation.model.flow.StructuredPartialJoinFlow;
  * @author Iván Castilla Rodríguez
  *
  */
-// TODO: Check carefully
+// TODO(P-53): check carefully
 public class WFP30Simulation extends StandardTestSimulation {
 
 	/**

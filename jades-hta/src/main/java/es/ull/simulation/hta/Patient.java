@@ -533,7 +533,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	/**
 	 * Recomputes time to death in case the risk increases
 	 * @param progression Manifestation that (potentially) induces a change in the risk of death
-	 * FIXME: Currently it does allow death to happen later (is it correct?)
+	 * TODO(P-23): death is only brought forward; a progression that ends does not delay it
 	 */
 	private void readjustDeath(DiseaseProgression progression) {
 		final TimeToEventCalculator deathCalculator = population.getDeathCharacterization();

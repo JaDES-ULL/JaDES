@@ -182,7 +182,7 @@ public class ProbabilisticExpressionWrapper extends BaseModelItemWrapper {
 		if (dist == null && wrap.isInstanceOf(probabilisticExpressionIRI, OSDiClass.PROBABILITY_DISTRIBUTION_EXPRESSION)) {
 			throw new MalformedOSDiModelException("Probabilistic expression " + probabilisticExpressionIRI + " is not an instance of any known probability distribution expression type.");
 		}
-		// TODO: Compute the values from the expected value and standard deviation if they are present and the individual does not explicitly defined the expected parameters
+		// TODO(P-50): compute the values from the expected value and standard deviation if they are present and the individual does not explicitly define the parameters
 		this.parameterValues = dist.getParameterValues(wrap, probabilisticExpressionIRI);
 		this.offset = wrap.getDoubleValue(probabilisticExpressionIRI, OSDiDataProperty.HAS_OFFSET_PARAMETER);
 		this.scale = wrap.getDoubleValue(probabilisticExpressionIRI, OSDiDataProperty.HAS_SCALE_PARAMETER);

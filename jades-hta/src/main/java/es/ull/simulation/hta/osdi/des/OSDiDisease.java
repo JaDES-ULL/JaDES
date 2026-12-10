@@ -36,7 +36,7 @@ public class OSDiDisease extends Disease {
 		this.utilityHandler = new UtilityParametersHandler(diseaseWrapper.getUtilities());
 
 		// Create parameters
-        // FIXME: Currently only using the first annual cost found. We should consider how to include multiple costs (e.g. annual cost, diagnosis cost, etc.) in the model
+        // TODO(P-18): only the first annual cost found is used; several costs of the same type should be added
         Set<ParameterWrapper> costParams = costParametersHandler.getCostParametersByApplication(false);
 		if (!costParams.isEmpty()) {
             paramMapping.put(StandardParameter.ANNUAL_COST, costParams.iterator().next());

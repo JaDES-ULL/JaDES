@@ -123,7 +123,7 @@ public class ActivityManagerEngine extends AbstractEngineObject {
     	final int queueSize = waitingQueue.size();
     	for (final ElementInstance ei : waitingQueue) {
             final Element e = ei.getElement();
-            // TODO: Check whether it always works fine
+            // TODO(P-53): check whether it always works fine
             final RequestResourcesFlow reqFlow = (RequestResourcesFlow) ei.getCurrentFlow();
             if (!e.isExclusive() || !reqFlow.isInExclusiveActivity()) {
 				final ArrayDeque<Resource> solution = reqFlow.isFeasible(ei);

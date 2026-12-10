@@ -13,7 +13,6 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
  * Wrapper interface for OSDi Strategy elements.
- * TODO: Extend with methods to access strategy-specific properties as needed. Currently only cost and utility retrieval is supported.
  * Conditional strategies (hasConditionExpression) are not supported yet, and chained strategies (followedByStrategy) are only used by the outcomes of a strategy (see {@link #getOutcomes()}). The costs of guidelines are computed by the decision trees (see StrategyCosts).
  */
 public class StrategyWrapper extends BaseModelItemWrapper implements IModelItemWithCostWrapper, IModelItemWithUtilityWrapper {
@@ -40,7 +39,7 @@ public class StrategyWrapper extends BaseModelItemWrapper implements IModelItemW
 
     @Override
     public void doPersist() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // TODO(P-44): write the item back to OSDi
     }
 
     /**

@@ -13,12 +13,12 @@ public class AttributeWrapper extends BaseModelItemWrapper {
 
     @Override
     public void doInitialize() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // Nothing to read: the values of an attribute are read by the population (isValueOfAttribute)
     }
 
     @Override
     public void doPersist() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // TODO(P-44): write the item back to OSDi
     }
 
 }

@@ -25,7 +25,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * It can show a single result or aggregated results from various simulation experiments (by using the nExperiments parameter).
  * It shows separate results for each intervention.
  * It shows results for every manifestation. Is also shows general  and specific mortality.  
- * FIXME: Must review computation of relative measures, since they should depend on the number of persons at risk 
+ * TODO(P-49): review the computation of relative measures, since they should depend on the number of persons at risk
  * @author Iván Castilla
  *
  */

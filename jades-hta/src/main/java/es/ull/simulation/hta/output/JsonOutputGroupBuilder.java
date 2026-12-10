@@ -47,13 +47,13 @@ public class JsonOutputGroupBuilder {
             else if (spec instanceof JsonEpiOutput) {
                 switch (name) {
                         case "incidence":
-                            // TODO: listenerCollectors.add(new IncidenceCollector(...));
+                            // TODO(P-49): listenerCollectors.add(
                             break;
                         case "prevalence":
-                            // TODO: listenerCollectors.add(new PrevalenceCollector(...));
+                            // TODO(P-49): listenerCollectors.add(
                             break;
                         case "cumulative_incidence":
-                            // TODO: listenerCollectors.add(new CumulativeIncidenceCollector(...));
+                            // TODO(P-49): listenerCollectors.add(
                             break;
                         default:
                             throw new IllegalArgumentException("Unsupported JSONEpiOutput name: " + name);
@@ -78,19 +78,19 @@ public class JsonOutputGroupBuilder {
                         break;
 
                     case "time_to_event":
-                        // TODO: listenerCollectors.add(new TimeToEventCollector(exp, baseCase, description, discount));
+                        // TODO(P-49): listenerCollectors.add(
                         break;
 
                     case "manifestation_prevalence":
-                        // TODO: listenerCollectors.add(new ManifestationPrevalenceCollector(...));
+                        // TODO(P-49): listenerCollectors.add(
                         break;
 
                     case "manifestation_incidence":
-                        // TODO: listenerCollectors.add(new ManifestationIncidenceCollector(...));
+                        // TODO(P-49): listenerCollectors.add(
                         break;
 
                     case "individual_outcomes":
-                        // TODO: listenerCollectors.add(new IndividualOutcomesCollector(...));
+                        // TODO(P-49): listenerCollectors.add(
                         break;
 
                     default:

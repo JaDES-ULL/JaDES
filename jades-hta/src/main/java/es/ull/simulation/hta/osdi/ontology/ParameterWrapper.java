@@ -285,7 +285,7 @@ public class ParameterWrapper extends BaseModelItemWrapper {
 			}
 		}
 		else if (wrap.isInstanceOf(paramIRI, OSDiClass.SECOND_ORDER_UNCERTAINTY_PARAMETER)) {
-			// TODO: Try to use the expected value of the uncertainty characterization if not defined explicitly, instead of defaulting to 0.0
+			// TODO(P-50): use the expected value of the uncertainty characterization if not defined explicitly, instead of defaulting to 0.0
 			double expectedValue = wrap.getDoubleValue(paramIRI, OSDiDataProperty.HAS_EXPECTED_VALUE).orElse(0.0);
 			try {
 				setParameterNatureData(new SecondOrderUncertaintyParameterData(expectedValue, getUncertaintyCharacterization(expectedValue, getDataItemType())));
@@ -306,7 +306,7 @@ public class ParameterWrapper extends BaseModelItemWrapper {
 				if (dependantItem instanceof ParameterWrapper)
 					dependantParameters.add((ParameterWrapper) dependantItem);
 				else if (dependantItem instanceof AttributeWrapper)
-					// TODO: Should be the attribute value and not the attribute itself??
+					// TODO(P-52): should it be the attribute value and not the attribute itself?
 					dependantAttributes.add((AttributeWrapper) dependantItem);
 			}
 			final Optional<IRI> elIRI = wrap.getValue(paramIRI, OSDiObjectProperty.HAS_EXPRESSION_LANGUAGE);
@@ -331,7 +331,7 @@ public class ParameterWrapper extends BaseModelItemWrapper {
 
     @Override
     public void doPersist() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // TODO(P-44): write the item back to OSDi
     }
 
 	private UncertaintyCharacterization getUncertaintyCharacterization(double expectedValue, OSDiDataItemType dataType) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
@@ -523,7 +523,7 @@ public class ParameterWrapper extends BaseModelItemWrapper {
 					break;
 			}
 		}
-		// TODO: Complete with other parameter types based on the data item type or other characteristics of the parameter
+		// TODO(P-50): complete with other parameter types based on the data item type or other characteristics of the parameter
 		return ParameterGroup.UNKNOWN;
     }
 

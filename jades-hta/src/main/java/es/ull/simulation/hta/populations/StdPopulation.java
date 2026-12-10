@@ -68,7 +68,7 @@ public abstract class StdPopulation extends Population {
 	
 	/**
 	 * Creates and returns a distribution that represents the probability of having a disease according to the population characteristics.
-	 * TODO: Should be changed to a "time to disease" distribution to fully connect with the concepts of prevalence and incidence. If prevalence were
+	 * TODO(P-52): should be changed to a "time to disease" distribution
 	 * used, time to would be 0 for prevalent and MAX for non-prevalent; if incidence were used, different times to event would be created. The latter
 	 * would also require a new type of patient event and patient info.  
 	 * @param simul Current simulation replica

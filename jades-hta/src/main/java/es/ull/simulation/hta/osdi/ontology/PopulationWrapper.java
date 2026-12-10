@@ -102,7 +102,7 @@ public class PopulationWrapper extends BaseModelItemWrapper implements IModelIte
 
     @Override
     public void doPersist() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // TODO(P-44): write the item back to OSDi
     }
     
     /** 
@@ -179,8 +179,6 @@ public class PopulationWrapper extends BaseModelItemWrapper implements IModelIte
                     final Set<IModelItemWrapper> relatedModelItems = getModelWrapper().getWrappersForProperty(param.getIndividualIRI(), OSDiObjectProperty.IS_PARAMETER_OF);
                     if (!relatedModelItems.contains(diseaseWrapper)) {
                         log.warn(param.getIndividualIRI(), OSDiObjectProperty.IS_PARAMETER_OF, "The parameter is related to the population but not to the disease. We will assume that it is as far as only one disease is supported by OSDi");
-                    // TODO: Check whether this is now being replaced by the previous initialization of parameters
-                    // epidem = modelWrapper.getParameterWrapper(paramName, characterization.getLabel(), ParameterType.RISK);
                     }
                 }
             }

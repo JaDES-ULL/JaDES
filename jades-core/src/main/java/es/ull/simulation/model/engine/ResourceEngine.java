@@ -195,7 +195,7 @@ public class ResourceEngine extends AbstractEngineObject implements IResourceEng
 
 	public boolean add2Solution(ArrayDeque<Resource> solution, ResourceType rt, ElementInstance ei) {
         // Checks if the resource is busy (taken by other element or conflict in the same activity)
-		// TODO: Check if "isAvailable" is required in this condition
+		// TODO(P-53): check whether "isAvailable" is required in this condition
         if (isAvailable(rt) && (modelRes.getCurrentResourceType() == null)) {
 	        // This resource belongs to the solution...
         	modelRes.setCurrentResourceType(rt);

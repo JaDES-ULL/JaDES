@@ -325,7 +325,7 @@ public class EffectWrapper extends BaseModelItemWrapper {
 
     @Override
     public void doPersist() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // TODO(P-44): write the item back to OSDi
     }
 
 	/**

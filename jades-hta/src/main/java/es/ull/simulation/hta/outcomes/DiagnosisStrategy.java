@@ -46,11 +46,11 @@ public class DiagnosisStrategy extends Strategy implements DefinesSensitivityAnd
 				return ((DefinesSensitivityAndSpecificity) getParts().get(0).get(0)).getSensitivity(this, pat);
 			}
 			else {
-				// TODO
+				// TODO(P-46): several parts or levels
 			}
 		}
 		else {
-			// TODO
+			// TODO(P-46): several parts or levels
 		}
 		return 0.0;
 	}
@@ -66,11 +66,11 @@ public class DiagnosisStrategy extends Strategy implements DefinesSensitivityAnd
 				return ((DefinesSensitivityAndSpecificity) getParts().get(0).get(0)).getSpecificity(this, pat);
 			}
 			else {
-				// TODO
+				// TODO(P-46): several parts or levels
 			}
 		}
 		else {
-			// TODO
+			// TODO(P-46): several parts or levels
 		}
 		return 0.0;
 	}

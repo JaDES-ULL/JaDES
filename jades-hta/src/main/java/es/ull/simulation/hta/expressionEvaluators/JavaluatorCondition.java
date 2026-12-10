@@ -6,7 +6,7 @@ import es.ull.simulation.condition.AbstractCondition;
 import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 
 public class JavaluatorCondition extends AbstractCondition<DiseaseProgressionPathway.ConditionInformation> {
-    // TODO: Should use a boolean evaluator (which does not exist)
+    // TODO(P-52): should use a boolean evaluator (which does not exist)
     final private static DoubleEvaluator evaluator = new DoubleEvaluator();
 
     private final String expression;

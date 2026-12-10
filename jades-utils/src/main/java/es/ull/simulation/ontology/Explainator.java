@@ -47,7 +47,7 @@ public class Explainator {
                 return new Reasoner(configuration,ontology);
             }  
         };
-        // TODO: Implement different processing when there is a global inconsistency. Currently, a simple issue (wrong datatype for a single individual) produces all classes to print an explanation.
+        // TODO(P-55): implement different processing when there is a global inconsistency.
         // I tried first with the global inconsistency (getExplanations(dataFactory.getOWLNothing()) but the resulting set was empty.
         // I was also trying with the GlassBoxExplanation, but throws a null pointer exception
 /*        if (!reasoner.isConsistent()) {

@@ -55,7 +55,7 @@ public class OSDiDESModel extends HTAModel {
 	 * @param experiment The HTA experiment associated with this model.
 	 * @throws OWLOntologyCreationException 
 	 * @throws MalformedSimulationModelException 
-	 * TODO: Convert all the bernouilli parameters into BernouilliParam (e.g. Population parameters such as sex)
+	 * TODO(P-52): convert all the Bernoulli parameters into BernouilliParam (e.g. population parameters such as sex)
 	 * @throws UnsupportedOSDiFeatureException 
 	 */
 	public OSDiDESModel(OSDiExperiment experiment) throws MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
@@ -79,7 +79,7 @@ public class OSDiDESModel extends HTAModel {
 		}
 		// The strategies of each arm depend on the strategy replacements of its intervention (D2)
 		this.strategyPayoffs = DESStrategyPayoffs.build(this, diseaseWrapper);
-		// TODO: Adapt the rest to use the wrapper
+		// TODO(P-52): adapt the rest to use the wrapper
 
 		
 		

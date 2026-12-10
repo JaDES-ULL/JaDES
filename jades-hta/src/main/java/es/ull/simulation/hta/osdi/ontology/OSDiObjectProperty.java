@@ -119,7 +119,7 @@ public enum OSDiObjectProperty implements IOSDiComponentWrapper {
 	USES_ATTRIBUTE_VALUE("usesAttributeValue"),
 	USES_HEALTH_TECHNOLOGY("usesHealthTechnology"),
 	USES_MODEL("usesModel"),
-	USES_SAME_MODEL_ITEMS_AS("usesSameModelItemsAs"); // TODO: Remove??
+	USES_SAME_MODEL_ITEMS_AS("usesSameModelItemsAs");
 
 	/** The short name of the object property. */
 	private final String shortName;

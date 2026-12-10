@@ -141,7 +141,7 @@ public class EmpiricalSpainDeathSubmodel implements TimeToEventCalculator {
 		
 		final int ageToDeath = ageToDeath(sex, age, patRnd, imr);
 		final double time = Math.min((ageToDeath > age) ? ageToDeath - age + this.rnd[pat.getIdentifier()][1] : this.rnd[pat.getIdentifier()][1], Population.DEF_MAX_AGE - age);
-		// TODO: Check that this works properly
+		// TODO(P-48): check how the life expectancy reduction is applied
 		return Math.max(0.0,  Math.min(leModif.getModifiedValue(pat, time - ler), Population.DEF_MAX_AGE - age));
 	}
 }

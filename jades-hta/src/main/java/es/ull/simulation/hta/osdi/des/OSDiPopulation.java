@@ -53,7 +53,7 @@ public class OSDiPopulation extends StdPopulation {
 			log.warn(populationWrapper.getShortName(), OSDiDataProperty.HAS_MAX_AGE, "Invalid or not defined maximum age format for population " + populationWrapper.getShortName() + ". Using default value " + super.getMaxAge());
 			setMaxAge(super.getMaxAge());
 		}
-		 // TODO: Currently we are only defining initially assigned attributes, i.e., attributes whose value does not change during the simulation 
+		 // TODO(P-39): only initially assigned attributes are defined, i.e., attributes whose value does not change during the simulation
 		// Process population age
 		// Decision D10: if the population does not declare an age, an initial age of 18 years is assumed, with a warning
 		final java.util.Optional<ParameterWrapper> ageWrapper = populationWrapper.getAgeParameter();
@@ -166,7 +166,7 @@ public class OSDiPopulation extends StdPopulation {
 			log.warn("No valid epidemiological parameter found for population " + name() + " and disease " + disease.name() + ". We will assume a full prevalence for the population and disease.");
 		}
 		else {
-			// FIXME: Look for a more sophisticated way of doing this. Currently just using the first one found. We should consider how to use the best suited epidemiological parameter in case of finding more than one (e.g. true vs apparent epidemiological parameters, or parameters with different levels of evidence)
+			// TODO(P-51): only the first epidemiological parameter found is used; choose the best suited one when there are several
 			ParameterWrapper epidemParam = epidemParams.iterator().next();
 			OSDiDataItemType epidemType = epidemParam.getDataItemType();
 			EpidemiologicCharacterizationType epidemiologicalCharacterization = EpidemiologicCharacterizationType.fromDataItemType(epidemType);
@@ -236,7 +236,7 @@ public class OSDiPopulation extends StdPopulation {
 	
 	@Override
 	protected DiscreteRandomVariate getDiagnosedVariate(Patient pat) {
-		// TODO Do something with true and apparent epidemiologic parameters
+		// TODO(P-51): distinguish true and apparent epidemiological parameters
 		return RandomVariateFactory.getDiscreteRandomVariateInstance("BernoulliVariate", getCommonRandomNumber(), 1.0);
 	}
 	

@@ -101,12 +101,8 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 				paramMapping.put(isDisutility ? StandardParameter.ANNUAL_DISUTILITY : StandardParameter.ANNUAL_UTILITY, utilityParam);
 			}
 		}
-		// TODO: Process effects
+		// TODO(P-20): process the general effects of the progression; TODO(P-22): read its probability of diagnosis (clinical detection)
 		//createUsedParameter(OSDiObjectProperty.HAS_PROBABILITY_OF_DIAGNOSIS, StandardParameter.DISEASE_PROGRESSION_PROBABILITY_OF_DIAGNOSIS);
-		// Chronic manifestations may have increased mortality rates, reductions of life expectancy
-		// FIXME: Currently, we are accepting even a probability of death. Conceptually this could only happen when the chronic manifestation is preceded by an acute manifestation 
-		// (actually, the acute manifestation would be the one with such probability). We are doing so to simplify modeling, but it is inaccurate
-		//createUsedParameter(OSDiObjectProperty.HAS_PROBABILITY_OF_DEATH, StandardParameter.DISEASE_PROGRESSION_RISK_OF_DEATH);
 		if (progressionWrapper.getTemporalConstraintForProgression().isPresent()) {
 			TemporalConstraint temporalConstraint = progressionWrapper.getTemporalConstraintForProgression().get();
 			if (temporalConstraint.startTime().isPresent()) {
@@ -161,7 +157,7 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 		switch (progressionType) {
 			case DEVELOPMENT:
 				return null;
-				// TODO: merge development into diseaseprogression.type
+				// TODO(P-17): merge development into diseaseprogression.type
 				//return DiseaseProgression.Type.DEVELOPMENT;
 			case STAGE:
 				return DiseaseProgression.Type.STAGE;

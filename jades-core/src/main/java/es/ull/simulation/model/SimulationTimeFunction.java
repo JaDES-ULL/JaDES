@@ -48,7 +48,7 @@ public class SimulationTimeFunction extends AbstractTimeFunction {
 
 	@Override
 	public void setParameters(Object... params) {
-		// TODO Auto-generated method stub
+		// TODO(P-54): parameters are set when the function is created
 		
 	}
 }

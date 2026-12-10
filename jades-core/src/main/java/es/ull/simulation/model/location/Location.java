@@ -30,7 +30,7 @@ public abstract class Location implements ILocation, Comparable<Location> {
 	private int occupied;
 	/** A list of the entities currently at this location */
 	private final List<IMovable> entitiesIn;
-	// TODO: Change by a customizable queue
+	// TODO(P-54): change by a customizable queue
 	/** A simple FIFO queue for entities waiting to enter into the location */
 	private final List<IMovable> entitiesWaiting;
 	/** The time that it takes to exit (or go through) the location */

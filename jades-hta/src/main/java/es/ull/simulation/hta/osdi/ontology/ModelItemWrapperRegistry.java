@@ -147,7 +147,7 @@ public class ModelItemWrapperRegistry {
         if (registry.containsKey(individualIri)) {
             throw new IllegalArgumentException("A wrapper is already registered for individual IRI: " + individualIri);
         }
-        // TODO: Review whether I should allow initialization here, or should I prevent any parameter to be registered after the initialization of the modelWrapper
+        // TODO(P-52): review whether initialization should be allowed here, or whether parameters should not be registered after the initialization of the model wrapper
         // Indeed, synthetic parameters do not require initialization in general... 
         wrapper.initialize();
         registry.put(individualIri, wrapper);

@@ -51,7 +51,7 @@ public class HealthTechnology extends HTAModelComponent implements PartOfStrateg
 
 	@Override
 	public double[] getAnnualizedCostForPeriod(Patient pat, double initT, double endT, Discount discountRate) {
-		// TODO Auto-generated method stub
+		// TODO(P-46): annualized costs are not computed
 		return null;
 	}
 

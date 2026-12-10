@@ -72,7 +72,7 @@ public class PBDDisease extends Disease {
 
 	@Override
 	public double[] getAnnualizedTreatmentAndFollowUpCosts(Patient pat, double initT, double endT, Discount discountRate) {
-		// TODO
+		// TODO(P-47): annualized treatment and follow-up costs are not computed
 		double [] results = new double[(int)endT - (int)initT + 1];
 		return results;
 	}

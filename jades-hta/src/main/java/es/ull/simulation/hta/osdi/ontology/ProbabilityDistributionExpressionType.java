@@ -11,7 +11,7 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 /**
  * Enumeration of the probability distribution expressions defined in the OSDi ontology.
  * @author Iván Castilla Rodríguez
- * TODO: Process parameters when expressed in different ways. E.g. gamma parameters may be average and standard deviation
+ * TODO(P-50): process parameters when expressed in different ways. E.g. gamma parameters may be average and standard deviation
  */
 public enum ProbabilityDistributionExpressionType implements WrapsOSDiClass {
 	NORMAL(OSDiClass.NORMAL_DISTRIBUTION_EXPRESSION, new OSDiDataProperty[] {OSDiDataProperty.HAS_AVERAGE_PARAMETER, OSDiDataProperty.HAS_STANDARD_DEVIATION_PARAMETER}),

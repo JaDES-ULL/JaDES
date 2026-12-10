@@ -11,7 +11,7 @@ import es.ull.simulation.model.TimeUnit;
 import es.ull.simulation.utils.Statistics;
 
 /**
- * TODO: Make ageRisks a Parameter, i.e., create a Parameter for "Tables" and use the name here
+ * TODO(P-52): make ageRisks a Parameter
  * @author Iván Castilla Rodríguez *
  */
 public class AgeBasedTimeToEventCalculator implements TimeToEventCalculator {

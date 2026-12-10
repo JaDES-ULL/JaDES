@@ -325,7 +325,7 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 			if (!state.contains(destManif)) {
 				long prevTime = pat.getTimeToNextDiseaseProgression(destManif);
 				long newTime = destManif.getTimeTo(pat, limit);
-				// TODO: This condition requires further thinking. This condition works as long as we assume that the state of the patient can only get worse during the simulation
+				// TODO(P-47): this condition only works if the state of the patient can only get worse (models written in Java; OSDi models use the cumulative hazard scheduler)
 				// OLD COMMENT: We are working with competitive risks. Hence, if the new time to event is lower than the previously scheduled, we rescheduled
 				if (newTime < prevTime) {
 					// If there was a former pending event

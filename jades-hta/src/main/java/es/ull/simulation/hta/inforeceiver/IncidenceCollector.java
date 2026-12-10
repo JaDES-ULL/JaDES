@@ -15,7 +15,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * A viewer for the incidence of mortality and manifestation of the simulated patients, which can be shown either relative or absolute (number of patients);
  * either by age or according to the time from the simulation start.
  * Incidence is he number of new cases divided by the persons at risk during an interval.
- * TODO Relative incidence is not completely accurate since the cohort at risk does not exclude exclusive manifestations
+ * TODO(P-49): relative incidence is not completely accurate since the cohort at risk does not exclude exclusive manifestations
  * It can show a single result or aggregated results from various simulation experiments (by using the nExperiments parameter).
  * It shows separate results for each intervention.
  * It shows results for every manifestation. Is also shows general and manifestation-specific mortality.  

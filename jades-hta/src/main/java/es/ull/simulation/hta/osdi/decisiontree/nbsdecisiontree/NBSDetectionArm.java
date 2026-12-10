@@ -83,12 +83,12 @@ public final class NBSDetectionArm {
         this.diagnosisStrategy = getDetectionStrategy(intervention, disease, strategies, StrategyType.DIAGNOSIS_STRATEGY);
         this.ownDiagnosisCosts = ownDiagnosisCosts;
         this.undetectedDiagnosis = getDetectionStrategy(intervention, disease, disease.getStrategies(), StrategyType.DIAGNOSIS_STRATEGY);
-        // TODO: Support diagnosis strategies with explicit outcomes (see docs/generators/decision-tree.md)
+        // TODO(P-32): support diagnosis strategies with explicit outcomes (see docs/generators/decision-tree.md)
         if (diagnosisStrategy.isPresent() && diagnosisStrategy.get().hasExplicitOutcomes()) {
             throw new UnsupportedOSDiFeatureException("The diagnosis strategy " + diagnosisStrategy.get().getShortName() + " of the arm of the intervention " + intervention.getShortName()
                 + " defines explicit outcomes. The diagnosis is assumed to be perfect in newborn screening models, so diagnosis strategies with outcomes are not supported yet.");
         }
-        // TODO: Support the adverse events of detection strategies (e.g., the complications of an invasive test) in newborn screening models
+        // TODO(P-32): support the adverse events of detection strategies (e.g., the complications of an invasive test) in newborn screening models
         for (Optional<DetectionStrategyWrapper> detection : List.of(screeningStrategy, diagnosisStrategy)) {
             if (detection.isPresent() && detection.get().hasAdverseEvents()) {
                 throw new UnsupportedOSDiFeatureException("The detection strategy " + detection.get().getShortName() + " of the arm of the intervention " + intervention.getShortName()
@@ -212,7 +212,7 @@ public final class NBSDetectionArm {
             addDiagnosisCosts(node);
             return;
         }
-        // TODO: Support diagnosis strategies with explicit outcomes (see docs/generators/decision-tree.md)
+        // TODO(P-32): support diagnosis strategies with explicit outcomes (see docs/generators/decision-tree.md)
         if (confirmation.get() instanceof DetectionStrategyWrapper detection && detection.hasExplicitOutcomes()) {
             throw new UnsupportedOSDiFeatureException("The diagnosis strategy " + detection.getShortName() + " defines explicit outcomes. The diagnosis is assumed to be perfect "
                 + "in newborn screening models, so diagnosis strategies with outcomes are not supported yet.");

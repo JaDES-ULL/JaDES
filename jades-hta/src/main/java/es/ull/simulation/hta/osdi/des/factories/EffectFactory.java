@@ -31,7 +31,7 @@ public interface EffectFactory extends DESModelComponentFactory {
 		final Parameter param = ParameterFactory.getParameterInstance(model, effectWrapper.getEffectMagnitude(), type);
         final Set<IModelItemWrapper> modifiedItems = effectWrapper.getModifiedItems();
         final Set<IModelItemWrapper> causes = effectWrapper.getCauses();
-		// TODO: Process all the causes. Currently, only interventions are considered as causes
+		// TODO(P-20): process all the causes. Currently, only interventions are considered as causes
 		final Set<IModelItemWrapper> interventionCauses = causes.stream().filter(c -> c instanceof InterventionWrapper).collect(java.util.stream.Collectors.toSet());
 		for (IModelItemWrapper modifiedParam : modifiedItems) {
 			// The effects on the mortality (instant death, reduction of the life expectancy, increased mortality rate) do not modify the value of

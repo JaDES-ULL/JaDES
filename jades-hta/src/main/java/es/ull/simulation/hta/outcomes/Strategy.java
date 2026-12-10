@@ -17,7 +17,7 @@ import es.ull.simulation.hta.params.StandardParameter;
  * then switching to another, and finally staying with a different one. Strategies may require a previous condition to be applied. The simplest strategy just incurs
  * in a unit cost (either one-time or annual); more complex strategies involve a succession of stages or steps, each one consisting on one or several drugs, 
  * treatments, follow-up tests...
- * TODO: The computation of costs for complex structures is not yet implemented  
+ * TODO(P-46): the computation of costs for complex structures is not yet implemented
  * @author Iván Castilla Rodríguez
  *
  */
@@ -104,7 +104,7 @@ public class Strategy extends HTAModelComponent implements PartOfStrategy {
 				cost += discountRate.applyPunctualDiscount(partialCost, startT);
 			}
 			// In any case, checks if the strategy is more complex
-			/* TODO: Though the class allows to define complex structure with multiple levels, still assuming a single level. Should implement more levels but,
+			/* TODO(P-46): though the class allows to define complex structure
 			 * how to store the level for a patient, when to consider that a level has failed or you must recheck conditions? 
 			 */
 			for (PartOfStrategy part : parts.get(0)) {
@@ -116,7 +116,7 @@ public class Strategy extends HTAModelComponent implements PartOfStrategy {
 
 	@Override
 	public double[] getAnnualizedCostForPeriod(Patient pat, double initT, double endT, Discount discountRate) {
-		// TODO Auto-generated method stub
+		// TODO(P-46): annualized costs are not computed
 		return null;
 	}
 }

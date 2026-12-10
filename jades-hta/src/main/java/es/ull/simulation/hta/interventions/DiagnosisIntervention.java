@@ -15,7 +15,7 @@ import es.ull.simulation.model.DiscreteEvent;
 
 /**
  * A diagnosis intervention to detect a disease 
- * TODO: Process complex strategies that may produce several events
+ * TODO(P-46): process complex strategies that may produce several events
  * @author Iván Castilla Rodríguez
  *
  */

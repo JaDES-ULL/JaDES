@@ -91,7 +91,7 @@ public class DetectionStrategyWrapper extends StrategyWrapper {
 
     /**
      * Returns the next strategy of a detection strategy or of one of its outcomes, which must be a single strategy.
-     * TODO: Support rules of alternative strategies in the chains of detection strategies of newborn screening models
+     * TODO(P-32): support rules of alternative strategies in the chains of detection strategies of newborn screening models
      * @param next The next strategy
      * @param source The name of the detection strategy or outcome, for the messages
      * @return The next strategy, if any

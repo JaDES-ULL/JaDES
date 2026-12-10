@@ -180,7 +180,7 @@ public class NBSScreeningInterventionBuilder extends InterventionGenerator {
         screeningPopulationNode.updateCosts(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
         arm.addScreeningCosts(screeningPopulationNode);
         screeningPopulationNode.updateUtility(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
-        // TODO: Until I find a better method, I will update effects only in subbranches selectively
+        // TODO(P-52): until a better method is found, effects are only updated in sub-branches selectively
         // screeningPopulationNode.updateEffects(this);
 
         final Set<IRI> chain = new HashSet<>();
@@ -367,7 +367,7 @@ public class NBSScreeningInterventionBuilder extends InterventionGenerator {
         final BranchDestinationNode node;
         if (diseased) {
             node = ((NBSModel) getParentTreeModel()).getDiseaseGenerator().generate("True positive " + disease.getShortName() + suffix, arm.getReplacements());
-            // TODO: Until I find a better method, I will update effects only in subbranches selectively
+            // TODO(P-52): until a better method is found, effects are only updated in sub-branches selectively
             node.updateEffects(getInterventionWrapper());
         }
         else {

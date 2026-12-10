@@ -40,7 +40,7 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 		registerUsedParameter(StandardParameter.SENSITIVITY);
 		registerUsedParameter(StandardParameter.SPECIFICITY);
 		this.detectionStrategy = findDetectionStrategy(interventionWrapper);
-		// TODO: Support explicit detection outcomes in the DES (see docs/generators/des.md)
+		// TODO(P-22): support explicit detection outcomes in the DES (see docs/generators/des.md)
 		if (detectionStrategy.isPresent() && detectionStrategy.get().hasExplicitOutcomes()) {
 			throw new UnsupportedOSDiFeatureException("The detection strategy " + detectionStrategy.get().getShortName() + " of the arm of " + interventionWrapper.getShortName()
 				+ " defines explicit outcomes, which are not supported yet in discrete event simulation models. Use the short form (sensitivity and specificity).");
@@ -78,7 +78,7 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 
 	/**
 	 * The one-time payoffs (cost and disutility) of a detection intervention are applied with each test, not when the patient starts the simulation.
-	 * TODO: This class does not schedule detection events yet (see docs/archive/osdi-1.3-design.md, phase 14), so such payoffs are never applied.
+	 * TODO(P-22): this class does not schedule detection events yet, so such payoffs are never applied.
 	 */
 	@Override
 	public boolean appliesOneTimePayoffsAtStart() {

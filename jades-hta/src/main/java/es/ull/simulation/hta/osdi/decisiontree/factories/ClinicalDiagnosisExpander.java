@@ -84,7 +84,7 @@ final class ClinicalDiagnosisExpander {
         }
         final TreeSet<StrategyWrapper> strategies = new TreeSet<>();
         diagnoses.forEach(diagnosis -> strategies.add(diagnosis.strategy()));
-        // TODO: Support several clinical diagnosis strategies in a path (the tree does not know which manifestation appears first)
+        // TODO(P-32): support several clinical diagnosis strategies in a path (the tree does not know which manifestation appears first)
         if (strategies.size() > 1) {
             throw new UnsupportedOSDiFeatureException("The manifestations " + diagnoses.stream().map(diagnosis -> diagnosis.node().name()).toList() + " of a branch diagnose the disease with different strategies ("
                 + strategies + "). Decision trees do not know which one appears first, so they only support one clinical diagnosis strategy per branch.");
@@ -101,7 +101,7 @@ final class ClinicalDiagnosisExpander {
         for (Deferred item : deferred) {
             final PayoffWindow window = new PayoffWindow(item.owner(), from, Optional.empty());
             for (StrategyWrapper strategy : item.strategies()) {
-                // TODO: Support outcomes and adverse events in the strategies applied from the clinical diagnosis
+                // TODO(P-32): support outcomes and adverse events in the strategies applied from the clinical diagnosis
                 if (strategy.hasOutcomes() || strategy.hasAdverseEvents()) {
                     throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " of " + item.owner().name() + " applies from the clinical diagnosis, "
                         + "but it has outcomes or adverse events, which are not supported yet then.");

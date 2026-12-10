@@ -79,7 +79,7 @@ public class DiseaseWrapper extends BaseModelItemWrapper implements HealthCondit
 
     @Override
     public void doPersist() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        // TODO
+        // TODO(P-44): write the item back to OSDi
     }
     
     /**
