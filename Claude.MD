@@ -48,7 +48,7 @@ Los tests de árboles cargan cada ontología una sola vez (`DecisionTreeTestSupp
 2. **Calcula los valores esperados a mano, antes de implementar**, a partir de la semántica (no de lo que devuelve el código). Muestra el cálculo. En casos delicados, usa un subagente que no haya visto la implementación.
 3. **Muestra el cambio y espera mi aprobación antes de aplicarlo** cuando afecte a la semántica de OSDi, a la ontología o a más de un fichero de producción.
 4. **Un defecto por commit.** No toques nada fuera del alcance pedido; si ves otro problema, anótalo y dímelo.
-5. Tras cada cambio, ejecuta la suite completa de `jades-hta`. Si algo falla, para y explica por qué.
+5. Tras cada cambio de código, ejecuta la suite completa de `jades-hta`. Si algo falla, para y explica por qué. Los cambios que solo tocan documentación o comentarios no la necesitan.
 6. Si investigas sin cambiar nada, dilo explícitamente y no edites ficheros.
 7. Documenta cada decisión de semántica según su nivel (ver el principio rector):
    - las **conceptuales**, en el comentario de la propiedad en `OSDi.ttl`, siguiendo la «Copia de referencia» (solo en un borrador `-dev`; nunca se edita una copia publicada);
