@@ -1,6 +1,7 @@
 package es.ull.simulation.hta.osdi.des;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -412,6 +413,27 @@ public class TestDESHazards {
 		}
 		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients");
 		assertEquals(19751.06, total / run.comparatorPatients().length, 300.0, "Mean cost (mean time to death) of the patients");
+	}
+
+	@Test
+	@DisplayName("H34. A pathway with a duration happens after that time in its origin, and its duration is a parameter of the model (P-61)")
+	public void pathwayWithDuration() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H34");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H34_ManA");
+		final DiseaseProgression manB = run.model().getDiseaseProgression("TD_H34_ManB");
+		final es.ull.simulation.hta.params.Parameter duration = run.model().getParameters().get("TD_H34_ManB_DurationFromA");
+		assertNotNull(duration, "The duration must be a parameter of the model");
+		assertEquals(es.ull.simulation.hta.params.ParameterGroup.RISK, duration.getGroup(), "The pathway registers its duration as a parameter of its risk");
+		final double unitsPerYear = run.model().getSimulationTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		// ManA appears at about 0.01 years (rate 100) and ManB exactly 2 years later
+		assertEquals(1.0, proportionWith(run.comparatorPatients(), manB), 0.01, "Proportion of patients with ManB after 5 years");
+		assertNeverBoth(run.comparatorPatients(), manA, manB);
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(manB) > 0) {
+				final double years = (pat.getTimeToDiseaseProgression(manB) - pat.getTimeToDiseaseProgression(manA)) / unitsPerYear;
+				assertEquals(2.0, years, 0.01, "Time in ManA before ManB of patient " + pat.getIdentifier());
+			}
+		}
 	}
 
 	private static void assertDeathCosts(DESTestSupport.Run run, double comparatorCost, double assessedCost) {
