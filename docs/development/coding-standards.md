@@ -7,7 +7,7 @@ This document defines the coding standards for the JaDES (Java Discrete Event Si
 JaDES follows the **[Google Java Style Guide](https://google.github.io/styleguide/javaguide.html)** with specific adaptations for simulation domain modeling.
 
 **Key requirements:**
-- Java 17 LTS (language features, APIs)
+- Java 25 (language features, APIs; [ADR-011](../adr/adr-011-java-25.md))
 - 4 spaces for indentation (NO tabs)
 - 120 characters maximum line length
 - UTF-8 file encoding

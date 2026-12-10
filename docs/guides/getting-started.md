@@ -2,7 +2,7 @@
 
 ## 📋 Requisitos previos
 
-- **Java**: 17 o superior (LTS recomendado)
+- **Java**: 25 ([ADR-011](../adr/adr-011-java-25.md))
 - **Maven**: 3.8 o superior
 - **IDE**: IntelliJ IDEA, Eclipse, o VS Code (opcional)
 
@@ -251,9 +251,9 @@ sim.registerListener(new MyListener());
 
 ### Error de versión de Java
 ```
-error: release version 17 not supported
+error: release version 25 not supported
 ```
-**Solución**: Instala Java 17+ o actualiza `JAVA_HOME`
+**Solución**: Instala un JDK 25 o haz que `JAVA_HOME` apunte a él
 
 ### Build falla
 ```bash

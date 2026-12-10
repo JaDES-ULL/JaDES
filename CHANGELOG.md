@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - JaCoCo coverage enabled by default
 
 ### Changed
+- Upgraded to Java 25 (`maven.compiler.release` 25; ADR-011), superseding the downgrade to Java 17 LTS (ADR-002)
 - Downgraded to Java 17 LTS (from Java 25)
 - Consolidated repositories (JaDES-core + utils-library → JaDES)
 - Centralized dependency management in parent POM

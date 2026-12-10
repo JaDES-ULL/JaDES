@@ -15,7 +15,7 @@ This is a multi-module Maven project with the following structure:
 
 ## Requirements
 
-- Java 17+ (LTS recommended)
+- Java 25 (`maven.compiler.release` 25; see [ADR-011](docs/adr/adr-011-java-25.md))
 - Maven 3.8+
 
 ## Building

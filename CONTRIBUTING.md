@@ -32,7 +32,7 @@ This project adheres to a Code of Conduct. By participating, you are expected to
 ## 🛠️ Development Setup
 
 ### Prerequisites
-- Java 17 or higher (LTS recommended)
+- Java 25 (see [ADR-011](docs/adr/adr-011-java-25.md))
 - Maven 3.8+
 - Git
 
