@@ -54,10 +54,10 @@ mvn verify
 
 ## ✏️ Making Changes
 
-1. **Create a branch** from `dev`:
+1. **Create a branch** from `develop`:
    ```bash
-   git checkout dev
-   git pull upstream dev
+   git checkout develop
+   git pull upstream develop
    git checkout -b feature/your-feature-name
    ```
 
@@ -85,7 +85,7 @@ mvn verify
    git push origin feature/your-feature-name
    ```
 
-2. **Open a Pull Request** against the `dev` branch
+2. **Open a Pull Request** against the `develop` branch
 
 3. **Fill out the PR template** completely
 
