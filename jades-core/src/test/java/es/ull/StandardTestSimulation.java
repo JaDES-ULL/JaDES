@@ -40,6 +40,8 @@ import es.ull.simulation.model.flow.ITaskFlow;
 public abstract class StandardTestSimulation extends Simulation {
 	public final static TimeUnit SIMUNIT = TimeUnit.MINUTE; 
 	public final static long SIMSTART = 0L;
+	/** System property that prints the trace of the test simulations when set to true */
+	public final static String TRACE_PROPERTY = "jades.test.trace";
 	private final ArrayList<Integer> nElems;
 	private final ArrayList<Long> actDuration;
 	private final TreeMap<ITaskFlow, Integer> actIndex; 
@@ -68,8 +70,8 @@ public abstract class StandardTestSimulation extends Simulation {
 	 * Adds the required listeners to check that the simulation behaves as expected.
 	 */
 	protected void addCheckers() {
-		// TODO(P-54): this listener should be only added when a verbose mode is enabled. Must integrate with logger levels.
-		//if (!args.quiet)
+		// The trace of the simulation is printed only on demand: mvn test -Djades.test.trace=true
+		if (Boolean.getBoolean(TRACE_PROPERTY))
 			registerListener(new StdInfoListener());
 		registerListener(new CheckResourcesListener(roleOns, roleOffs));
 		registerListener(new CheckElementsListener(nElems));
