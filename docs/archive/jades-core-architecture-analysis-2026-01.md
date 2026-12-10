@@ -1,5 +1,7 @@
 # Análisis de Arquitectura y Violaciones SOLID
 
+> **Archived on 2026-12-10.** SOLID analysis of `jades-core` of January 2026, kept in Spanish as a record; its metrics are those of that date. Its recommendations that are still open are P-57 in [pending.md](../pending.md).
+
 ## Fecha: 9 de enero de 2026
 
 ## Resumen Ejecutivo
