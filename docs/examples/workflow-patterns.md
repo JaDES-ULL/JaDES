@@ -4,10 +4,6 @@ JaDES implements the catalogue of [workflow patterns](http://www.workflowpattern
 by van der Aalst & ter Hofstede (WFP).
 All the examples use the current API of the framework.
 
-> **Known issue ([P-58](../pending.md))**: today the elements never get the resources they
-> request, so these models compile and run but serve nobody. The patterns are still the
-> way to build the models.
-
 ---
 
 ## Common setup

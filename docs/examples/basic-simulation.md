@@ -89,7 +89,7 @@ public class BasicServerSimulation {
 ## Output
 
 `StdInfoListener` prints one line per event: the time, the entity and the event.
-The trace starts like this:
+Each customer seizes the server on arrival, holds it for 5 minutes and leaves:
 
 ```
 0 Minutes	[SIM]	SIMULATION STARTS
@@ -97,15 +97,18 @@ The trace starts like this:
 0 Minutes	[RES0]	RESOURCE START	Server-1
 0 Minutes	[RES0]	ROLE ON	Server-1	RT: Server Type
 0 Minutes	[E0]	REQUEST RESOURCES	ACT: Service
+0 Minutes	[E0]	CAUGHT RESOURCE	[RES0]	Server-1	ROLE: Server Type	ACT: Service
+0 Minutes	[E0]	ACQUIRE RESOURCES	ACT: Service	WG: WG1 [[RT0],1]
+0 Minutes	[E0]	START DELAY	ACT: Service	WG: WG1 [[RT0],1]
+5 Minutes	[E0]	END DELAY	ACT: Service	WG: WG1 [[RT0],1]
+5 Minutes	[E0]	RELEASED RESOURCE	[RES0]	Server-1	ROLE: Server Type	ACT: Service
+5 Minutes	[E0]	RELEASE RESOURCES	ACT: Service
+5 Minutes	[E0]	ELEMENT FINISH	ET: Customer
 10 Minutes	[E1]	ELEMENT START	ET: Customer
 ...
+95 Minutes	[E9]	ELEMENT FINISH	ET: Customer
 100 Minutes	[SIM]	SIMULATION ENDS
 ```
-
-> **Known issue ([P-58](../pending.md))**: the server should seize at t = 0 and release at
-> t = 5 for each customer, but today no customer is served: the trace stops at
-> REQUEST RESOURCES for every customer. The healthcare examples of `jades-examples`
-> have the same problem.
 
 ---
 

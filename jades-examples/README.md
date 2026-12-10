@@ -3,11 +3,9 @@
 > **Reproducible companion material** for the JaDES discrete-event simulation framework.
 > This module is **not published to Maven Central**; it is provided as executable documentation and as a continuous integration check.
 
-> **Known issue ([P-58](../docs/pending.md))**: today both models serve no patients. Every patient
-> requests the resources of its first activity and never gets them, so the reports show
-> 0 patients processed and 0 % utilisation. The smoke tests only check that the experiments
-> run without exceptions, so they still pass. The expected values below come from the model
-> parameters, not from a current run.
+> **Note on the ICU model**: with the parameters of Table 3 the ICU is overloaded (the nurses and
+> intensivists receive more work than they can do on duty), so its queues grow during the whole
+> horizon. See Section 4.5 and [P-59](../docs/pending.md).
 
 ---
 
@@ -61,11 +59,11 @@ $$W_q^{(a)} = \frac{1}{n_a} \sum_{i=1}^{n_a} \left( t_{\mathrm{acq},i}^{(a)} - t
 
 $$W = \frac{1}{n} \sum_{i=1}^{n} \left( t_{\mathrm{end},i} - t_{\mathrm{start},i} \right)$$
 
-**Resource utilisation** $\rho^{(r)}$ for resource type $r$ with $c_r$ identical units over the horizon $T$:
+**Resource utilisation** $\rho^{(r)}$ for resource type $r$ with $c_r$ units:
 
-$$\rho^{(r)} = \frac{\displaystyle\sum_{j=1}^{c_r} b_j^{(r)}}{c_r \cdot T}$$
+$$\rho^{(r)} = \frac{\displaystyle\sum_{j=1}^{c_r} b_j^{(r)}}{\displaystyle\sum_{j=1}^{c_r} a_j^{(r)}}$$
 
-where $b_j^{(r)}$ is the total busy time of unit $j$.
+where $b_j^{(r)}$ is the total busy time of unit $j$ and $a_j^{(r)}$ its time on duty (between the ROLE ON and ROLE OFF events). When every unit is on duty during the whole horizon $T$, the denominator is $c_r \cdot T$. An activity that started before the end of a shift runs to completion, so $\rho^{(r)}$ can exceed 100 % when resources work overtime.
 
 For experiments with several replications ($R$ independent replications), the point estimators are the sample mean $\bar{x}$ and the sample standard deviation $s$. A classical confidence interval at level $(1-\alpha)$ has the form
 
@@ -140,11 +138,13 @@ The options come from `CommonArguments` in `jades-core`:
 | `-p`, `--parallel` | false | Run the replications in parallel |
 | `-th`, `--nthreads <n>` | available processors | Number of threads for parallel runs |
 
-### 3.5 Expected output
+### 3.5 Output
 
 `EmergencyDeptMain` prints a report with the shift length, the patients processed, the average sojourn time, the average and maximum waiting time and the count of each activity, and the utilisation of each resource type.
 
-With the parameters of Table 2, all 96 patients should go through triage and consultation, and about 19 of them through the diagnostic branch. As a face validity check, the physician utilisation can be compared with the offered load of an M/D/3 approximation: with $\lambda = 12\ \mathrm{patients/h}$, $\mu_{\mathrm{cons}}^{-1} \approx 11.5\ \mathrm{min}$ and $c = 3$ servers, the consultations alone give $\rho = \lambda / (c \cdot \mu) \approx 0.77$.
+With the parameters of Table 2, all 96 patients should go through triage, nearly all of them should start their consultation before the end of the shift, and about 19 should go through the diagnostic branch. As a face validity check, the physician utilisation can be compared with the offered load of an M/D/3 approximation: with $\lambda = 12\ \mathrm{patients/h}$, $\mu_{\mathrm{cons}}^{-1} \approx 11.5\ \mathrm{min}$ and $c = 3$ servers, the consultations alone give $\rho = \lambda / (c \cdot \mu) \approx 0.77$.
+
+A replication with seed 12345 gives this: all 96 patients go through triage and consultation, 18 of them need diagnostic tests, and 91 have left by the end of the shift with an average sojourn of 19.2 min. Utilisation is 30.0 % for the nurses (exactly $96 \cdot 3 / (2 \cdot 480)$), 80.6 % for the physicians (consultations plus second evaluations) and 33.3 % for the technicians.
 
 ---
 
@@ -215,11 +215,13 @@ mvn -pl jades-examples compile exec:java \
     -Dexec.args="-r 1"
 ```
 
-### 4.5 Expected output
+### 4.5 Output
 
 `ICUMain` prints an aggregated report over the replications: the mean average wait, mean maximum wait and standard deviation of each activity; the mean and standard deviation of the average sojourn time, the average treatment rounds and the patients processed; and the mean and standard deviation of the utilisation of each resource type.
 
-With the parameters of Table 3, each replication should admit 84 patients. As a face validity check of the `DoWhileFlow` implementation, the mean number of treatment rounds per patient should be close to the theoretical expectation $\mathbb{E}[\text{rounds}] = 1/(1-0.30) \approx 1.43$.
+With the parameters of Table 3, 84 patients arrive in each replication, but the unit is overloaded. Each patient needs about $90 + 1.43 \cdot 120 + 270 \approx 530$ nurse-minutes (admission, treatment rounds, recovery monitoring) and arrives every 120 minutes, while only two nurses are on duty at a time: the nurses receive about 2.2 times the work they can do. The intensivists receive about 1.25 times (admission, specialist consultation and treatment plan, one intensivist on duty). Over 10 replications only about 36 patients are discharged, the average admission wait is over 1 000 minutes, and nurse utilisation over their time on duty exceeds 100 % because of overtime.
+
+As a face validity check of the `DoWhileFlow` implementation, the mean number of treatment rounds per discharged patient should approach $\mathbb{E}[\text{rounds}] = 1/(1-0.30) \approx 1.43$. Under this overload it is lower (about 1.26), because patients with fewer rounds are discharged first; changing the load of the model is [P-59](../docs/pending.md).
 
 ---
 
@@ -233,7 +235,7 @@ Verification happens at two complementary levels:
 
 1. **Structural verification (static analysis):** the topology of the flow graph can be inspected through the internal representation of JaDES when the simulation is initialised. Each `ActivityFlow` node has exactly the expected successors.
 
-2. **Behavioural verification (dynamic trace analysis):** the CI smoke tests (`EmergencyDeptTest`, `ICUTest`) run complete model executions and check that no unhandled exception is thrown; they do not check the metrics. For single-replication runs, the event trace of `StdInfoListener` allows a manual inspection of the order of events and of the causal relations between activities.
+2. **Behavioural verification (dynamic trace analysis):** the CI tests (`EmergencyDeptTest`, `ICUTest`) run complete model executions, check that no unhandled exception is thrown, and check that the patients are served: in the emergency department, all 96 patients go through triage, nearly all start their consultation and most leave before the end of the shift; in the ICU, patients are discharged with at least one treatment round each. For single-replication runs, the event trace of `StdInfoListener` allows a manual inspection of the order of events and of the causal relations between activities.
 
 ### 5.2 Face validity
 
@@ -282,7 +284,7 @@ Only `jades-core` and `jades-utils` need to be declared in the `pom.xml`; the ot
 ## 7. Reproducing the results
 
 ```bash
-# Build and run all the tests (includes the four smoke tests)
+# Build and run all the tests (includes the six tests of this module)
 mvn clean install --no-transfer-progress
 
 # Run only the tests of the examples module

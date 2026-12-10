@@ -130,8 +130,8 @@ Its guide is [Claude.MD](../../Claude.MD), and the conventions of each generator
 2. **ICU** (`ICUModel`): parallel therapies with `ParallelFlow`/`SynchronizationFlow`,
    discharge conditioned with `DoWhileFlow`, a 7-day horizon, several replications
 
-**Coverage**: 4 smoke tests that only check that the experiments run without errors.
-The models currently serve no patients ([P-58](../pending.md)).
+**Coverage**: 6 tests: smoke tests that run the experiments, and checks that the patients
+are actually served (activity counts, discharges, utilisation).
 
 ---
 
