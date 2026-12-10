@@ -1,10 +1,10 @@
-# JaDES Utils - Funcional
+# JaDES Utils: functional view
 
-`jades-utils` contiene **utilidades reutilizables** para simulación: funciones, I/O, ontologías y utilidades concurrentes.
+`jades-utils` contains **reusable utilities** for simulation: functions, I/O, ontologies and concurrency.
 
-## Funciones principales
+## Main features
 
-- Funciones temporales y variates.
-- Lectura/escritura Excel.
-- Soporte OWL/RDF.
-- Utilidades de concurrencia.
+- Time functions (`es.ull.simulation.functions`) and cycles (`es.ull.simulation.utils.cycle`).
+- Reading and writing Excel files.
+- OWL/RDF support (`es.ull.simulation.ontology`).
+- Concurrency utilities (`es.ull.simulation.utils.concurrent`).

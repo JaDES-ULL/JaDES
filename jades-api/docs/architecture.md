@@ -1,14 +1,14 @@
-# JaDES API - Arquitectura
+# JaDES API: architecture
 
-## Rol en la arquitectura
+## Role in the architecture
 
-`jades-api` es la **capa de contratos**. Define las interfaces que permiten a `jades-core` y `jades-utils` interoperar sin dependencias circulares.
+`jades-api` is the **contract layer**. It defines the interfaces that let `jades-core` and `jades-utils` interoperate without circular dependencies.
 
-## Dependencias
+## Dependencies
 
-- **Inbound**: `jades-core`, `jades-utils`, integraciones externas.
-- **Outbound**: solo librerías necesarias para contratos (p. ej. Log4j API).
+- **Inbound**: `jades-core`, `jades-utils`, external integrations.
+- **Outbound**: only the libraries needed by the contracts: Log4j API, `jades-random` (required by `IExperiment`) and Apache POI.
 
-## Diagramas
+## Diagrams
 
-Consulta [docs/diagrams/overview.md](diagrams/overview.md).
+See [diagrams/overview.md](diagrams/overview.md).

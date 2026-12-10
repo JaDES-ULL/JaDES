@@ -1,15 +1,15 @@
-# JaDES API - Funcional
+# JaDES API: functional view
 
-Este módulo define los **contratos públicos** que describen el comportamiento de los elementos de simulación. No contiene lógica ejecutable, solo interfaces y tipos compartidos.
+This module defines the **public contracts** that describe the behaviour of the elements of a simulation. It contains no executable logic, only interfaces and shared types.
 
-## ¿Qué aporta?
+## What it provides
 
-- **Modelo**: contratos de entidades, recursos, elementos, ciclos y contexto de simulación.
-- **Flujos**: contratos de composición y control de flujo (`IFlowContract` y derivados).
-- **Ubicación**: contratos de ubicación y movimiento (`ILocation`, `IMovable`, `IRouter`).
-- **Información**: contratos para listeners y eventos de información.
-- **Variables**: contratos para variables y almacenamiento.
+- **Model**: contracts for entities, resources, elements, cycles and the simulation context.
+- **Flows**: contracts for composing and controlling flows (`IFlowContract` and its subtypes).
+- **Location**: contracts for location and movement (`ILocation`, `IMovable`, `IRouter`).
+- **Information**: contracts for listeners and information events.
+- **Variables**: contracts for variables and storage.
 
-## Uso esperado
+## Expected use
 
-Las implementaciones viven en `jades-core` y `jades-utils`. Este módulo se consume como dependencia para integrar o extender la simulación sin acoplarse a detalles internos.
+The implementations live in `jades-core` and `jades-utils`. This module is used as a dependency to integrate or extend the simulation without coupling to internal details.

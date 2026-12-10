@@ -1,11 +1,11 @@
-# JaDES Core - Arquitectura
+# JaDES Core: architecture
 
-## Vista general
+## Overview
 
-El core organiza la simulación en **objetos con estado** (elementos, recursos, ubicaciones) y **flujos** que coordinan la ejecución de actividades.
+The core organizes the simulation into **stateful objects** (elements, resources, locations) and **flows** that coordinate the execution of activities.
 
-Consulta también [el análisis archivado](../../docs/archive/jades-core-architecture-analysis-2026-01.md) para detalle histórico.
+The SOLID analysis of January 2026 is [archived](../../docs/archive/jades-core-architecture-analysis-2026-01.md); its open recommendations are P-57 in [pending.md](../../docs/pending.md).
 
-## Diagramas
+## Diagrams
 
-Consulta [docs/diagrams/core-architecture.md](diagrams/core-architecture.md).
+See [diagrams/core-architecture.md](diagrams/core-architecture.md).

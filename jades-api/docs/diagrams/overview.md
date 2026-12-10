@@ -1,15 +1,15 @@
-# JaDES API - Diagramas
+# JaDES API: diagrams
 
-## Vista de contratos
+## Contracts
 
 ```mermaid
 flowchart LR
   subgraph API[JaDES API]
-    model[model contratos]
-    flow[flow contratos]
-    location[location contratos]
-    info[info contratos]
-    variable[variable contratos]
+    model[model contracts]
+    flow[flow contracts]
+    location[location contracts]
+    info[info contracts]
+    variable[variable contracts]
   end
 
   core[JaDES Core]

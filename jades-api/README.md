@@ -1,26 +1,26 @@
 # JaDES API Module
 
-Contratos públicos y tipos compartidos de JaDES. Este módulo define las interfaces que implementan los módulos de runtime.
+Public contracts and shared types of JaDES. This module defines the interfaces implemented by the runtime modules.
 
-## 📦 Propósito
+## 📦 Purpose
 
-- Definir contratos de simulación (`model`, `flow`, `location`, `variable`, `info`).
-- Evitar dependencias circulares entre módulos de runtime.
-- Servir como superficie estable para integraciones externas.
+- Define the simulation contracts (`model`, `flow`, `location`, `variable`, `info`).
+- Avoid circular dependencies between runtime modules.
+- Serve as a stable surface for external integrations.
 
-## 📚 Documentación
+## 📚 Documentation
 
-- [Funcional](docs/functional.md)
-- [Técnica](docs/technical.md)
-- [Arquitectura](docs/architecture.md)
-- [Diagramas](docs/diagrams/overview.md)
+- [Functional view](docs/functional.md)
+- [Technical view](docs/technical.md)
+- [Architecture](docs/architecture.md)
+- [Diagrams](docs/diagrams/overview.md)
 
-## 🔗 Dependencias
+## 🔗 Dependencies
 
-- Log4j API (interfaces de logging)
-- Simkit (contratos de experimentación)
-- Apache POI (contratos de fórmulas Excel)
+- Log4j API (logging interfaces)
+- `jades-random` (experiment contracts; replaces Simkit)
+- Apache POI (Excel formula contracts)
 
-## 📄 Licencia
+## 📄 License
 
-Apache License 2.0 - ver [LICENSE](../LICENSE).
+Apache License 2.0 - see [LICENSE](../LICENSE).

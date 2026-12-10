@@ -1,10 +1,10 @@
-# JaDES Utils - Diagramas
+# JaDES Utils: diagrams
 
 ```mermaid
 flowchart LR
   core[JaDES Core] --> utils[JaDES Utils]
-  utils --> functions[Funciones]
+  utils --> functions[Functions]
   utils --> io[Excel I/O]
   utils --> ontology[OWL/RDF]
-  utils --> concurrency[Concurrencia]
+  utils --> concurrency[Concurrency]
 ```

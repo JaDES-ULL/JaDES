@@ -1,7 +1,7 @@
-# JaDES Utils - Arquitectura
+# JaDES Utils: architecture
 
-`jades-utils` funciona como **capa de soporte** para `jades-core`, aportando funciones y herramientas transversales.
+`jades-utils` is the **support layer** of `jades-core`: it provides cross-cutting functions and tools.
 
-## Diagramas
+## Diagrams
 
-Consulta [docs/diagrams/utils-architecture.md](diagrams/utils-architecture.md).
+See [diagrams/utils-architecture.md](diagrams/utils-architecture.md).

@@ -1,4 +1,4 @@
-# JaDES Core - Técnica
+# JaDES Core: technical view
 
 ## Build
 
@@ -6,13 +6,13 @@
 mvn -pl jades-core -am test
 ```
 
-## Dependencias internas
+## Internal dependencies
 
-- `jades-api`: contratos públicos.
-- `jades-utils`: funciones, I/O y utilidades.
+- `jades-api`: public contracts.
+- `jades-utils`: functions, I/O and utilities.
 
-## Puntos de extensión
+## Extension points
 
-- Implementación de flujos personalizados.
-- Listeners para `IPieceOfInformation`.
-- Tipos de elementos y recursos específicos del dominio.
+- Custom flows.
+- Listeners for `IPieceOfInformation`.
+- Domain-specific types of elements and resources.

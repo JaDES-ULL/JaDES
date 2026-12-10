@@ -1,4 +1,4 @@
-# JaDES API - Técnica
+# JaDES API: technical view
 
 ## Build
 
@@ -6,12 +6,12 @@
 mvn -pl jades-api -am test
 ```
 
-## Compatibilidad
+## Compatibility
 
-- **API estable**: cambios en interfaces deben ser compatibles hacia atrás.
-- **Sin dependencias de runtime**: solo dependencias necesarias para tipos compartidos.
+- **Stable API**: changes to the interfaces must be backward compatible.
+- **No runtime dependencies**: only the dependencies needed by the shared types.
 
-## Paquetes principales
+## Main packages
 
 - `es.ull.simulation.model`
 - `es.ull.simulation.model.flow`
@@ -19,7 +19,7 @@ mvn -pl jades-api -am test
 - `es.ull.simulation.info` / `es.ull.simulation.inforeceiver`
 - `es.ull.simulation.variable`
 
-## Reglas
+## Rules
 
-- No incluir lógica de negocio.
-- No depender de `jades-core` ni `jades-utils`.
+- No business logic.
+- No dependency on `jades-core` or `jades-utils`.

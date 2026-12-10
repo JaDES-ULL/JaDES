@@ -1,11 +1,11 @@
-# JaDES Core - Funcional
+# JaDES Core: functional view
 
-`jades-core` implementa el **motor de simulación** y los patrones de flujo. Define la ejecución de eventos, recursos, elementos y la coordinación de actividades.
+`jades-core` implements the **simulation engine** and the flow patterns. It defines the execution of events, resources and elements, and the coordination of activities.
 
-## Funciones principales
+## Main features
 
-- **Motor de eventos**: planificación y ejecución discreta.
-- **Gestión de recursos**: tipos, disponibilidad, adquisición y liberación.
-- **Elementos**: instancias, jerarquía y movimientos.
-- **Flujos**: composición de actividades y patrones WFP.
-- **Información**: emisión de eventos de simulación y listeners.
+- **Event engine**: discrete scheduling and execution.
+- **Resource management**: types, availability, acquisition and release.
+- **Elements**: instances, hierarchy and movements.
+- **Flows**: composition of activities and workflow patterns (WFP).
+- **Information**: simulation events and listeners.

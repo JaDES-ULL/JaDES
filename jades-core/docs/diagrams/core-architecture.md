@@ -1,6 +1,6 @@
-# JaDES Core - Diagramas
+# JaDES Core: diagrams
 
-## Flujo de ejecución
+## Execution flow
 
 ```mermaid
 flowchart TD
