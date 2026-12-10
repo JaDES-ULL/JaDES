@@ -73,6 +73,7 @@ Candidate list (to confirm in L2; one ADR per line):
 | OSDi-S4 | Onset and end ages as a time window |
 | OSDi-S5 | Sex of the population |
 | OSDi-S6 | `hasRiskModifier` (relative risk modifier, not an `Effect`) |
+| OSDi-S7 | Unified combination rules (alternatives, coexistence, sequence) for progressions, strategies and guidelines; a group only classifies (`ac02b9a`, `f073c25`) |
 
 ## Steps
 

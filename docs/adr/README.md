@@ -35,6 +35,24 @@ Each file records one decision: its context, what was decided, the alternatives 
 
 ### Semantics of OSDi
 
+#### OSDi 1.3
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [OSDi-D1](osdi-d01-intervention-target.md) | Target of an intervention | Accepted | 2026-11-15 |
+| [OSDi-D2](osdi-d02-strategy-replacement.md) | The strategies of an intervention are replacement effects | Accepted (amended by OSDi-S7) | 2026-11-15 |
+| [OSDi-D3](osdi-d03-effect-magnitude.md) | Semantics of the magnitude of an effect | Accepted | 2026-11-13 |
+| [OSDi-D4](osdi-d04-strategy-outcomes.md) | Outcomes of a strategy | Accepted (amended by OSDi-S7) | 2026-11-15 |
+| [OSDi-D5](osdi-d05-fails-if-health-condition.md) | A strategy may fail when a health condition appears | Accepted | 2026-11-19 |
+| [OSDi-D6](osdi-d06-efficacy-time-to-event.md) | Efficacy, times to event and resolution | Accepted | 2026-11-15 |
+| [OSDi-D7](osdi-d07-one-time-utilities.md) | One-time utilities are QALY losses | Accepted | 2026-11-15 |
+| [OSDi-D8](osdi-d08-adverse-events.md) | Adverse events | Accepted | 2026-11-16 |
+| [OSDi-D9](osdi-d09-relapses-and-recurrences.md) | Relapses and recurrences, without new vocabulary | Accepted | 2026-11-17 |
+| [OSDi-D10](osdi-d10-population-defaults.md) | Population without age, sex, life expectancy or base utility | Accepted | 2026-11-19 |
+| [OSDi-D11](osdi-d11-detection-properties.md) | Detection properties belong to detection strategies | Accepted | 2026-11-15 |
+
+#### OSDi 1.4
+
 None yet: they are written in step L2 of [the cleanup plan](../cleanup-plan.md).
 
 ## Template
