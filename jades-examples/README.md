@@ -1,295 +1,250 @@
-# JaDES Examples — Casos de Estudio de Simulación Sanitaria
+# JaDES Examples: Healthcare Simulation Case Studies
 
-> **Material de acompañamiento reproducible** para el framework de simulación de eventos discretos JaDES.  
-> Este módulo **no se publica en Maven Central**; se proporciona como documentación ejecutable y como validación de integración continua.
+> **Reproducible companion material** for the JaDES discrete-event simulation framework.
+> This module is **not published to Maven Central**; it is provided as executable documentation and as a continuous integration check.
+
+> **Known issue ([P-58](../docs/pending.md))**: today both models serve no patients. Every patient
+> requests the resources of its first activity and never gets them, so the reports show
+> 0 patients processed and 0 % utilisation. The smoke tests only check that the experiments
+> run without exceptions, so they still pass. The expected values below come from the model
+> parameters, not from a current run.
 
 ---
 
-## Resumen
+## Abstract
 
-Este módulo proporciona dos implementaciones de referencia de modelos de instalaciones sanitarias construidos con el framework JaDES (*Java Discrete-Event Simulation*). Los modelos tienen un doble propósito: (i) demostrar el uso correcto de la API de JaDES mediante patrones de flujo de trabajo de complejidad progresiva, y (ii) constituir tests de regresión ejecutables que verifican la corrección del framework en cada ciclo de integración continua. Ambos modelos se fundamentan en el paradigma de simulación de eventos discretos (DES) [Banks et al., 2010] y emplean patrones de flujo de trabajo catalogados formalmente por van der Aalst et al. [2003].
+This module provides two reference implementations of healthcare facility models built with the JaDES (*Java Discrete-Event Simulation*) framework. The models serve two purposes: (i) to show the correct use of the JaDES API through workflow patterns of increasing complexity, and (ii) to act as executable regression tests run on every continuous integration cycle. Both models rest on the discrete-event simulation (DES) paradigm [Banks et al., 2010] and use workflow patterns formally catalogued by van der Aalst et al. [2003].
 
 ---
 
-## 1. Fundamentos Teóricos
+## 1. Theoretical background
 
-### 1.1 Simulación de Eventos Discretos
+### 1.1 Discrete-event simulation
 
-Un sistema de simulación de eventos discretos se caracteriza por un vector de estado $\mathbf{S}(t)$ que únicamente cambia en un conjunto numerable de instantes — los *tiempos de evento* $\{t_1, t_2, \ldots\}$. Entre eventos consecutivos el estado del sistema permanece constante [Law, 2015]. Formalmente, un modelo DES puede expresarse como la tupla
+A discrete-event simulation system is characterised by a state vector $\mathbf{S}(t)$ that changes only at a countable set of instants, the *event times* $\{t_1, t_2, \ldots\}$. Between consecutive events the state of the system stays constant [Law, 2015]. Formally, a DES model can be written as the tuple
 
 $$\mathcal{M} = \langle S,\; E,\; X,\; \delta,\; \lambda,\; s_0 \rangle$$
 
-donde $S$ es el espacio de estados, $E$ el conjunto de eventos, $X$ el espacio de trayectorias de entrada, $\delta : S \times X \to S$ la función de transición de estado, $\lambda : S \to Y$ la función de salida y $s_0$ el estado inicial [Zeigler et al., 2000].
+where $S$ is the state space, $E$ the set of events, $X$ the space of input trajectories, $\delta : S \times X \to S$ the state transition function, $\lambda : S \to Y$ the output function and $s_0$ the initial state [Zeigler et al., 2000].
 
-Los sistemas sanitarios constituyen un dominio de aplicación canónico para la DES [Günal & Pidd, 2010]: las trayectorias de los pacientes se representan naturalmente como secuencias de actividades con restricciones de recursos, tiempos de servicio estocásticos y procesos de llegada que frecuentemente se aproximan bien mediante distribuciones de Poisson o Erlang.
+Healthcare systems are a canonical application domain for DES [Günal & Pidd, 2010]: patient pathways are naturally represented as sequences of activities with resource constraints, stochastic service times and arrival processes that are often well approximated by Poisson or Erlang distributions.
 
-### 1.2 El Framework JaDES
+### 1.2 The JaDES framework
 
-JaDES modela un sistema como un conjunto de *elementos* (entidades) que recorren un grafo de *flujo* dirigido mientras consumen *recursos*. La semántica de ejecución sigue la perspectiva de *activity-scanning* [Pidd, 2004]: en cada instante simulado el motor evalúa las solicitudes de recursos pendientes y las concede según los grupos de trabajo configurados. El comportamiento estocástico se introduce mediante objetos `TimeFunction` intercambiables proporcionados por la biblioteca de variantes aleatorias SimKit [Buss, 2002].
+JaDES models a system as a set of *elements* (entities) that go through a directed *flow* graph while they consume *resources*. The execution semantics follow the *activity-scanning* view [Pidd, 2004]: at each simulated instant the engine evaluates the pending resource requests and grants them according to the configured work groups. Stochastic behaviour comes from interchangeable time functions (`AbstractTimeFunction`) backed by the random variates of the `jades-random` module, derived from the SimKit library [Buss, 2002].
 
-### 1.3 Patrones de Flujo de Trabajo
+### 1.3 Workflow patterns
 
-Las estructuras de control empleadas en ambos modelos corresponden a patrones del catálogo de referencia *Workflow Patterns* [van der Aalst et al., 2003; Russell et al., 2006]. La Tabla 1 mapea cada patrón con su clase equivalente en JaDES.
+The control structures used in both models correspond to patterns of the reference *Workflow Patterns* catalogue [van der Aalst et al., 2003; Russell et al., 2006]. Table 1 maps each pattern to its JaDES class.
 
-**Tabla 1.** Patrones de flujo de trabajo empleados en los casos de estudio.
+**Table 1.** Workflow patterns used in the case studies.
 
-| ID WFP | Nombre del patrón | Clase JaDES | Caso de estudio |
-|--------|-------------------|-------------|-----------------|
-| WFP-1  | Secuencia | `ActivityFlow.link()` | 1 y 2 |
-| WFP-4  | Elección exclusiva | `ExclusiveChoiceFlow` | 1 |
-| WFP-2  | División paralela | `ParallelFlow` | 2 |
-| WFP-3  | Sincronización | `SynchronizationFlow` | 2 |
-| WFP-21 | Bucle estructurado (hacer-mientras) | `DoWhileFlow` | 2 |
+| WFP id | Pattern name | JaDES class | Case study |
+|--------|--------------|-------------|------------|
+| WFP-1  | Sequence | `ActivityFlow.link()` | 1 and 2 |
+| WFP-4  | Exclusive choice | `ExclusiveChoiceFlow` | 1 |
+| WFP-2  | Parallel split | `ParallelFlow` | 2 |
+| WFP-3  | Synchronization | `SynchronizationFlow` | 2 |
+| WFP-21 | Structured loop (do-while) | `DoWhileFlow` | 2 |
 
 ---
 
-## 2. Métricas de Salida
+## 2. Output metrics
 
-Sea $n$ el número de pacientes procesados en una réplica de duración $T$. Los siguientes indicadores de rendimiento son calculados por las clases *listener* y reportados por los puntos de entrada del experimento.
+Let $n$ be the number of patients processed in a replication of length $T$. The listener classes compute the following performance indicators, and the experiment entry points report them.
 
-**Tiempo de espera** $W_q^{(a)}$ para la actividad $a$ — intervalo entre el evento de solicitud del recurso y el evento de adquisición del recurso:
+**Waiting time** $W_q^{(a)}$ for activity $a$: the interval between the resource request event and the resource acquisition event:
 
 $$W_q^{(a)} = \frac{1}{n_a} \sum_{i=1}^{n_a} \left( t_{\mathrm{acq},i}^{(a)} - t_{\mathrm{req},i}^{(a)} \right)$$
 
-**Tiempo de permanencia** $W$ — tiempo total que cada elemento permanece en el sistema desde su creación hasta su eliminación:
+**Sojourn time** $W$: the total time each element stays in the system, from its creation to its removal:
 
-$$W = \frac{1}{n} \sum_{i=1}^{n} \left( t_{\mathrm{fin},i} - t_{\mathrm{ini},i} \right)$$
+$$W = \frac{1}{n} \sum_{i=1}^{n} \left( t_{\mathrm{end},i} - t_{\mathrm{start},i} \right)$$
 
-**Utilización del recurso** $\rho^{(r)}$ para el tipo de recurso $r$ con $c_r$ unidades idénticas durante el horizonte $T$:
+**Resource utilisation** $\rho^{(r)}$ for resource type $r$ with $c_r$ identical units over the horizon $T$:
 
 $$\rho^{(r)} = \frac{\displaystyle\sum_{j=1}^{c_r} b_j^{(r)}}{c_r \cdot T}$$
 
-donde $b_j^{(r)}$ es el tiempo total de ocupación de la unidad $j$.
+where $b_j^{(r)}$ is the total busy time of unit $j$.
 
-Para experimentos con múltiples réplicas ($R$ réplicas independientes), los estimadores puntuales son la media muestral $\bar{x}$ y la desviación típica muestral $s$. Un intervalo de confianza clásico al nivel $(1-\alpha)$ adopta la forma
+For experiments with several replications ($R$ independent replications), the point estimators are the sample mean $\bar{x}$ and the sample standard deviation $s$. A classical confidence interval at level $(1-\alpha)$ has the form
 
 $$\bar{x} \pm t_{\alpha/2,\; R-1} \cdot \frac{s}{\sqrt{R}}$$
 
-donde $t_{\alpha/2,\; R-1}$ es el valor crítico de la distribución $t$ de Student con $R-1$ grados de libertad [Law, 2015, Cap. 9].
+where $t_{\alpha/2,\; R-1}$ is the critical value of Student's $t$ distribution with $R-1$ degrees of freedom [Law, 2015, Ch. 9].
 
 ---
 
-## 3. Caso de Estudio 1 — Servicio de Urgencias
+## 3. Case study 1: emergency department
 
-### 3.1 Modelo Conceptual
+### 3.1 Conceptual model
 
-El modelo representa un único servicio de urgencias que opera durante un **turno de 8 horas** ($T = 480\ \mathrm{min}$). Los pacientes llegan a una tasa de interarribo constante de uno cada 5 minutos, lo que proporciona un throughput nominal de 96 pacientes por turno. Se utiliza deliberadamente un proceso de llegada determinista — en lugar del proceso de Poisson habitualmente reportado en la literatura [Günal & Pidd, 2010] — para producir resultados de referencia completamente reproducibles, adecuados para la verificación del modelo mediante análisis de trazas.
+The model represents a single emergency department working one **8-hour shift** ($T = 480\ \mathrm{min}$). Patients arrive at a constant inter-arrival time of one every 5 minutes, which gives a nominal throughput of 96 patients per shift. A deterministic arrival process is used on purpose, instead of the Poisson process usually reported in the literature [Günal & Pidd, 2010], to produce fully reproducible reference results, suitable for verifying the model through trace analysis.
 
-A su llegada, cada paciente pasa por triaje y una consulta médica. Con probabilidad $p_{\mathrm{diag}} = 0{,}20$, el médico responsable solicita pruebas diagnósticas seguidas de una segunda evaluación (WFP-4, elección exclusiva); el 80 % restante recibe el alta directamente tras la consulta.
+On arrival, each patient goes through triage and a medical consultation. With probability $p_{\mathrm{diag}} = 0.20$, the physician orders diagnostic tests followed by a second evaluation (WFP-4, exclusive choice); the remaining 80 % are discharged right after the consultation.
 
 ```
-Paciente
-  └─[Triaje]                    GT: {Enfermero de triaje × 1}
-       └─[Consulta médica]       GT: {Médico de urgencias × 1}
+Patient
+  └─[Triage]                    WG: {Triage nurse × 1}
+       └─[Medical consultation]  WG: {Emergency physician × 1}
             └─ ExclusiveChoiceFlow
-                 ├─ p = 0,20 ──► [Pruebas diagnósticas]  GT: {Técnico diagnóstico × 1}
-                 │                    └─[2.ª evaluación]  GT: {Médico de urgencias × 1}
-                 │                         └─ Alta
-                 └─ p = 0,80 ──► Alta
+                 ├─ p = 0.20 ──► [Diagnostic tests]     WG: {Diagnostic technician × 1}
+                 │                    └─[Second evaluation]  WG: {Emergency physician × 1}
+                 │                         └─ Discharge
+                 └─ p = 0.80 ──► Discharge
 ```
 
-### 3.2 Parámetros del Modelo
+### 3.2 Model parameters
 
-**Tabla 2.** Parámetros de entrada del modelo de Urgencias.
+**Table 2.** Input parameters of the emergency department model.
 
-| Parámetro | Símbolo | Valor | Distribución |
-|-----------|---------|-------|-------------|
-| Duración del turno | $T$ | 480 min | — |
-| Tiempo de interarribo | $1/\lambda$ | 5 min | Constante |
-| Duración del triaje | $s_{\mathrm{triaje}}$ | 3 min | Constante |
-| Duración de la consulta | $s_{\mathrm{cons}}$ | $\mathcal{U}[8, 15]$ min | Uniforme |
-| Duración de pruebas diagnósticas | $s_{\mathrm{diag}}$ | 20 min | Constante |
-| Duración de la 2.ª evaluación | $s_{\mathrm{eval}}$ | 5 min | Constante |
-| Probabilidad de rama diagnóstica | $p_{\mathrm{diag}}$ | 0,20 | Bernoulli |
-| Enfermeros de triaje | $c_{\mathrm{enf}}$ | 2 | — |
-| Médicos de urgencias | $c_{\mathrm{med}}$ | 3 | — |
-| Técnicos diagnósticos | $c_{\mathrm{tec}}$ | 2 | — |
+| Parameter | Symbol | Value | Distribution |
+|-----------|--------|-------|--------------|
+| Shift length | $T$ | 480 min | — |
+| Inter-arrival time | $1/\lambda$ | 5 min | Constant |
+| Triage duration | $s_{\mathrm{triage}}$ | 3 min | Constant |
+| Consultation duration | $s_{\mathrm{cons}}$ | $\mathcal{U}[8, 15]$ min | Uniform |
+| Diagnostic tests duration | $s_{\mathrm{diag}}$ | 20 min | Constant |
+| Second evaluation duration | $s_{\mathrm{eval}}$ | 5 min | Constant |
+| Probability of the diagnostic branch | $p_{\mathrm{diag}}$ | 0.20 | Bernoulli |
+| Triage nurses | $c_{\mathrm{nurse}}$ | 2 | — |
+| Emergency physicians | $c_{\mathrm{phys}}$ | 3 | — |
+| Diagnostic technicians | $c_{\mathrm{tech}}$ | 2 | — |
 
-### 3.3 Notas de Implementación en JaDES
+### 3.3 Implementation notes
 
-- **Disponibilidad del recurso:** se modela mediante `SimulationPeriodicCycle.newDailyCycle(unit, 0)` con duración igual a `SHIFT_DURATION_MIN`, vinculando el horario del recurso al horizonte de simulación sin necesidad de un evento de cancelación explícito.
-- **Enrutamiento estocástico:** se implementa como `ExclusiveChoiceFlow` custodiado por `PercentageCondition<ElementInstance>(20.0)`, evaluado una vez por instancia de elemento en el punto de elección.
-- **Recogida de estadísticas:** desacoplada del modelo mediante el patrón observador: `EmergencyStatsListener` se suscribe a `ElementActionInfo` (tiempos de espera), `ElementInfo` (tiempos de permanencia) y `ResourceUsageInfo` (utilización), manteniendo la medición del rendimiento independiente de la lógica del modelo.
+- **Resource availability:** modelled with `SimulationPeriodicCycle.newDailyCycle(unit, 0)` and a duration equal to `SHIFT_DURATION_MIN`, which ties the resource timetable to the simulation horizon without an explicit cancellation event.
+- **Stochastic routing:** an `ExclusiveChoiceFlow` guarded by `PercentageCondition<ElementInstance>(20.0)`, evaluated once per element instance at the choice point.
+- **Statistics collection:** decoupled from the model through the observer pattern: `EmergencyStatsListener` subscribes to `ElementActionInfo` (waiting times), `ElementInfo` (sojourn times) and `ResourceUsageInfo` (utilisation), which keeps performance measurement independent of the model logic.
 
-### 3.4 Ejecución
+### 3.4 Running it
 
 ```bash
-# Réplica única — traza de eventos completa por stdout
-mvn -pl jades-examples compile exec:java \
-    -Dexec.mainClass=es.ull.simulation.examples.emergency.EmergencyDeptMain
-
-# Cinco réplicas — modo silencioso — semilla fija para reproducibilidad
+# Single replication: full event trace on stdout
 mvn -pl jades-examples compile exec:java \
     -Dexec.mainClass=es.ull.simulation.examples.emergency.EmergencyDeptMain \
-    -Dexec.args="-r 5 -q -s 12345"
+    -Dexec.args="-r 1"
+
+# Five replications with a fixed seed, for reproducibility
+mvn -pl jades-examples compile exec:java \
+    -Dexec.mainClass=es.ull.simulation.examples.emergency.EmergencyDeptMain \
+    -Dexec.args="-r 5 -s 12345"
 ```
 
-| Opción | Valor por defecto | Descripción |
-|--------|-------------------|-------------|
-| `-r <n>` | 1 | Número de réplicas independientes |
-| `-q` | false | Suprime la traza de eventos y la salida de progreso |
-| `-s <n>` | reloj del sistema | Semilla del generador pseudoaleatorio |
+The options come from `CommonArguments` in `jades-core`:
 
-### 3.5 Salida Representativa (réplica única)
+| Option | Default | Description |
+|--------|---------|-------------|
+| `-r`, `--runs <n>` | 1 (10 in `ICUMain`) | Number of independent replications; the event trace is printed only with `-r 1` |
+| `-s`, `--seed <n>` | the default seed of `IExperiment` | Seed of the pseudo-random generator |
+| `-p`, `--parallel` | false | Run the replications in parallel |
+| `-th`, `--nthreads <n>` | available processors | Number of threads for parallel runs |
 
-```
-════════════════════════════════════════════════════════
- EMERGENCY DEPARTMENT — Simulation Results
-════════════════════════════════════════════════════════
- Simulation duration  : 480 minutes (8.0 hours)
- Patients processed   : 96
- Avg sojourn time     : 23.4 min
+### 3.5 Expected output
 
- Activity                Avg Wait   Max Wait   Count
- ─────────────────────────────────────────────────────
- Triage                    2.1 m     18.0 m      96
- Medical Consultation      8.7 m     45.0 m      96
- Diagnostic Tests          4.3 m     22.0 m      19
- Second Evaluation         1.2 m      8.0 m      19
+`EmergencyDeptMain` prints a report with the shift length, the patients processed, the average sojourn time, the average and maximum waiting time and the count of each activity, and the utilisation of each resource type.
 
- Resource Type           Utilisation
- ────────────────────────────────────
- Triage Nurse               82.4 %
- Emergency Physician        74.1 %
- Diagnostic Technician      30.9 %
-════════════════════════════════════════════════════════
-```
-
-La utilización del médico (~74 %) es coherente con la aproximación de carga ofrecida M/D/3: con $\lambda = 12\ \mathrm{pac/h}$, $\mu_{\mathrm{cons}}^{-1} \approx 11{,}5\ \mathrm{min}$ y $c = 3$ servidores, la carga ofrecida es $\rho = \lambda / (c \cdot \mu) \approx 0{,}77$.
+With the parameters of Table 2, all 96 patients should go through triage and consultation, and about 19 of them through the diagnostic branch. As a face validity check, the physician utilisation can be compared with the offered load of an M/D/3 approximation: with $\lambda = 12\ \mathrm{patients/h}$, $\mu_{\mathrm{cons}}^{-1} \approx 11.5\ \mathrm{min}$ and $c = 3$ servers, the consultations alone give $\rho = \lambda / (c \cdot \mu) \approx 0.77$.
 
 ---
 
-## 4. Caso de Estudio 2 — Unidad de Cuidados Intensivos
+## 4. Case study 2: intensive care unit
 
-### 4.1 Modelo Conceptual
+### 4.1 Conceptual model
 
-El modelo de UCI opera de forma continua durante **7 días** ($T = 10\,080\ \mathrm{min}$), con un paciente ingresado cada 120 minutos (aproximadamente 84 ingresos por réplica). La trayectoria amplía el Caso de Estudio 1 con tres patrones de flujo de trabajo adicionales:
+The ICU model runs continuously for **7 days** ($T = 10\,080\ \mathrm{min}$), with one patient admitted every 120 minutes (about 84 admissions per replication). The pathway extends case study 1 with three more workflow patterns:
 
-1. **División paralela / sincronización (WFP-2 / WFP-3):** el análisis de laboratorio y la consulta al especialista se inician de forma concurrente inmediatamente tras el ingreso. La actividad *Plan de tratamiento* no puede comenzar hasta que ambas ramas hayan finalizado, imponiendo una sincronización de unión (*join*).
+1. **Parallel split / synchronization (WFP-2 / WFP-3):** the laboratory analysis and the specialist consultation start concurrently right after admission. The *Treatment plan* activity cannot start until both branches have finished, which enforces a synchronizing join.
 
-2. **Bucle estructurado — hacer-mientras (WFP-21):** cada ronda de tratamiento puede repetirse debido a un evento de complicación, modelado como una prueba de Bernoulli con $p_{\mathrm{comp}} = 0{,}30$. El número esperado de rondas por paciente es
+2. **Structured loop, do-while (WFP-21):** each treatment round can be repeated because of a complication, modelled as a Bernoulli trial with $p_{\mathrm{comp}} = 0.30$. The expected number of rounds per patient is
 
-$$\mathbb{E}[\text{rondas}] = \frac{1}{1 - p_{\mathrm{comp}}} = \frac{1}{0{,}70} \approx 1{,}43$$
+$$\mathbb{E}[\text{rounds}] = \frac{1}{1 - p_{\mathrm{comp}}} = \frac{1}{0.70} \approx 1.43$$
 
-3. **Disponibilidad de recursos con turnos múltiples:** los intensivistas rotan en dos turnos de 12 horas; las enfermeras rotan en tres turnos de 8 horas con dos enfermeras por turno. Cada ciclo se expresa mediante una instancia independiente de `SimulationPeriodicCycle.newDailyCycle` con el desplazamiento correspondiente.
+3. **Resource availability with several shifts:** intensivists rotate in two 12-hour shifts; nurses rotate in three 8-hour shifts with two nurses per shift. Each cycle is a separate `SimulationPeriodicCycle.newDailyCycle` instance with the matching offset.
 
 ```
-Paciente
-  └─[Ingreso UCI]                  GT: {Intensivista × 1, Enfermera UCI × 1}
+Patient
+  └─[ICU admission]                WG: {Intensivist × 1, ICU nurse × 1}
        └─ ParallelFlow (WFP-2)
-           ├─[Análisis de laboratorio]   GT: {Técnico de laboratorio × 1}
-           └─[Consulta al especialista]  GT: {Intensivista × 1}
+           ├─[Lab analysis]             WG: {Lab technician × 1}
+           └─[Specialist consultation]  WG: {Intensivist × 1}
        └─ SynchronizationFlow (WFP-3)
-       └─[Plan de tratamiento]      GT: {Intensivista × 1}
-       └─ DoWhileFlow (WFP-21, p_comp = 0,30)
-           └─[Ronda de tratamiento]  GT: {Enfermera UCI × 1}
-       └─[Monitorización de recuperación]  GT: {Enfermera UCI × 1}
-       └─ Alta
+       └─[Treatment plan]          WG: {Intensivist × 1}
+       └─ DoWhileFlow (WFP-21, p_comp = 0.30)
+           └─[Treatment round]      WG: {ICU nurse × 1}
+       └─[Recovery monitoring]      WG: {ICU nurse × 1}
+       └─ Discharge
 ```
 
-### 4.2 Parámetros del Modelo
+### 4.2 Model parameters
 
-**Tabla 3.** Parámetros de entrada del modelo de UCI.
+**Table 3.** Input parameters of the ICU model.
 
-| Parámetro | Símbolo | Valor | Distribución |
-|-----------|---------|-------|-------------|
-| Horizonte de simulación | $T$ | 10 080 min (7 días) | — |
-| Tiempo de interarribo | $1/\lambda$ | 120 min | Constante |
-| Duración del ingreso | $s_{\mathrm{ing}}$ | $\mathcal{U}[60, 120]$ min | Uniforme |
-| Duración del análisis de lab. | $s_{\mathrm{lab}}$ | 30 min | Constante |
-| Duración de la consulta especialista | $s_{\mathrm{esp}}$ | $\mathcal{U}[20, 40]$ min | Uniforme |
-| Duración del plan de tratamiento | $s_{\mathrm{plan}}$ | 30 min | Constante |
-| Duración de la ronda de tratamiento | $s_{\mathrm{ronda}}$ | $\mathcal{U}[90, 150]$ min | Uniforme |
-| Duración de la monitorización | $s_{\mathrm{rec}}$ | $\mathcal{U}[180, 360]$ min | Uniforme |
-| Probabilidad de complicación | $p_{\mathrm{comp}}$ | 0,30 | Bernoulli |
-| Intensivistas | $c_{\mathrm{int}}$ | 2 (1 por turno de 12 h) | — |
-| Enfermeras UCI | $c_{\mathrm{enf}}$ | 6 (2 por turno de 8 h) | — |
-| Técnicos de laboratorio | $c_{\mathrm{lab}}$ | 1 (24 h/día) | — |
-| Réplicas independientes | $R$ | 10 (por defecto) | — |
+| Parameter | Symbol | Value | Distribution |
+|-----------|--------|-------|--------------|
+| Simulation horizon | $T$ | 10 080 min (7 days) | — |
+| Inter-arrival time | $1/\lambda$ | 120 min | Constant |
+| Admission duration | $s_{\mathrm{adm}}$ | $\mathcal{U}[60, 120]$ min | Uniform |
+| Lab analysis duration | $s_{\mathrm{lab}}$ | 30 min | Constant |
+| Specialist consultation duration | $s_{\mathrm{spec}}$ | $\mathcal{U}[20, 40]$ min | Uniform |
+| Treatment plan duration | $s_{\mathrm{plan}}$ | 30 min | Constant |
+| Treatment round duration | $s_{\mathrm{round}}$ | $\mathcal{U}[90, 150]$ min | Uniform |
+| Recovery monitoring duration | $s_{\mathrm{rec}}$ | $\mathcal{U}[180, 360]$ min | Uniform |
+| Complication probability | $p_{\mathrm{comp}}$ | 0.30 | Bernoulli |
+| Intensivists | $c_{\mathrm{int}}$ | 2 (1 per 12-h shift) | — |
+| ICU nurses | $c_{\mathrm{nurse}}$ | 6 (2 per 8-h shift) | — |
+| Lab technicians | $c_{\mathrm{lab}}$ | 1 (24 h/day) | — |
+| Independent replications | $R$ | 10 (default) | — |
 
-### 4.3 Notas de Implementación en JaDES
+### 4.3 Implementation notes
 
-- **Semántica de `DoWhileFlow`:** la condición del bucle se evalúa *después* de cada ejecución del cuerpo (`actRound`). `PercentageCondition<ElementInstance>(30.0)` devuelve `true` con probabilidad 0,30, desencadenando una iteración adicional. Esto implementa correctamente la semántica *hacer-mientras* (post-test) de WFP-21, a diferencia del patrón *mientras-hacer* (pre-test).
-- **Agregación entre réplicas:** `ICUStatsListener` expone *accessors* tipados (`getAverageWaitTime`, `getUtilization`, etc.) para que `ICUMain.afterFinalize()` pueda iterar sobre la lista de instancias *listener* por réplica y calcular $\bar{x}$ y $s$ sin acoplar la lógica de observación con la de agregación.
-- **Seguridad de hilos:** el modo de ejecución por defecto es secuencial (una réplica a la vez). La ejecución paralela mediante el indicador `-p` está soportada por `BaseExperiment`, pero requiere que el estado del *listener* sea local al hilo — propiedad garantizada aquí dado que cada réplica instancia su propio `ICUStatsListener`.
+- **`DoWhileFlow` semantics:** the loop condition is evaluated *after* each run of the body (`actRound`). `PercentageCondition<ElementInstance>(30.0)` returns `true` with probability 0.30, which triggers one more iteration. This implements the *do-while* (post-test) semantics of WFP-21, unlike the *while-do* (pre-test) pattern.
+- **Aggregation across replications:** `ICUStatsListener` exposes typed accessors (`getAverageWaitTime`, `getUtilization`, etc.) so that `ICUMain.afterFinalize()` can iterate over the per-replication listener instances and compute $\bar{x}$ and $s$ without coupling observation and aggregation.
+- **Thread safety:** by default replications run sequentially (one at a time). `BaseExperiment` supports parallel runs through the `-p` flag, which needs the listener state to be local to each thread; that holds here, because each replication creates its own `ICUStatsListener`.
 
-### 4.4 Ejecución
+### 4.4 Running it
 
 ```bash
-# 10 réplicas, modo silencioso (recomendado para análisis de salida)
-mvn -pl jades-examples compile exec:java \
-    -Dexec.mainClass=es.ull.simulation.examples.icu.ICUMain \
-    -Dexec.args="-r 10 -q"
-
-# Réplica única con traza de eventos completa
+# 10 replications (the default; recommended for output analysis)
 mvn -pl jades-examples compile exec:java \
     -Dexec.mainClass=es.ull.simulation.examples.icu.ICUMain
+
+# Single replication with the full event trace
+mvn -pl jades-examples compile exec:java \
+    -Dexec.mainClass=es.ull.simulation.examples.icu.ICUMain \
+    -Dexec.args="-r 1"
 ```
 
-### 4.5 Salida Representativa (10 réplicas)
+### 4.5 Expected output
 
-```
-═══════════════════════════════════════════════════════════════
-  ICU Simulation – Aggregated Report  (10 replications)
-═══════════════════════════════════════════════════════════════
+`ICUMain` prints an aggregated report over the replications: the mean average wait, mean maximum wait and standard deviation of each activity; the mean and standard deviation of the average sojourn time, the average treatment rounds and the patients processed; and the mean and standard deviation of the utilisation of each resource type.
 
-  Activity Wait Times (minutes):
-  ┌─────────────────────────────┬──────────┬──────────┬──────────┐
-  │ Activity                    │ Mean avg │ Mean max │ SD avg   │
-  ├─────────────────────────────┼──────────┼──────────┼──────────┤
-  │ ICU Admission               │    12.40 │    87.50 │     3.20 │
-  │ Lab Analysis                │     2.10 │    18.30 │     0.80 │
-  │ Specialist Consultation     │    28.70 │   142.00 │     8.10 │
-  │ Treatment Plan              │     9.40 │    61.20 │     2.70 │
-  │ Treatment Round             │     5.30 │    44.00 │     1.90 │
-  │ Recovery Monitoring         │     3.80 │    29.70 │     1.10 │
-  └─────────────────────────────┴──────────┴──────────┴──────────┘
-
-  Patient-level Metrics:
-  ┌─────────────────────────────┬──────────┬──────────┐
-  │ Metric                      │   Mean   │    SD    │
-  ├─────────────────────────────┼──────────┼──────────┤
-  │ Avg sojourn (min)           │   522.00 │    72.00 │
-  │ Avg treatment rounds        │     1.43 │     0.06 │
-  │ Patients processed          │    84.00 │     0.00 │
-  └─────────────────────────────┴──────────┴──────────┘
-
-  Resource Utilisation (%):
-  ┌─────────────────────────────┬──────────┬──────────┐
-  │ Resource type               │   Mean   │    SD    │
-  ├─────────────────────────────┼──────────┼──────────┤
-  │ Intensivist                 │    61.20 │     4.30 │
-  │ ICU Nurse                   │    84.70 │     5.10 │
-  │ Lab Technician              │    40.30 │     3.70 │
-  └─────────────────────────────┴──────────┴──────────┘
-```
-
-El número medio de rondas de tratamiento por paciente ($\approx 1{,}43$) coincide estrechamente con la expectativa teórica $\mathbb{E}[\text{rondas}] = 1/(1-0{,}30) \approx 1{,}43$, lo que sirve como comprobación de validez de cara de la implementación de `DoWhileFlow`.
+With the parameters of Table 3, each replication should admit 84 patients. As a face validity check of the `DoWhileFlow` implementation, the mean number of treatment rounds per patient should be close to the theoretical expectation $\mathbb{E}[\text{rounds}] = 1/(1-0.30) \approx 1.43$.
 
 ---
 
-## 5. Verificación y Validación
+## 5. Verification and validation
 
-La verificación del modelo — confirmar que la implementación software refleja fielmente el modelo conceptual — y la validación del modelo — confirmar que el modelo conceptual es una representación adecuada del sistema real — constituyen dos fases distintas que deben abordarse en todo estudio de simulación [Sargent, 2013].
+Model verification (confirming that the software implementation faithfully reflects the conceptual model) and model validation (confirming that the conceptual model is an adequate representation of the real system) are two separate phases that every simulation study must address [Sargent, 2013].
 
-### 5.1 Verificación
+### 5.1 Verification
 
-La verificación se lleva a cabo en dos niveles complementarios:
+Verification happens at two complementary levels:
 
-1. **Verificación estructural (análisis estático):** la topología del grafo de flujo se inspecciona a través de la representación interna de JaDES durante la inicialización de la simulación. Cada nodo `ActivityFlow` tiene exactamente los sucesores esperados, y el emparejamiento `ParallelFlow`/`SynchronizationFlow` es impuesto por el framework, impidiendo ramas huérfanas.
+1. **Structural verification (static analysis):** the topology of the flow graph can be inspected through the internal representation of JaDES when the simulation is initialised. Each `ActivityFlow` node has exactly the expected successors.
 
-2. **Verificación comportamental (análisis dinámico de trazas):** los tests de humo de CI (`EmergencyDeptTest`, `ICUTest`) ejecutan ejecuciones completas del modelo y comprueban que no se lanza ninguna excepción no controlada. Para ejecuciones de réplica única, la traza de eventos de `StdInfoListener` permite la inspección manual del orden de los eventos y las relaciones causales entre actividades.
+2. **Behavioural verification (dynamic trace analysis):** the CI smoke tests (`EmergencyDeptTest`, `ICUTest`) run complete model executions and check that no unhandled exception is thrown; they do not check the metrics. For single-replication runs, the event trace of `StdInfoListener` allows a manual inspection of the order of events and of the causal relations between activities.
 
-### 5.2 Validez de Cara
+### 5.2 Face validity
 
-La validez de cara [Law, 2015, §5.4] — la evaluación de si las salidas del modelo son plausibles para expertos en el dominio — se apoya en dos comprobaciones analíticas cruzadas incluidas en la documentación:
+Face validity [Law, 2015, §5.4], the assessment of whether the model outputs are plausible for domain experts, relies on two analytical cross-checks included in this document:
 
-- **Servicio de Urgencias:** la utilización del médico reportada por el modelo se compara con la aproximación de carga ofrecida $M/D/c$ mediante $\rho = \lambda/(c \cdot \mu)$ (Sección 3.5).
-- **UCI:** el número medio de rondas de tratamiento por paciente reportado por `ICUMain` se compara con la expectativa teórica de la distribución geométrica con parámetro $(1 - p_{\mathrm{comp}})$ (Sección 4.5).
+- **Emergency department:** the physician utilisation reported by the model is compared with the offered load of an $M/D/c$ approximation, $\rho = \lambda/(c \cdot \mu)$ (Section 3.5).
+- **ICU:** the mean number of treatment rounds per patient reported by `ICUMain` is compared with the expectation of the geometric distribution with parameter $(1 - p_{\mathrm{comp}})$ (Section 4.5).
 
 ---
 
-## 6. Estructura del Módulo
+## 6. Module structure
 
 ```
 jades-examples/
@@ -297,56 +252,56 @@ jades-examples/
 └── src/
     ├── main/java/es/ull/simulation/examples/
     │   ├── emergency/
-    │   │   ├── EmergencyDeptModel.java       — definición del modelo (subclase de Simulation)
-    │   │   ├── EmergencyStatsListener.java   — observador: tiempos de espera, utilización
-    │   │   └── EmergencyDeptMain.java        — punto de entrada del experimento (BaseExperiment)
+    │   │   ├── EmergencyDeptModel.java       — model definition (subclass of Simulation)
+    │   │   ├── EmergencyStatsListener.java   — observer: waiting times, utilisation
+    │   │   └── EmergencyDeptMain.java        — experiment entry point (BaseExperiment)
     │   └── icu/
-    │       ├── ICUModel.java                 — definición del modelo
-    │       ├── ICUStatsListener.java         — observador con accessors entre réplicas
-    │       └── ICUMain.java                  — punto de entrada multirréplica
+    │       ├── ICUModel.java                 — model definition
+    │       ├── ICUStatsListener.java         — observer with accessors across replications
+    │       └── ICUMain.java                  — multi-replication entry point
     └── test/java/es/ull/simulation/examples/
-        ├── emergency/EmergencyDeptTest.java  — test de humo CI (JUnit 5)
-        └── icu/ICUTest.java                  — test de humo CI (JUnit 5)
+        ├── emergency/EmergencyDeptTest.java  — CI smoke test (JUnit 5)
+        └── icu/ICUTest.java                  — CI smoke test (JUnit 5)
 ```
 
-**Árbol de dependencias:**
+**Dependency tree:**
 
 ```
 jades-examples
-  └─ jades-core       (motor de simulación — ámbito compile)
-  │    ├─ jades-api   (interfaces y tipos de ciclo — transitivo)
-  │    │    └─ jades-random (biblioteca de variantes aleatorias — transitivo)
-  │    └─ jades-utils (utilidades matemáticas — transitivo)
-  └─ jades-utils      (explícito — uso directo de clases utilitarias)
+  ├─ jades-core       (simulation engine, compile scope)
+  │    ├─ jades-api   (interfaces and cycle types, transitive)
+  │    │    └─ jades-random (random variates, transitive)
+  │    └─ jades-utils (functions and utilities, transitive)
+  └─ jades-utils      (explicit, for the direct use of utility classes)
 ```
 
-Solo `jades-core` y `jades-utils` deben declararse en el `pom.xml`; el resto de módulos JaDES llegan de forma transitiva a través del grafo de dependencias.
+Only `jades-core` and `jades-utils` need to be declared in the `pom.xml`; the other JaDES modules come transitively through the dependency graph.
 
 ---
 
-## 7. Reproducción de los Resultados
+## 7. Reproducing the results
 
 ```bash
-# Compilar y ejecutar todos los tests (incluye los cuatro tests de humo)
+# Build and run all the tests (includes the four smoke tests)
 mvn clean install --no-transfer-progress
 
-# Ejecutar únicamente los tests del módulo de ejemplos
+# Run only the tests of the examples module
 mvn -pl jades-examples test
 
-# Activar registro detallado de la simulación durante los tests
+# Turn on detailed simulation logging during the tests
 mvn -pl jades-examples test -Dtest.log.level=DEBUG
 ```
 
 ---
 
-## Referencias
+## References
 
-- Banks, J., Carson, J. S., Nelson, B. L., & Nicol, D. M. (2010). *Discrete-Event System Simulation* (5.ª ed.). Prentice Hall.
-- Buss, A. H. (2002). *SimKit: A Java Package for Discrete-Event Simulation*. Informe Técnico NPS-OR-02-006, Naval Postgraduate School.
+- Banks, J., Carson, J. S., Nelson, B. L., & Nicol, D. M. (2010). *Discrete-Event System Simulation* (5th ed.). Prentice Hall.
+- Buss, A. H. (2002). *SimKit: A Java Package for Discrete-Event Simulation*. Technical Report NPS-OR-02-006, Naval Postgraduate School.
 - Günal, M. M., & Pidd, M. (2010). Discrete event simulation for performance modelling in health care: a review of the literature. *Journal of Simulation*, 4(1), 42–51. https://doi.org/10.1057/jos.2009.25
-- Law, A. M. (2015). *Simulation Modeling and Analysis* (5.ª ed.). McGraw-Hill.
-- Pidd, M. (2004). *Computer Simulation in Management Science* (5.ª ed.). Wiley.
+- Law, A. M. (2015). *Simulation Modeling and Analysis* (5th ed.). McGraw-Hill.
+- Pidd, M. (2004). *Computer Simulation in Management Science* (5th ed.). Wiley.
 - Russell, N., van der Aalst, W. M. P., ter Hofstede, A. H. M., & Edmond, D. (2006). Workflow resource patterns: Identification, representation and tool support. *Lecture Notes in Computer Science*, 3520, 216–232. https://doi.org/10.1007/978-3-540-31813-1_15
 - Sargent, R. G. (2013). Verification and validation of simulation models. *Journal of Simulation*, 7(1), 12–24. https://doi.org/10.1057/jos.2012.20
 - van der Aalst, W. M. P., ter Hofstede, A. H. M., Kiepuszewski, B., & Barros, A. P. (2003). Workflow patterns. *Distributed and Parallel Databases*, 14(1), 5–51. https://doi.org/10.1023/A:1022883727209
-- Zeigler, B. P., Praehofer, H., & Kim, T. G. (2000). *Theory of Modeling and Simulation* (2.ª ed.). Academic Press.
+- Zeigler, B. P., Praehofer, H., & Kim, T. G. (2000). *Theory of Modeling and Simulation* (2nd ed.). Academic Press.
