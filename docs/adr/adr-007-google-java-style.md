@@ -49,6 +49,15 @@ Rationale:
 2. **Custom style:** rejected as a maintenance burden.
 3. **No standard:** rejected, since it leads to an inconsistent codebase.
 
+## Verification (2026-12-10)
+
+The style is a convention, not enforced:
+
+- Neither the build nor the CI runs Checkstyle or google-java-format; only `.editorconfig` declares the rules for the editors.
+- 521 of the 911 Java files indent with tabs.
+
+Enforcing the style, or amending this ADR to describe the actual practice, is P-56 in [pending.md](../pending.md).
+
 ## References
 
 - [Google Java Style Guide](https://google.github.io/styleguide/javaguide.html)
