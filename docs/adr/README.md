@@ -24,6 +24,14 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [ADR-009](adr-009-jades-random-module.md) | `jades-random` module for probability distributions | Accepted | 2026-01-09 |
 | [ADR-010](adr-010-jades-examples-not-published.md) | `jades-examples` module not published to Maven Central | Accepted | 2026-01-09 |
 | [ADR-011](adr-011-java-25.md) | Java 25 as target | Accepted | 2026-04-17 |
+| [ADR-012](adr-012-osdi-conceptual-model.md) | OSDi is a conceptual model, with three levels that do not mix | Accepted | 2026-11-29 |
+| [ADR-013](adr-013-osdi-reference-copy.md) | The OSDi repository is the reference; JaDES uses an identical copy of a published version | Accepted | 2026-11-25 |
+| [ADR-014](adr-014-two-kinds-of-diagnostics.md) | Two kinds of diagnostics: conceptual validator and adequacy analyzer | Accepted | 2026-11-30 |
+| [ADR-015](adr-015-canonical-form.md) | Canonical form in the ontology and normalization in memory | Accepted | 2026-11-30 |
+| [ADR-016](adr-016-capability-profiles.md) | Capability profiles of the generators, and the type of model | Accepted | 2026-12-01 |
+| [ADR-017](adr-017-cumulative-hazard-scheduler.md) | Scheduling of the progression by cumulative hazard in the DES | Accepted | 2026-12-02 |
+| [ADR-018](adr-018-decision-tree-approximations.md) | Approximations of the decision tree when reading the canonical form | Accepted | 2026-12-01 |
+| [ADR-019](adr-019-validation-examples.md) | Published studies as validation examples | Accepted | 2026-11-24 |
 
 ### Semantics of OSDi
 
