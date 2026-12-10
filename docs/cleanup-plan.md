@@ -81,7 +81,7 @@ One commit per step (or per block of ADRs in L2). None of them changes behaviour
 | Step | Content | Done when |
 |---|---|---|
 | L0 | Revert the catalogs rewritten by Protégé; save this plan | Done (2026-12-10) |
-| L1 | Create `docs/adr/` with its index; migrate ADR-001 to ADR-010 (translated, mark ADR-002 as superseded); add ADR-011 (Java 25); remove `docs/development/architecture-decisions.md` and update its two references | `docs/adr/README.md` lists every ADR |
+| L1 | Create `docs/adr/` with its index; migrate ADR-001 to ADR-010 (translated, mark ADR-002 as superseded); add ADR-011 (Java 25); remove `docs/development/architecture-decisions.md` and update its two references | Done (2026-12-10). Java 25 since `a0eff90` (2026-04-17); four files use type patterns in `switch` (Java 21+) |
 | L2 | Write the ADRs of the list above from the plans. Show them to the user in blocks (architecture, D, C, A and S) and wait for approval of each block | Every decision of the plans has its ADR |
 | L3 | Translate `docs/generadores/` into `docs/generators/`. Move into it what is still valid of `known-limitations.md`, checking each statement against the code; the conformance table comes from the profiles. Remove `known-limitations.md` and `docs/generadores/` | No statement contradicts the code |
 | L4 | Write `docs/pending.md` with everything pending in the four plans, in `Claude.MD` and in the code, grouped by area, each with an id, its source and what blocks it | Every pending item of the plans has an id |

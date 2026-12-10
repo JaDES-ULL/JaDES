@@ -238,5 +238,5 @@ public class MyTimeFunction extends AbstractTimeFunction {
 - [Guía de inicio rápido](../guides/getting-started.md)
 - [Ejemplos de Workflow Patterns](../examples/workflow-patterns.md)
 - [Casos de estudio sanitarios](../../jades-examples/README.md)
-- [Decisiones de arquitectura (ADR)](../development/architecture-decisions.md)
+- [Decisiones de arquitectura (ADR)](../adr/README.md)
 - [Documentación de API](../api/) (JavaDocs generados)

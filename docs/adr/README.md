@@ -1,0 +1,69 @@
+# Architecture Decision Records
+
+Each file records one decision: its context, what was decided, the alternatives considered and its consequences. Accepted ADRs are not rewritten: a later decision supersedes them with a new ADR, and both link to each other.
+
+## Naming
+
+- **Architecture and process:** `adr-NNN-<slug>.md`, numbered sequentially (ADR-001, ADR-002…).
+- **Semantics of OSDi:** `osdi-<id>-<slug>.md`, keeping the ids already used in the code, the tests and the archived plans: `D1`–`D11` (OSDi 1.3), `C1`–`C12` (OSDi 1.4), `A<n>` (canonical forms, phase 5 of the 1.4 plan) and `S<n>` (decided semantics that had no id). In the text, write them as `OSDi-D1`, `OSDi-C3`…, so that they are not confused with the test cases of the same letter (e.g., the DES cases D01–D16).
+
+## Index
+
+### Architecture and process
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [ADR-001](adr-001-multi-module-maven-structure.md) | Multi-module Maven structure | Accepted | 2026-01-08 |
+| [ADR-002](adr-002-java-17-lts.md) | Java 17 LTS as target | Superseded by ADR-011 | 2026-01-08 |
+| [ADR-003](adr-003-deprecate-factory-package.md) | Deprecate the factory package | Accepted | 2026-01-08 |
+| [ADR-004](adr-004-self-registration.md) | Self-registration pattern for simulation objects | Accepted | 2026-01-08 |
+| [ADR-005](adr-005-jacoco-by-default.md) | JaCoCo coverage enabled by default | Accepted | 2026-01-08 |
+| [ADR-006](adr-006-conventional-commits.md) | Conventional Commits | Accepted | 2026-01-08 |
+| [ADR-007](adr-007-google-java-style.md) | Google Java Style Guide with adaptations | Accepted | 2026-01-08 |
+| [ADR-008](adr-008-modularize-jades-utils.md) | Planned modularization of jades-utils | Proposed | 2026-01-08 |
+| [ADR-009](adr-009-jades-random-module.md) | `jades-random` module for probability distributions | Accepted | 2026-01-09 |
+| [ADR-010](adr-010-jades-examples-not-published.md) | `jades-examples` module not published to Maven Central | Accepted | 2026-01-09 |
+| [ADR-011](adr-011-java-25.md) | Java 25 as target | Accepted | 2026-04-17 |
+
+### Semantics of OSDi
+
+None yet: they are written in step L2 of [the cleanup plan](../cleanup-plan.md).
+
+## Template
+
+```markdown
+# ADR-NNN: <Short title>
+
+- **Date:** YYYY-MM-DD
+- **Status:** Proposed | Accepted | Deprecated | Superseded by ADR-NNN
+- **Deciders:** <names or roles>
+
+## Context
+<Background and problem>
+
+## Decision
+<What was decided and why>
+
+## Consequences
+**Positive:**
+- …
+
+**Negative:**
+- …
+
+**Neutral:**
+- …
+
+## Alternatives considered
+1. **<Alternative>:** <why it was rejected>
+
+## References
+- <links to code, tests, commits, discussions>
+```
+
+## Contributing a new ADR
+
+1. Copy the template and use the next free number (or the OSDi id).
+2. Fill in every section, especially "Alternatives considered".
+3. Add it to the index.
+4. To change an accepted decision, write a new ADR that supersedes it, and update the status of the old one (the only edit an accepted ADR admits).
