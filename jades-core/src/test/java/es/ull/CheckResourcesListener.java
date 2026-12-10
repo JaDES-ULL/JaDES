@@ -30,12 +30,10 @@ public class CheckResourcesListener extends BasicListener {
 	private final static String ERROR_ROLOFF2 = "Resource deactivating for unexpected role";
 	private final static String ERROR_ROLOFF3 = "Resource never deactivated for role";
 	private final static String ERROR_RESCREATED = "Not all the resources were created";
-	private final static String ERROR_RESFINISHED = "Not all the resources were finished";
 	private final static String ERROR_SEIZE = "Resource already seized";
 	private final static String ERROR_RELEASE = "Resource not previously seized";
 	private final int resources;
 	private int resCreated;
-	private int resFinished;
 	private boolean []inUse;
 	private final ArrayList<ResourceUsageTimeStamps> roleOns;
 	private final ArrayList<ResourceUsageTimeStamps> roleOffs;
@@ -51,13 +49,13 @@ public class CheckResourcesListener extends BasicListener {
 		}
 		this.resources = resIds.size();
 		this.resCreated = 0;
-		this.resFinished = 0;
 		this.inUse = new boolean[resources];
 		Arrays.fill(inUse, false);
 		this.roleOffs = roleOffs;
 		this.roleOns = roleOns;
 		addTargetInformation(ResourceInfo.class);
 		addTargetInformation(ResourceUsageInfo.class);
+		addTargetInformation(SimulationStartStopInfo.class);
 	}
 
 	private ResourceUsageTimeStamps find(ArrayList<ResourceUsageTimeStamps> usages, final int resId, final int roleId) {
@@ -82,7 +80,6 @@ public class CheckResourcesListener extends BasicListener {
 				if (rOn != null)
 					assertEquals(rInfo.getTs(),  rOn.getNextValidTimeStamp(), rInfo.getResource().toString() + "\t" + ERROR_ROLON1);
 				rOn.check();
-				resCreated++;
 				break;
 			case ROLOFF:
 				final ResourceUsageTimeStamps rOff = find(roleOffs, resId, roleId);
@@ -90,7 +87,9 @@ public class CheckResourcesListener extends BasicListener {
 				if (rOff != null)
 					assertEquals(rInfo.getTs(),  rOff.getNextValidTimeStamp(), rInfo.getResource().toString() + "\t" + ERROR_ROLOFF1);
 				rOff.check();
-				resFinished++;
+				break;
+			case START:
+				resCreated++;
 				break;
 			default:
 				break;
@@ -115,8 +114,9 @@ public class CheckResourcesListener extends BasicListener {
 		else if (info instanceof SimulationStartStopInfo) {
 			final SimulationStartStopInfo tInfo = (SimulationStartStopInfo) info;
 			if (SimulationStartStopInfo.Type.END.equals(tInfo.getType()))  {
-				assertEquals(resCreated, resources, ERROR_RESCREATED);
-				assertEquals(resFinished, resources, ERROR_RESFINISHED);
+				assertEquals(resources, resCreated, ERROR_RESCREATED);
+				// Resources with a periodic cycle never finish within the horizon, so their end is not
+				// checked: the role off timestamps below cover the end of each availability period
 				for (ResourceUsageTimeStamps r : roleOns) {
 					assertEquals(r.getNextValidTimeStamp(), -1, ERROR_ROLON3 + "\t" + r.getResId() + "\t" + r.getRoleId());
 				}

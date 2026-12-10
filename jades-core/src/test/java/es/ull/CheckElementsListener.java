@@ -37,6 +37,7 @@ public class CheckElementsListener extends BasicListener {
 		elemCreated = new int[elements.size()];
 		elemFinished = new int[elements.size()];
 		addTargetInformation(ElementInfo.class);
+		addTargetInformation(SimulationStartStopInfo.class);
 	}
 
 	@Override

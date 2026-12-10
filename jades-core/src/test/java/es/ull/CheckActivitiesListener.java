@@ -66,6 +66,7 @@ public class CheckActivitiesListener extends BasicListener {
 			expectedTerminations[i] = new TrioQueue();
 		}
 		addTargetInformation(ElementActionInfo.class);
+		addTargetInformation(SimulationStartStopInfo.class);
 	}
 
 	private int find(PairQueue queue, ElementActionInfo eInfo) {
@@ -94,7 +95,7 @@ public class CheckActivitiesListener extends BasicListener {
 			final SimulationStartStopInfo tInfo = (SimulationStartStopInfo) info;
 			if (SimulationStartStopInfo.Type.END.equals(tInfo.getType()))  {
 				for (int actId = 0; actId < request.length; actId++) {
-					assertFalse(request[actId].size() == 0, "[ACT" + actId + "]" + "\t" + ERROR_FINISHED);
+					assertEquals(0, request[actId].size(), "[ACT" + actId + "]" + "\t" + ERROR_FINISHED);
 				}
 			}
 		}

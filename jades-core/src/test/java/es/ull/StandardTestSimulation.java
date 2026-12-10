@@ -97,17 +97,16 @@ public abstract class StandardTestSimulation extends Simulation {
 		final SimulationPeriodicCycle cycle = new SimulationPeriodicCycle(SIMUNIT, args.resStart, new SimulationTimeFunction(SIMUNIT, "ConstantVariate", args.resPeriod), 0);
 		res.newTimeTableOrCancelEntriesAdder(rt).withDuration(cycle, args.resAvailability).addTimeTableEntry();
 		
-		long start = args.resStart;
-		int activations = (int) ((args.simEnd - args.resStart) / args.resPeriod) + 1;
-		long [] roleOnTimestamps = new long[activations];
-		activations = (int) ((args.simEnd - args.resStart - args.resAvailability) / args.resPeriod) + 1; 
-		long [] roleOffTimestamps = new long[activations];
-		for (int i = 0; i < (int) ((args.simEnd - args.resStart) / args.resPeriod) + 1; i++) {
-			roleOnTimestamps[i] = start;
+		// Expected role on and role off timestamps within the simulation horizon
+		final ArrayList<Long> ons = new ArrayList<>();
+		final ArrayList<Long> offs = new ArrayList<>();
+		for (long start = args.resStart; start < args.simEnd; start += args.resPeriod) {
+			ons.add(start);
 			if (start + args.resAvailability < args.simEnd)
-				roleOffTimestamps[i] = start + args.resAvailability;
-			start += args.resPeriod;
+				offs.add(start + args.resAvailability);
 		}
+		final long [] roleOnTimestamps = ons.stream().mapToLong(Long::longValue).toArray();
+		final long [] roleOffTimestamps = offs.stream().mapToLong(Long::longValue).toArray();
 
 		roleOns.add(new ResourceUsageTimeStamps(res.getIdentifier(), rt.getIdentifier(), roleOnTimestamps));
 		roleOffs.add(new ResourceUsageTimeStamps(res.getIdentifier(), rt.getIdentifier(), roleOffTimestamps));
