@@ -3,9 +3,9 @@
 > **Reproducible companion material** for the JaDES discrete-event simulation framework.
 > This module is **not published to Maven Central**; it is provided as executable documentation and as a continuous integration check.
 
-> **Note on the ICU model**: with the parameters of Table 3 the ICU is overloaded (the nurses and
-> intensivists receive more work than they can do on duty), so its queues grow during the whole
-> horizon. See Section 4.5 and [P-59](../docs/pending.md).
+> **Note on the ICU model**: with the parameters of Table 3 the ICU is overloaded on purpose (the
+> nurses and intensivists receive more work than they can do on duty), so its queues grow during
+> the whole horizon. See Section 4.5.
 
 ---
 
@@ -221,7 +221,7 @@ mvn -pl jades-examples compile exec:java \
 
 With the parameters of Table 3, 84 patients arrive in each replication, but the unit is overloaded. Each patient needs about $90 + 1.43 \cdot 120 + 270 \approx 530$ nurse-minutes (admission, treatment rounds, recovery monitoring) and arrives every 120 minutes, while only two nurses are on duty at a time: the nurses receive about 2.2 times the work they can do. The intensivists receive about 1.25 times (admission, specialist consultation and treatment plan, one intensivist on duty). Over 10 replications only about 36 patients are discharged, the average admission wait is over 1 000 minutes, and nurse utilisation over their time on duty exceeds 100 % because of overtime.
 
-As a face validity check of the `DoWhileFlow` implementation, the mean number of treatment rounds per discharged patient should approach $\mathbb{E}[\text{rounds}] = 1/(1-0.30) \approx 1.43$. Under this overload it is lower (about 1.26), because patients with fewer rounds are discharged first; changing the load of the model is [P-59](../docs/pending.md).
+As a face validity check of the `DoWhileFlow` implementation, the mean number of treatment rounds per discharged patient should approach $\mathbb{E}[\text{rounds}] = 1/(1-0.30) \approx 1.43$. Under this overload it is lower (about 1.26), because patients with fewer rounds are discharged first. The load is kept as it is on purpose: the example shows a saturated unit.
 
 ---
 
