@@ -100,18 +100,23 @@ public class ElementInstanceHierarchy {
 	
 	/**
 	 * Removes a descendant element instance from this instance's children.
-	 * This is typically called when a child finishes execution.
+	 * This is typically called when a child finishes execution. If this is a root
+	 * instance and it has no more descendants, the element has finished and is notified.
 	 * 
 	 * @param descendant The descendant to remove
 	 */
 	void removeDescendant(ElementInstance descendant) {
 		descendants.remove(descendant);
+		if (parent == null && descendants.isEmpty()) {
+			elementInstance.getElement().notifyEnd();
+		}
 	}
 	
 	/**
 	 * Notifies the parent that this instance has finished execution.
 	 * If this is the last descendant, notifies the parent to continue execution.
-	 * If this is a root instance with no more descendants, notifies the element to end.
+	 * Removing the last descendant of the root instance ends the element
+	 * (see {@link #removeDescendant(ElementInstance)}).
 	 */
 	public void notifyEndToParent() {
 		if (parent != null) {
@@ -121,9 +126,6 @@ public class ElementInstanceHierarchy {
 			if (!parent.getHierarchy().hasDescendants() && parent.getCurrentFlow() != null) {
 				((es.ull.simulation.model.flow.ITaskFlow) parent.getCurrentFlow()).finish(parent);
 			}
-		} else if (!hasDescendants()) {
-			// Root instance with no descendants: notify element to end
-			elementInstance.getElement().notifyEnd();
 		}
 	}
 	

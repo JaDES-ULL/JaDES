@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Duplicate .gitignore files from modules
 
 ### Fixed
+- Elements never finished: the extraction of `ElementInstanceHierarchy` (b57aaa9) dropped the end notification of the root instance (P-58)
 - Resource requests were never granted: `PrioritizedTable.balancedIterator()` reported no work groups (P-58)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
