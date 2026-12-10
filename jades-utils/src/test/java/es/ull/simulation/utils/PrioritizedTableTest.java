@@ -68,6 +68,43 @@ class PrioritizedTableTest {
     }
 
     @Test
+    void balancedIteratorHasNextShouldVisitEveryElementOnce() {
+        PrioritizedTable<Task> table = new PrioritizedTable<>();
+        table.add(new Task(0, "A"));
+        table.add(new Task(0, "B"));
+        table.add(new Task(1, "C"));
+
+        Iterator<Task> it = table.balancedIterator();
+        Set<Task> seen = new HashSet<>();
+        int count = 0;
+        while (it.hasNext()) {
+            seen.add(it.next());
+            count++;
+        }
+        assertEquals(3, count);
+        assertEquals(3, seen.size());
+    }
+
+    @Test
+    void balancedIteratorShouldHaveNextWithASingleElement() {
+        PrioritizedTable<Task> table = new PrioritizedTable<>();
+        Task a = new Task(0, "A");
+        table.add(a);
+
+        Iterator<Task> it = table.balancedIterator();
+        assertTrue(it.hasNext());
+        assertSame(a, it.next());
+        assertFalse(it.hasNext());
+    }
+
+    @Test
+    void balancedIteratorShouldBeEmptyForAnEmptyTable() {
+        Iterator<Task> it = new PrioritizedTable<Task>().balancedIterator();
+        assertFalse(it.hasNext());
+        assertThrows(java.util.NoSuchElementException.class, it::next);
+    }
+
+    @Test
     void randomIteratorShouldReturnAllElements() {
         PrioritizedTable<Task> table = new PrioritizedTable<>();
         table.add(new Task(0, "A"));

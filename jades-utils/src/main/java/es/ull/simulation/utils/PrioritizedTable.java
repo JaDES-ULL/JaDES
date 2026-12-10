@@ -2,6 +2,7 @@ package es.ull.simulation.utils;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.NoSuchElementException;
 
 /**
  * A level of the prioritized map. All the objects belonging to a level have
@@ -130,6 +131,8 @@ public class PrioritizedTable<E extends Prioritizable>
      * @return The next object of the prioritized table.
      */
     public E next() {
+      if (!hasNext())
+        throw new NoSuchElementException();
       // Next object of the current level
       E obj = currentLevel.get();
       nObjects--;
@@ -141,15 +144,14 @@ public class PrioritizedTable<E extends Prioritizable>
           currentLevel = outIter.next();
           nObjects = currentLevel.size();
         }
+        else
+          currentLevel = null;
       }
       return obj;
     }
 
     public boolean hasNext() {
-      if (currentLevel != null)
-        if (nObjects == 0)
-          return true;
-      return false;
+      return (currentLevel != null) && (nObjects > 0);
     }
 
     public void remove() {
