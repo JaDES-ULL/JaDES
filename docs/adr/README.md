@@ -53,7 +53,22 @@ Each file records one decision: its context, what was decided, the alternatives 
 
 #### OSDi 1.4
 
-None yet: they are written in step L2 of [the cleanup plan](../cleanup-plan.md).
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [OSDi-C1](osdi-c01-requires-conjunction.md) | Several conditions of a pathway are combined with AND | Accepted | 2026-11-29 |
+| [OSDi-C2](osdi-c02-competing-pathways.md) | Several pathways towards the same element are competing risks | Accepted | 2026-11-29 |
+| [OSDi-C3](osdi-c03-risk-parameter-otherwise.md) | The risk parameter of an element applies when no pathway does | Accepted | 2026-11-29 |
+| [OSDi-C4](osdi-c04-elements-without-risk.md) | Elements without risk and elements only reachable through pathways | Accepted | 2026-11-29 |
+| [OSDi-C5](osdi-c05-requires-present-now.md) | `requires` means "present now"; history is `requiresHistoryOf` | Accepted | 2026-11-29 |
+| [OSDi-C6](osdi-c06-sequential-rules-and-duration.md) | Risk and duration of the steps of a sequential rule | Accepted | 2026-11-29 |
+| [OSDi-C7](osdi-c07-origin-and-supersedes.md) | Origin of a pathway, and the meaning of `supersedes` | Accepted | 2026-11-29 |
+| [OSDi-C8](osdi-c08-temporal-reference-of-risks.md) | Every risk declares what it measures | Accepted | 2026-11-29 |
+| [OSDi-C9](osdi-c09-death-transition.md) | Death as a transition | Accepted | 2026-11-29 |
+| [OSDi-C10](osdi-c10-alternatives-and-supersedes.md) | Alternatives are fixed heterogeneity; `supersedes` is a change over time | Accepted | 2026-11-29 |
+| [OSDi-C11](osdi-c11-backward-transitions-and-cycles.md) | Backward transitions and cycles are valid knowledge | Accepted | 2026-11-29 |
+| [OSDi-C12](osdi-c12-generation-notes.md) | Generation notes live in the documentation of each tool, not in OSDi | Accepted | 2026-11-29 |
+
+The canonical forms (OSDi-A) and the decided semantics without an id (OSDi-S) are written in step L2 of [the cleanup plan](../cleanup-plan.md).
 
 ## Template
 
