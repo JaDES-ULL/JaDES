@@ -85,25 +85,25 @@ One commit per step (or per block of ADRs in L2). None of them changes behaviour
 | L1 | Create `docs/adr/` with its index; migrate ADR-001 to ADR-010 (translated, mark ADR-002 as superseded); add ADR-011 (Java 25); remove `docs/development/architecture-decisions.md` and update its two references | Done (2026-12-10). Java 25 since `a0eff90` (2026-04-17); four files use type patterns in `switch` (Java 21+) |
 | L2 | Write the ADRs of the list above from the plans. Show them to the user in blocks (architecture, D, C, A and S) and wait for approval of each block | Done (2026-12-10) |
 | L3 | Translate `docs/generadores/` into `docs/generators/`. Move into it what is still valid of `known-limitations.md`, checking each statement against the code; the conformance table comes from the profiles. Remove `known-limitations.md` and `docs/generadores/` | Done (2026-12-10) |
-| L4 | Write `docs/pending.md` with everything pending in the four plans, in `Claude.MD` and in the code, grouped by area, each with an id, its source and what blocks it | Every pending item of the plans has an id |
+| L4 | Write `docs/pending.md` with everything pending in the four plans, in `Claude.MD` and in the code, grouped by area, each with an id, its source and what blocks it | Done (2026-12-10) |
 | L5 | Move the plans to `docs/archive/` with the English names and header. Update the ~80 references in code, tests and test TTL so that they cite the ADR or `docs/generators/` (comments only; do not touch `OSDi.ttl` or the examples, which are published copies) | `git grep` finds no reference to the old paths |
 | L6 | Review every TODO/FIXME: remove the obsolete ones (check them first), turn the rest into `TODO(P-xx)` and add to `pending.md` what is missing. The empty `doPersist`/`doInitialize` methods cite the backlog item "writing back to OSDi" | Every marker cites an id, or is gone |
 | L7 | Trim and translate `Claude.MD` (the semantics becomes an index of ADRs; versions, examples and tests updated). Fix Java 17 in README, CONTRIBUTING, `coding-standards.md`, `getting-started.md` and CHANGELOG. Review `jades-core/docs/ANALISIS_ARQUITECTURA.md` and the per-module docs: update, archive or remove (ask the user) | Docs describe the current state |
 
 ## Strategy for pending work
 
-Order by value and dependencies. Each item will have its `P-xx` id in `docs/pending.md`.
+Order by value and dependencies. The ids are those of [pending.md](pending.md).
 
-1. **Small and cheap debt:** phase 10.3 (~150 `DI_Incidence` without period in the tree test files, W3 warnings only); move `/OSDi.ttl`, `/skos.rdf` and `/time.owl` to a package path; Excel distributions (`ParamSheet` always reads two parameters; exponential formula; `POISSON.INV` does not exist); `PoissonVariate` in the DES; sources of T1DM; check whether phase 20.1 (`PROBABILITY_RR`) still applies after phase 8.2.
-2. **Coco (2007) in the tree.** Its main blocker (the tree did not read `Pathway`) was removed in phase 7. Missing: four arms in the validation suite, and the checks listed in phase 24 of the 1.3 design. It completes the validation of the tree with three published studies.
-3. **DES parity** (the large block), in this order:
+1. **Small and cheap debt** (P-01 to P-11): phase 10.3 (~150 `DI_Incidence` without period in the tree test files, W3 warnings only); move `/OSDi.ttl`, `/skos.rdf` and `/time.owl` to a package path; Excel distributions (`ParamSheet` always reads two parameters; exponential formula; `POISSON.INV` does not exist); `PoissonVariate` in the DES; remove `TimeToEventCalculatorFactory` (with phase 20.1, `PROBABILITY_RR`), apparently dead since phase 8.1; coverage gaps.
+2. **Coco (2007) in the tree** (P-12). Its main blocker (the tree did not read `Pathway`) was removed in phase 7. Missing: four arms in the validation suite, and the checks listed in phase 24 of the 1.3 design. It completes the validation of the tree with three published studies.
+3. **DES parity** (P-15 to P-23, the large block), in this order:
    - a. minor defects of phase 20 (fractional horizon, second-order age, missing tests);
    - b. developments (the largest semantic gap; blocks `BD_ModelKnowledge`);
    - c. several payoffs of the same type (phase 22.3) and `InstantDeathEffect` of an intervention;
    - d. strategy outcomes, adverse events and guidelines (phase 21), with Evans also in the DES;
    - e. detection and screening (phase 23), after the decisions of item 4.
    - Milestone: the biotinidase example in the DES.
-4. **Open decisions, needed before 3e:** false negatives of the screening; the seven decisions of phase 23; screening panels (several diseases); target in a manifestation of a development; guidelines as continuous or discrete applications (~62 € per case for the hearing aids).
-5. **Reference cases D, C, H and F** (type 1 diabetes, staged cancer, hepatitis C, heart failure): models that need a DES (cycles, time in state, attributes); they test the DES profile and the adequacy analyzer.
-6. **OSDi 1.5 design**, as one plan once the DES is on par: OWL-Time units and mortality tables in `Population` (C8, C9); a single notion of group; disease prevalence linked to the disease; attributes (P1, P2, P4) and their dynamics; `Attribute_HbA1c` and `Attribute_DurationOfDiabetes` out of the core; effects with a time window; death in the cumulative hazard scheduler; remove `osdi:TODO`; own namespace for the examples.
-7. **Long term:** choose the model type when generating (the recommender); writing back to OSDi; Markov generator; tree improvements (MAX by intervals, absolute utilities, N19, N41, N30, `hasConditionExpression`).
+4. **Open decisions** (P-24 to P-29), **needed before 3e:** false negatives of the screening; the seven decisions of phase 23; screening panels (several diseases); target in a manifestation of a development; guidelines as continuous or discrete applications (~62 € per case for the hearing aids).
+5. **Reference cases D, C, H and F** (P-14) (type 1 diabetes, staged cancer, hepatitis C, heart failure): models that need a DES (cycles, time in state, attributes); they test the DES profile and the adequacy analyzer.
+6. **OSDi 1.5 design** (P-36 to P-42), as one plan once the DES is on par: OWL-Time units and mortality tables in `Population` (C8, C9); a single notion of group; disease prevalence linked to the disease; attributes (P1, P2, P4) and their dynamics; `Attribute_HbA1c` and `Attribute_DurationOfDiabetes` out of the core; effects with a time window; death in the cumulative hazard scheduler; remove `osdi:TODO`; own namespace for the examples.
+7. **Long term** (P-30 to P-35, P-43 to P-45): choose the model type when generating (the recommender); writing back to OSDi; Markov generator; tree improvements (MAX by intervals, absolute utilities, N19, N41, N30, `hasConditionExpression`).
