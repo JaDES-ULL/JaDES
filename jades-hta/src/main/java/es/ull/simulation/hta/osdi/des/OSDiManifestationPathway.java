@@ -2,13 +2,9 @@ package es.ull.simulation.hta.osdi.des;
 
 import java.util.ArrayList;
 import es.ull.simulation.condition.AbstractCondition;
-import es.ull.simulation.condition.TrueCondition;
 import es.ull.simulation.hta.osdi.des.factories.ParameterFactory;
-import es.ull.simulation.hta.osdi.des.factories.TimeToEventCalculatorFactory;
-import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
-import es.ull.simulation.hta.osdi.ontology.PathwayWrapper;
 import es.ull.simulation.hta.params.ParameterGroup;
 import es.ull.simulation.hta.params.StandardParameter;
 import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
@@ -16,19 +12,6 @@ import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 
 public class OSDiManifestationPathway extends DiseaseProgressionPathway {
 	private final ArrayList<ParameterWrapper> riskWrappers;
-
-	public OSDiManifestationPathway(OSDiDESModel model, PathwayWrapper pathway, OSDiDiseaseProgression destManifestation,
-			TimeToEventCalculator timeToEvent, AbstractCondition<DiseaseProgressionPathway.ConditionInformation> condition) throws MalformedOSDiModelException {
-		super(model, pathway.getShortName(), pathway.getDescription().orElse(""), destManifestation, timeToEvent, condition);
-		this.riskWrappers = new ArrayList<>(pathway.getRiskParameters());
-	}
-	
-	public OSDiManifestationPathway(OSDiDESModel model, OSDiDiseaseProgression destManifestation, ArrayList<ParameterWrapper> riskWrappers) throws MalformedOSDiModelException {
-		super(model, "PATH_" + destManifestation.name(), "Progression to " + destManifestation.getDescription(),  destManifestation, 
-			TimeToEventCalculatorFactory.getTimeToEventCalculator(model, destManifestation, riskWrappers), 
-			new TrueCondition<DiseaseProgressionPathway.ConditionInformation>());
-		this.riskWrappers = riskWrappers;
-	}
 
 	/**
 	 * Creates a pathway of the discrete event simulation model from a canonical pathway of OSDi (phase 8.1)
