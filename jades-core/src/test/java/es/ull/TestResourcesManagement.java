@@ -61,13 +61,13 @@ public class TestResourcesManagement extends BaseExperiment {
 			
 			// Create basic steps of the IFlow
 			final RequestResourcesFlow reqLocationA = new RequestResourcesFlow(this,
-					"Request location A", 0);
+					"Request location A", 0, 0);
 			final RequestResourcesFlow reqLocationB = new RequestResourcesFlow(this,
-					"Request location B", 1);
+					"Request location B", 1, 0);
 			final RequestResourcesFlow reqOperatorA = new RequestResourcesFlow(this,
-					"Request operator A", 2);
+					"Request operator A", 2, 0);
 			final RequestResourcesFlow reqTransport = new RequestResourcesFlow(this,
-					"Request transport", 3);
+					"Request transport", 3, 0);
 			final ReleaseResourcesFlow relLocationA = new ReleaseResourcesFlow(this,
 					"Request location A", 0);
 			final ReleaseResourcesFlow relLocationB = new ReleaseResourcesFlow(this,
@@ -194,7 +194,7 @@ public class TestResourcesManagement extends BaseExperiment {
 			
 			// Create basic steps of the IFlow
 			final RequestResourcesFlow reqTransport = new RequestResourcesFlow(this,
-					"Request transport", 1);
+					"Request transport", 1, 0);
 			final ReleaseResourcesFlow relTransport = new ReleaseResourcesFlow(this,
 					"Release transport", 1);
 			
@@ -238,7 +238,7 @@ public class TestResourcesManagement extends BaseExperiment {
 			
 			// Create basic steps of the IFlow
 			final RequestResourcesFlow reqTransport = new RequestResourcesFlow(this,
-					"Request transport", 1);
+					"Request transport", 1, 0);
 			final ReleaseResourcesFlow relTransport = new ReleaseResourcesFlow(this,
 					"Release transport", 1);
 			
