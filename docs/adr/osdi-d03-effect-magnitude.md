@@ -44,7 +44,7 @@ The operation depends on the `DataItemType` of the magnitude **and** on that of 
 - Linear operations on a probability may produce values out of [0, 1]; they are not truncated (a warning is logged when the values are deterministic).
 
 **Neutral:**
-- Generator conventions (warnings, rejections of a relative risk on a time to event, etc.) are in `docs/generadores/comun.md`.
+- Generator conventions (warnings, rejections of a relative risk on a time to event, etc.) are in `docs/generators/common.md`.
 
 ## Alternatives considered
 

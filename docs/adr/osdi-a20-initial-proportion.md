@@ -15,7 +15,7 @@ The proportion of individuals that present an element at time 0 was declared in 
 2. **It is a point prevalence at time 0** (`DI_Prevalence`; W10 warns of another type, and `DI_Proportion` is accepted for compatibility), **conditional on the context:** among the individuals of the population that are in the context of the element at time 0 (the disease, according to its prevalence in the population, or the parent of a sub-progression). A period or lifetime prevalence is not an initial proportion.
 3. **Several initial proportions are marginal,** independent within the context unless a rule says otherwise.
 4. **In the members of a rule of alternatives,** the initial proportions are the distribution of the prevalent cases, which may differ from that of the incident cases (the proportions within the rule), e.g., because of a different survival. They must form a distribution (V13); without them, the prevalent cases are distributed according to the proportions within the rule.
-5. **Whoever presents an element at time 0 is assumed to present it from time 0:** an assumption of each generator (`docs/generadores/comun.md`), since OSDi cannot express the time since onset.
+5. **Whoever presents an element at time 0 is assumed to present it from time 0:** an assumption of each generator (`docs/generators/common.md`), since OSDi cannot express the time since onset.
 6. **The prevalence of the disease in the population** (`hasEpidemiologicalParameter`, not linked to the disease) is not changed in OSDi 1.4.
 7. **The target of the interventions** (OSDi-D1) is a decision of the model, not knowledge: it stays out of the normalization.
 

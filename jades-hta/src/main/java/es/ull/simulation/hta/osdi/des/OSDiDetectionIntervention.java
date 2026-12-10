@@ -40,7 +40,7 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 		registerUsedParameter(StandardParameter.SENSITIVITY);
 		registerUsedParameter(StandardParameter.SPECIFICITY);
 		this.detectionStrategy = findDetectionStrategy(interventionWrapper);
-		// TODO: Support explicit detection outcomes in the DES (see docs/known-limitations.md)
+		// TODO: Support explicit detection outcomes in the DES (see docs/generators/des.md)
 		if (detectionStrategy.isPresent() && detectionStrategy.get().hasExplicitOutcomes()) {
 			throw new UnsupportedOSDiFeatureException("The detection strategy " + detectionStrategy.get().getShortName() + " of the arm of " + interventionWrapper.getShortName()
 				+ " defines explicit outcomes, which are not supported yet in discrete event simulation models. Use the short form (sensitivity and specificity).");

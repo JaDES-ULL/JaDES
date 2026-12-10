@@ -139,7 +139,7 @@ public final class StrategyCosts {
             return List.of(createGuidelineCost(modelWrapper, unitCost, guideline, guideline.getShortName(), Optional.empty()));
         }
         final IRI iri = guideline.getIndividualIRI();
-        // TODO: Support the own scheduling of composite guidelines, nested and alternative composite guidelines (see docs/known-limitations.md)
+        // TODO: Support the own scheduling of composite guidelines, nested and alternative composite guidelines (see docs/generators/decision-tree.md)
         for (OSDiObjectProperty own : new OSDiObjectProperty[] {OSDiObjectProperty.HAS_FREQUENCY, OSDiObjectProperty.HAS_PERIOD, OSDiObjectProperty.HAS_DURATION,
                 OSDiObjectProperty.HAS_COUNT, OSDiObjectProperty.HAS_START_OFFSET, OSDiObjectProperty.HAS_MIN_APPLICATION_AGE, OSDiObjectProperty.HAS_MAX_APPLICATION_AGE,
                 OSDiObjectProperty.HAS_CONDITION_EXPRESSION}) {
@@ -248,7 +248,7 @@ public final class StrategyCosts {
     private static GuidelineCost createGuidelineCost(ModelWrapper modelWrapper, ParameterWrapper unitCost, IModelItemWrapper guideline, String name, Optional<GuidelineCost> previous)
             throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final IRI iri = guideline.getIndividualIRI();
-        // TODO: Support condition expressions (see docs/known-limitations.md)
+        // TODO: Support condition expressions (see docs/generators/decision-tree.md)
         if (!modelWrapper.getOSDiWrapper().getValues(iri, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty()) {
             throw new UnsupportedOSDiFeatureException("The guideline " + guideline.getShortName() + " defines " + OSDiObjectProperty.HAS_CONDITION_EXPRESSION.getShortName()
                 + ", which is not supported yet in decision trees, since it changes the number of applications.");

@@ -35,7 +35,7 @@ Not supported (rejected with `UnsupportedOSDiFeatureException`), because a DES m
 - The tree loses the temporal order of the events; results can differ from the DES for the same knowledge.
 
 **Neutral:**
-- The detailed formulas and their cases are in `docs/generadores/arbol.md`.
+- The detailed formulas and their cases are in `docs/generators/decision-tree.md`.
 
 ## Alternatives considered
 

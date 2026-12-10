@@ -564,7 +564,7 @@ public class PayoffWrapper {
      * <p>
      * The onset and end ages are interpreted as described in {@link #applyDiscountToFormula}: only what happens between the initial age of the population and death is accounted.
      * </p>
-     * TODO: Review how absolute utilities and disutilities are combined (see docs/known-limitations.md)
+     * TODO: Review how absolute utilities and disutilities are combined (see docs/adr/osdi-s02-absolute-utilities.md)
      * @param cellUndiscountedLY The cell reference for the undiscounted life years.
      * @param baseUtilityParam The base utility parameter to which the disutilities will be applied.
      * @param method The method to combine the annual disutilities (ADD, ADD_DISTINCT or MAX). One-time disutilities are always added.

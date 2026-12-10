@@ -6,7 +6,7 @@
 
 ## Context
 
-Most short forms of OSDi exist so that a user can write the common case comfortably: an element with a risk parameter and no pathways, `supersedesClinicalProgression`, sequential rules, `hasSubProgression`, an `InstantDeathEffect`… A program does not need them. Besides, part of the semantics had no triple of its own: it depended on how the terms combine, and the tree and the DES had rebuilt it each in its own way (the divergences listed in `docs/generadores/des.md`).
+Most short forms of OSDi exist so that a user can write the common case comfortably: an element with a risk parameter and no pathways, `supersedesClinicalProgression`, sequential rules, `hasSubProgression`, an `InstantDeathEffect`… A program does not need them. Besides, part of the semantics had no triple of its own: it depended on how the terms combine, and the tree and the DES had rebuilt it each in its own way (the divergences listed in `docs/generators/des.md`).
 
 ## Decision
 

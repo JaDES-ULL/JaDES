@@ -11,7 +11,7 @@ OSDi representa el **conocimiento** sobre una intervención sanitaria que se qui
 - **Tres niveles que no se mezclan:**
   1. **Semántica conceptual**, en `OSDi.ttl` (`rdfs:comment`): qué significa cada clase y cada propiedad. No menciona árboles, DES ni Markov.
   2. **Forma canónica**, en la propia ontología: la `Pathway` de OSDi y su vocabulario. Las formas abreviadas, pensadas para que el usuario escriba con comodidad el caso común, se normalizan a ella en memoria (`ProgressionNormalizer`, fase 5 del plan de la 1.4). No hay un modelo intermedio con vocabulario propio.
-  3. **Convenciones de cada generador**: cómo se traduce el conocimiento, qué supuestos o aproximaciones se introducen y qué no se puede representar. Van en `docs/generadores/<tipo>.md` y en el Javadoc, nunca en `rdfs:comment` de `OSDi.ttl`.
+  3. **Convenciones de cada generador**: cómo se traduce el conocimiento, qué supuestos o aproximaciones se introducen y qué no se puede representar. Van en `docs/generators/<type>.md` y en el Javadoc, nunca en `rdfs:comment` de `OSDi.ttl`.
 - **Cada decisión se toma en dos pasos:** primero, qué es lo conceptualmente correcto o más preciso; después, cómo lo traduce o lo aproxima cada generador. No simplifiques ni deformes un concepto para que quepa en un generador. Si las dos cosas entran en conflicto, explícalo y pregúntame.
 - **No todo el conocimiento tiene que poder generarse con todos los tipos de modelo.** Habrá conceptos y relaciones sin sentido en un árbol, y no hay que forzarlos. Si un generador no puede representar algo, lo rechaza de forma explícita y razonada, o declara la aproximación que aplica. Nunca lo ignora en silencio.
 - **Dos tipos de diagnóstico:**
@@ -52,7 +52,7 @@ Los tests de árboles cargan cada ontología una sola vez (`DecisionTreeTestSupp
 6. Si investigas sin cambiar nada, dilo explícitamente y no edites ficheros.
 7. Documenta cada decisión de semántica según su nivel (ver el principio rector):
    - las **conceptuales**, en el comentario de la propiedad en `OSDi.ttl`, siguiendo la «Copia de referencia» (solo en un borrador `-dev`; nunca se edita una copia publicada);
-   - las **de generación**, en el Javadoc del método afectado y en `docs/generadores/<tipo>.md`;
+   - las **de generación**, en el Javadoc del método afectado y en `docs/generators/<type>.md`;
    - en ambos casos, también en la nota de limitaciones de `docs/`.
 8. No hagas push salvo que te lo pida.
 ## Versiones de OSDi
@@ -127,7 +127,7 @@ Convenciones:
 - Los tests que cargan OSDi llevan `@OSDiTest` (tag `osdi`).
 ## Semántica conceptual de OSDi decidida
 
-Es válida para cualquier tipo de modelo y está también en los comentarios de `OSDi.ttl`. Cómo la traduce cada generador está en `docs/generadores/` (ver «Generación de modelos»). Las decisiones de la 1.4 (C1–C12) están en [docs/osdi-1.4-fase0-inventario.md](docs/osdi-1.4-fase0-inventario.md).
+Es válida para cualquier tipo de modelo y está también en los comentarios de `OSDi.ttl`. Cómo la traduce cada generador está en `docs/generators/` (ver «Generación de modelos»). Las decisiones de la 1.4 (C1–C12) están en [docs/osdi-1.4-fase0-inventario.md](docs/osdi-1.4-fase0-inventario.md).
 
 **Combinación de pagos y efectos** (se declara en `Experiment`): se aplica al conjunto de elementos activos a la vez para un individuo.
 - `hasCostCombinationMethod`: ADD, ADD_DISTINCT.
@@ -174,12 +174,12 @@ Es válida para cualquier tipo de modelo y está también en los comentarios de 
 
 ## Generación de modelos
 
-Las convenciones de cada generador (supuestos, aproximaciones, rechazos y perfil de capacidades) están en `docs/generadores/`, no en `OSDi.ttl` (C12):
+Las convenciones de cada generador (supuestos, aproximaciones, rechazos y perfil de capacidades) están en `docs/generators/`, no en `OSDi.ttl` (C12):
 
-- [comun.md](docs/generadores/comun.md): valores por defecto de la población (D10, P60, P63), operaciones de los efectos y utilidades absolutas.
-- [arbol.md](docs/generadores/arbol.md): estructura del árbol, edades, horizonte y pagos, muerte inmediata, agudas, objetivo, estrategias, resultados, efectos adversos y NBS.
-- [des.md](docs/generadores/des.md): forma canónica, riesgos y rutas (planificador por riesgo acumulado), mortalidad y atributos, objetivo, estrategias y detección, y lo que todavía difiere de la semántica decidida.
-- [markov.md](docs/generadores/markov.md): perfil de capacidades previsto (JaDES todavía no genera modelos de Markov).
+- [common.md](docs/generators/common.md): valores por defecto de la población (D10, P60, P63), operaciones de los efectos y utilidades absolutas.
+- [decision-tree.md](docs/generators/decision-tree.md): estructura del árbol, edades, horizonte y pagos, muerte inmediata, agudas, objetivo, estrategias, resultados, efectos adversos y NBS.
+- [des.md](docs/generators/des.md): forma canónica, riesgos y rutas (planificador por riesgo acumulado), mortalidad y atributos, objetivo, estrategias y detección, y lo que todavía difiere de la semántica decidida.
+- [markov.md](docs/generators/markov.md): perfil de capacidades previsto (JaDES todavía no genera modelos de Markov).
 
 Documenta ahí, y en el Javadoc, cada decisión de generación (regla 7).
 
@@ -198,7 +198,7 @@ Divergencias que no son características del perfil (detalle en cada documento):
 
 ## Limitaciones y TODO pendientes
 
-Las limitaciones de cada generador están en su documento de `docs/generadores/`. Aquí quedan las generales:
+Las limitaciones de cada generador están en su documento de `docs/generators/`. Aquí quedan las generales:
 
 - Huecos de cobertura: estrategias con utilidades, pautas con descuento o con ventanas temporales del nodo, etapas y reglas secuenciales, rechazo de `Pathway` en árboles, aserciones sobre vías y manifestaciones agudas en el DES, parámetros probabilísticos o calculados.
 - Los recursos `/OSDi.ttl`, `/skos.rdf` y `/time.owl` están en la raíz del jar; conviene moverlos a una ruta de paquete para evitar colisiones en el classpath.

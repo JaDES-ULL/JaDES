@@ -26,7 +26,7 @@ Only comments: `hasDuration`, `hasOutcomeRisk`, `StrategyOutcome`, `SuccessOutco
 **Negative:**
 - A decision tree needs a period to turn a time to event into a probability (see below), so the result depends on that period.
 
-**Neutral (generator conventions, see `docs/generadores/arbol.md`):**
+**Neutral (generator conventions, see `docs/generators/decision-tree.md`):**
 - In a decision tree, a time to event T becomes the probability that the event happens within a period, 1 − e^(−period/T), with T modified by the effects of the path (exponential time assumed). For a progression, the period is the time horizon (one year, with a warning, without horizon); for an outcome, its evaluation time or, without it, the horizon (rejected without both, N24). The risk of an adverse event cannot be a time to event (N32).
 - The effects of a resolved condition on the life expectancy are kept in a tree, with a warning.
 - Since OSDi 1.4, the temporal reference of every risk (probability with a period, lifetime probability, rate, time to event, probability per event) is decided by OSDi-C8.

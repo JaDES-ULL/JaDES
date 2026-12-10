@@ -27,7 +27,7 @@ This is an assumption of JaDES, common to its generators, not a change of the kn
 
 **Neutral:**
 - In the DES, without life expectancy, background mortality uses the Spanish tables fixed in the code (OSDi-C9).
-- The defaults are documented in `docs/generadores/comun.md`.
+- The defaults are documented in `docs/generators/common.md`.
 
 ## Alternatives considered
 

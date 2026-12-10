@@ -38,7 +38,7 @@ The phase 0 inventory found about 150 risks with `DI_Incidence`, `DI_Probability
 - Units are still implicit (`hasPeriod` in hours, the rest in years, `hasTimeHorizon` as a number).
 
 **Neutral:**
-- The conversions of each generator are in `docs/generadores/` (approximation D of [ADR-018](adr-018-decision-tree-approximations.md) in the tree; the DES converts everything to a rate).
+- The conversions of each generator are in `docs/generators/` (approximation D of [ADR-018](adr-018-decision-tree-approximations.md) in the tree; the DES converts everything to a rate).
 
 ## Alternatives considered
 

@@ -31,7 +31,7 @@ An element may have both its own risk parameter (`hasRiskCharacterization`) and 
 - The results of T1DM in the DES changed (ESRD, ALB2, LEA) when phase 8.1b applied this decision.
 
 **Neutral:**
-- In the tree, a pathway overridden by an applicable one does not count (`docs/generadores/arbol.md`).
+- In the tree, a pathway overridden by an applicable one does not count (`docs/generators/decision-tree.md`).
 
 ## Alternatives considered
 

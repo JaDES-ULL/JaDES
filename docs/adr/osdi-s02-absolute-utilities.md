@@ -32,4 +32,4 @@ None recorded.
 ## References
 
 - Commit `48ebd95` (utilities in decision trees as in the DES)
-- `docs/known-limitations.md`, "Utilities and disutilities"
+- `docs/generators/common.md`, "Absolute utilities"

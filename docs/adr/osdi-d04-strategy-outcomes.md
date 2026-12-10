@@ -35,7 +35,7 @@ OSDi 1.2 could only say that a line of therapy fails with a probability (`failsI
 
 **Neutral:**
 - The DES does not simulate outcomes yet: strategies with outcomes are rejected (`Unsupported`, D14).
-- How the tree expands the outcomes is in `docs/generadores/arbol.md`.
+- How the tree expands the outcomes is in `docs/generators/decision-tree.md`.
 
 ## Alternatives considered
 

@@ -27,7 +27,7 @@ Comments of `hasOnsetAge` and `hasEndAge` (OSDi 1.3.1, `c178b56`). Since OSDi 1.
 - Age-dependent risks are only approximated by windows in the tree (F7).
 
 **Neutral:**
-- The formulas of the tree (start, end and duration of the window of a leaf) are in `docs/generadores/arbol.md`.
+- The formulas of the tree (start, end and duration of the window of a leaf) are in `docs/generators/decision-tree.md`.
 
 ## Alternatives considered
 

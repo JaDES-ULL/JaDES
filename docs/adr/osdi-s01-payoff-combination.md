@@ -41,5 +41,5 @@ None recorded.
 ## References
 
 - Commits `34ca72e` (combination methods) and `793d92f` (one-time disutilities always added)
-- `Claude.MD`, "Semántica conceptual de OSDi decidida"; `docs/known-limitations.md`
+- `docs/generators/common.md` and `docs/generators/decision-tree.md` ("Ages, horizon and payoffs")
 - Tests: every test experiment declares the combination methods; no test is specific to them

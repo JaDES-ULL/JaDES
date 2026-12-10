@@ -11,7 +11,7 @@ The phase 0 inventory found 20 comments of `OSDi.ttl` that mixed the meaning of 
 
 ## Decision
 
-- **Generation notes go only in `docs/generadores/<type>.md` and in the Javadoc** of JaDES.
+- **Generation notes go only in `docs/generators/<type>.md` and in the Javadoc** of JaDES.
 - **No `osdi:modelGenerationNote` is created:** the conventions belong to JaDES, not to OSDi (another tool could generate differently); in the ontology they would be duplicated, and every change of JaDES would force a new version of OSDi.
 - **The ontology states once,** in the comment of its header, that generating concrete models (assumptions, approximations, limitations) is the responsibility of each tool.
 - The 20 mixed comments are reduced to their conceptual part, and the rest moves to the generator documents.
@@ -30,7 +30,7 @@ The phase 0 inventory found 20 comments of `OSDi.ttl` that mixed the meaning of 
 - A user of OSDi must look into the documentation of each tool to know how it generates.
 
 **Neutral:**
-- The generator documents (`docs/generadores/`) are the single source of the conventions of JaDES.
+- The generator documents (`docs/generators/`) are the single source of the conventions of JaDES.
 
 ## Alternatives considered
 
@@ -39,4 +39,4 @@ The phase 0 inventory found 20 comments of `OSDi.ttl` that mixed the meaning of 
 ## References
 
 - `docs/osdi-1.4-fase0-inventario.md`, sections 3.1, 6 and "Decisiones tomadas"; phase 2 of `docs/plan_OSDi_1.4_transiciones.md`
-- Commits `45084ad` (comments of `OSDi.ttl`) and `1f446fb` (`docs/generadores/`)
+- Commits `45084ad` (comments of `OSDi.ttl`) and `1f446fb` (`docs/generadores/`, now `docs/generators/`)

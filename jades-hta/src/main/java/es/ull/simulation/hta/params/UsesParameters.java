@@ -53,7 +53,7 @@ public interface UsesParameters {
      * tree generator (see {@link es.ull.simulation.hta.osdi.decisiontree.excelport.PayoffWrapper#getQALEFormula}). It assumes that the utility was
      * measured in a population with the same base utility as that of the model.
      * </p>
-     * TODO: Review how absolute utilities and disutilities are combined (see docs/known-limitations.md)
+     * TODO: Review how absolute utilities and disutilities are combined (see docs/adr/osdi-s02-absolute-utilities.md)
      * @param firstUtilityOption An utility or a disutility parameter
      * @param secondUtilityOption Another parameter that must be a utility if firstUtilityOption is a disutility and viceversa
      * @param pat A patient

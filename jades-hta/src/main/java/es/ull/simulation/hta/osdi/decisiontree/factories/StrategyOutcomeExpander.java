@@ -393,7 +393,7 @@ final class StrategyOutcomeExpander {
      */
     private static ParameterWrapper getProbability(StrategyWrapper strategy, AdverseEventWrapper adverseEvent) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final ParameterWrapper risk = adverseEvent.getRisk();
-        // TODO: Support times to event in the risks of the adverse events in decision trees (see docs/known-limitations.md)
+        // TODO: Support times to event in the risks of the adverse events in decision trees (see docs/generators/decision-tree.md)
         if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(risk.getDataItemType())) {
             throw new UnsupportedOSDiFeatureException("The risk of the adverse event " + adverseEvent.getShortName() + " of the strategy " + strategy.getShortName()
                 + " is a time to event, which is not supported in decision trees: it must be a probability per application of the strategy.");
@@ -442,7 +442,7 @@ final class StrategyOutcomeExpander {
         final List<ParameterWrapper> costs = new ArrayList<>();
         final List<GuidelineCost> guidelineCosts = new ArrayList<>();
         StrategyCosts.collect(strategy, costs, guidelineCosts);
-        // TODO: Support guidelines in strategies with outcomes (see docs/known-limitations.md)
+        // TODO: Support guidelines in strategies with outcomes (see docs/generators/decision-tree.md)
         if (!guidelineCosts.isEmpty()) {
             throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " has outcomes, and some of its costs follow a guideline. Guidelines are not supported yet in the chains of strategies with outcomes.");
         }

@@ -26,7 +26,7 @@ Knowledge independent of the type of model ([ADR-012](adr-012-osdi-conceptual-mo
    | F10 | Death as a transition, with absolute mortality |
 
    The exact presence condition of each one is in section 6.1 of the plan.
-2. **Profiles.** Each generator declares in code (`GeneratorProfile`) whether it **supports**, **approximates** (with the concrete assumption) or **does not support** each feature. The profile is also documented in `docs/generadores/<type>.md`; if one changes, the other must change too.
+2. **Profiles.** Each generator declares in code (`GeneratorProfile`) whether it **supports**, **approximates** (with the concrete assumption) or **does not support** each feature. The profile is also documented in `docs/generators/<type>.md`; if one changes, the other must change too.
 
    | | Decision tree | DES | Markov (no generator yet) |
    |---|---|---|---|

@@ -20,7 +20,7 @@ OSDi represents the **knowledge** about a health intervention to be evaluated (t
    |---|---|---|
    | Conceptual | `OSDi.ttl` (`rdfs:comment`) | What each class and property means. It never mentions trees, DES or Markov |
    | Canonical | `OSDi.ttl` (the `Pathway` and its vocabulary) and the normalization of JaDES | One single way to express the progression; the short forms are normalized to it in memory ([ADR-015](adr-015-canonical-form.md)) |
-   | Generation | The generators, `docs/generadores/<type>.md` and the Javadoc | How the knowledge is translated into each type of model, which assumptions are introduced and what cannot be represented |
+   | Generation | The generators, `docs/generators/<type>.md` and the Javadoc | How the knowledge is translated into each type of model, which assumptions are introduced and what cannot be represented |
 
 2. **Every decision is taken in two steps:** first, what is conceptually correct or most precise; then, how each generator translates or approximates it. A concept is never simplified or distorted to fit a generator. If both conflict, the conflict is explained and decided explicitly.
 3. **Not all knowledge has to be generable with every type of model.** A generator that cannot represent something rejects it explicitly and with a reason, or declares the approximation it applies. It never ignores it silently.
@@ -51,5 +51,5 @@ OSDi represents the **knowledge** about a health intervention to be evaluated (t
 ## References
 
 - Phases 0 and 2 of `docs/plan_OSDi_1.4_transiciones.md`; inventory in `docs/osdi-1.4-fase0-inventario.md`, sections 3.1 and 3.2
-- Commits `45084ad` (conceptual comments in `OSDi.ttl`), `1f446fb` (`docs/generadores/`) and `1b79df3` (`Claude.MD`)
+- Commits `45084ad` (conceptual comments in `OSDi.ttl`), `1f446fb` (`docs/generadores/`, now `docs/generators/`) and `1b79df3` (`Claude.MD`)
 - Related: OSDi-C12 (generation notes only in `docs/` and the Javadoc)

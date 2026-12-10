@@ -35,7 +35,7 @@ In OSDi 1.2, an intervention belonged to a disease (`hasIntervention` from `Dise
 
 **Neutral:**
 - Generators read the target in both directions (`InterventionTargets.resolve`), since the structural reasoner does not infer inverse properties.
-- Generator conventions (see `docs/generadores/`): the tree evaluates the episode at time 0 of an acute target, whereas the DES also simulates the following ones (accepted divergence, P64); stages, manifestations of a development and targets with an onset or end age are rejected by both generators; developments, also by the DES.
+- Generator conventions (see `docs/generators/`): the tree evaluates the episode at time 0 of an acute target, whereas the DES also simulates the following ones (accepted divergence, P64); stages, manifestations of a development and targets with an onset or end age are rejected by both generators; developments, also by the DES.
 
 ## Alternatives considered
 

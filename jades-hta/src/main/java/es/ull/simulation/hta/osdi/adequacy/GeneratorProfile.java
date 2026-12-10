@@ -12,11 +12,11 @@ import es.ull.simulation.hta.osdi.ontology.OSDiClass;
  * The capabilities of a type of model: how it represents each feature of the knowledge ({@link KnowledgeFeature}). The profiles are the target
  * ones of version 1.4 (phase 6 of docs/plan_OSDi_1.4_transiciones.md): the decision trees reach theirs in phase 7 and the discrete event
  * simulation in phase 8. Each profile is mirrored in
- * docs/generadores/&lt;type&gt;.md, which explains the assumptions.
+ * docs/generators/&lt;type&gt;.md, which explains the assumptions.
  * @author Iván Castilla Rodríguez
  */
 public final class GeneratorProfile {
-	/** Decision trees exported to Excel (docs/generadores/arbol.md) */
+	/** Decision trees exported to Excel (docs/generators/decision-tree.md) */
 	public static final GeneratorProfile DECISION_TREE = new GeneratorProfile("Decision tree", OSDiClass.DECISION_TREE_MODEL, true, profile(
 		FeatureSupport.supported("a branch at the root for each initial state"),
 		FeatureSupport.approximated("probabilities over the whole horizon; the temporal order is lost"),
@@ -29,7 +29,7 @@ public final class GeneratorProfile {
 		// An attribute is a characteristic of each individual, and a tree is not an individual model: the mean value would be a weak analysis (phase 7.6)
 		FeatureSupport.unsupported(),
 		FeatureSupport.approximated("death transitions with a risk over time reduce the life expectancy, with a constant rate; those triggered by an event are a branch of death at the event; those with a lifetime probability within a window of ages, a branch of death at the start of the window")));
-	/** Markov models: there is no generator yet, so the profile is only informative (docs/generadores/markov.md) */
+	/** Markov models: there is no generator yet, so the profile is only informative (docs/generators/markov.md) */
 	public static final GeneratorProfile MARKOV = new GeneratorProfile("Markov model", OSDiClass.MARKOV_MODEL, false, profile(
 		FeatureSupport.supported(),
 		FeatureSupport.supported("per cycle"),
@@ -41,7 +41,7 @@ public final class GeneratorProfile {
 		FeatureSupport.approximated("tunnel states"),
 		FeatureSupport.approximated("mean values of the cohort"),
 		FeatureSupport.supported()));
-	/** Discrete event simulation (docs/generadores/des.md) */
+	/** Discrete event simulation (docs/generators/des.md) */
 	public static final GeneratorProfile DISCRETE_EVENT_SIMULATION = new GeneratorProfile("Discrete event simulation", OSDiClass.DISCRETE_EVENT_SIMULATION_MODEL,
 		true, profile(
 		FeatureSupport.supported(),
