@@ -68,7 +68,31 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [OSDi-C11](osdi-c11-backward-transitions-and-cycles.md) | Backward transitions and cycles are valid knowledge | Accepted | 2026-11-29 |
 | [OSDi-C12](osdi-c12-generation-notes.md) | Generation notes live in the documentation of each tool, not in OSDi | Accepted | 2026-11-29 |
 
-The canonical forms (OSDi-A) and the decided semantics without an id (OSDi-S) are written in step L2 of [the cleanup plan](../cleanup-plan.md).
+#### Canonical forms (OSDi 1.4)
+
+Only the short forms whose expansion involved a decision have an ADR; the rest are listed in table 5.1 of the OSDi 1.4 transitions plan.
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [OSDi-A7](osdi-a07-always-present-appears-once.md) | "Always present" means "appears once" | Accepted | 2026-11-30 |
+| [OSDi-A8](osdi-a08-sub-progressions.md) | Sub-progressions in the canonical form | Accepted | 2026-11-30 |
+| [OSDi-A11](osdi-a11-sequences.md) | Sequences: one step at a time, and entering again | Accepted | 2026-12-01 |
+| [OSDi-A14](osdi-a14-duration-of-an-element.md) | The duration of an element outside a sequence is an exit transition | Accepted | 2026-11-30 |
+| [OSDi-A17](osdi-a17-alternatives.md) | Alternatives between progression elements | Accepted | 2026-11-30 |
+| [OSDi-A20](osdi-a20-initial-proportion.md) | Initial proportion of an element | Accepted | 2026-11-30 |
+| [OSDi-A21](osdi-a21-acute-risk-and-frequency.md) | Acute manifestation with a risk and a frequency | Accepted | 2026-11-30 |
+
+#### Decided semantics without an id
+
+| ADR | Title | Status | Date |
+|---|---|---|---|
+| [OSDi-S1](osdi-s01-payoff-combination.md) | Combination of payoffs and effects | Accepted | 2026-10-02 |
+| [OSDi-S2](osdi-s02-absolute-utilities.md) | Absolute utilities are converted into disutilities | Accepted | 2026-11-01 |
+| [OSDi-S3](osdi-s03-time-horizon.md) | Time horizon | Accepted | 2026-11-17 |
+| [OSDi-S4](osdi-s04-onset-and-end-ages.md) | Onset and end ages are a window of ages | Accepted | 2026-11-01 |
+| [OSDi-S5](osdi-s05-sex-of-the-population.md) | Sex of the population | Accepted | 2026-11-16 |
+| [OSDi-S6](osdi-s06-risk-modifier.md) | Risk modifiers are part of the risk, not effects | Accepted | 2026-11-29 |
+| [OSDi-S7](osdi-s07-combination-rules.md) | Unified combination rules; a group only classifies | Accepted | 2026-12-04 |
 
 ## Template
 
