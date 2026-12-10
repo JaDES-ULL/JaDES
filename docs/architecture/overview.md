@@ -1,242 +1,259 @@
 # JaDES Architecture Overview
 
-## 🏗️ Arquitectura de alto nivel
+## 🏗️ High-level architecture
 
-JaDES es un framework de simulación de eventos discretos (DES) construido
-sobre una arquitectura Maven multi-módulo de 5 componentes:
+JaDES is a discrete-event simulation (DES) framework built on a multi-module
+Maven architecture of six modules:
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│                         JaDES Framework v1.0                          │
+│                         JaDES Framework v1.0                         │
 ├──────────────────────────────────────────────────────────────────────┤
-│                                                                        │
+│                                                                      │
 │  ┌────────────────┐   depends on   ┌──────────────────┐              │
 │  │  jades-core    │───────────────▶│   jades-utils    │              │
 │  │                │                │                  │              │
-│  │  Simulation    │   depends on   │  Functions       │              │
-│  │  Engine        │───────────────▶│  Cycles          │              │
+│  │  Simulation    │                │  Functions       │              │
+│  │  Engine        │                │  Cycles          │              │
 │  │  Flows (WFP)   │                │  I/O             │              │
 │  │  Resources     │                │  Ontology (OWL)  │              │
 │  │  Elements      │                └──────────────────┘              │
-│  └────────────────┘                                                   │
-│         │                                                              │
-│         │ depends on                                                   │
-│         ▼                                                              │
+│  └────────────────┘                         │                        │
+│         │ depends on                        │ depends on             │
+│         ▼                                   ▼                        │
 │  ┌────────────────┐                ┌──────────────────┐              │
-│  │  jades-api     │                │  jades-random    │              │
+│  │  jades-api     │───────────────▶│  jades-random    │              │
 │  │                │                │                  │              │
-│  │  Interfaces    │                │  Distributions   │              │
-│  │  Contracts     │                │  (Exp, Normal,   │              │
-│  │  (ISimulation, │                │   Uniform, …)    │              │
-│  │   IFlow, …)    │                └──────────────────┘              │
-│  └────────────────┘                                                   │
-│                                                                        │
+│  │  Interfaces    │                │  Random variates │              │
+│  │  Contracts     │                │  (simkit.random) │              │
+│  └────────────────┘                └──────────────────┘              │
+│                                                                      │
 │  ┌────────────────────────────────────────────────────────────────┐  │
-│  │  jades-examples  (no publicado en Maven Central)               │  │
-│  │  Caso 1: Urgencias (ExclusiveChoiceFlow, Poisson arrivals)     │  │
-│  │  Caso 2: UCI (ParallelFlow + SynchronizationFlow + DoWhile)    │  │
+│  │  jades-hta: health technology assessment on top of the core;   │  │
+│  │  generates decision trees and DES models from OSDi             │  │
 │  └────────────────────────────────────────────────────────────────┘  │
-│                                                                        │
+│  ┌────────────────────────────────────────────────────────────────┐  │
+│  │  jades-examples  (not published to Maven Central)              │  │
+│  │  Case 1: Emergency department (ExclusiveChoiceFlow, Poisson)   │  │
+│  │  Case 2: ICU (ParallelFlow + SynchronizationFlow + DoWhile)    │  │
+│  └────────────────────────────────────────────────────────────────┘  │
+│                                                                      │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📦 Módulos
+## 📦 Modules
 
 ### jades-api
-**Propósito**: Contratos e interfaces públicas del framework
+**Purpose**: public contracts and interfaces of the framework.
 
-**Componentes clave**:
-- `ISimulation` — ciclo de vida de la simulación
-- `IFlow`, `IElement`, `IResource` — abstracciones de dominio
-- `ISimulationRegistry`, `IIdGenerator` — puntos de extensión (DIP)
+**Key components**:
+- `ISimulation`: life cycle of the simulation
+- `IFlow`, `IElement`, `IResource`: domain abstractions
+- `ISimulationRegistry`, `IIdGenerator`: extension points (DIP)
 
-**Por qué existe**: Separa el contrato (API estable) de la implementación,
-permitiendo alternativas de motor sin cambiar el código de usuario.
+**Why it exists**: it separates the contract (stable API) from the
+implementation, so that alternative engines do not change user code.
 
 ---
 
 ### jades-core
-**Propósito**: Motor principal de simulación
+**Purpose**: main simulation engine.
 
-**Componentes clave**:
-- `model/` — modelos de dominio (`Simulation`, `Element`, `Resource`)
-- `model/engine/` — planificador de eventos (`SimulationEngine`, `DiscreteEvent`)
-- `model/flow/` — patrones de flujo de trabajo (WFP)
-  - `ActivityFlow` — unidad de trabajo con recursos
-  - `ParallelFlow` / `SynchronizationFlow` — WFP-02/03
-  - `ExclusiveChoiceFlow` / `SimpleMergeFlow` — WFP-04/05
-  - `DoWhileFlow` — WFP-21
-  - `TimeDrivenElementGenerator` — generación de entidades
-- `condition/` — sistema de condiciones booleanas
-- `info/` — sistema de notificación de eventos
-- `inforeceiver/` — listeners y observadores
+**Key components**:
+- `model/`: domain models (`Simulation`, `Element`, `Resource`)
+- `model/engine/`: event scheduler (`SimulationEngine`, `DiscreteEvent`)
+- `model/flow/`: workflow patterns (WFP)
+  - `ActivityFlow`: unit of work with resources
+  - `ParallelFlow` / `SynchronizationFlow`: WFP-02/03
+  - `ExclusiveChoiceFlow` / `SimpleMergeFlow`: WFP-04/05
+  - `DoWhileFlow`: WFP-21
+  - `TimeDrivenElementGenerator`: generation of entities
+- `condition/`: boolean conditions
+- `info/`: notification of events
+- `inforeceiver/`: listeners and observers
 
-**Patrones de diseño**:
-- **Observer**: sistema `Info`/`InfoReceiver` (`sim.registerListener(...)`)
-- **Strategy**: implementaciones de `Flow`
-- **Command**: ejecución de `DiscreteEvent`
-- **DIP (Dependency Inversion)**: inyección de `ISimulationRegistry` e `IIdGenerator`
+**Design patterns**:
+- **Observer**: the `Info`/`InfoReceiver` system (`sim.registerListener(...)`)
+- **Strategy**: implementations of `Flow`
+- **Command**: execution of `DiscreteEvent`
+- **DIP (Dependency Inversion)**: injection of `ISimulationRegistry` and `IIdGenerator`
 
 ---
 
 ### jades-utils
-**Propósito**: Utilidades reutilizables independientes de la lógica de simulación
+**Purpose**: reusable utilities independent of the simulation logic.
 
-**Componentes clave**:
-- `functions/` — funciones temporales (constante, lineal, polinómica, aleatoria)
-- `utils/cycle/` — definiciones de ciclos temporales (`PeriodicCycle`, etc.)
-- `utils/` — utilidades generales (`Prioritizable`, `Statistics`, `ExcelTools`)
-- `utils/concurrent/` — gestión de hilos
-- `ontology/` — soporte OWL (opcional, dependencia pesada ~15 MB)
-- `simkit/random/` — variates estadísticos **(pendiente de migración a `jades-random`)**
+**Key components**:
+- `functions/`: time functions (constant, linear, polynomial, random)
+- `utils/cycle/`: time cycles (`PeriodicCycle`, etc.)
+- `utils/`: general utilities (`Prioritizable`, `Statistics`, `ExcelTools`)
+- `utils/concurrent/`: thread management
+- `ontology/`: OWL support (heavy dependency, ~15 MB)
+- `simkit/random/`: only `BetaLimitedVariate` remains; the rest moved to `jades-random`
 
 ---
 
 ### jades-random
-**Propósito**: Distribuciones de probabilidad reutilizables y sin estado
+**Purpose**: random variates, without dependencies on other JaDES modules.
 
-**Componentes clave**:
-- `ExponentialFunction`, `NormalFunction`, `UniformFunction`, etc.
-- Implementan la interfaz `TimeFunction` de `jades-utils`
-- Sin dependencias de `jades-core` (pueden usarse en cualquier proyecto)
+**Key components**:
+- The variates of the `simkit.random` package (`BernoulliVariate`, `BetaVariate`,
+  `ExponentialVariate`, `NormalVariate`, `UniformVariate`, …)
+- Usable from any project
 
-**Por qué existe**: Separa la generación de números aleatorios de la lógica
-de simulación (ver ADR-009).
-
----
-
-### jades-examples *(no publicado en Maven Central)*
-**Propósito**: Casos de estudio de referencia que demuestran el uso del framework
-
-**Escenarios**:
-1. **Urgencias** (`EmergencyDeptModel`): llegadas Poisson + triaje con `ExclusiveChoiceFlow`,
-   turno de 8h, réplica única
-2. **UCI** (`ICUModel`): terapias paralelas con `ParallelFlow`/`SynchronizationFlow`,
-   alta condicionada con `DoWhileFlow`, horizonte de 7 días, múltiples réplicas
-
-**Cobertura**: 4 smoke tests que verifican comportamiento estadístico
-(uso de camas, tiempos de espera) dentro de intervalos de confianza.
+**Why it exists**: it separates random number generation from the simulation
+logic and replaces the Simkit dependency ([ADR-009](../adr/adr-009-jades-random-module.md)).
 
 ---
 
-## 🔄 Flujo de ejecución de una simulación
+### jades-hta
+**Purpose**: health technology assessment (HTA) on top of `jades-core`.
+
+**Key components**:
+- Patients, diseases, progressions, interventions and their payoffs, simulated as a DES
+- `osdi/`: reading of the OSDi ontology and generation of decision trees (exported to Excel)
+  and DES models from it
+
+Its guide is [Claude.MD](../../Claude.MD), and the conventions of each generator are in
+[docs/generators/](../generators/common.md).
+
+---
+
+### jades-examples *(not published to Maven Central)*
+**Purpose**: reference case studies that show how to use the framework.
+
+**Scenarios**:
+1. **Emergency department** (`EmergencyDeptModel`): Poisson arrivals and triage with
+   `ExclusiveChoiceFlow`, an 8-hour shift, a single replication
+2. **ICU** (`ICUModel`): parallel therapies with `ParallelFlow`/`SynchronizationFlow`,
+   discharge conditioned with `DoWhileFlow`, a 7-day horizon, several replications
+
+**Coverage**: 4 smoke tests that check the statistical behaviour
+(bed use, waiting times) within confidence intervals.
+
+---
+
+## 🔄 Execution flow of a simulation
 
 ```
-1. Instanciar Simulation
+1. Create a Simulation
    ↓
-2. Definir ResourceType + Resource (con horario)
+2. Define ResourceType + Resource (with a timetable)
    ↓
-3. Definir ElementType
+3. Define ElementType
    ↓
-4. Construir grafo de ActivityFlows
+4. Build the graph of ActivityFlows
    ↓
-5. Conectar TimeDrivenElementGenerator al flujo inicial
+5. Connect a TimeDrivenElementGenerator to the initial flow
    ↓
-6. sim.registerListener(...)  ← observadores
+6. sim.registerListener(...)  ← observers
    ↓
 7. sim.run(startTime, endTime)
    ↓
-8. SimulationEngine planifica DiscreteEvents
+8. SimulationEngine schedules DiscreteEvents
    ↓
-9. Los eventos modifican el estado (seize / release / delay)
+9. Events change the state (seize / release / delay)
    ↓
-10. Los listeners reciben notificaciones
+10. Listeners receive notifications
     ↓
-11. La simulación completa y devuelve resultados
+11. The simulation finishes and returns the results
 ```
 
 ---
 
-## 🎯 Conceptos del dominio
+## 🎯 Domain concepts
 
-| Concepto | Clase | Descripción |
+| Concept | Class | Description |
 |----------|-------|-------------|
-| **Simulation** | `Simulation` | Orquestador principal; gestiona tiempo y entidades |
-| **Element** | `Element` + `ElementType` | Entidades que atraviesan el sistema |
-| **Resource** | `Resource` + `ResourceType` | Recursos con capacidad limitada |
-| **Flow** | `ActivityFlow`, `ParallelFlow`, … | Comportamiento de los elementos (WFP) |
-| **WorkGroup** | `WorkGroup` | Requisitos de recursos para una actividad |
-| **SimulationEngine** | `SimulationEngine` | Planificador de eventos; avance del tiempo |
+| **Simulation** | `Simulation` | Main orchestrator; manages time and entities |
+| **Element** | `Element` + `ElementType` | Entities that go through the system |
+| **Resource** | `Resource` + `ResourceType` | Resources with limited capacity |
+| **Flow** | `ActivityFlow`, `ParallelFlow`, … | Behaviour of the elements (WFP) |
+| **WorkGroup** | `WorkGroup` | Resources required by an activity |
+| **SimulationEngine** | `SimulationEngine` | Event scheduler; advances time |
 
 ---
 
-## 🧩 Soporte de Workflow Patterns
+## 🧩 Workflow pattern support
 
-JaDES implementa los patrones del [workflowpatterns.com](http://www.workflowpatterns.com):
+JaDES implements the patterns of [workflowpatterns.com](http://www.workflowpatterns.com):
 
-| Patrón | Clase | Estado |
+| Pattern | Class | Status |
 |--------|-------|--------|
-| WFP-01 Sequence | Encadenamiento `link()` | ✅ Implementado |
-| WFP-02 Parallel Split | `ParallelFlow` | ✅ Implementado |
-| WFP-03 Synchronization | `SynchronizationFlow` | ✅ Implementado |
-| WFP-04 Exclusive Choice | `ExclusiveChoiceFlow` | ✅ Implementado |
-| WFP-05 Simple Merge | `SimpleMergeFlow` | ✅ Implementado |
-| WFP-21 Structured Loop | `DoWhileFlow` | ✅ Implementado |
+| WFP-01 Sequence | Chaining with `link()` | ✅ Implemented |
+| WFP-02 Parallel Split | `ParallelFlow` | ✅ Implemented |
+| WFP-03 Synchronization | `SynchronizationFlow` | ✅ Implemented |
+| WFP-04 Exclusive Choice | `ExclusiveChoiceFlow` | ✅ Implemented |
+| WFP-05 Simple Merge | `SimpleMergeFlow` | ✅ Implemented |
+| WFP-21 Structured Loop | `DoWhileFlow` | ✅ Implemented |
 
 ---
 
-## 🔌 Puntos de extensión
+## 🔌 Extension points
 
-### Flow personalizado
+### Custom flow
 ```java
 public class MyCustomFlow extends AbstractSingleSuccessorFlow {
     @Override
     public void request(ElementInstance ei) {
-        // lógica personalizada
+        // custom logic
         super.request(ei);
     }
 }
 ```
 
-### Listener personalizado
+### Custom listener
 ```java
 public class MyListener extends BasicListener {
     @Override
     public void infoEmitted(SimulationInfo info) {
-        // manejar eventos de la simulación
+        // handle the events of the simulation
     }
 }
 sim.registerListener(new MyListener());
 ```
 
-### Función temporal personalizada
+### Custom time function
 ```java
 public class MyTimeFunction extends AbstractTimeFunction {
     @Override
     public double getValue(TimeUnit unit) {
-        return /* tu cálculo */;
+        return /* your computation */;
     }
 }
 ```
 
 ---
 
-## 🚧 Problemas arquitecturales conocidos
+## 🚧 Known architectural issues
 
-### 1. God Object: `Simulation.java`
-- **Problema**: 667 líneas, demasiadas responsabilidades
-- **Impacto**: difícil de testear, mantener y extender
-- **Solución propuesta**: refactorizar en `SimulationCore`, `SimulationConfiguration`,
-  `SimulationLifecycle`, `SimulationEventBus` (planificado para v2.0)
+### 1. God object: `Simulation.java`
+- **Problem**: 666 lines, too many responsibilities
+- **Impact**: hard to test, maintain and extend
+- **Proposed solution**: split into `SimulationCore`, `SimulationConfiguration`,
+  `SimulationLifecycle` and `SimulationEventBus` (planned for v2.0). Other god classes
+  of the core are P-57 in [pending.md](../pending.md).
 
-### 2. `jades-utils` monolítico
-- **Problema**: I/O, matemáticas, ontología y threading mezclados en un módulo
-- **Impacto**: dependencias pesadas (~25 MB) para todos los usuarios
-- **Solución**: dividir en `jades-functions`, `jades-io`, `jades-ontology` (ver ADR-008)
+### 2. Monolithic `jades-utils`
+- **Problem**: I/O, mathematics, ontology and threading in one module
+- **Impact**: heavy dependencies (~25 MB) for every user
+- **Solution**: split into `jades-functions`, `jades-io` and `jades-ontology`
+  ([ADR-008](../adr/adr-008-modularize-jades-utils.md))
 
-### 3. `simkit/` duplicado en `jades-utils`
-- **Problema**: código copiado de la dependencia `simkit` a pesar de existir `jades-random`
-- **Impacto**: mantenimiento duplicado, riesgo de CVEs
-- **Solución**: migrar y eliminar el paquete `simkit/random` de `jades-utils`
+### 3. Remains of `simkit/` in `jades-utils`
+- **Problem**: `simkit.random.BetaLimitedVariate` is still in `jades-utils`, although the
+  rest of the variates moved to `jades-random`
+- **Solution**: move it to `jades-random` and remove the `simkit/random` package from `jades-utils`
 
 ---
 
-## 📚 Lectura adicional
+## 📚 Further reading
 
-- [Guía de inicio rápido](../guides/getting-started.md)
-- [Ejemplos de Workflow Patterns](../examples/workflow-patterns.md)
-- [Casos de estudio sanitarios](../../jades-examples/README.md)
-- [Decisiones de arquitectura (ADR)](../adr/README.md)
-- [Documentación de API](../api/) (JavaDocs generados)
+- [Getting started](../guides/getting-started.md)
+- [Workflow pattern examples](../examples/workflow-patterns.md)
+- [Health care case studies](../../jades-examples/README.md)
+- [Architecture decision records (ADR)](../adr/README.md)
+- [Pending work](../pending.md)
+- API documentation: generate the Javadoc with `mvn javadoc:javadoc`
