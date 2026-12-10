@@ -34,7 +34,7 @@ Maven architecture of six modules:
 │  └────────────────────────────────────────────────────────────────┘  │
 │  ┌────────────────────────────────────────────────────────────────┐  │
 │  │  jades-examples  (not published to Maven Central)              │  │
-│  │  Case 1: Emergency department (ExclusiveChoiceFlow, Poisson)   │  │
+│  │  Case 1: Emergency department (ExclusiveChoiceFlow)            │  │
 │  │  Case 2: ICU (ParallelFlow + SynchronizationFlow + DoWhile)    │  │
 │  └────────────────────────────────────────────────────────────────┘  │
 │                                                                      │
@@ -69,7 +69,7 @@ implementation, so that alternative engines do not change user code.
   - `ParallelFlow` / `SynchronizationFlow`: WFP-02/03
   - `ExclusiveChoiceFlow` / `SimpleMergeFlow`: WFP-04/05
   - `DoWhileFlow`: WFP-21
-  - `TimeDrivenElementGenerator`: generation of entities
+- `model/TimeDrivenElementGenerator`: generation of elements
 - `condition/`: boolean conditions
 - `info/`: notification of events
 - `inforeceiver/`: listeners and observers
@@ -125,13 +125,13 @@ Its guide is [Claude.MD](../../Claude.MD), and the conventions of each generator
 **Purpose**: reference case studies that show how to use the framework.
 
 **Scenarios**:
-1. **Emergency department** (`EmergencyDeptModel`): Poisson arrivals and triage with
+1. **Emergency department** (`EmergencyDeptModel`): periodic arrivals and triage with
    `ExclusiveChoiceFlow`, an 8-hour shift, a single replication
 2. **ICU** (`ICUModel`): parallel therapies with `ParallelFlow`/`SynchronizationFlow`,
    discharge conditioned with `DoWhileFlow`, a 7-day horizon, several replications
 
-**Coverage**: 4 smoke tests that check the statistical behaviour
-(bed use, waiting times) within confidence intervals.
+**Coverage**: 4 smoke tests that only check that the experiments run without errors.
+The models currently serve no patients ([P-58](../pending.md)).
 
 ---
 
@@ -158,7 +158,7 @@ Its guide is [Claude.MD](../../Claude.MD), and the conventions of each generator
    ↓
 10. Listeners receive notifications
     ↓
-11. The simulation finishes and returns the results
+11. The simulation finishes; the listeners hold the results
 ```
 
 ---
@@ -194,21 +194,20 @@ JaDES implements the patterns of [workflowpatterns.com](http://www.workflowpatte
 ## 🔌 Extension points
 
 ### Custom flow
-```java
-public class MyCustomFlow extends AbstractSingleSuccessorFlow {
-    @Override
-    public void request(ElementInstance ei) {
-        // custom logic
-        super.request(ei);
-    }
-}
-```
+Extend `AbstractSingleSuccessorFlow` (or `BasicFlow`), implement `request(ElementInstance)`
+and `addPredecessor(IFlow)`, and call `next(ei)` to pass the element on.
+`DelayFlow` is a short example.
 
 ### Custom listener
 ```java
 public class MyListener extends BasicListener {
+    public MyListener() {
+        super("My listener");
+        addTargetInformation(ElementInfo.class);  // the information it wants to receive
+    }
+
     @Override
-    public void infoEmitted(SimulationInfo info) {
+    public void infoEmited(IPieceOfInformation info) {
         // handle the events of the simulation
     }
 }
@@ -219,8 +218,13 @@ sim.registerListener(new MyListener());
 ```java
 public class MyTimeFunction extends AbstractTimeFunction {
     @Override
-    public double getValue(TimeUnit unit) {
+    public double getValue(TimeFunctionParams params) {
         return /* your computation */;
+    }
+
+    @Override
+    public void setParameters(Object... params) {
+        // read the parameters of the function
     }
 }
 ```
