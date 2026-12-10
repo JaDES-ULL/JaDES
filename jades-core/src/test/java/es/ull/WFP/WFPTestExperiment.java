@@ -46,6 +46,10 @@ public class WFPTestExperiment extends BaseExperiment {
 			case 212:	simul = new WFP21Simulation_DoWhile(ind, args);	break;
 			case 28:	simul = new WFP28Simulation(ind, args);	break;
 			case 30:	simul = new WFP30Simulation(ind, args);	break;
+			case 31:	simul = new WFP31Simulation(ind, args);	break;
+			case 33:	simul = new WFP33Simulation(ind, args);	break;
+			case 34:	simul = new WFP34Simulation(ind, args);	break;
+			case 41:	simul = new WFP41_42Simulation(ind, args);	break;
 			case 40:
 			default:	simul = new WFP40Simulation(ind, args);	break; 
 		}

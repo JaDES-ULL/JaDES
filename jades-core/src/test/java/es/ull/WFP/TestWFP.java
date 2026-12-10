@@ -17,7 +17,7 @@ public class TestWFP {
     private final TestWFPArguments arguments = new TestWFPArguments();
 
     @ParameterizedTest
-    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 17, 19, 21, 211, 212, 28, 30, 40})
+    @ValueSource(ints = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 17, 19, 21, 211, 212, 28, 30, 31, 33, 34, 40, 41})
     @DisplayName("Test all WFP")
     public void testAllWFP(int wfp) {
         arguments.wfp = wfp;
