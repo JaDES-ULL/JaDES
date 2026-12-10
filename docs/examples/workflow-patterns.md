@@ -1,236 +1,279 @@
-# Workflow Patterns en JaDES
+# Workflow Patterns in JaDES
 
-JaDES implementa el catálogo de [Workflow Patterns](http://www.workflowpatterns.com)
-de van der Aalst & ter Hofstede (WFP).  
-Todos los ejemplos usan la API actual del framework.
+JaDES implements the catalogue of [workflow patterns](http://www.workflowpatterns.com)
+by van der Aalst & ter Hofstede (WFP).
+All the examples use the current API of the framework.
+
+> **Known issue ([P-58](../pending.md))**: today the elements never get the resources they
+> request, so these models compile and run but serve nobody. The patterns are still the
+> way to build the models.
 
 ---
 
-## WFP-01: Sequence (Secuencia)
+## Common setup
 
-Actividades en orden estricto: A → B → C
+The examples assume these imports and this helper, which generates one element every
+`period` time units from 0 until `end`:
 
 ```java
-Simulation sim = new Simulation(0, "WFP-01 Sequence", TimeUnit.MINUTE);
+import es.ull.simulation.condition.ElementTypeCondition;
+import es.ull.simulation.condition.PercentageCondition;
+import es.ull.simulation.functions.TimeFunctionFactory;
+import es.ull.simulation.inforeceiver.StdInfoListener;
+import es.ull.simulation.model.*;
+import es.ull.simulation.model.flow.*;
 
-ElementType et = new ElementType(sim, "Element");
-ResourceType rt = new ResourceType(sim, "Worker");
+static SimulationPeriodicCycle every(TimeUnit unit, double period, long end) {
+    return new SimulationPeriodicCycle(unit, new TimeStamp(unit, 0),
+        TimeFunctionFactory.getInstance("ConstantVariate", period), new TimeStamp(unit, end));
+}
+```
 
-PeriodicCycle c = new PeriodicCycle(TimeUnit.MINUTE, 0, 100, 0);
+Each resource is available for a block of time every day, from minute 0:
+`SimulationPeriodicCycle.newDailyCycle(unit, 0)` plus `withDuration(cycle, length)`.
+
+---
+
+## WFP-01: Sequence
+
+Activities in strict order: A → B → C
+
+```java
+final TimeUnit unit = TimeUnit.MINUTE;
+final Simulation sim = new Simulation(0, "WFP-01 Sequence", unit);
+
+final ElementType et = new ElementType(sim, "Element");
+final ResourceType rt = new ResourceType(sim, "Worker");
+
+final SimulationPeriodicCycle c = SimulationPeriodicCycle.newDailyCycle(unit, 0);
 new Resource(sim, "W-1")
     .newTimeTableOrCancelEntriesAdder(rt).withDuration(c, 100).addTimeTableEntry();
 
-WorkGroup wg = new WorkGroup(sim, rt, 1);
+final WorkGroup wg = new WorkGroup(sim, rt, 1);
 
-ActivityFlow actA = new ActivityFlow(sim, "Activity A");
-actA.newWorkGroupAdder(wg).withDelay(new ConstantFunction(5.0)).add();
+final ActivityFlow actA = new ActivityFlow(sim, "Activity A");
+actA.newWorkGroupAdder(wg).withDelay(5).add();
 
-ActivityFlow actB = new ActivityFlow(sim, "Activity B");
-actB.newWorkGroupAdder(wg).withDelay(new ConstantFunction(3.0)).add();
+final ActivityFlow actB = new ActivityFlow(sim, "Activity B");
+actB.newWorkGroupAdder(wg).withDelay(3).add();
 
-ActivityFlow actC = new ActivityFlow(sim, "Activity C");
-actC.newWorkGroupAdder(wg).withDelay(new ConstantFunction(4.0)).add();
+final ActivityFlow actC = new ActivityFlow(sim, "Activity C");
+actC.newWorkGroupAdder(wg).withDelay(4).add();
 
-// WFP-01: encadenamiento simple
+// WFP-01: plain chaining
 actA.link(actB);
 actB.link(actC);
 
-new TimeDrivenElementGenerator(sim, new ConstantFunction(20.0), et, actA);
+new TimeDrivenElementGenerator(sim, 1, et, actA, every(unit, 20, 100));
 sim.registerListener(new StdInfoListener());
 sim.run(0, 100);
-// Tiempo total por elemento: A(5) + B(3) + C(4) = 12 min
+// Total time per element: A(5) + B(3) + C(4) = 12 min
 ```
 
 ---
 
 ## WFP-02: Parallel Split + WFP-03: Synchronization
 
-Bifurcación paralela seguida de una barrera de sincronización.
+A parallel split followed by a synchronization barrier.
 
 ```java
-Simulation sim = new Simulation(0, "WFP-02/03 Parallel", TimeUnit.MINUTE);
+final TimeUnit unit = TimeUnit.MINUTE;
+final Simulation sim = new Simulation(0, "WFP-02/03 Parallel", unit);
 
-ElementType et = new ElementType(sim, "Element");
-ResourceType rt = new ResourceType(sim, "Worker");
+final ElementType et = new ElementType(sim, "Element");
+final ResourceType rt = new ResourceType(sim, "Worker");
 
-PeriodicCycle c = new PeriodicCycle(TimeUnit.MINUTE, 0, 200, 0);
-// 2 workers para que B y C puedan ejecutarse en paralelo
+final SimulationPeriodicCycle c = SimulationPeriodicCycle.newDailyCycle(unit, 0);
+// 2 workers, so that B and C can run in parallel
 for (int i = 1; i <= 2; i++) {
     new Resource(sim, "W-" + i)
         .newTimeTableOrCancelEntriesAdder(rt).withDuration(c, 200).addTimeTableEntry();
 }
-WorkGroup wg = new WorkGroup(sim, rt, 1);
+final WorkGroup wg = new WorkGroup(sim, rt, 1);
 
-ActivityFlow actB = new ActivityFlow(sim, "Branch B");
-actB.newWorkGroupAdder(wg).withDelay(new ConstantFunction(5.0)).add();
+final ActivityFlow actB = new ActivityFlow(sim, "Branch B");
+actB.newWorkGroupAdder(wg).withDelay(5).add();
 
-ActivityFlow actC = new ActivityFlow(sim, "Branch C");
-actC.newWorkGroupAdder(wg).withDelay(new ConstantFunction(8.0)).add();
+final ActivityFlow actC = new ActivityFlow(sim, "Branch C");
+actC.newWorkGroupAdder(wg).withDelay(8).add();
 
-ActivityFlow actD = new ActivityFlow(sim, "After Sync");
-actD.newWorkGroupAdder(wg).withDelay(new ConstantFunction(2.0)).add();
+final ActivityFlow actD = new ActivityFlow(sim, "After Sync");
+actD.newWorkGroupAdder(wg).withDelay(2).add();
 
-// WFP-02: ParallelFlow bifurca a B y C simultáneamente
-ParallelFlow parallel = new ParallelFlow(sim);
+// WFP-02: ParallelFlow splits into B and C at the same time
+final ParallelFlow parallel = new ParallelFlow(sim);
 parallel.link(actB);
 parallel.link(actC);
 
-// WFP-03: SynchronizationFlow espera a que AMBAS ramas terminen
-SynchronizationFlow sync = new SynchronizationFlow(sim);
+// WFP-03: SynchronizationFlow waits until BOTH branches finish
+final SynchronizationFlow sync = new SynchronizationFlow(sim);
 actB.link(sync);
 actC.link(sync);
 sync.link(actD);
 
-new TimeDrivenElementGenerator(sim, new ConstantFunction(30.0), et, parallel);
+new TimeDrivenElementGenerator(sim, 1, et, parallel, every(unit, 30, 200));
 sim.registerListener(new StdInfoListener());
 sim.run(0, 200);
-// Tiempo de paralelo: max(B=5, C=8) = 8 min; total = 8+2 = 10 min
+// Parallel time: max(B = 5, C = 8) = 8 min; total = 8 + 2 = 10 min
 ```
 
-> **Nota**: `ParallelFlow` sustituye al antiguo `ForkFlow` (eliminado).  
-> `SynchronizationFlow` sustituye a `JoinFlow`.
+> **Note**: there are no `ForkFlow` or `JoinFlow` classes: use `ParallelFlow` and
+> `SynchronizationFlow` (a subclass of `ANDJoinFlow`).
 
 ---
 
-## WFP-04: Exclusive Choice (Decisión exclusiva)
+## WFP-04: Exclusive Choice
 
-Exactamente una rama se activa según una condición.
+Exactly one branch is taken, chosen by a condition.
 
 ```java
-Simulation sim = new Simulation(0, "WFP-04 Exclusive Choice", TimeUnit.MINUTE);
+final TimeUnit unit = TimeUnit.MINUTE;
+final Simulation sim = new Simulation(0, "WFP-04 Exclusive Choice", unit);
 
-ElementType urgentType   = new ElementType(sim, "Urgent");
-ElementType regularType  = new ElementType(sim, "Regular");
+final ElementType urgentType  = new ElementType(sim, "Urgent");
+final ElementType regularType = new ElementType(sim, "Regular");
 
-ResourceType rt = new ResourceType(sim, "Doctor");
-PeriodicCycle c = new PeriodicCycle(TimeUnit.MINUTE, 0, 480, 0);
+final ResourceType rt = new ResourceType(sim, "Doctor");
+final SimulationPeriodicCycle c = SimulationPeriodicCycle.newDailyCycle(unit, 0);
 new Resource(sim, "Dr. Smith")
     .newTimeTableOrCancelEntriesAdder(rt).withDuration(c, 480).addTimeTableEntry();
-WorkGroup wg = new WorkGroup(sim, rt, 1);
+final WorkGroup wg = new WorkGroup(sim, rt, 1);
 
-ActivityFlow urgentService  = new ActivityFlow(sim, "Urgent Service");
-urgentService.newWorkGroupAdder(wg).withDelay(new ConstantFunction(10.0)).add();
+final ActivityFlow urgentService = new ActivityFlow(sim, "Urgent Service");
+urgentService.newWorkGroupAdder(wg).withDelay(10).add();
 
-ActivityFlow regularService = new ActivityFlow(sim, "Regular Service");
-regularService.newWorkGroupAdder(wg).withDelay(new ConstantFunction(20.0)).add();
+final ActivityFlow regularService = new ActivityFlow(sim, "Regular Service");
+regularService.newWorkGroupAdder(wg).withDelay(20).add();
 
-// WFP-04: ExclusiveChoiceFlow selecciona la rama "urgente" si se cumple la condición
-ExclusiveChoiceFlow choice = new ExclusiveChoiceFlow(sim,
-    ei -> ei.getElement().getType() == urgentType,   // condición
-    urgentService,    // rama "verdadero"
-    regularService);  // rama "falso"
+// WFP-04: ExclusiveChoiceFlow takes the first branch whose condition holds;
+// a branch linked without a condition always holds
+final ExclusiveChoiceFlow choice = new ExclusiveChoiceFlow(sim);
+choice.link(urgentService, new ElementTypeCondition(urgentType));
+choice.link(regularService);
 
-new TimeDrivenElementGenerator(sim, new ConstantFunction(15.0), urgentType,  choice);
-new TimeDrivenElementGenerator(sim, new ConstantFunction(12.0), regularType, choice);
+new TimeDrivenElementGenerator(sim, 1, urgentType,  choice, every(unit, 15, 480));
+new TimeDrivenElementGenerator(sim, 1, regularType, choice, every(unit, 12, 480));
 
 sim.registerListener(new StdInfoListener());
 sim.run(0, 480);
 ```
 
+Other conditions live in `es.ull.simulation.condition`: `PercentageCondition`,
+`AndCondition`, `OrCondition`, `NotCondition`, …
+
 ---
 
-## WFP-05: Simple Merge (Convergencia sin espera)
+## WFP-05: Simple Merge
 
-Varias ramas convergen en un punto común sin sincronización.
+Several branches meet at a common point without synchronization.
 
 ```java
-Simulation sim = new Simulation(0, "WFP-05 Simple Merge", TimeUnit.MINUTE);
+final TimeUnit unit = TimeUnit.MINUTE;
+final Simulation sim = new Simulation(0, "WFP-05 Simple Merge", unit);
 
-ElementType typeA = new ElementType(sim, "Type-A");
-ElementType typeB = new ElementType(sim, "Type-B");
+final ElementType typeA = new ElementType(sim, "Type-A");
+final ElementType typeB = new ElementType(sim, "Type-B");
 
-ResourceType rt = new ResourceType(sim, "Processor");
-PeriodicCycle c = new PeriodicCycle(TimeUnit.MINUTE, 0, 200, 0);
+final ResourceType rt = new ResourceType(sim, "Processor");
+final SimulationPeriodicCycle c = SimulationPeriodicCycle.newDailyCycle(unit, 0);
 new Resource(sim, "CPU-1")
     .newTimeTableOrCancelEntriesAdder(rt).withDuration(c, 200).addTimeTableEntry();
-WorkGroup wg = new WorkGroup(sim, rt, 1);
+final WorkGroup wg = new WorkGroup(sim, rt, 1);
 
-ActivityFlow pathA = new ActivityFlow(sim, "Path A");
-pathA.newWorkGroupAdder(wg).withDelay(new ConstantFunction(3.0)).add();
+final ActivityFlow pathA = new ActivityFlow(sim, "Path A");
+pathA.newWorkGroupAdder(wg).withDelay(3).add();
 
-ActivityFlow pathB = new ActivityFlow(sim, "Path B");
-pathB.newWorkGroupAdder(wg).withDelay(new ConstantFunction(7.0)).add();
+final ActivityFlow pathB = new ActivityFlow(sim, "Path B");
+pathB.newWorkGroupAdder(wg).withDelay(7).add();
 
-// WFP-05: cualquier rama puede continuar independientemente
-ActivityFlow shared = new ActivityFlow(sim, "Shared Step");
-shared.newWorkGroupAdder(wg).withDelay(new ConstantFunction(2.0)).add();
+final ActivityFlow shared = new ActivityFlow(sim, "Shared Step");
+shared.newWorkGroupAdder(wg).withDelay(2).add();
 
-pathA.link(shared);
-pathB.link(shared);
+// WFP-05: each branch continues on its own, without waiting for the others
+final SimpleMergeFlow merge = new SimpleMergeFlow(sim);
+pathA.link(merge);
+pathB.link(merge);
+merge.link(shared);
 
-new TimeDrivenElementGenerator(sim, new ConstantFunction(20.0), typeA, pathA);
-new TimeDrivenElementGenerator(sim, new ConstantFunction(25.0), typeB, pathB);
+new TimeDrivenElementGenerator(sim, 1, typeA, pathA, every(unit, 20, 200));
+new TimeDrivenElementGenerator(sim, 1, typeB, pathB, every(unit, 25, 200));
 
 sim.registerListener(new StdInfoListener());
 sim.run(0, 200);
 ```
 
+Linking both branches straight to `shared` behaves the same way.
+
 ---
 
-## WFP-21: Structured Loop (Bucle estructurado)
+## WFP-21: Structured Loop
 
-Un bloque se repite hasta que se cumple una condición de salida.
+A block repeats until an exit condition holds.
 
 ```java
-Simulation sim = new Simulation(0, "WFP-21 Do-While", TimeUnit.MINUTE);
+final TimeUnit unit = TimeUnit.MINUTE;
+final Simulation sim = new Simulation(0, "WFP-21 Do-While", unit);
 
-ElementType et = new ElementType(sim, "Patient");
-ResourceType rt = new ResourceType(sim, "Nurse");
-PeriodicCycle c = new PeriodicCycle(TimeUnit.MINUTE, 0, 1440, 0);
+final ElementType et = new ElementType(sim, "Patient");
+final ResourceType rt = new ResourceType(sim, "Nurse");
+final SimulationPeriodicCycle c = SimulationPeriodicCycle.newDailyCycle(unit, 0);
 new Resource(sim, "Nurse-1")
     .newTimeTableOrCancelEntriesAdder(rt).withDuration(c, 1440).addTimeTableEntry();
-WorkGroup wg = new WorkGroup(sim, rt, 1);
+final WorkGroup wg = new WorkGroup(sim, rt, 1);
 
-// Tratamiento que puede repetirse varias veces
-ActivityFlow treatment = new ActivityFlow(sim, "Treatment Round");
-treatment.newWorkGroupAdder(wg).withDelay(new ConstantFunction(60.0)).add();
+// A treatment that can be repeated several times
+final ActivityFlow treatment = new ActivityFlow(sim, "Treatment Round");
+treatment.newWorkGroupAdder(wg).withDelay(60).add();
 
-// Evaluación: el paciente se da de alta con p=0.40 tras cada ronda
-ActivityFlow evaluation = new ActivityFlow(sim, "Evaluation");
-evaluation.newWorkGroupAdder(wg).withDelay(new ConstantFunction(10.0)).add();
-
-// WFP-21: DoWhileFlow repite { treatment → evaluation } mientras condición = true
-DoWhileFlow loop = new DoWhileFlow(sim,
-    ei -> Math.random() > 0.40);  // continuar si random > 0.40 (~media 2.5 rondas)
-
-loop.link(treatment);
+// Evaluation after each round
+final ActivityFlow evaluation = new ActivityFlow(sim, "Evaluation");
+evaluation.newWorkGroupAdder(wg).withDelay(10).add();
 treatment.link(evaluation);
-evaluation.link(loop);  // cierre del bucle
 
-new TimeDrivenElementGenerator(sim, new ConstantFunction(120.0), et, loop);
+// WFP-21: DoWhileFlow runs { treatment → evaluation } and repeats it while the
+// condition holds: 60 % of the time, so the patient leaves with p = 0.40 after
+// each round (2.5 rounds on average)
+final DoWhileFlow loop = new DoWhileFlow(sim, treatment, evaluation,
+    new PercentageCondition<ElementInstance>(60));
+
+final ActivityFlow discharge = new ActivityFlow(sim, "Discharge");
+discharge.newWorkGroupAdder(wg).withDelay(5).add();
+loop.link(discharge);  // what comes after the loop
+
+new TimeDrivenElementGenerator(sim, 1, et, loop, every(unit, 120, 1440));
 sim.registerListener(new StdInfoListener());
 sim.run(0, 1440);
 ```
 
 ---
 
-## Tabla resumen
+## Summary table
 
-| Patrón WFP | Descripción | Clase JaDES | Notas |
-|-----------|-------------|-------------|-------|
-| WFP-01 | Sequence | `flow.link(next)` | Encadenamiento directo |
-| WFP-02 | Parallel Split | `ParallelFlow` | Sustituye a `ForkFlow` |
-| WFP-03 | Synchronization | `SynchronizationFlow` | Sustituye a `JoinFlow` |
-| WFP-04 | Exclusive Choice | `ExclusiveChoiceFlow` | Condición lambda |
-| WFP-05 | Simple Merge | `flow.link(shared)` desde varias ramas | Sin barrera |
-| WFP-21 | Structured Loop | `DoWhileFlow` | Condición de salida |
-
----
-
-## Casos de estudio completos
-
-Los patrones anteriores se combinan en escenarios reales en el módulo `jades-examples`:
-
-- **Urgencias** → WFP-04 (`ExclusiveChoiceFlow` para triaje)  
-- **UCI** → WFP-02 + WFP-03 + WFP-21 (terapias paralelas con alta condicionada)
-
-Consulta [`jades-examples/README.md`](../../jades-examples/README.md) para los modelos completos
-con métricas formales y verificación.
+| WFP pattern | Description | JaDES class | Notes |
+|-------------|-------------|-------------|-------|
+| WFP-01 | Sequence | `flow.link(next)` | Direct chaining |
+| WFP-02 | Parallel Split | `ParallelFlow` | |
+| WFP-03 | Synchronization | `SynchronizationFlow` | Waits for every branch |
+| WFP-04 | Exclusive Choice | `ExclusiveChoiceFlow` | `link(flow, condition)` |
+| WFP-05 | Simple Merge | `SimpleMergeFlow` | No barrier |
+| WFP-21 | Structured Loop | `DoWhileFlow` | Repeats while the condition holds |
 
 ---
 
-## Próximos pasos
+## Full case studies
 
-- [Simulación básica](basic-simulation.md) — servidor único paso a paso
-- [Getting Started](../guides/getting-started.md) — instalación y primeros pasos
-- [Arquitectura](../architecture/overview.md) — visión global del framework
+The `jades-examples` module combines these patterns in realistic scenarios:
+
+- **Emergency department** → WFP-04 (`ExclusiveChoiceFlow` after the consultation)
+- **ICU** → WFP-02 + WFP-03 + WFP-21 (parallel assessments and a treatment loop)
+
+See [`jades-examples/README.md`](../../jades-examples/README.md) for the full models,
+with their formal metrics.
+
+---
+
+## Next steps
+
+- [Basic simulation](basic-simulation.md): a single server, step by step
+- [Getting started](../guides/getting-started.md): installation and first steps
+- [Architecture](../architecture/overview.md): overview of the framework
