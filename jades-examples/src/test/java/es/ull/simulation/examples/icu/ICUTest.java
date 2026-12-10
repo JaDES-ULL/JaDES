@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import es.ull.simulation.experiment.CommonArguments;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Smoke test for the Intensive Care Unit example.
@@ -39,5 +40,23 @@ class ICUTest {
 
         assertDoesNotThrow(() -> new ICUMain(args).run(),
                 "ICUMain.run() must not throw any exception with 3 replications");
+    }
+
+    /**
+     * Checks that the patients are actually served and that the statistics are consistent.
+     */
+    @Test
+    void shouldServePatients() {
+        final ICUModel model = new ICUModel(0);
+        final ICUStatsListener stats = new ICUStatsListener(
+                new String[] { ICUModel.ACT_ADMISSION, ICUModel.ACT_TREATMENT_ROUND },
+                new String[] { ICUModel.RT_INTENSIVIST, ICUModel.RT_NURSE, ICUModel.RT_LAB_TECH });
+        model.registerListener(stats);
+        model.run(0, ICUModel.HORIZON_MIN);
+
+        assertTrue(stats.getElementCount() > 0, "Some patients must be discharged");
+        assertTrue(stats.getAverageTreatmentRoundsPerPatient() >= 1.0,
+                "Every discharged patient has at least one treatment round");
+        assertTrue(stats.getUtilization(ICUModel.RT_LAB_TECH) > 0.0, "The lab technician must work");
     }
 }
