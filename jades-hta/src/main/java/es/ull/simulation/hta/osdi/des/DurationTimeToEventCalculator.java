@@ -6,7 +6,7 @@ import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 import es.ull.simulation.model.TimeUnit;
 
 /**
- * The time to a pathway that happens after a time in its origin (hasDuration, phase 8.3 of docs/plan_OSDi_1.4_transiciones.md): the duration
+ * The time to a pathway that happens after a time in its origin (hasDuration, phase 8.3 of docs/archive/osdi-1.4-transitions-plan.md): the duration
  * minus the time since the patient entered the origin. It is deterministic, so it is not based on a hazard: the scheduling by cumulative hazard
  * keeps the time drawn while the pathway applies, and draws it again when the patient enters the origin again.
  * @author Iván Castilla Rodríguez

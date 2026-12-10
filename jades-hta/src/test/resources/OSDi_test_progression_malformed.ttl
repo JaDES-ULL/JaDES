@@ -9,7 +9,7 @@
 
 <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-malformed> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Individuals for OSDi ontology, version 1.4. One model per rule of the conceptual validator of the progression (V1-V15 and W1-W10, without V5 and W2; phases 4 and 5 of docs/plan_OSDi_1.4_transiciones.md of JaDES), plus TV_OK and TV_OK2-TV_OK7, which use the new vocabulary without breaking any rule. Each model TV_<case>_Model includes the individuals with prefix TV_<case>_. The type of the models is irrelevant: the validator ignores it."@en ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. One model per rule of the conceptual validator of the progression (V1-V15 and W1-W10, without V5 and W2; phases 4 and 5 of docs/archive/osdi-1.4-transitions-plan.md of JaDES), plus TV_OK and TV_OK2-TV_OK7, which use the new vocabulary without breaking any rule. Each model TV_<case>_Model includes the individuals with prefix TV_<case>_. The type of the models is irrelevant: the validator ignores it."@en ;
     rdfs:label "OSDi individuals for testing the conceptual validator of the progression"@en .
 
 #################################################################

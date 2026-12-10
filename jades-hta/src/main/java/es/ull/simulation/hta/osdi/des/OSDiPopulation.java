@@ -119,7 +119,7 @@ public class OSDiPopulation extends StdPopulation {
 	}
 
 	/**
-	 * Registers the attributes of the patients with their names (phase 8 of docs/plan_OSDi_1.4_transiciones.md), so expressions and effects refer
+	 * Registers the attributes of the patients with their names (phase 8 of docs/archive/osdi-1.4-transitions-plan.md), so expressions and effects refer
 	 * to an attribute by its name (e.g., Attribute_HbA1c):
 	 * <ul>
 	 * <li>The value of each attribute that the population uses (usesAttributeValue), mapped to its attribute by isValueOfAttribute, is registered

@@ -9,7 +9,7 @@ import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 import es.ull.simulation.model.TimeUnit;
 
 /**
- * The background mortality of a population of OSDi in a discrete event simulation model (phase 8 of docs/plan_OSDi_1.4_transiciones.md). If the
+ * The background mortality of a population of OSDi in a discrete event simulation model (phase 8 of docs/archive/osdi-1.4-transitions-plan.md). If the
  * population declares its life expectancy (hasLifeExpectancy, registered as the attribute Attribute_LifeExpectancy, see {@link OSDiPopulation}),
  * the patient dies when the remaining life expectancy expires, adjusted by the mortality modifiers of its progressions and of the intervention:
  * MAX(0, MIN(LE / IMR - LER, LE)), with LE the remaining life expectancy, as the decision trees do. Otherwise, the mortality comes from the

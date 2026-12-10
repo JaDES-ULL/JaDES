@@ -37,5 +37,5 @@ None of its own: it uses `endsClinicalProgression` and `overridesPathway` (OSDi-
 
 ## References
 
-- Sections 5.1 (A8) and 5.5 of `docs/plan_OSDi_1.4_transiciones.md`; section 7.1 ("Subprogresión con varios padres")
+- Sections 5.1 (A8) and 5.5 of `docs/archive/osdi-1.4-transitions-plan.md`; section 7.1 ("Subprogresión con varios padres")
 - Tests: S18 (tree), `TestProgressionNormalizer`

@@ -99,7 +99,7 @@ public interface AbstractModelFactory {
 
     /**
      * The probability that an event with a constant rate happens within the time window of a pathway (decision D of phase 7.5 of
-     * docs/plan_OSDi_1.4_transiciones.md): 1 - e^(-lambda * W). The rate lambda is the risk, if it is a rate (DI_Rate), or -ln(1 - p) / T for a
+     * docs/archive/osdi-1.4-transitions-plan.md): 1 - e^(-lambda * W). The rate lambda is the risk, if it is a rate (DI_Rate), or -ln(1 - p) / T for a
      * probability p over a reference period T (DI_Probability with hasReferencePeriod). With Age0 the initial age of the population, L the time
      * horizon H (or, without horizon, the life expectancy LE of the population without the effects of the path), Start = MAX(0, Onset - Age0)
      * (or 0) and End = MIN(L, End - Age0) (or L), the window is W = MAX(0, End - Start).
@@ -279,7 +279,7 @@ public interface AbstractModelFactory {
 
     /**
      * Returns a synthetic probability parameter that combines several competing risks towards the same clinical progression element (decision
-     * C2 of docs/osdi-1.4-fase0-inventario.md, phase 7 of docs/plan_OSDi_1.4_transiciones.md): the pathways are independent, so the element
+     * C2 of docs/archive/osdi-1.4-phase0-inventory.md, phase 7 of docs/archive/osdi-1.4-transitions-plan.md): the pathways are independent, so the element
      * appears with probability 1 - (1 - p1) * ... * (1 - pn). It is exact when the risks are constant within the same window, since it is the
      * same as adding their rates. The synthetic parameter is not written in the Excel file: {@link #getCompetingRisks(ParameterWrapper)}
      * identifies it, so that the formula of each branch combines the formulas of the probabilities, modified by the effects of the path.

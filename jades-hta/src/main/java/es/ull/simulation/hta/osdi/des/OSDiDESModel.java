@@ -63,7 +63,7 @@ public class OSDiDESModel extends HTAModel {
 		final ExperimentWrapper experimentWrapper = ((OSDiExperimentConfigurationProvider)experiment.getConfigProvider()).getExperimentWrapper();
 		this.wrap = experimentWrapper.getOSDiWrapper();
 		this.modelWrapper = experimentWrapper.getModelWrapper();
-		// The DES reads the canonical form of the progression (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md); the normalization validates the knowledge first
+		// The DES reads the canonical form of the progression (phase 8.1 of docs/archive/osdi-1.4-transitions-plan.md); the normalization validates the knowledge first
 		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, modelWrapper.getIndividualIRI());
 		PopulationWrapper populationWrapper = modelWrapper.getPopulationIndividuals().iterator().next();
 		DiseaseWrapper diseaseWrapper = modelWrapper.getDiseaseIndividuals().iterator().next();

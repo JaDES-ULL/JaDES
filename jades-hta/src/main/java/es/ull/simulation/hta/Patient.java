@@ -222,7 +222,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	}
 
 	/**
-	 * The event of a transition out of a progression without a new one (phase 8.3 of docs/plan_OSDi_1.4_transiciones.md): its origin and the
+	 * The event of a transition out of a progression without a new one (phase 8.3 of docs/archive/osdi-1.4-transitions-plan.md): its origin and the
 	 * progressions it ends leave the state of the patient
 	 */
 	public class ExitEvent extends DiscreteEvent {

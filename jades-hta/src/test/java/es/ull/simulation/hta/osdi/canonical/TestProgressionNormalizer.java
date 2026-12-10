@@ -26,7 +26,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
- * Tests of the normalization of the progression to its canonical form (phase 5 of docs/plan_OSDi_1.4_transiciones.md). For each short form,
+ * Tests of the normalization of the progression to its canonical form (phase 5 of docs/archive/osdi-1.4-transitions-plan.md). For each short form,
  * OSDi_test_progression_canonical.ttl has a model with the short form (TC_&lt;case&gt;s_Model) and a model with its canonical form written by
  * hand (TC_&lt;case&gt;c_Model): once normalized, both must have the same pathways, and the normalization of the canonical model must add
  * nothing. The pathways are compared by what they declare, without the prefix of each model, not by their names.

@@ -49,6 +49,6 @@ In OSDi 1.2, an intervention belonged to a disease (`hasIntervention` from `Dise
 
 ## References
 
-- Phases 4, 14 and 15 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D1
+- Phases 4, 14 and 15 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D1
 - Commits `feffb5b` (comment of `hasIntervention`), `db77c84` (acute target in the tree), `2027dd4` (target with an age restriction)
 - Tests: I03, I04, N14–N16, N35, P62, P64 (tree); D04–D08 (DES)

@@ -1,6 +1,8 @@
 # OSDi 1.4, fase 0: inventario
 
-Fase 0 de [plan_OSDi_1.4_transiciones.md](plan_OSDi_1.4_transiciones.md) (2026-11-29). Solo investigación: no cambia ningún fichero salvo este informe. Referencias a la copia de `jades-hta/src/main/resources/OSDi.ttl`, que es idéntica a la 1.3 publicada.
+> **Archived on 2026-12-10.** This finished plan is kept in Spanish as a record. Its decisions are in the [ADRs](../adr/README.md), the conventions of each generator in [docs/generators/](../generators/common.md), and what is still pending in [pending.md](../pending.md). Some paths cited below no longer exist (e.g., `docs/generadores/`, now `docs/generators/`, and `docs/known-limitations.md`, merged into it).
+
+Fase 0 de [osdi-1.4-transitions-plan.md](osdi-1.4-transitions-plan.md) (2026-11-29). Solo investigación: no cambia ningún fichero salvo este informe. Referencias a la copia de `jades-hta/src/main/resources/OSDi.ttl`, que es idéntica a la 1.3 publicada.
 
 ## 1. Resumen
 

@@ -41,5 +41,5 @@
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 6 and "Decisiones tomadas"; phases 3, 5 and 8.5 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 6 and "Decisiones tomadas"; phases 3, 5 and 8.5 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: H22, H23 (DES), R01, R05, R06 (tree)

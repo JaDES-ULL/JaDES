@@ -125,11 +125,11 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     }
 
     /**
-     * Resolves the common target of the interventions of the model (D1 in docs/osdi-1.3-diseno.md) with {@link InterventionTargets#resolve}, and
+     * Resolves the common target of the interventions of the model (D1 in docs/archive/osdi-1.3-design.md) with {@link InterventionTargets#resolve}, and
      * checks that decision trees support it. Stages and manifestations that depend on a development are not supported as targets in decision trees:
      * a patient that presents a manifestation of a development also presents the development, but the manifestation may depend on several developments.
      * A target with a temporal constraint (onset or end age) is not supported either, since every patient presents the target at time 0 (phase 15 of
-     * docs/osdi-1.3-diseno.md, N35), as in discrete event simulation models.
+     * docs/archive/osdi-1.3-design.md, N35), as in discrete event simulation models.
      * @return The clinical progression element that the interventions target, or an empty optional if they target the disease.
      * @throws MalformedOSDiModelException If an intervention has more than one target, its target does not belong to the disease of the model, or the
      * interventions have different targets.
@@ -180,7 +180,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
 
     /**
      * Generates the sub-tree of the disease for an arm of the tree. The strategy replacements of the intervention of the arm (decision D2 of
-     * docs/osdi-1.3-diseno.md) change the strategies of the health conditions they affect, wherever such health conditions generate a node of the
+     * docs/archive/osdi-1.3-design.md) change the strategies of the health conditions they affect, wherever such health conditions generate a node of the
      * sub-tree (see {@link #getArmStrategies(HealthConditionWrapper)}).
      * @param name The name of the root node of the sub-tree
      * @param replacements The strategies that replace those of each health condition in this arm, indexed by the IRI of the health condition
@@ -441,7 +441,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
 
     /**
      * Generates the sub-tree when the interventions of the model target a clinical progression element T instead of the disease (D1 in
-     * docs/osdi-1.3-diseno.md). The tree starts with the patients that present T:
+     * docs/archive/osdi-1.3-design.md). The tree starts with the patients that present T:
      * <ul>
      * <li>The node of T is the only (default) branch of the disease node, with probability 1, and it contributes its payoffs and effects. The risk of
      * T and the combination rules that affect it are ignored.</li>
@@ -483,13 +483,13 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
 
     /**
      * Returns the frequency of the episodes of an acute manifestation (hasFrequency, episodes per year) that a decision tree uses (phase 11 of
-     * docs/osdi-1.3-diseno.md). The frequency does not change the structure of the tree: the node of the acute manifestation represents the
+     * docs/archive/osdi-1.3-design.md). The frequency does not change the structure of the tree: the node of the acute manifestation represents the
      * patients who suffer its episodes (with the probability of its risk or, if it has no risk, always in its context), and its one-time payoffs
      * are multiplied by the expected number of episodes (see {@link BranchDestinationNode#getEpisodeFrequency()}).
      * <p>
      * If the acute manifestation is the target of the interventions, every patient starts with an episode at time 0 (D1), and the tree evaluates that
      * single episode: its frequency is ignored with a warning (P64). This is an accepted divergence with discrete event simulation models, which also
-     * simulate the next episodes and treat each of them (phase 15 of docs/osdi-1.3-diseno.md).
+     * simulate the next episodes and treat each of them (phase 15 of docs/archive/osdi-1.3-design.md).
      * </p>
      * <p>
      * The effects of the acute manifestation on the life expectancy (instant death, life expectancy reduction, increased mortality rate) cannot be

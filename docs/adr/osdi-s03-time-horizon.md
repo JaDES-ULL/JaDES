@@ -35,6 +35,6 @@ None recorded.
 
 ## References
 
-- Phase 11 of `docs/osdi-1.3-diseno.md`
+- Phase 11 of `docs/archive/osdi-1.3-design.md`
 - Commit `407ba99`
 - Tests: P51, P52 (tree)

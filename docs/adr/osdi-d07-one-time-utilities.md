@@ -37,5 +37,5 @@ None recorded: the decision made explicit what the evidence reports.
 
 ## References
 
-- Phases 3, 7a and 12 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D7
+- Phases 3, 7a and 12 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D7
 - Tests: P28, P29, P43, P69

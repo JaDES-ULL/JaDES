@@ -44,6 +44,6 @@ The exceptions of the generators follow the same split: `MalformedOSDiModelExcep
 
 ## References
 
-- Phase 4 of `docs/plan_OSDi_1.4_transiciones.md` (rules V1–V7, W1–W7) and section 5.2 (V8–V15, W8–W10)
+- Phase 4 of `docs/archive/osdi-1.4-transitions-plan.md` (rules V1–V7, W1–W7) and section 5.2 (V8–V15, W8–W10)
 - Commits `8598608` (validator), `515cfb9`–`1d601a0`, `f18ec1b` and `61d152e` (rules of phase 5)
 - Tests: `TestConceptualValidator`, which also checks that the validation examples have no diagnostics

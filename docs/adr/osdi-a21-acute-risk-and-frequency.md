@@ -36,6 +36,6 @@ The plan records it as "decision 3b"; the other options were not recorded.
 
 ## References
 
-- Sections 5.1 (A21) and 5.5 of `docs/plan_OSDi_1.4_transiciones.md`
+- Sections 5.1 (A21) and 5.5 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `5a15ef9` (tree, E2) and `362eb48` (members of alternatives)
 - Tests: P30, P55 (tree)

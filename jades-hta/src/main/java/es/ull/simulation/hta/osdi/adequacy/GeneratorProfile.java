@@ -10,7 +10,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 
 /**
  * The capabilities of a type of model: how it represents each feature of the knowledge ({@link KnowledgeFeature}). The profiles are the target
- * ones of version 1.4 (phase 6 of docs/plan_OSDi_1.4_transiciones.md): the decision trees reach theirs in phase 7 and the discrete event
+ * ones of version 1.4 (phase 6 of docs/archive/osdi-1.4-transitions-plan.md): the decision trees reach theirs in phase 7 and the discrete event
  * simulation in phase 8. Each profile is mirrored in
  * docs/generators/&lt;type&gt;.md, which explains the assumptions.
  * @author Iván Castilla Rodríguez

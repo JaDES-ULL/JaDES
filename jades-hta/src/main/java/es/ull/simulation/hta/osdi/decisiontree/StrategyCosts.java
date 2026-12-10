@@ -24,7 +24,7 @@ import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 
 /**
- * Collects the costs of a strategy for a decision tree (decision D2 of docs/osdi-1.3-diseno.md):
+ * Collects the costs of a strategy for a decision tree (decision D2 of docs/archive/osdi-1.3-design.md):
  * <ul>
  * <li>The own costs of the strategy (hasCost), which apply annually or once, as any other cost.</li>
  * <li>The costs of each health technology that the strategy uses (usesHealthTechnology), according to the guideline that applies to it: that

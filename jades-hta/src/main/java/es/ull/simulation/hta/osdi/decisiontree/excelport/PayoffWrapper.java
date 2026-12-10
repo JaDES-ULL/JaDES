@@ -632,7 +632,7 @@ public class PayoffWrapper {
      * <p>
      * An instant death (InstantDeathEffect) of the disease happens at the start of the model, so the life expectancy is 0. The death caused by an
      * adverse event happens at the start of its strategy T, so the life expectancy is MIN(T, life expectancy without the death): the life years and
-     * the payoffs of the leaf are cut at T (phase 16 of docs/osdi-1.3-diseno.md). If the patient dies earlier, the adverse event does not happen.
+     * the payoffs of the leaf are cut at T (phase 16 of docs/archive/osdi-1.3-design.md). If the patient dies earlier, the adverse event does not happen.
      * </p>
      * @param baseLifeExpectancyParam The base (population's) life expectancy parameter for which the undiscounted life expectancy formula is calculated.
      * @param lerMethod The method to combine the life expectancy reductions of the nodes along the path.
@@ -829,7 +829,7 @@ public class PayoffWrapper {
 
     /**
      * Applies the discount to a one-time payoff of an acute manifestation whose first episode happens according to its risk and the next ones
-     * according to its frequency f (option E2 of phase 7 of docs/plan_OSDi_1.4_transiciones.md). With Start = MAX(0, Onset - Age0) (or 0),
+     * according to its frequency f (option E2 of phase 7 of docs/archive/osdi-1.4-transitions-plan.md). With Start = MAX(0, Onset - Age0) (or 0),
      * End = MIN(LY, End - Age0) (or LY), W = MAX(0, End - Start) and Mid = Start + W / 2, the first episode happens at Mid, and the next ones
      * happen with frequency f from Mid to End: x / (1 + r) ^ Mid, if W &gt; 0, plus the annual payoff f * x within [Mid, End]. The expected
      * number of episodes is 1 + f * W / 2.

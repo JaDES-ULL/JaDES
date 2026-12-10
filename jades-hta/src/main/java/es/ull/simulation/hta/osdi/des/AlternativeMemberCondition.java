@@ -9,7 +9,7 @@ import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 
 /**
  * The condition of the pathway towards a member of an alternative combination rule in a discrete event simulation model (phase 8.4 of
- * docs/plan_OSDi_1.4_transiciones.md): the member appears as soon as the patient is in the context of the rule (its parent, or the disease) if
+ * docs/archive/osdi-1.4-transitions-plan.md): the member appears as soon as the patient is in the context of the rule (its parent, or the disease) if
  * it is the member chosen for the patient. The choice follows the proportions of the members within the rule (hasProportionWithinGroup); the
  * member without proportion, or the null progression, takes the rest. It uses a common random number of the patient for the rule, so the choice
  * is the same in every arm of the experiment. A member appears once for each patient.

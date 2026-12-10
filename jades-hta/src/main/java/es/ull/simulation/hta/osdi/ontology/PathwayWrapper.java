@@ -39,7 +39,7 @@ public class PathwayWrapper extends BaseModelItemWrapper implements IModelItemWi
             }
         }
         riskParameters.addAll(getModelWrapper().getWrappersForPropertyAs(getIndividualIRI(), OSDiObjectProperty.HAS_PARAMETER, ParameterWrapper.class));
-        // A pathway of the canonical form (e.g., derived by the normalization of the model, phase 5 of docs/plan_OSDi_1.4_transiciones.md) happens
+        // A pathway of the canonical form (e.g., derived by the normalization of the model, phase 5 of docs/archive/osdi-1.4-transitions-plan.md) happens
         // by its risk, its frequency or the time in its origin, or it is triggered by an event
         final OSDiWrapper wrap = getModelWrapper().getOSDiWrapper();
         final boolean canonical = !wrap.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_TRANSITION_RISK).isEmpty()

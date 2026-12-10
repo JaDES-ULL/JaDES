@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Tests the age at death of the Spanish mortality tables, with and without an increased mortality rate (phase 8.7 of
- * docs/plan_OSDi_1.4_transiciones.md). The expected ages are computed by hand from the tables: the patient dies at the first age x whose survival
+ * docs/archive/osdi-1.4-transitions-plan.md). The expected ages are computed by hand from the tables: the patient dies at the first age x whose survival
  * S(x) is below S(age) · u^(1 / IMR).
  */
 public class TestEmpiricalSpainDeathSubmodel {

@@ -9,7 +9,7 @@
 
 <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-canonical> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Individuals for OSDi ontology, version 1.4. For each short form of the progression (phase 5 of docs/plan_OSDi_1.4_transiciones.md of JaDES), a model with the short form, TC_<case>s_Model, and a model with its canonical form written by hand, TC_<case>c_Model. Once normalized, both must have the same pathways, and the normalization of the canonical model must add nothing. The type of the models is irrelevant."@en ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. For each short form of the progression (phase 5 of docs/archive/osdi-1.4-transitions-plan.md of JaDES), a model with the short form, TC_<case>s_Model, and a model with its canonical form written by hand, TC_<case>c_Model. Once normalized, both must have the same pathways, and the normalization of the canonical model must add nothing. The type of the models is irrelevant."@en ;
     rdfs:label "OSDi individuals for testing the normalization of the progression to its canonical form"@en .
 
 #################################################################

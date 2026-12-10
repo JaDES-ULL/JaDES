@@ -11,7 +11,7 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
  * The strategy that follows a strategy or one of its outcomes (followedByStrategy, followedOnFailureBy, followedOnSuccessBy): either a single strategy,
- * or an alternative combination rule of strategies (OSDi 1.4; a group of strategies in OSDi 1.3, phase 12 of docs/osdi-1.3-diseno.md). In a rule of
+ * or an alternative combination rule of strategies (OSDi 1.4; a group of strategies in OSDi 1.3, phase 12 of docs/archive/osdi-1.3-design.md). In a rule of
  * alternatives, each patient receives one of its strategies, with the proportion that the strategy declares (hasProportionWithinGroup), or none of
  * them if the rule has a null option (hasNullOption). Without a null option, at most one strategy of the rule may lack a proportion: it takes the rest
  * (1 minus the sum of the proportions of the others). With a null option, every strategy declares its proportion, and the null option takes the rest.

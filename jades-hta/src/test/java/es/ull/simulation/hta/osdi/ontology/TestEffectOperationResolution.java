@@ -12,7 +12,7 @@ import es.ull.simulation.hta.params.modifiers.ModifierOperation;
 
 /**
  * Checks how the data item type of the magnitude of an effect, and that of the affected parameter, determine the operation
- * (see decision D3 in docs/osdi-1.3-diseno.md).
+ * (see decision D3 in docs/archive/osdi-1.3-design.md).
  */
 @DisplayName("Operation of an effect according to the data item types")
 public class TestEffectOperationResolution {

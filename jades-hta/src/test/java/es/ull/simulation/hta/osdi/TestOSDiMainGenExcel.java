@@ -15,7 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 
 /**
- * Checks the genExcel command of {@link OSDiMain} (phase 18 of docs/osdi-1.3-diseno.md): it must register the factories of decision trees and
+ * Checks the genExcel command of {@link OSDiMain} (phase 18 of docs/archive/osdi-1.3-design.md): it must register the factories of decision trees and
  * accept file paths without the file:/// prefix, so that the Excel of a model can be generated outside the tests.
  */
 @OSDiTest

@@ -38,5 +38,5 @@ None recorded: the previous rule ("cannot go back") was a limitation of the tree
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 6 and "Decisiones tomadas"; phases 2, 4 and 6 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 6 and "Decisiones tomadas"; phases 2, 4 and 6 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: N23 (tree), V3 and V4 in `TestConceptualValidator`, F4 in `TestFeatureExtractor`

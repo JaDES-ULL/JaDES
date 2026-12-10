@@ -48,6 +48,6 @@ How each example is written:
 
 ## References
 
-- Phase 18 of `docs/osdi-1.3-diseno.md` and phase 9 of `docs/plan_OSDi_1.4_transiciones.md`
+- Phase 18 of `docs/archive/osdi-1.3-design.md` and phase 9 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `8c72da0` (examples and suite, Evans), `f46dfbd` (Evans as knowledge), `cc13e12` (relative tolerances), `2925e8e` (biotinidase), `bb23b9a` (phase 9 replanned)
 - Examples: `evans1997-migraine`, `vallejotorres2015-biotinidase`, `coco2007-otitis` (pending)

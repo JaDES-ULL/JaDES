@@ -24,7 +24,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 import es.ull.simulation.model.TimeUnit;
 
 /**
- * Checks the values assumed by the discrete event simulation when the population declares neither age nor sex (decision D10 of docs/osdi-1.3-diseno.md):
+ * Checks the values assumed by the discrete event simulation when the population declares neither age nor sex (decision D10 of docs/archive/osdi-1.3-design.md):
  * an initial age of 18 years and a proportion of women of 0.5. Ontology OSDi_test_des.ttl, case D02 (a copy of D01 without age and sex).
  */
 @OSDiTest

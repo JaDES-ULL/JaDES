@@ -37,6 +37,6 @@ An element without risk and without pathways is always present in its context (O
 
 ## References
 
-- Sections 5.1 (A7) and 5.5 of `docs/plan_OSDi_1.4_transiciones.md`
+- Sections 5.1 (A7) and 5.5 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `f92a792`, `f8382b3` (vocabulary) and `61d152e` (V8)
 - Tests: `TestProgressionNormalizer`; H18 (DES)

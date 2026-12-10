@@ -23,7 +23,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
- * Tests of the adequacy analysis (phase 6 of docs/plan_OSDi_1.4_transiciones.md), on the models of OSDi_test_progression_features.ttl. The
+ * Tests of the adequacy analysis (phase 6 of docs/archive/osdi-1.4-transitions-plan.md), on the models of OSDi_test_progression_features.ttl. The
  * verdicts expected follow from the features of each model (see {@link TestFeatureExtractor}) and the profiles of reference.
  */
 @OSDiTest

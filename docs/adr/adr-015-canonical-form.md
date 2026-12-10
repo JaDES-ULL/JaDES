@@ -41,6 +41,6 @@ Most short forms of OSDi exist so that a user can write the common case comforta
 
 ## References
 
-- Phase 5 of `docs/plan_OSDi_1.4_transiciones.md` (sections 5.1 to 5.5)
+- Phase 5 of `docs/archive/osdi-1.4-transitions-plan.md` (sections 5.1 to 5.5)
 - Commits `9c67fc3`, `cbe7cfa`, `fecd3d3`, `f92a792` and `f8382b3` (vocabulary), `9f8da05` (normalizer), `c43716d` (several models)
 - Tests: `TestProgressionNormalizer`, with `OSDi_test_progression_canonical.ttl` (each short form and its canonical equivalent written by hand)

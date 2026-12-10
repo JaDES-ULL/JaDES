@@ -48,5 +48,5 @@ OSDi 1.2 could only say that a line of therapy fails with a probability (`failsI
 
 ## References
 
-- Phases 7a and 7b of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D4
+- Phases 7a and 7b of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D4
 - Tests: P42–P46, P58, P70, N23–N26, N33, N34 (tree); B04–B06, N27–N30 (newborn screening); D14 (DES)

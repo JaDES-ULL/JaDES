@@ -36,7 +36,7 @@ import org.semanticweb.owlapi.util.SimpleIRIMapper;
 import org.semanticweb.owlapi.vocab.OWLRDFVocabulary;
 
 /**
- * Checks that the copy of OSDi in jades-hta is a published version of OSDi (option A of section 5 of docs/osdi-1.3-traslado.md): the
+ * Checks that the copy of OSDi in jades-hta is a published version of OSDi (option A of section 5 of docs/archive/osdi-1.3-transfer.md): the
  * repository of OSDi is the reference, and jades-hta uses an identical copy of a published version.
  * <ul>
  * <li>The header is coherent: the version IRI is the IRI of the ontology followed by its version (owl:versionInfo, without the suffix of a

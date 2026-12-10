@@ -37,6 +37,6 @@ None of its own.
 
 ## References
 
-- Sections 5.1 (A11) and 6.1 ("Secuencias") of `docs/plan_OSDi_1.4_transiciones.md`
+- Sections 5.1 (A11) and 6.1 ("Secuencias") of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `5fb824d` and `49145fc`
 - Tests: H16 (DES), R10 (tree)

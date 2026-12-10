@@ -38,6 +38,6 @@
 
 ## References
 
-- Phases 7a, 13 and 17 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D5
+- Phases 7a, 13 and 17 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D5
 - Commit `11ff4f7` (`causesFailOf`)
 - Tests: P45, P48, P61

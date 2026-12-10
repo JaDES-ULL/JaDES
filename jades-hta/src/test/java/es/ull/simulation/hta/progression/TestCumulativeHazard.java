@@ -6,7 +6,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests of the state of a pathway when scheduling by cumulative hazard (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md), with time in years
+ * Tests of the state of a pathway when scheduling by cumulative hazard (phase 8.1 of docs/archive/osdi-1.4-transitions-plan.md), with time in years
  * (one simulation unit per year) and a threshold of 1. The values were computed by hand.
  */
 public class TestCumulativeHazard {

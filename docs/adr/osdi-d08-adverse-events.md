@@ -43,5 +43,5 @@ Strategies cause problems that are not part of the natural history of the diseas
 
 ## References
 
-- Phases 9 and 16 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D8
+- Phases 9 and 16 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D8
 - Tests: P47–P49, P65, N31, N32

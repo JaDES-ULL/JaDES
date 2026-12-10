@@ -102,7 +102,7 @@ public class EmpiricalSpainDeathSubmodel implements TimeToEventCalculator {
 	 * Returns the age (in complete years) at which a patient dies, according to the Spanish mortality tables. The survival from the current age is
 	 * S(x) / S(age); with an increased mortality rate IMR (proportional hazards), it is (S(x) / S(age))^IMR. The patient dies at the first age x
 	 * whose survival is below its random number u, that is, S(x) &lt; S(age) · u^(1 / IMR): a higher IMR advances the death. (Until phase 8.7 of
-	 * docs/plan_OSDi_1.4_transiciones.md, the threshold was S(age) · u / IMR, so a higher IMR delayed the death.)
+	 * docs/archive/osdi-1.4-transitions-plan.md, the threshold was S(age) · u / IMR, so a higher IMR delayed the death.)
 	 * @param sex The sex of the patient (0 for men, 1 for women)
 	 * @param age The current age of the patient
 	 * @param u The random number of the patient, in (0, 1)

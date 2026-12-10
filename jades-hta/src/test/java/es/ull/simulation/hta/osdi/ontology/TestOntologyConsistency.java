@@ -34,7 +34,7 @@ import org.semanticweb.owlapi.reasoner.OWLReasoner;
 import org.semanticweb.owlapi.util.SimpleIRIMapper;
 
 /**
- * Checks with a complete reasoner (HermiT) that the OSDi ontology and the test ontologies are consistent (phase 17 of docs/osdi-1.3-diseno.md).
+ * Checks with a complete reasoner (HermiT) that the OSDi ontology and the test ontologies are consistent (phase 17 of docs/archive/osdi-1.3-design.md).
  * JaDES uses the StructuralReasoner, which does not check consistency, so a modeling error such as an individual that violates a cardinality
  * restriction would go unnoticed. The ontologies are loaded as they are written, without the changes that {@link OSDiWrapper} makes after loading.
  * <p>

@@ -61,6 +61,6 @@ Knowledge independent of the type of model ([ADR-012](adr-012-osdi-conceptual-mo
 
 ## References
 
-- Phase 6 of `docs/plan_OSDi_1.4_transiciones.md` and its section 6.1; F9 changed to "does not support" in the tree in phase 7.6
+- Phase 6 of `docs/archive/osdi-1.4-transitions-plan.md` and its section 6.1; F9 changed to "does not support" in the tree in phase 7.6
 - Commits `7bda193` (decisions), `88606e5` (features), `7949352` (profiles and analyzer), `49145fc` (F4)
 - Tests: `TestFeatureExtractor`, `TestAdequacyAnalyzer`, with `OSDi_test_progression_features.ttl`

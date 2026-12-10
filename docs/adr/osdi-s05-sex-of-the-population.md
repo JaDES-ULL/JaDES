@@ -32,6 +32,6 @@ None recorded.
 
 ## References
 
-- Phase 8 of `docs/osdi-1.3-diseno.md`
+- Phase 8 of `docs/archive/osdi-1.3-design.md`
 - Commit `db6d1dd`
 - Tests: `TestDESRisksAndEffects.assignsSexFromProportionOfWomen`

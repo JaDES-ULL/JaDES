@@ -55,7 +55,7 @@ public class OSDiDisease extends Disease {
 	}
 
 	/**
-	 * The diseases of OSDi schedule their progression by cumulative hazard (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md): risks may increase or
+	 * The diseases of OSDi schedule their progression by cumulative hazard (phase 8.1 of docs/archive/osdi-1.4-transitions-plan.md): risks may increase or
 	 * decrease, pathways whose condition stops holding cancel their events, and competing pathways towards the same progression add their hazards
 	 */
 	@Override

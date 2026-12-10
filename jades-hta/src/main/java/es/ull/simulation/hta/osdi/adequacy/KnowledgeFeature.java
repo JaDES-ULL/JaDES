@@ -2,7 +2,7 @@ package es.ull.simulation.hta.osdi.adequacy;
 
 /**
  * The features of the knowledge of a model of OSDi that determine which types of model can represent it (phase 6 of
- * docs/plan_OSDi_1.4_transiciones.md). They are detected on the canonical form of the progression by the {@link FeatureExtractor}, so they do
+ * docs/archive/osdi-1.4-transitions-plan.md). They are detected on the canonical form of the progression by the {@link FeatureExtractor}, so they do
  * not depend on the short forms the user chose, nor on the type of model requested.
  * @author Iván Castilla Rodríguez
  */

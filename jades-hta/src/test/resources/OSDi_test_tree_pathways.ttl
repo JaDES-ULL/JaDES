@@ -9,7 +9,7 @@
 
 <https://w3id.org/ontologies-ULL/OSDi/individuals/test-tree-pathways> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Individuals for OSDi ontology, version 1.4. Small models to test how decision trees read the pathways of the canonical form (phase 7 of docs/plan_OSDi_1.4_transiciones.md of JaDES): conditions, competing risks and precedence. Each model tests one feature."@en ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. Small models to test how decision trees read the pathways of the canonical form (phase 7 of docs/archive/osdi-1.4-transitions-plan.md of JaDES): conditions, competing risks and precedence. Each model tests one feature."@en ;
     rdfs:label "OSDi individuals for testing decision trees: pathways"@en .
 
 #################################################################

@@ -56,7 +56,7 @@ public class DiseaseProgressionPathway extends HTAModelComponent {
 
 	/**
 	 * Returns the progressions that leave the state of the patient when this pathway happens: its origin and the progressions it ends (phase 8.3
-	 * of docs/plan_OSDi_1.4_transiciones.md). Only used by diseases that schedule their progression by cumulative hazard
+	 * of docs/archive/osdi-1.4-transitions-plan.md). Only used by diseases that schedule their progression by cumulative hazard
 	 * @return the progressions that leave the state of the patient when this pathway happens
 	 */
 	public java.util.TreeSet<DiseaseProgression> getEndedProgressions() {

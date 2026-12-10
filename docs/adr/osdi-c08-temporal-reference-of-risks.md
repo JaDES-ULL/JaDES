@@ -48,5 +48,5 @@ The phase 0 inventory found about 150 risks with `DI_Incidence`, `DI_Probability
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 6 and "Decisiones tomadas"; phases 3 and 10 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 6 and "Decisiones tomadas"; phases 3 and 10 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: R13–R15 (tree), H8–H13 (DES), W3 in `TestConceptualValidator`

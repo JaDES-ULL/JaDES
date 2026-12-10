@@ -24,7 +24,7 @@ import es.ull.simulation.hta.osdi.validation.ConceptualValidator;
 import es.ull.simulation.hta.osdi.validation.ValidationReport;
 
 /**
- * Normalizes the progression of a model of OSDi to its canonical form: the pathway (phase 5 of docs/plan_OSDi_1.4_transiciones.md). Every short
+ * Normalizes the progression of a model of OSDi to its canonical form: the pathway (phase 5 of docs/archive/osdi-1.4-transitions-plan.md). Every short
  * form of the progression ({@link ProgressionShortForm}) is expressed with the vocabulary of OSDi, so that a program only needs to read the
  * pathways and their properties: origin (hasOrigin), conditions (requires, requiresHistoryOf, requiresAbsenceOf), triggering event
  * (isTriggeredBy), how it happens (hasTransitionRisk with hasRiskModifier, hasFrequency or hasDuration), the elements it ends

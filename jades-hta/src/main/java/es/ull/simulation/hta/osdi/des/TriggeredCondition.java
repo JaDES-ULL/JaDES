@@ -7,7 +7,7 @@ import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 
 /**
  * The condition of a pathway triggered by an event (isTriggeredBy) in a discrete event simulation model (phase 8.5 of
- * docs/plan_OSDi_1.4_transiciones.md, decision C5): at the moment of each episode (or onset) of the element that triggers it, if the other
+ * docs/archive/osdi-1.4-transitions-plan.md, decision C5): at the moment of each episode (or onset) of the element that triggers it, if the other
  * conditions of the pathway hold, it happens with its probability per event, which is decided with a common random number of the patient for the
  * pathway and the episode. The pathway happens at that moment (it has an infinite hazard). A destination that has already happened since that
  * episode does not happen again.

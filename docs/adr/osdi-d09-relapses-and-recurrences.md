@@ -37,5 +37,5 @@ Only comments: `FollowUpStrategy` (its old comment was English labelled as `@es`
 
 ## References
 
-- Phases 10 and 11 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D9
+- Phases 10 and 11 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D9
 - Tests: P50, P30, P55, P56

@@ -30,7 +30,7 @@ import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 
 /**
- * Creates the pathways of a discrete event simulation model from the canonical pathways of OSDi (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md):
+ * Creates the pathways of a discrete event simulation model from the canonical pathways of OSDi (phase 8.1 of docs/archive/osdi-1.4-transitions-plan.md):
  * the model has been normalized (see {@link es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer}), so every way of reaching a progression is
  * a pathway towards it, with its conditions (see {@link CanonicalPathwayCondition}) and its risk (hasTransitionRisk, with its modifiers).
  * <p>

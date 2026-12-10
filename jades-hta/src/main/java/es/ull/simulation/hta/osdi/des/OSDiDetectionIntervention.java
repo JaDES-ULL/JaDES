@@ -21,7 +21,7 @@ import es.ull.simulation.hta.params.StandardParameter;
 
 /**
  * A detection intervention (screening or diagnosis) in the discrete-event simulation. Its sensitivity and specificity are those of the detection
- * strategy of its arm (decision D2 of docs/osdi-1.3-diseno.md): the screening strategy for a screening intervention, or the diagnosis strategy for a
+ * strategy of its arm (decision D2 of docs/archive/osdi-1.3-design.md): the screening strategy for a screening intervention, or the diagnosis strategy for a
  * diagnosis intervention. The strategies of the arm are those of the disease after the strategy replacements of the intervention, by type, as in
  * decision trees. More than one strategy of the type in the arm is not supported. If there is none, or it does not define them, they are assumed to
  * be perfect (1). The costs of the detection strategies are not applied yet.
@@ -78,7 +78,7 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 
 	/**
 	 * The one-time payoffs (cost and disutility) of a detection intervention are applied with each test, not when the patient starts the simulation.
-	 * TODO: This class does not schedule detection events yet (see docs/osdi-1.3-diseno.md, phase 14), so such payoffs are never applied.
+	 * TODO: This class does not schedule detection events yet (see docs/archive/osdi-1.3-design.md, phase 14), so such payoffs are never applied.
 	 */
 	@Override
 	public boolean appliesOneTimePayoffsAtStart() {

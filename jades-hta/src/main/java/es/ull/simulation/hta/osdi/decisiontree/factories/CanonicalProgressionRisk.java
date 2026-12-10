@@ -16,7 +16,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
  * How a clinical progression element appears in a decision tree, read from the canonical pathways towards it (phase 7 of
- * docs/plan_OSDi_1.4_transiciones.md): the model must be normalized first (see {@link es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer}).
+ * docs/archive/osdi-1.4-transitions-plan.md): the model must be normalized first (see {@link es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer}).
  * The members of an alternative combination rule appear according to their proportion within the rule (hasProportionWithinGroup), not through
  * pathways; only the frequency of their next episodes is read here.
  * <p>

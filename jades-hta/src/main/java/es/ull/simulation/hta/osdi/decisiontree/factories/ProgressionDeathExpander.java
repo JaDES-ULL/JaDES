@@ -11,7 +11,7 @@ import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 
 /**
- * Expands the instant deaths (InstantDeathEffect) of the clinical progressions of a decision tree (phase 16 of docs/osdi-1.3-diseno.md). The instant
+ * Expands the instant deaths (InstantDeathEffect) of the clinical progressions of a decision tree (phase 16 of docs/archive/osdi-1.3-design.md). The instant
  * death of a progression happens at its onset: MAX(0, onset age - initial age), or the start of the model if it has no onset age. Below each leaf where
  * the node of the progression is active, the branch splits into death, with the probability of the magnitude of the effect, and survival:
  * <ul>

@@ -24,7 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 
 /**
- * Validation suite of OSDi and JaDES (phase 18 of docs/osdi-1.3-diseno.md). Each validation example represents a published study, in a folder of
+ * Validation suite of OSDi and JaDES (phase 18 of docs/archive/osdi-1.3-design.md). Each validation example represents a published study, in a folder of
  * examples/ with its ontology and its expected results (expected-results.json). The suite generates the model of each example, compares its results
  * with the expected ones, and writes a report in target/validation/report.md.
  * <p>

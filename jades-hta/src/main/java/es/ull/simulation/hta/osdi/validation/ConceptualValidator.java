@@ -19,7 +19,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
- * Validates the knowledge of a model of OSDi, independently of the type of model to generate (phase 4 of docs/plan_OSDi_1.4_transiciones.md).
+ * Validates the knowledge of a model of OSDi, independently of the type of model to generate (phase 4 of docs/archive/osdi-1.4-transitions-plan.md).
  * It detects incoherences of the knowledge (errors, which must always be rejected) and knowledge that is probably incomplete or redundant
  * (warnings); see {@link ConceptualRule}. It does not know any generator: whether a type of model can represent coherent knowledge is the
  * concern of the generators and of the adequacy analysis.

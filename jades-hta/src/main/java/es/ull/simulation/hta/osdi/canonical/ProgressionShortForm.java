@@ -2,7 +2,7 @@ package es.ull.simulation.hta.osdi.canonical;
 
 /**
  * The short forms of the progression of a disease in OSDi, which the {@link ProgressionNormalizer} expresses in the canonical form: the pathway
- * (phase 5 of docs/plan_OSDi_1.4_transiciones.md, table 5.1). Most short forms make the common case easy to declare for a user; a program that
+ * (phase 5 of docs/archive/osdi-1.4-transitions-plan.md, table 5.1). Most short forms make the common case easy to declare for a user; a program that
  * uses the ontology only needs the canonical form.
  * @author Iván Castilla Rodríguez
  */

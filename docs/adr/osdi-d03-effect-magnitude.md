@@ -54,5 +54,5 @@ The operation depends on the `DataItemType` of the magnitude **and** on that of 
 
 ## References
 
-- Phase 2 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D3
+- Phase 2 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D3
 - Tests: P24, P25, P27, N08–N12, P26 (tree); `TestModifierOperation`, `TestEffectOperationResolution`; D01 (DES)

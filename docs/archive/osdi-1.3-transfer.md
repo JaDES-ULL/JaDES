@@ -1,6 +1,8 @@
 # Traslado de OSDi 1.3 desde jades-hta
 
-Fase 19 de `docs/osdi-1.3-diseno.md` (2026-11-25). Prepara el paso de la copia de OSDi de `jades-hta` (`jades-hta/src/main/resources/OSDi.ttl`) al repositorio de OSDi como versión 1.3, con sus ejemplos de validación. Durante la fase 19 solo cambiaron `docs/` y `jades-hta/examples/`; después, con tu aprobación, la ontología (comentarios en español y códigos de STATO) y la adopción de la 1.3 en JaDES (apartado 5).
+> **Archived on 2026-12-10.** This finished plan is kept in Spanish as a record. Its decisions are in the [ADRs](../adr/README.md), the conventions of each generator in [docs/generators/](../generators/common.md), and what is still pending in [pending.md](../pending.md). Some paths cited below no longer exist (e.g., `docs/generadores/`, now `docs/generators/`, and `docs/known-limitations.md`, merged into it).
+
+Fase 19 de `docs/archive/osdi-1.3-design.md` (2026-11-25). Prepara el paso de la copia de OSDi de `jades-hta` (`jades-hta/src/main/resources/OSDi.ttl`) al repositorio de OSDi como versión 1.3, con sus ejemplos de validación. Durante la fase 19 solo cambiaron `docs/` y `jades-hta/examples/`; después, con tu aprobación, la ontología (comentarios en español y códigos de STATO) y la adopción de la 1.3 en JaDES (apartado 5).
 
 Decidido el 2026-11-25: el repositorio de OSDi es la referencia y JaDES usa una copia de una versión publicada (apartado 5); los ejemplos se publican con el flujo de OSDi y reglas nuevas de w3id (apartado 2).
 
@@ -204,7 +206,7 @@ Los individuos del ejemplo son `…/OSDi#EVANS_…`. El fragmento no llega al se
 - Evans: comprobar en el artículo la tabla de la RCEI publicada (29 366 CAD/AVAC) y, si se quiere, añadir otros valores publicados.
 - Los individuos de los ejemplos están en el espacio de nombres de OSDi (`EVANS_…`), porque JaDES busca el experimento por su nombre corto en ese espacio. Un espacio de nombres propio por ejemplo sería más limpio, pero exige que JaDES resuelva nombres en el espacio de la ontología cargada.
 
-**Decisiones abiertas** (véase «Pendientes de decidir» en `docs/osdi-1.3-diseno.md`)
+**Decisiones abiertas** (véase «Pendientes de decidir» en `docs/archive/osdi-1.3-design.md`)
 - Qué ocurre con los falsos negativos del cribado; bloquea la fase 23.
 - Las siete decisiones de la detección en el DES (fase 23).
 - Los cribados de varias enfermedades (paneles), que no caben con un solo objetivo por intervención.
@@ -292,7 +294,7 @@ En lugar de copiar a JaDES la versión ya publicada, se hace al revés: JaDES de
 4. Añadir las notas de la versión (apartado 4) a `CHANGELOG.md`, enlazado desde el `README.md`.
 5. Publicar: fusionar `release-1.3` en `main` y hacer push. `generate_doc.yml` genera `docs/1.3` a partir de la `owl:versionIRI` (solo se dispara si cambia `OSDi.ttl`, como en este caso).
    - Etiqueta `v1.3`, creada a mano el 2026-11-26 en `6540e67`. Las reglas de w3id del PR #7317 llevan a los navegadores a los ejemplos de la etiqueta de cada versión (`blob/vX.Y/...`). Desde entonces, `generate_doc.yml` crea la etiqueta `vX.Y` de cada versión nueva al publicarla, si no existe y si la versión es un número de versión (paso 10, commit `eb045fb` en OSDi). Los borradores no deben publicarse en el repositorio de OSDi: la etiqueta se toma de la `owl:versionIRI` (en un borrador, la de la versión siguiente, p. ej. 1.4).
-   - Tutorial (`docs-src/`) actualizado a la 1.3 en la misma rama (commit `dc8c726`). Se construye con `mkdocs build --strict` y todos sus ejemplos Turtle se analizan sin errores. Las figuras (PNG) las cambias tú; la lista de cambios está en el registro de `docs/osdi-1.3-diseno.md`.
+   - Tutorial (`docs-src/`) actualizado a la 1.3 en la misma rama (commit `dc8c726`). Se construye con `mkdocs build --strict` y todos sus ejemplos Turtle se analizan sin errores. Las figuras (PNG) las cambias tú; la lista de cambios está en el registro de `docs/archive/osdi-1.3-design.md`.
 
 **En el fork de w3id.org**
 

@@ -11,7 +11,7 @@ import es.ull.simulation.model.TimeUnit;
 import es.ull.simulation.utils.Statistics;
 
 /**
- * The pathways that generate the episodes of an acute manifestation that is the target of the interventions (decision D1 of docs/osdi-1.3-diseno.md):
+ * The pathways that generate the episodes of an acute manifestation that is the target of the interventions (decision D1 of docs/archive/osdi-1.3-design.md):
  * every patient suffers an episode at time 0, and the next ones come from the frequency of the manifestation (hasFrequency) or, if it has none, from
  * its risk. A disease progression takes the lowest time to event among its suitable pathways, so the first episode happens at time 0, and the next
  * ones are scheduled after each episode from the rest of pathways.

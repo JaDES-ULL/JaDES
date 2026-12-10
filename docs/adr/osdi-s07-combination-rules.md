@@ -44,6 +44,6 @@ OSDi had three separate ways to combine items: `ProgressionCombinationRule` for 
 
 ## References
 
-- Section 5.1b and "Versión" of `docs/plan_OSDi_1.4_transiciones.md`; phase 9 (case M)
+- Section 5.1b and "Versión" of `docs/archive/osdi-1.4-transitions-plan.md`; phase 9 (case M)
 - Commits `ac02b9a` (OSDi) and `f073c25` (JaDES)
 - Tests: P41, P58, P70–P77, N33, N34, N38–N41 (tree)

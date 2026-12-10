@@ -19,7 +19,7 @@ public interface EffectFactory extends DESModelComponentFactory {
 	/**
 	 * Creates the parameter that represents the magnitude of an effect, and registers in the model a modifier for each item affected by
 	 * the effect. The modifier applies the operation defined by {@link EffectWrapper#getOperation(IModelItemWrapper)} (see decision D3
-	 * in docs/osdi-1.3-diseno.md). When several effects of the same intervention modify the same item, their modifiers are combined into a
+	 * in docs/archive/osdi-1.3-design.md). When several effects of the same intervention modify the same item, their modifiers are combined into a
 	 * {@link CompositeParameterModifier}, which applies them in the order: replace, multiply, subtract.
 	 * Currently, only interventions are considered as causes of the effects.
 	 * @param model The model to which the parameter modifier will be added.

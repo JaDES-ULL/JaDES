@@ -1,5 +1,7 @@
 # Diseño de OSDi 1.3 en jades-hta
 
+> **Archived on 2026-12-10.** This finished plan is kept in Spanish as a record. Its decisions are in the [ADRs](../adr/README.md), the conventions of each generator in [docs/generators/](../generators/common.md), and what is still pending in [pending.md](../pending.md). Some paths cited below no longer exist (e.g., `docs/generadores/`, now `docs/generators/`, and `docs/known-limitations.md`, merged into it).
+
 Estos cambios llevan la copia de OSDi de `jades-hta` (`jades-hta/src/main/resources/OSDi.ttl`) hacia OSDi 1.3.
 El número de versión de la copia no cambia hasta que los cambios se trasladen a OSDi.
 
@@ -38,7 +40,7 @@ Quedan fuera, como trabajo futuro: pautas con subpautas, condiciones o edades de
 
 ### Fase 19: traslado a OSDi 1.3
 
-Preparar en `docs/osdi-1.3-traslado.md`: los cambios de la copia de `OSDi.ttl` respecto a OSDi 1.2, agrupados por decisión; `examples/` con las importaciones de la versión 1.3 y un catálogo local; lo pendiente (como los códigos STATO de `DI_HazardRatio` y `DI_OddsRatio`); las notas de la versión 1.3 (validada con árboles; lo que el DES aún no implementa y las divergencias documentadas, como los episodios de un objetivo agudo); y qué copia de la ontología será la de referencia después. Requiere decisión.
+Preparar en `docs/archive/osdi-1.3-transfer.md`: los cambios de la copia de `OSDi.ttl` respecto a OSDi 1.2, agrupados por decisión; `examples/` con las importaciones de la versión 1.3 y un catálogo local; lo pendiente (como los códigos STATO de `DI_HazardRatio` y `DI_OddsRatio`); las notas de la versión 1.3 (validada con árboles; lo que el DES aún no implementa y las divergencias documentadas, como los episodios de un objetivo agudo); y qué copia de la ontología será la de referencia después. Requiere decisión.
 
 ### Fase 20: DES, defectos y limitaciones menores
 
@@ -606,7 +608,7 @@ Bloqueada hasta decidir qué les ocurre a los falsos negativos (véase «Pendien
 ### Fase 19: preparación del traslado a OSDi 1.3 (2026-11-25)
 
 **Hecho:**
-- `docs/osdi-1.3-traslado.md`: cambios de la copia de `OSDi.ttl` respecto a la 1.2 publicada, agrupados por decisión (comparación semántica con rdflib contra el commit `1d424a5` del repositorio de OSDi; la copia era idéntica a la 1.2 antes de la fase 2; 65 entidades: 27 nuevas y 38 cambiadas, ninguna eliminada); preparación de los ejemplos; pendientes; borrador de las notas de la versión; y propuesta sobre la copia de referencia.
+- `docs/archive/osdi-1.3-transfer.md`: cambios de la copia de `OSDi.ttl` respecto a la 1.2 publicada, agrupados por decisión (comparación semántica con rdflib contra el commit `1d424a5` del repositorio de OSDi; la copia era idéntica a la 1.2 antes de la fase 2; 65 entidades: 27 nuevas y 38 cambiadas, ninguna eliminada); preparación de los ejemplos; pendientes; borrador de las notas de la versión; y propuesta sobre la copia de referencia.
 - `jades-hta/examples/evans1997-migraine/catalog-v001.xml`: resuelve la 1.3 con `../../OSDi.ttl` (la raíz del repositorio de OSDi).
 - La importación del ejemplo sigue siendo la 1.2: con la 1.3, JaDES intentaría descargarla (solo resuelve en local la versión de su copia) y fallarían la coherencia y la validación. Se cambiará a la vez que la versión de la copia.
 - Encontrado: la `individuals/PBD.ttl` publicada en OSDi declara `detects`, `hasSensitivity` y `hasSpecificity` en las intervenciones, incoherente con la 1.3 (D11); las copias de `jades-hta` ya están migradas.
@@ -616,19 +618,19 @@ Bloqueada hasta decidir qué les ocurre a los falsos negativos (véase «Pendien
 - (Decidido: véase «Revisión».) Copia de referencia.
 
 **Revisión (2026-11-25):**
-- Decidido (apartado 5 de `docs/osdi-1.3-traslado.md`): opción A. El repositorio de OSDi es la referencia; `jades-hta` usa una copia idéntica a una versión publicada, comprobada por un test. Los cambios futuros se publican como 1.3.x (aditivos) o 1.4; un borrador lleva su propia versión (p. ej., 1.4-dev), nunca la de una versión publicada.
+- Decidido (apartado 5 de `docs/archive/osdi-1.3-transfer.md`): opción A. El repositorio de OSDi es la referencia; `jades-hta` usa una copia idéntica a una versión publicada, comprobada por un test. Los cambios futuros se publican como 1.3.x (aditivos) o 1.4; un borrador lleva su propia versión (p. ej., 1.4-dev), nunca la de una versión publicada.
 - Revisadas las reglas de w3id del fork (`ontologies-ULL/OSDi/.htaccess`), activas en w3id: la ontología y sus versiones se resuelven; los individuos solo con la extensión del fichero (su IRI declarado, sin extensión, da 404); los ejemplos no tienen regla. Aprobado el plan del apartado 2: paso de copia de `examples/` en `generate_doc.yml`, reglas de w3id para `X.Y/examples/<caso>` y `examples/<caso>` (Turtle para clientes RDF, carpeta de GitHub para navegadores) y para los individuos sin extensión. Los aplicas tú en el repositorio de OSDi y en el fork.
 - En `jades-hta/examples/`: `owl:versionIRI` del ejemplo (`…/OSDi/1.3/examples/evans1997-migraine`) y la convención `<caso>/<caso>.ttl` en `examples/README.md`. La importación sigue en la 1.2 hasta adoptar la 1.3 publicada.
 - Suite: 369 tests en `jades-hta`, 0 fallos, 1 omitido; validación: 10 valores, 0 fallos.
 
 **Pendiente:**
-- Publicar la 1.3 en el repositorio de OSDi y el PR de w3id (pasos 1 a 6 de `docs/osdi-1.3-traslado.md`).
+- Publicar la 1.3 en el repositorio de OSDi y el PR de w3id (pasos 1 a 6 de `docs/archive/osdi-1.3-transfer.md`).
 - Después, adoptar la 1.3 en JaDES (apartado 5): copia publicada, importaciones de las ontologías de prueba y de los ejemplos, test de la copia y CLAUDE.md. Necesita tu aprobación, porque queda fuera de `docs/` y `examples/`.
 
 **Pendientes de la ontología (2026-11-25):**
 - `OSDi.ttl` (aprobado; sin cambiar la versión): `hasRefToSTATO` de `DI_HazardRatio` (STATO_0000677, *hazard ratio*) y `DI_OddsRatio` (STATO_0000182, *odds ratio*), comprobados en OLS y no obsoletos. Resuelve el pendiente de la fase 2.
 - `OSDi.ttl`: comentario en español para los 37 términos nuevos o cambiados respecto a la 1.2 que solo lo tenían en inglés, con la terminología de los comentarios en español existentes (AVAC, forma abreviada, se lleva la probabilidad restante…). Los comentarios sin etiqueta de idioma de `hasSensitivity` y `hasSpecificity` pasan a `@en`. Comprobado con rdflib: ninguno de los 37 queda sin `@es`.
-- `docs/osdi-1.3-traslado.md`: los dos puntos salen de «Pendiente»; el apartado 1 y las notas de la versión los recogen.
+- `docs/archive/osdi-1.3-transfer.md`: los dos puntos salen de «Pendiente»; el apartado 1 y las notas de la versión los recogen.
 
 **Adopción de la 1.3 en JaDES (2026-11-25):**
 - Aprobado: en orden inverso al previsto. JaDES declara la 1.3 primero y su `OSDi.ttl` se copia sin cambios al repositorio de OSDi, así que no hay que esperar a la publicación (`OSDiWrapper` resuelve en local la versión que declara su copia).
@@ -638,11 +640,11 @@ Bloqueada hasta decidir qué les ocurre a los falsos negativos (véase «Pendien
   - huella SHA-256 de la copia, con finales de línea LF, contra la registrada para la 1.3; un borrador `-dev` omite esta comprobación;
   - todas las importaciones de OSDi apuntan a la versión de la copia.
   Comprobado alterando un comentario de la copia y la importación de `BD.ttl`: fallan las dos comprobaciones, con mensajes que dicen qué hacer.
-- CLAUDE.md (versión 1.3 y la regla de la opción A), `docs/osdi-1.3-traslado.md` (apartado 5 y los pasos de publicación) y el `README.md` de Evans.
+- CLAUDE.md (versión 1.3 y la regla de la opción A), `docs/archive/osdi-1.3-transfer.md` (apartado 5 y los pasos de publicación) y el `README.md` de Evans.
 
 **Antes del traslado (2026-11-25):**
 - Los comentarios de las ontologías de prueba decían «Individuals for OSDi ontology, version 1.2»: ahora dicen 1.3. `TestOSDiPublishedCopy` comprueba también que esas menciones coinciden con la versión de la copia.
-- `OSDi.ttl`: todas las clases y propiedades tienen comentario en inglés y en español. Se tradujeron 165 comentarios, se corrigieron etiquetas de idioma, erratas y tres errores evidentes (`GroupableModelItemWithProportion`, `isGroupItemOf`, `isStrategyOf`), y se añadieron los comentarios de `isAssessedInterventionOf` e `isComparatorInterventionOf`. Detalle en el apartado 1 de `docs/osdi-1.3-traslado.md`.
+- `OSDi.ttl`: todas las clases y propiedades tienen comentario en inglés y en español. Se tradujeron 165 comentarios, se corrigieron etiquetas de idioma, erratas y tres errores evidentes (`GroupableModelItemWithProportion`, `isGroupItemOf`, `isStrategyOf`), y se añadieron los comentarios de `isAssessedInterventionOf` e `isComparatorInterventionOf`. Detalle en el apartado 1 de `docs/archive/osdi-1.3-transfer.md`.
 - Parámetros de las distribuciones (aprobado). La contradicción entre `hasLambdaParameter` (forma de la gamma) y `GammaDistributionExpression` (escala) era una errata de nombre: JaDES y todos los datos usan el valor como escala θ.
   - Nueva `hasThetaParameter`; la gamma la usa en lugar de `hasLambdaParameter`, que queda para la exponencial (tasa) y la de Poisson.
   - JaDES: `ProbabilityDistributionExpressionType.GAMMA` lee `hasThetaParameter` y rechaza una gamma con el `hasLambdaParameter` de la 1.2, con un mensaje que lo explica. El DES pasa 1/λ a `ExponentialVariate`, que espera la media.
@@ -651,7 +653,7 @@ Bloqueada hasta decidir qué les ocurre a los falsos negativos (véase «Pendien
     - la gamma de PBD se lee como k = 25 y θ = 3,29 y genera un `GammaVariate` con escala 3,29;
     - una gamma con `hasLambdaParameter` se rechaza;
     - una exponencial con λ = 4 genera un `ExponentialVariate` de media 0,25. Antes de corregir el DES fallaba con 4,0.
-  - Vistos y sin corregir: tres defectos del Excel con las distribuciones de un parámetro y la falta de un generador de Poisson en el DES (apartado 3 de `docs/osdi-1.3-traslado.md`).
+  - Vistos y sin corregir: tres defectos del Excel con las distribuciones de un parámetro y la falta de un generador de Poisson en el DES (apartado 3 de `docs/archive/osdi-1.3-transfer.md`).
 - Nueva huella de la 1.3 en `TestOSDiPublishedCopy`.
 
 **Publicación en el repositorio de OSDi (2026-11-26):**

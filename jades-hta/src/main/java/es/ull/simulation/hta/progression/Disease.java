@@ -169,7 +169,7 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 	 * accumulated since the start of its attempt, and the scheduled events are recomputed after each change, so the risks may increase or
 	 * decrease, a pathway whose condition stops holding cancels its event, and competing pathways towards the same progression add their
 	 * hazards. Otherwise, a scheduled event only changes if the new time is earlier ("the risk only gets worse"), as in the models written before
-	 * phase 8 of docs/plan_OSDi_1.4_transiciones.md.
+	 * phase 8 of docs/archive/osdi-1.4-transitions-plan.md.
 	 * @return true if this disease schedules its progression by cumulative hazard
 	 */
 	public boolean usesCumulativeHazard() {

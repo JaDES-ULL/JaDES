@@ -8,7 +8,7 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
- * Wrapper for an outcome of a strategy (StrategyOutcome, decision D4 of docs/osdi-1.3-diseno.md). It gives access to its risk, its evaluation
+ * Wrapper for an outcome of a strategy (StrategyOutcome, decision D4 of docs/archive/osdi-1.3-design.md). It gives access to its risk, its evaluation
  * time, the strategy that follows it, whether it resolves the health condition, and its own costs, utilities and effects. The outcomes of a
  * detection strategy (DetectionOutcome) have a risk for the individuals with and without the disease (hasRiskIfDiseased, hasRiskIfNotDiseased)
  * and a type of result (positive, negative or inconclusive).

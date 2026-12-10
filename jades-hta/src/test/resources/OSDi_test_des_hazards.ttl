@@ -9,7 +9,7 @@
 
 <https://w3id.org/ontologies-ULL/OSDi/individuals/test-des-hazards> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Individuals for OSDi ontology, version 1.4. Discrete event simulation models to test the scheduling of the progression by cumulative hazard (phase 8 of docs/plan_OSDi_1.4_transiciones.md of JaDES), compared with analytical solutions. Each model tests one feature."@en ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. Discrete event simulation models to test the scheduling of the progression by cumulative hazard (phase 8 of docs/archive/osdi-1.4-transitions-plan.md of JaDES), compared with analytical solutions. Each model tests one feature."@en ;
     rdfs:label "OSDi individuals for testing the scheduling of discrete event simulation models"@en .
 
 #################################################################

@@ -19,7 +19,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
  * Checks the strategies of the health conditions and their replacements by the interventions in the discrete event simulation (decision D2 of
- * docs/osdi-1.3-diseno.md; ontology OSDi_test_des.ttl). As in decision trees, the strategies of each arm are those of each health condition after
+ * docs/archive/osdi-1.3-design.md; ontology OSDi_test_des.ttl). As in decision trees, the strategies of each arm are those of each health condition after
  * the strategy replacements of the intervention of the arm, by type; the payoffs of the treatment and follow-up strategies are added to those of
  * their health condition, with its schedule. The DES does not simulate the outcomes of the strategies, so strategies with outcomes or adverse
  * events, and strategies with guidelines, are not supported. The expected values were computed by hand. Every case has a population of 20 years

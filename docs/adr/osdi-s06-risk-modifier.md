@@ -39,5 +39,5 @@ New property `hasRiskModifier` (subproperty of `hasParameter`).
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 7, point 3, and "Decisiones tomadas"
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 7, point 3, and "Decisiones tomadas"
 - Tests: R16, R17, R23 (tree), H12 (DES)

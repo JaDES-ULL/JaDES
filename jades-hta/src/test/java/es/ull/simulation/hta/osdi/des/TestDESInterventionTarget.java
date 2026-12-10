@@ -19,7 +19,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
- * Checks the target of the interventions in the discrete event simulation (decision D1 of docs/osdi-1.3-diseno.md; ontology OSDi_test_des.ttl).
+ * Checks the target of the interventions in the discrete event simulation (decision D1 of docs/archive/osdi-1.3-design.md; ontology OSDi_test_des.ttl).
  * Time 0 is the moment when the intervention is applied, and the population describes the patients at that moment: if the target is a clinical
  * progression element T, every patient presents T at time 0. The expected values were computed by hand. Every case has a population of 20 years
  * old, no discount and a time horizon of 5 years; the mortality between 20 and 25 years old (about 0.1% per year) is neglected in the expected

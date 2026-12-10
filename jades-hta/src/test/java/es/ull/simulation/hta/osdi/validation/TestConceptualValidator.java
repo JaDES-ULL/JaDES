@@ -27,7 +27,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
- * Tests of the conceptual validator of the progression (phase 4 of docs/plan_OSDi_1.4_transiciones.md). Each model of
+ * Tests of the conceptual validator of the progression (phase 4 of docs/archive/osdi-1.4-transitions-plan.md). Each model of
  * OSDi_test_progression_malformed.ttl breaks one rule (or none, TV_OK); the expected rules were derived from the definition of each rule, not
  * from the output of the validator. The inventory test records the diagnostics of the current test ontologies, to be migrated in phase 10.
  */

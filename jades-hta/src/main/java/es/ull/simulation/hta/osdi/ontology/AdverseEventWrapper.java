@@ -9,7 +9,7 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
- * Wrapper for an adverse event (AdverseEvent, decision D8 of docs/osdi-1.3-diseno.md): a health condition caused by a strategy (hasAdverseEvent).
+ * Wrapper for an adverse event (AdverseEvent, decision D8 of docs/archive/osdi-1.3-design.md): a health condition caused by a strategy (hasAdverseEvent).
  * Each time the strategy is applied, the adverse event happens with its risk (hasRiskCharacterization, mandatory: a probability per application,
  * or a time to event in a simulation), independently of the outcome of the strategy, unless the strategy fails because of it (failsIf). Its costs
  * and utilities apply once, when it happens; its effects (including an InstantDeathEffect) and its own strategies apply to the patients who suffer

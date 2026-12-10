@@ -37,5 +37,5 @@ None recorded: the decision separates two mechanisms that were already distinct.
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 6 and "Decisiones tomadas"; phase 10, point 2, of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 6 and "Decisiones tomadas"; phase 10, point 2, of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commit `9429235` (migration of `OSDi_test.ttl`); V2 in `TestConceptualValidator`

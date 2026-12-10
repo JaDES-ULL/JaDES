@@ -35,5 +35,5 @@ Comments of `Pathway` and `requires`.
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, sections 6 and "Decisiones tomadas"; phase 8.1 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, sections 6 and "Decisiones tomadas"; phase 8.1 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Related: OSDi-C2, OSDi-C3, OSDi-C5

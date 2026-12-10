@@ -8,7 +8,7 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 /**
  * This class represents a detection intervention (screening or diagnosis) in the OSDi ontology.
  * <p>
- * A detection intervention does not declare detection properties (decision D2 of docs/osdi-1.3-diseno.md): its sensitivity, specificity and
+ * A detection intervention does not declare detection properties (decision D2 of docs/archive/osdi-1.3-design.md): its sensitivity, specificity and
  * costs are those of the detection strategies of its arm, which a screening intervention declares through a strategy replacement effect on the
  * disease; and the disease it detects is its target (isInterventionOf, hasIntervention). Hence, an intervention that declares hasSensitivity,
  * hasSpecificity, detects or hasTemporaryThreshold is malformed.

@@ -23,7 +23,7 @@ import es.ull.simulation.hta.osdi.ontology.PathwayWrapper;
 import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
 
 /**
- * The target of the interventions in a discrete event simulation model (decision D1 of docs/osdi-1.3-diseno.md). Time 0 is the moment when the
+ * The target of the interventions in a discrete event simulation model (decision D1 of docs/archive/osdi-1.3-design.md). Time 0 is the moment when the
  * intervention is applied, and the population describes the patients at that moment. Hence, if the interventions target a clinical progression
  * element T instead of the disease, every patient presents T at time 0 and the intervention is active during the whole simulation:
  * <ul>

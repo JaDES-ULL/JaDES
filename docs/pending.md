@@ -6,10 +6,10 @@ Items are grouped by area and listed in the recommended order within each area; 
 
 Sources:
 
-- **1.3 design**: `docs/osdi-1.3-diseno.md` (phases 20 to 23, "Pendientes de decidir" and the log).
-- **1.3 transfer**: `docs/osdi-1.3-traslado.md`, section 3.
-- **1.4 inventory**: `docs/osdi-1.4-fase0-inventario.md`.
-- **1.4 plan**: `docs/plan_OSDi_1.4_transiciones.md`.
+- **1.3 design**: `docs/archive/osdi-1.3-design.md` (phases 20 to 23, "Pendientes de decidir" and the log).
+- **1.3 transfer**: `docs/archive/osdi-1.3-transfer.md`, section 3.
+- **1.4 inventory**: `docs/archive/osdi-1.4-phase0-inventory.md`.
+- **1.4 plan**: `docs/archive/osdi-1.4-transitions-plan.md`.
 - **Claude.MD**, the generator documents in [generators/](generators/common.md), the [ADRs](adr/README.md) and the code markers.
 
 ## Small debt

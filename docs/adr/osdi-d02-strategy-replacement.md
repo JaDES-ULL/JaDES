@@ -42,6 +42,6 @@ In OSDi 1.2, both an intervention and a health condition could declare strategie
 
 ## References
 
-- Phases 5, 6 and 14 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D2
+- Phases 5, 6 and 14 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D2
 - Commit `cdd66c1`; `f073c25` (rules of strategies, OSDi 1.4)
 - Tests: P33–P41, N17–N19, N38 (tree); D09–D11 (DES)

@@ -42,7 +42,7 @@ public final class DecisionTreeCatalog {
     public static final String PAYOFFS = "/OSDi_test_tree_payoffs.ttl";
     /** Test ontology with models that combine several features */
     public static final String SCENARIOS = "/OSDi_test_tree_scenarios.ttl";
-    /** Test ontology with models whose elements have pathways (phase 7 of docs/plan_OSDi_1.4_transiciones.md) */
+    /** Test ontology with models whose elements have pathways (phase 7 of docs/archive/osdi-1.4-transitions-plan.md) */
     public static final String PATHWAYS = "/OSDi_test_tree_pathways.ttl";
     /** Test ontology with models that must be rejected */
     public static final String MALFORMED = "/OSDi_test_tree_malformed.ttl";
@@ -1018,7 +1018,7 @@ public final class DecisionTreeCatalog {
             // The effects of an acute manifestation on the life expectancy are not multiplied by its expected number of episodes (phase 16).
             new MalformedCase(MALFORMED, "TT_N36_Experiment", "Acute manifestation with a frequency and a life expectancy reduction", UnsupportedOSDiFeatureException.class,
                 "The acute manifestation TT_N36_ManA defines a frequency (TT_N36_ManA_Frequency) and an effect on the life expectancy (TT_N36_ManA_LER)"),
-            // Decision trees reject the vocabulary of transitions of OSDi 1.4 until they support it (phase 7 of docs/plan_OSDi_1.4_transiciones.md).
+            // Decision trees reject the vocabulary of transitions of OSDi 1.4 until they support it (phase 7 of docs/archive/osdi-1.4-transitions-plan.md).
             // N37 (a lifetime probability, OSDi 1.4) is supported since phase 7.5: see its case among the cases of pathways
             // An acute manifestation triggered by the episodes of an acute manifestation with a frequency (phase 7.6)
             new MalformedCase(PATHWAYS, "TT_R21_Experiment", "Acute manifestation triggered by the episodes of an acute manifestation with a frequency", UnsupportedOSDiFeatureException.class,

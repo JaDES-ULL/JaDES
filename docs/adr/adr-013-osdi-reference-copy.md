@@ -39,6 +39,6 @@
 
 ## References
 
-- `docs/osdi-1.3-traslado.md`, section 5 (decision) and "Pasos para publicar la 1.3"
+- `docs/archive/osdi-1.3-transfer.md`, section 5 (decision) and "Pasos para publicar la 1.3"
 - Commit `1ae15c2` (adoption of OSDi 1.3 before publishing it, `TestOSDiPublishedCopy`)
 - Published versions: 1.3 (2026-11-26), 1.3.1 and 1.4 (2026-12-06)

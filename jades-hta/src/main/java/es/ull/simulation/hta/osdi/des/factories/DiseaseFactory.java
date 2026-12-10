@@ -103,7 +103,7 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 	}
 
 	/**
-	 * Creates the pathways of an acute manifestation that is the target of the interventions (decision D1 of docs/osdi-1.3-diseno.md): every
+	 * Creates the pathways of an acute manifestation that is the target of the interventions (decision D1 of docs/archive/osdi-1.3-design.md): every
 	 * patient suffers an episode at time 0, and the next ones come from the frequency of the manifestation (hasFrequency) or, if it has none, from
 	 * its risk (see {@link TargetEpisodePathways}). If the manifestation defines both, its risk is ignored with a warning, since every patient
 	 * suffers its episodes.

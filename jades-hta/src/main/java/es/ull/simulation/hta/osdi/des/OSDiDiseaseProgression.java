@@ -124,7 +124,7 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	}
 
 	/**
-	 * Reads the effects of the progression on the mortality (phase 8.7 of docs/plan_OSDi_1.4_transiciones.md): an increased mortality rate effect
+	 * Reads the effects of the progression on the mortality (phase 8.7 of docs/archive/osdi-1.4-transitions-plan.md): an increased mortality rate effect
 	 * is the increased mortality rate of the progression, and a life expectancy reduction effect, its reduction of the life expectancy. While the
 	 * progression is in the state of the patient, the death submodel combines them with those of the other progressions (according to the methods
 	 * of the experiment) and with the modifications of the intervention. An instant death effect is a death transition (A6, phase 8.5). An acute

@@ -41,5 +41,5 @@ None recorded beyond the cases above, which were confirmed one by one.
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, "Decisiones tomadas"; phases 5 and 8.3 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, "Decisiones tomadas"; phases 5 and 8.3 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: H15, H16 (DES), R10, R22 (tree)

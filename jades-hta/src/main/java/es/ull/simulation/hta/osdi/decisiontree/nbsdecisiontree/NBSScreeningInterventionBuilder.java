@@ -39,7 +39,7 @@ import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 import es.ull.simulation.hta.params.StandardParameter;
 
 /**
- * Builds the screening arm of a newborn screening model (decisions D2 and D6 of docs/osdi-1.3-diseno.md).
+ * Builds the screening arm of a newborn screening model (decisions D2 and D6 of docs/archive/osdi-1.3-design.md).
  * <p>
  * The individuals with and without the disease branch over the results of the screening strategy of the arm (see {@link NBSDetectionArm}): its
  * explicit detection outcomes, with the risks for each status (hasRiskIfDiseased and hasRiskIfNotDiseased; the outcome without risk for a status
@@ -56,7 +56,7 @@ import es.ull.simulation.hta.params.StandardParameter;
  * results, for the same status. Cycles in the chain of tests are not supported.</li>
  * <li>A negative result ends the detection: those with the disease are not diagnosed by the screening (false negatives: sub-tree of the disease
  * without the effects of the intervention), and those without it are true negatives. What happens with the false negatives is pending (see
- * docs/osdi-1.3-diseno.md).</li>
+ * docs/archive/osdi-1.3-design.md).</li>
  * <li>An inconclusive result must be followed by a detection strategy.</li>
  * <li>The costs and utilities of an explicit outcome apply once (the screening happens at the start of the simulation), and its effects apply to the
  * branch of the outcome. Annual costs and utilities, and the evaluation time, are ignored with a warning.</li>

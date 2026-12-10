@@ -31,7 +31,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
  * An intervention in the discrete event simulation. The intervention is applied at time 0 and is active during the whole simulation (decision D1 of
- * docs/osdi-1.3-diseno.md): its effects modify the parameters of the patients of its arm from the start. Its annual payoffs apply from time 0, and its
+ * docs/archive/osdi-1.3-design.md): its effects modify the parameters of the patients of its arm from the start. Its annual payoffs apply from time 0, and its
  * one-time payoffs once, at time 0. If the interventions target an acute manifestation, the one-time payoffs of the intervention apply with each
  * episode of the target instead (including the episode at time 0), since each episode is treated, and its annual payoffs are ignored with a warning,
  * as in decision trees. Only the first one-time and annual cost and utility are used.
@@ -137,7 +137,7 @@ public class OSDiIntervention extends Intervention {
 	
 	/**
 	 * Applies the effects of the intervention on the mortality to the background mortality of its patients (phase 8 of
-	 * docs/plan_OSDi_1.4_transiciones.md), with the modifications of the intervention that every death submodel uses (see
+	 * docs/archive/osdi-1.4-transitions-plan.md), with the modifications of the intervention that every death submodel uses (see
 	 * {@link OSDiDeathSubmodel}): an increased mortality rate effect multiplies the mortality rate, and a life expectancy reduction effect subtracts
 	 * years from the life expectancy, as the effects of the progressions do. They do not modify an attribute. An instant death effect of an
 	 * intervention is not supported yet: it is ignored with a warning.

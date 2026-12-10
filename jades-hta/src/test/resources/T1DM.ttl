@@ -1910,7 +1910,7 @@ osdi:T1DM_StdModelDES rdf:type owl:NamedIndividual ,
 
 
 #################################################################
-#    Canonical form (phase 8.6 of docs/plan_OSDi_1.4_transiciones.md)
+#    Canonical form (phase 8.6 of docs/archive/osdi-1.4-transitions-plan.md)
 #################################################################
 
 ###  https://w3id.org/ontologies-ULL/OSDi#T1DM_Stage_CHD_Alternatives

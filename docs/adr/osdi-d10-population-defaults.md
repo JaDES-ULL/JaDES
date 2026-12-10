@@ -36,5 +36,5 @@ This is an assumption of JaDES, common to its generators, not a change of the kn
 
 ## References
 
-- Phase 13 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D10
+- Phase 13 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D10
 - Tests: P59, P60, P63 (tree); D02 (DES)

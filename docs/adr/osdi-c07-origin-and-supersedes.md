@@ -44,5 +44,5 @@ Chained transitions (fibrosis F2 → F3) were expressed in T1DM as `requires ALB
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, "Decisiones tomadas" (C7 and `supersedes`); phases 3, 5 and 8.3 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, "Decisiones tomadas" (C7 and `supersedes`); phases 3, 5 and 8.3 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: H14, H17 (DES), R04, R09 (tree)

@@ -36,5 +36,5 @@ Comments of `hasOnsetAge` and `hasEndAge` (OSDi 1.3.1, `c178b56`). Since OSDi 1.
 ## References
 
 - Commits `53a8ddd` (tree) and `c178b56` (comments)
-- Phase 1, point 3, of `docs/plan_OSDi_1.4_transiciones.md`
+- Phase 1, point 3, of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: P17–P23, P59 (tree)

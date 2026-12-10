@@ -38,6 +38,6 @@ None recorded: it was marked "to confirm" in table 5.1 and confirmed on 2026-11-
 
 ## References
 
-- Sections 5.1 (A13, A14), 5.2 and 5.5 of `docs/plan_OSDi_1.4_transiciones.md`
+- Sections 5.1 (A13, A14), 5.2 and 5.5 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `9c67fc3`, `cbe7cfa`
 - Tests: H15 (DES), R22 (tree)

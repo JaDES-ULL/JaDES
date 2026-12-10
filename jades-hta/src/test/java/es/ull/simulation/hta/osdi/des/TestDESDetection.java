@@ -17,7 +17,7 @@ import es.ull.simulation.hta.params.StandardParameter;
 
 /**
  * Checks the detection interventions in the discrete event simulation (ontology OSDi_test_des.ttl). The sensitivity and specificity of a detection
- * intervention come from the detection strategy of its arm (decision D2 of docs/osdi-1.3-diseno.md), and are assumed to be perfect (1) if the
+ * intervention come from the detection strategy of its arm (decision D2 of docs/archive/osdi-1.3-design.md), and are assumed to be perfect (1) if the
  * strategy does not define them. The expected values were computed by hand.
  * <ul>
  * <li>D12: the disease has a diagnosis strategy (sensitivity 0.7, without specificity). The screening arm replaces the detection strategies by a

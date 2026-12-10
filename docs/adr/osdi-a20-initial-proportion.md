@@ -41,6 +41,6 @@ The plan records the chosen form as "option c" (both sides); the other options w
 
 ## References
 
-- Sections 5.1 (A20) and 5.1b of `docs/plan_OSDi_1.4_transiciones.md`
+- Sections 5.1 (A20) and 5.1b of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `fecd3d3`, `d2cd0d8` (V13)
 - Tests: H20 (DES), N07, R11, R12 (tree)

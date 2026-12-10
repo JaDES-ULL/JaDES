@@ -9,7 +9,7 @@
 
 <https://w3id.org/ontologies-ULL/OSDi/individuals/test-progression-features> rdf:type owl:Ontology ;
     owl:imports <https://w3id.org/ontologies-ULL/OSDi/1.4> ;
-    rdfs:comment "Individuals for OSDi ontology, version 1.4. Models to test the features of the knowledge (F1-F10, phase 6 of docs/plan_OSDi_1.4_transiciones.md of JaDES), found on the canonical form of the progression. Each model, TF_<case>_Model, states in its description the features expected, computed by hand. The type of the models is irrelevant."@en ;
+    rdfs:comment "Individuals for OSDi ontology, version 1.4. Models to test the features of the knowledge (F1-F10, phase 6 of docs/archive/osdi-1.4-transitions-plan.md of JaDES), found on the canonical form of the progression. Each model, TF_<case>_Model, states in its description the features expected, computed by hand. The type of the models is irrelevant."@en ;
     rdfs:label "OSDi individuals for testing the features of the knowledge"@en .
 
 #################################################################

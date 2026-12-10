@@ -45,6 +45,6 @@ To read the canonical form ([ADR-015](adr-015-canonical-form.md)), the DES needs
 
 ## References
 
-- Section 8.0 of `docs/plan_OSDi_1.4_transiciones.md`
+- Section 8.0 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `f219079` (plan) and `399a7e5` (scheduler, phase 8.1a)
 - Tests: `TestCumulativeHazard` (analytical solutions: constant risk, risk that goes up or down, two competing pathways, Poisson episodes) and H1–H7 of `OSDi_test_des_hazards.ttl`

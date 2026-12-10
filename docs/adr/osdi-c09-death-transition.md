@@ -39,5 +39,5 @@ The inventory records the decision as "option b", but not the content of the oth
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 6 and "Decisiones tomadas"; phases 3, 5, 7.5 and 8.5 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 6 and "Decisiones tomadas"; phases 3, 5, 7.5 and 8.5 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: R18, R26 (tree), H24–H26 (DES)

@@ -5,7 +5,7 @@ import es.ull.simulation.hta.HTAModel;
 import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 
 /**
- * A transition out of a progression without a new one (an ExitTransition of OSDi, phase 8.3 of docs/plan_OSDi_1.4_transiciones.md): when it
+ * A transition out of a progression without a new one (an ExitTransition of OSDi, phase 8.3 of docs/archive/osdi-1.4-transitions-plan.md): when it
  * happens, its origin and the progressions it ends leave the state of the patient. It is only scheduled by diseases that schedule their
  * progression by cumulative hazard (see {@link Disease#usesCumulativeHazard()}).
  * @author Iván Castilla Rodríguez

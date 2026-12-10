@@ -906,7 +906,7 @@ osdi:TT_N07_Disease rdf:type owl:NamedIndividual ,
 osdi:TT_N07_Experiment rdf:type owl:NamedIndividual ,
                                 osdi:Experiment ;
                        osdi:usesModel osdi:TT_N07_Model ;
-                       osdi:hasDescription "Initial proportion of a manifestation with a risk (supported since phase 7.4 of docs/plan_OSDi_1.4_transiciones.md)." ;
+                       osdi:hasDescription "Initial proportion of a manifestation with a risk (supported since phase 7.4 of docs/archive/osdi-1.4-transitions-plan.md)." ;
                        osdi:hasDiscountForCosts "0.0"^^xsd:double ;
                        osdi:hasDiscountForEffects "0.0"^^xsd:double ;
                        osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -1002,7 +1002,7 @@ osdi:TT_N07_Model rdf:type owl:NamedIndividual ,
                                          osdi:TT_PopulationBaseUtility ,
                                          osdi:TT_PopulationSex ,
                                          osdi:TT_TreatAnnualCost ;
-                  osdi:hasDescription "N07. Initial proportion of a manifestation with a risk. 10% of the population already presents ManX at the start of the model; the rest may develop it with its risk. Rejected until phase 7.4 of docs/plan_OSDi_1.4_transiciones.md, which supports it." .
+                  osdi:hasDescription "N07. Initial proportion of a manifestation with a risk. 10% of the population already presents ManX at the start of the model; the rest may develop it with its risk. Rejected until phase 7.4 of docs/archive/osdi-1.4-transitions-plan.md, which supports it." .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N07_Population
@@ -5198,7 +5198,7 @@ osdi:TT_N37_Model rdf:type owl:NamedIndividual ,
                                          osdi:TT_PopulationBaseUtility ,
                                          osdi:TT_PopulationSex ,
                                          osdi:TT_TreatAnnualCost ;
-                  osdi:hasDescription "N37. Risk of a development characterized by a lifetime probability (DI_LifetimeProbability, OSDi 1.4). Rejected until phase 7.5 of docs/plan_OSDi_1.4_transiciones.md of JaDES, which supports it: it is used as it is." .
+                  osdi:hasDescription "N37. Risk of a development characterized by a lifetime probability (DI_LifetimeProbability, OSDi 1.4). Rejected until phase 7.5 of docs/archive/osdi-1.4-transitions-plan.md of JaDES, which supports it: it is used as it is." .
 
 
 ###  Generated from the test specification of JaDES-HTA decision trees

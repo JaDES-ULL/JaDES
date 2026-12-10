@@ -12,7 +12,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
  * Tests of the scheduling of the progression by cumulative hazard in discrete event simulation models (phase 8.1 of
- * docs/plan_OSDi_1.4_transiciones.md), compared with analytical solutions. The models are in OSDi_test_des_hazards.ttl: 5000 patients of 20 years
+ * docs/archive/osdi-1.4-transitions-plan.md), compared with analytical solutions. The models are in OSDi_test_des_hazards.ttl: 5000 patients of 20 years
  * old, with a time horizon of 5 years. The mortality between 20 and 25 years old (about 0.15%) is neglected. The expected values of H1 and H3
  * differ clearly from those of the former scheduling ("the risk only gets worse", with a single random number per patient and progression, shared
  * by its pathways): 0.673 and 0.760.

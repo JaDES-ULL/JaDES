@@ -38,5 +38,5 @@ The phase 0 inventory found 20 comments of `OSDi.ttl` that mixed the meaning of 
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, sections 3.1, 6 and "Decisiones tomadas"; phase 2 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, sections 3.1, 6 and "Decisiones tomadas"; phase 2 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `45084ad` (comments of `OSDi.ttl`) and `1f446fb` (`docs/generadores/`, now `docs/generators/`)

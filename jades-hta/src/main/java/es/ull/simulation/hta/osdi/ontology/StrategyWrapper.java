@@ -48,7 +48,7 @@ public class StrategyWrapper extends BaseModelItemWrapper implements IModelItemW
      * @return The type of this strategy.
      */
     /**
-     * An outcome of a strategy (decision D4 of docs/osdi-1.3-diseno.md), either explicit (hasStrategyOutcome) or derived from the short form
+     * An outcome of a strategy (decision D4 of docs/archive/osdi-1.3-design.md), either explicit (hasStrategyOutcome) or derived from the short form
      * (failsIf, followedOnFailureBy, followedOnSuccessBy, resolvesOnSuccess).
      * @param name The name of the outcome
      * @param risk The probability or time to event of the outcome; empty for the default outcome, or if it depends on a health condition
@@ -144,7 +144,7 @@ public class StrategyWrapper extends BaseModelItemWrapper implements IModelItemW
     }
 
     /**
-     * Returns the adverse events of this strategy (decision D8 of docs/osdi-1.3-diseno.md), sorted by name. Each time the strategy is applied, each
+     * Returns the adverse events of this strategy (decision D8 of docs/archive/osdi-1.3-design.md), sorted by name. Each time the strategy is applied, each
      * adverse event happens with its risk, independently of the rest and of the outcome of the strategy (unless the strategy fails because of it).
      * @return The adverse events of this strategy (empty if it has none)
      * @throws MalformedOSDiModelException If an adverse event is not an AdverseEvent, or its risk is missing or is not a parameter

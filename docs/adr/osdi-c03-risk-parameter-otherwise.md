@@ -39,5 +39,5 @@ An element may have both its own risk parameter (`hasRiskCharacterization`) and 
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, "Decisiones tomadas"; phases 5 and 8.1 of `docs/plan_OSDi_1.4_transiciones.md`
+- `docs/archive/osdi-1.4-phase0-inventory.md`, "Decisiones tomadas"; phases 5 and 8.1 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: H5 (DES), R07 (tree)

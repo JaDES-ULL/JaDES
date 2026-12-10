@@ -16,7 +16,7 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
- * Resolves the target of the interventions of a model (decision D1 of docs/osdi-1.3-diseno.md): the health condition to which they are applied.
+ * Resolves the target of the interventions of a model (decision D1 of docs/archive/osdi-1.3-design.md): the health condition to which they are applied.
  * It is shared by the generators of decision trees and the discrete event simulation, which decide by themselves which targets they support.
  */
 public final class InterventionTargets {

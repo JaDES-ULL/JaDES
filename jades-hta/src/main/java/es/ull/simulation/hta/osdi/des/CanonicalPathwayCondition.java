@@ -10,7 +10,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
 import es.ull.simulation.hta.progression.DiseaseProgressionPathway;
 
 /**
- * The condition of a canonical pathway of OSDi in a discrete event simulation model (phase 8.1 of docs/plan_OSDi_1.4_transiciones.md). All the
+ * The condition of a canonical pathway of OSDi in a discrete event simulation model (phase 8.1 of docs/archive/osdi-1.4-transitions-plan.md). All the
  * conditions must hold at the same time:
  * <ul>
  * <li>the progressions it requires (requires, hasOrigin) are in the state of the patient;</li>

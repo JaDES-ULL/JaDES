@@ -32,7 +32,7 @@ import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 import es.ull.simulation.hta.params.Discount;
 
 /**
- * The payoffs of the strategies of the health conditions in each arm of a discrete event simulation model (decision D2 of docs/osdi-1.3-diseno.md).
+ * The payoffs of the strategies of the health conditions in each arm of a discrete event simulation model (decision D2 of docs/archive/osdi-1.3-design.md).
  * As in decision trees:
  * <ul>
  * <li>The strategies of a health condition in an arm are its own strategies after the strategy replacements of the intervention of the arm, by type

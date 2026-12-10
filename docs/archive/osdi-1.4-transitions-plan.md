@@ -1,5 +1,7 @@
 # Plan: progresión de la enfermedad basada en transiciones (OSDi 1.4, opción C)
 
+> **Archived on 2026-12-10.** This finished plan is kept in Spanish as a record. Its decisions are in the [ADRs](../adr/README.md), the conventions of each generator in [docs/generators/](../generators/common.md), and what is still pending in [pending.md](../pending.md). Some paths cited below no longer exist (e.g., `docs/generadores/`, now `docs/generators/`, and `docs/known-limitations.md`, merged into it).
+
 Instrucciones para Claude Code. Léelas enteras antes de empezar. Este plan complementa `CLAUDE.md`, y sus reglas siguen vigentes, en especial el **principio rector** (OSDi es un modelo conceptual) y las reglas de trabajo: aprobación antes de tocar la semántica, un cambio por commit, suite completa tras cada cambio, valores esperados calculados a mano y nada de push.
 
 ## Principios de este plan
@@ -35,7 +37,7 @@ Instrucciones para Claude Code. Léelas enteras antes de empezar. Este plan comp
 
 ## Decisiones conceptuales (C1–C12, decididas el 2026-11-29)
 
-El detalle, los ejemplos clínicos y las consecuencias están en el apartado «Decisiones tomadas» de [osdi-1.4-fase0-inventario.md](osdi-1.4-fase0-inventario.md). Estas decisiones definen el significado del conocimiento y no dependen del tipo de modelo.
+El detalle, los ejemplos clínicos y las consecuencias están en el apartado «Decisiones tomadas» de [osdi-1.4-phase0-inventory.md](osdi-1.4-phase0-inventory.md). Estas decisiones definen el significado del conocimiento y no dependen del tipo de modelo.
 
 | Id | Pregunta | Decisión |
 |---|---|---|
@@ -56,7 +58,7 @@ Otras decisiones de la fase 0: `hasRiskModifier` (modificador relativo del riesg
 
 ## Fase 0: inventario (sin editar nada) — hecha
 
-Informe: [osdi-1.4-fase0-inventario.md](osdi-1.4-fase0-inventario.md).
+Informe: [osdi-1.4-phase0-inventory.md](osdi-1.4-phase0-inventory.md).
 
 1. Declara que estás investigando y que no vas a editar ficheros.
 2. Busca dónde se lee cada propiedad y clase de progresión en el árbol y en el DES de `jades-hta`, y qué tests la cubren: `hasRiskCharacterization`, `Pathway`, `requires`, `hasParameter` dentro de una ruta, `supersedesClinicalProgression`, `hasSubProgression`/`isSubProgressionOf`, `hasNext`/`hasPrevious`/`hasFirst`, `affectsProgressionElement`, `hasProgressionElement`, `hasNullProgression`, `hasInitialProportion`, `hasOnsetAge`, `hasEndAge`, `hasDuration` y `hasFrequency`.
@@ -402,7 +404,7 @@ Commits: `9429235` (OSDi_test.ttl), `62daaf4` (T1DM a la fase 8), 7.1 `3ec09dc` 
 
 ## Fase 9: ejemplos de referencia — en curso
 
-El plan inicial era un fichero de test (`OSDi_test_progression_examples.ttl`, prefijo `TP_<caso>_`) con casos inventados. En su lugar, los casos se modelan como **ejemplos de validación** a partir de estudios publicados y muy citados, en `jades-hta/examples/<caso>/` (estructura de la fase 18 de `docs/osdi-1.3-diseno.md`: ttl, `catalog-v001.xml`, README y `expected-results.json`).
+El plan inicial era un fichero de test (`OSDi_test_progression_examples.ttl`, prefijo `TP_<caso>_`) con casos inventados. En su lugar, los casos se modelan como **ejemplos de validación** a partir de estudios publicados y muy citados, en `jades-hta/examples/<caso>/` (estructura de la fase 18 de `docs/archive/osdi-1.3-design.md`: ttl, `catalog-v001.xml`, README y `expected-results.json`).
 
 Cómo se trabaja cada ejemplo:
 - **Se escribe una sola vez, como conocimiento.** No se copia la estructura del árbol del artículo ni se adapta a ningún generador.
@@ -453,7 +455,7 @@ Hecho en el caso R, árbol. Bloqueos resueltos, uno por commit:
    Las revisiones anuales empiezan en el diagnóstico, sin desfase: como todo pago anual, se cuentan al final de cada año.
 
 Pendiente:
-- **R en el DES** (`BD_ModelKnowledge`): analizar sus limitaciones (desarrollos, pautas, diagnóstico clínico) con el mismo método. Los falsos negativos y la falsa sensación de seguridad siguen sin decidir para el DES (`docs/osdi-1.3-diseno.md`).
+- **R en el DES** (`BD_ModelKnowledge`): analizar sus limitaciones (desarrollos, pautas, diagnóstico clínico) con el mismo método. Los falsos negativos y la falsa sensación de seguridad siguen sin decidir para el DES (`docs/archive/osdi-1.3-design.md`).
 - **Pautas periódicas: continuo frente a discreto.** El árbol reparte el coste de cada aplicación a lo largo de su periodo y lo cuenta al final de cada año. Para los audífonos supone unos 62 € por caso. Decidir si las aplicaciones se cuentan como discretas, al inicio de cada periodo.
 - **Coco y los casos D, C, H y F.**
 

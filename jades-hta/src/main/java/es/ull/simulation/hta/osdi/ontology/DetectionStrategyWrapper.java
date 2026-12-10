@@ -15,7 +15,7 @@ import es.ull.simulation.hta.osdi.ontology.StrategyOutcomeWrapper.DetectionResul
  * This class represents a detection strategy in the OSDi ontology. It extends the StrategyWrapper class and includes specific properties related to
  * detection strategies, such as sensitivity, specificity, and the disease being detected.
  * <p>
- * The results of a detection strategy may be declared in two ways (decision D6 of docs/osdi-1.3-diseno.md): the short form (hasSensitivity and
+ * The results of a detection strategy may be declared in two ways (decision D6 of docs/archive/osdi-1.3-design.md): the short form (hasSensitivity and
  * hasSpecificity), or explicit detection outcomes (hasStrategyOutcome), which also allow inconclusive results (see {@link #getDetectionOutcomes()}).
  * </p>
  */

@@ -37,5 +37,5 @@ Only comments: `hasDuration`, `hasOutcomeRisk`, `StrategyOutcome`, `SuccessOutco
 
 ## References
 
-- Phases 7a, 8 and 11 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D6
+- Phases 7a, 8 and 11 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D6
 - Tests: P26, P53, P54, N24, N32

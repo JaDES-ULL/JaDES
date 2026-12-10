@@ -8,7 +8,7 @@ import es.ull.simulation.hta.params.Parameter;
 import es.ull.simulation.hta.params.ParameterGroup;
 
 /**
- * The value of an attribute of a patient whose value is derived from the patient (phase 8 of docs/plan_OSDi_1.4_transiciones.md): its age
+ * The value of an attribute of a patient whose value is derived from the patient (phase 8 of docs/archive/osdi-1.4-transitions-plan.md): its age
  * (Attribute_Age), its sex (Attribute_Sex) or its remaining life expectancy (Attribute_LifeExpectancy). It is registered with the name of the
  * attribute, as any other attribute, so expressions and effects refer to the attribute by its name.
  * @author Iván Castilla Rodríguez

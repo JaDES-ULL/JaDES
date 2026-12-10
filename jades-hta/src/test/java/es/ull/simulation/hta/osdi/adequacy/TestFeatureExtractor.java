@@ -23,7 +23,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
- * Tests of the features of the knowledge (phase 6 of docs/plan_OSDi_1.4_transiciones.md). Each model of OSDi_test_progression_features.ttl
+ * Tests of the features of the knowledge (phase 6 of docs/archive/osdi-1.4-transitions-plan.md). Each model of OSDi_test_progression_features.ttl
  * (TF_&lt;case&gt;_Model) states in its description the features expected, which were computed by hand on its canonical form.
  */
 @OSDiTest

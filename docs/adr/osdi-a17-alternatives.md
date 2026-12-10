@@ -44,5 +44,5 @@ Phase 5 found three overlapping ways to choose between the elements of a context
 
 ## References
 
-- Sections 5.1 (A17), 5.1b and 5.2 of `docs/plan_OSDi_1.4_transiciones.md`
+- Sections 5.1 (A17), 5.1b and 5.2 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Tests: H19, H21 (DES); V11, V12 in `TestConceptualValidator`

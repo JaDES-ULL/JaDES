@@ -327,7 +327,7 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
     }
 
     /**
-     * The rate of a death transition (phase 7.5c of docs/plan_OSDi_1.4_transiciones.md): its risk, a rate, or a probability over a reference period
+     * The rate of a death transition (phase 7.5c of docs/archive/osdi-1.4-transitions-plan.md): its risk, a rate, or a probability over a reference period
      * @param risk The risk of the death transition (possibly modified by its risk modifiers)
      * @param period The reference period, if the risk is a probability
      */
@@ -352,7 +352,7 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
 
     /**
      * Returns the health conditions that end when the progression of this node appears: the origin of the pathway towards it and the elements
-     * that the pathway ends (phase 7 of docs/plan_OSDi_1.4_transiciones.md). The leaf represents the final state (option C1): the payoffs and
+     * that the pathway ends (phase 7 of docs/archive/osdi-1.4-transitions-plan.md). The leaf represents the final state (option C1): the payoffs and
      * effects of the nodes of the ended health conditions along the path do not apply below this node.
      * @return The health conditions that end when the progression of this node appears
      */
@@ -365,7 +365,7 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
 
     /**
      * Returns true if the first episode of the acute manifestation represented by this node happens according to its risk, and the next ones
-     * according to its frequency (decision 3b of phase 5 of docs/plan_OSDi_1.4_transiciones.md). The tree does not know when the first episode
+     * according to its frequency (decision 3b of phase 5 of docs/archive/osdi-1.4-transitions-plan.md). The tree does not know when the first episode
      * happens, so it assumes that it happens in the middle of the time window of the node: the expected number of episodes is 1 + f * W / 2,
      * with W the duration of the window (option E2 of phase 7).
      * @return true if the first episode happens according to the risk of the acute manifestation, and the next ones according to its frequency
@@ -410,7 +410,7 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
     /**
      * Returns the moment of the instant death represented by this node, if it does not happen at the start of the model: the start of the period
      * (the start of the node of its owner plus the "from" times). It is used for the death caused by an adverse event of a strategy, which happens
-     * at the start of the strategy (phase 16 of docs/osdi-1.3-diseno.md). Without it, the death happens at the start of the model.
+     * at the start of the strategy (phase 16 of docs/archive/osdi-1.3-design.md). Without it, the death happens at the start of the model.
      * @return The moment of the instant death represented by this node, if any
      */
     public Optional<PayoffWindow> getDeathTime() {
@@ -443,7 +443,7 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
     /**
      * Returns the instant deaths (InstantDeathEffect) of the clinical progression represented by this node. They are not effects of the node: each
      * one becomes a branch of death below the leaves where the node is active, with the probability of its magnitude, at the onset of the
-     * progression (see ProgressionDeathExpander, phase 16 of docs/osdi-1.3-diseno.md).
+     * progression (see ProgressionDeathExpander, phase 16 of docs/archive/osdi-1.3-design.md).
      * @return The instant deaths at the onset of the clinical progression represented by this node
      */
     public List<EffectWrapper> getOnsetDeathEffects() {

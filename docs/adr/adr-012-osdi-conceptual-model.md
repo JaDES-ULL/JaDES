@@ -50,6 +50,6 @@ OSDi represents the **knowledge** about a health intervention to be evaluated (t
 
 ## References
 
-- Phases 0 and 2 of `docs/plan_OSDi_1.4_transiciones.md`; inventory in `docs/osdi-1.4-fase0-inventario.md`, sections 3.1 and 3.2
+- Phases 0 and 2 of `docs/archive/osdi-1.4-transitions-plan.md`; inventory in `docs/archive/osdi-1.4-phase0-inventory.md`, sections 3.1 and 3.2
 - Commits `45084ad` (conceptual comments in `OSDi.ttl`), `1f446fb` (`docs/generadores/`, now `docs/generators/`) and `1b79df3` (`Claude.MD`)
 - Related: OSDi-C12 (generation notes only in `docs/` and the Javadoc)

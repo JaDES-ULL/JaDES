@@ -24,7 +24,7 @@ import es.ull.simulation.hta.osdi.ontology.StrategyType;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 
 /**
- * The detection strategies of an arm of a newborn screening model, and the costs they produce (decision D2 of docs/osdi-1.3-diseno.md).
+ * The detection strategies of an arm of a newborn screening model, and the costs they produce (decision D2 of docs/archive/osdi-1.3-design.md).
  * <p>
  * The detection strategies of an arm are those of the disease after applying the strategy replacements of the intervention of the arm, by type of
  * strategy (see {@link StrategyReplacements#replaceByType(Set, Set)}). A screening intervention usually replaces the detection strategies of the

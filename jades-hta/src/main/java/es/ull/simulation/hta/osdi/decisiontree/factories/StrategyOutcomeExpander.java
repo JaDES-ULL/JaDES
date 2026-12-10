@@ -34,7 +34,7 @@ import es.ull.simulation.hta.osdi.ontology.TemporalConstraint;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper.Outcome;
 
 /**
- * Expands the outcomes of the strategies of a decision tree (decision D4 of docs/osdi-1.3-diseno.md). The outcomes of a strategy are independent of
+ * Expands the outcomes of the strategies of a decision tree (decision D4 of docs/archive/osdi-1.3-design.md). The outcomes of a strategy are independent of
  * the rest of branches of the tree, so they are expanded below each leaf of the sub-tree, for every strategy with outcomes of the health conditions
  * active in the path to the leaf (which also allows knowing whether a health condition that makes a strategy fail is active):
  * <ul>

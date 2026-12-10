@@ -9,7 +9,7 @@ import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
- * Analyzes which types of model can represent the knowledge of a model of OSDi (phase 6 of docs/plan_OSDi_1.4_transiciones.md). It validates
+ * Analyzes which types of model can represent the knowledge of a model of OSDi (phase 6 of docs/archive/osdi-1.4-transitions-plan.md). It validates
  * and normalizes the model, finds the features of its knowledge ({@link FeatureExtractor}) and compares them with the profile of each type
  * of model ({@link GeneratorProfile}): the type is adequate, adequate with approximations (which ones, with their assumptions and evidence),
  * or not adequate (because of which features).

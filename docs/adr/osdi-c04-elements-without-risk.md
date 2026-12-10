@@ -36,5 +36,5 @@ Comments of `Pathway` and `hasRiskCharacterization`.
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, section 6 and "Decisiones tomadas"; phase 4 of `docs/plan_OSDi_1.4_transiciones.md` (W4)
+- `docs/archive/osdi-1.4-phase0-inventory.md`, section 6 and "Decisiones tomadas"; phase 4 of `docs/archive/osdi-1.4-transitions-plan.md` (W4)
 - Related: OSDi-A7, OSDi-A17

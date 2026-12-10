@@ -23,7 +23,7 @@ import es.ull.simulation.hta.params.modifiers.ModifierOperation;
  * and of the affected item (see {@link #resolveOperation(OSDiDataItemType, OSDiDataItemType, String, String)}):
  * <ul>
  * <li>An instant death effect replaces, a life expectancy reduction effect subtracts and an increased mortality rate effect multiplies.</li>
- * <li>A generic effect follows decision D3 of the evolution towards OSDi 1.3 (docs/osdi-1.3-diseno.md).</li>
+ * <li>A generic effect follows decision D3 of the evolution towards OSDi 1.3 (docs/archive/osdi-1.3-design.md).</li>
  * </ul>
  * When several effects modify the same parameter, they are applied in the order: replace, multiply, subtract (see
  * {@link #sortForParameter(IModelItemWrapper, Collection)}).
@@ -105,7 +105,7 @@ public class EffectWrapper extends BaseModelItemWrapper {
 	}
 
 	/**
-	 * Initializes a strategy replacement effect (decision D2 of docs/osdi-1.3-diseno.md): it affects exactly one health condition, and it replaces
+	 * Initializes a strategy replacement effect (decision D2 of docs/archive/osdi-1.3-design.md): it affects exactly one health condition, and it replaces
 	 * its strategies with exactly one strategy or coexistent rule of strategies (hasReplacementStrategy), whose members replace the strategies of their types. It does not use a magnitude: if it defines one,
 	 * it is ignored with a warning. It modifies no parameter, so it defines no operation.
 	 * @throws MalformedOSDiModelException If the effect does not affect exactly one health condition, or does not define exactly one replacement

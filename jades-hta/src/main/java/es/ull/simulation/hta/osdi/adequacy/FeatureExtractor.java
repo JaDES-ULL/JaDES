@@ -21,7 +21,7 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 
 /**
  * Finds the features of the knowledge of a model ({@link KnowledgeFeature}) on the canonical form of its progression (phase 6 of
- * docs/plan_OSDi_1.4_transiciones.md). The model is first normalized with the {@link ProgressionNormalizer}, which validates it, and then only
+ * docs/archive/osdi-1.4-transitions-plan.md). The model is first normalized with the {@link ProgressionNormalizer}, which validates it, and then only
  * the canonical pathways are read: the pathways towards the elements of the model, its exit transitions and the death transitions of its
  * diseases. Alternative combination rules and initial proportions, which are not pathways, are read too (F1). The class of the model is
  * ignored: the features are the same whatever the type of model to generate.

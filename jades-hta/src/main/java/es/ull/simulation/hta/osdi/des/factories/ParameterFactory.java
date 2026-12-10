@@ -59,7 +59,7 @@ public interface ParameterFactory extends DESModelComponentFactory {
 
     /**
      * Creates the parameter of the model for a parameter of OSDi, registered with another name (e.g., the value of an attribute, registered with the
-     * name of the attribute, phase 8 of docs/plan_OSDi_1.4_transiciones.md)
+     * name of the attribute, phase 8 of docs/archive/osdi-1.4-transitions-plan.md)
      * @param model The model
      * @param parameterWrapper The parameter of OSDi
      * @param type The group of the parameter

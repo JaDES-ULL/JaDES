@@ -11,7 +11,7 @@ import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 
 /**
- * The strategy replacements of the interventions (decision D2 of docs/osdi-1.3-diseno.md): an intervention changes the strategies of a health
+ * The strategy replacements of the interventions (decision D2 of docs/archive/osdi-1.3-design.md): an intervention changes the strategies of a health
  * condition in its arm through a strategy replacement effect. It is shared by the generators of decision trees and the discrete event simulation.
  */
 public final class StrategyReplacements {

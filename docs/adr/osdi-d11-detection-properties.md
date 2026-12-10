@@ -44,5 +44,5 @@ None recorded beyond keeping both options, which allowed the contradiction.
 
 ## References
 
-- Phases 6, 7b and 8 of `docs/osdi-1.3-diseno.md`; `docs/osdi-1.3-traslado.md`, D11
+- Phases 6, 7b and 8 of `docs/archive/osdi-1.3-design.md`; `docs/archive/osdi-1.3-transfer.md`, D11
 - Tests: B01–B06, N20–N22, N27–N30 (newborn screening); D12, D13 (DES)

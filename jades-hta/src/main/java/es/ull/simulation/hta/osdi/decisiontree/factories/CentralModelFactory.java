@@ -80,7 +80,7 @@ public class CentralModelFactory {
 
     /**
      * Normalizes the model to its canonical form, which the generators of decision trees read, and checks that a decision tree can represent its
-     * knowledge, according to the profile of decision trees (phases 6 and 7 of docs/plan_OSDi_1.4_transiciones.md). The approximations of the
+     * knowledge, according to the profile of decision trees (phases 6 and 7 of docs/archive/osdi-1.4-transitions-plan.md). The approximations of the
      * tree are logged as warnings.
      * @param experiment The experiment
      * @throws MalformedOSDiModelException If the knowledge of the model is incoherent

@@ -37,5 +37,5 @@ None recorded: competing risks is the standard interpretation of several indepen
 
 ## References
 
-- `docs/osdi-1.4-fase0-inventario.md`, "Decisiones tomadas"
+- `docs/archive/osdi-1.4-phase0-inventory.md`, "Decisiones tomadas"
 - Tests: H1 (DES), R03 (tree)

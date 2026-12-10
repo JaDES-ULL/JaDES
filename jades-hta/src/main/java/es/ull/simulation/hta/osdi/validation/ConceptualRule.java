@@ -1,7 +1,7 @@
 package es.ull.simulation.hta.osdi.validation;
 
 /**
- * The rules of the conceptual validator of OSDi ({@link ConceptualValidator}), as defined in phase 4 of docs/plan_OSDi_1.4_transiciones.md.
+ * The rules of the conceptual validator of OSDi ({@link ConceptualValidator}), as defined in phase 4 of docs/archive/osdi-1.4-transitions-plan.md.
  * Errors (V) are incoherences of the knowledge, which are always rejected, whatever the type of model to generate. Warnings (W) point to
  * knowledge that is probably incomplete or redundant. None of them depends on a type of model. V5 of the plan was removed: since OSDi 1.3.1,
  * isSubProgressionOf is the inverse of hasSubProgression, so the only possible contradiction is a cycle (V3). W2 was replaced by V13 in phase 5:

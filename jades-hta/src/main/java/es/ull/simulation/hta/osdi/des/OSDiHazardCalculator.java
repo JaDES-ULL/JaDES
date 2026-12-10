@@ -14,7 +14,7 @@ import es.ull.simulation.hta.progression.calculator.HazardBasedTimeToEventCalcul
 import es.ull.simulation.model.TimeUnit;
 
 /**
- * The hazard of a canonical pathway of OSDi in a discrete event simulation model (phase 8.2 of docs/plan_OSDi_1.4_transiciones.md), which the
+ * The hazard of a canonical pathway of OSDi in a discrete event simulation model (phase 8.2 of docs/archive/osdi-1.4-transitions-plan.md), which the
  * scheduling by cumulative hazard uses (see {@link es.ull.simulation.hta.progression.Disease#usesCumulativeHazard()}). First, the risk modifiers
  * apply to the value x of the risk, in order, as the magnitude of an effect does: a relative risk or a hazard ratio m multiplies a rate or a time
  * to event's hazard (x * m) and, on a probability, the underlying constant rate (1 - (1 - x)^m); an odds ratio on a probability gives
