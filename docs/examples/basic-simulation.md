@@ -1,73 +1,84 @@
-# Ejemplo: Simulación básica de servidor
+# Example: basic server simulation
 
-## Escenario
+## Scenario
 
-Un servidor único atiende a clientes que llegan a intervalos regulares.  
-Cada servicio tarda **5 minutos** y los clientes llegan cada **10 minutos**.
+A single server serves customers who arrive at regular intervals.
+Each service takes **5 minutes** and a customer arrives every **10 minutes**.
 
-La simulación corre de $t = 0$ a $t = 100$ min, lo que produce **10 clientes**.  
-Al ser $\rho = 5/10 = 0.5$, el servidor nunca queda saturado.
+The simulation runs from $t = 0$ to $t = 100$ min, which produces **10 customers**.
+Since $\rho = 5/10 = 0.5$, the server is never saturated.
 
 ---
 
-## Código completo
+## Full code
 
 ```java
 package examples;
 
-import es.ull.simulation.model.*;
-import es.ull.simulation.model.flow.ActivityFlow;
-import es.ull.simulation.model.flow.TimeDrivenElementGenerator;
+import es.ull.simulation.functions.TimeFunctionFactory;
 import es.ull.simulation.inforeceiver.StdInfoListener;
-import es.ull.simulation.functions.ConstantFunction;
+import es.ull.simulation.model.ElementType;
+import es.ull.simulation.model.Resource;
+import es.ull.simulation.model.ResourceType;
+import es.ull.simulation.model.Simulation;
+import es.ull.simulation.model.SimulationPeriodicCycle;
+import es.ull.simulation.model.TimeDrivenElementGenerator;
+import es.ull.simulation.model.TimeStamp;
+import es.ull.simulation.model.TimeUnit;
+import es.ull.simulation.model.WorkGroup;
+import es.ull.simulation.model.flow.ActivityFlow;
 
 /**
- * Simulación básica JaDES — un servidor, llegadas periódicas.
+ * Basic JaDES simulation: one server, periodic arrivals.
  *
- * Demuestra:
- *  - Construcción de Simulation con TimeUnit
- *  - Recurso con horario (PeriodicCycle)
- *  - ActivityFlow: solicitud + servicio + liberación en un solo objeto
- *  - TimeDrivenElementGenerator para llegadas
- *  - sim.registerListener() para observar eventos
- *  - sim.run(start, end) para acotar el horizonte
+ * Shows:
+ *  - building a Simulation with a TimeUnit
+ *  - a resource with a timetable (SimulationPeriodicCycle)
+ *  - ActivityFlow: request + service + release in one object
+ *  - TimeDrivenElementGenerator for the arrivals
+ *  - sim.registerListener() to observe the events
+ *  - sim.run(start, end) to bound the horizon
  */
 public class BasicServerSimulation {
 
     public static void main(String[] args) {
+        final TimeUnit unit = TimeUnit.MINUTE;
 
-        // ── 1. Simulación ────────────────────────────────────────────────
-        Simulation sim = new Simulation(0, "Basic Server", TimeUnit.MINUTE);
+        // ── 1. Simulation ────────────────────────────────────────────────
+        final Simulation sim = new Simulation(0, "Basic Server", unit);
 
-        // ── 2. Tipo de recurso e instancia con horario ───────────────────
-        ResourceType serverType = new ResourceType(sim, "Server Type");
+        // ── 2. Resource type and instance with a timetable ───────────────
+        final ResourceType serverType = new ResourceType(sim, "Server Type");
 
-        // El servidor está disponible desde t=0 durante 100 min
-        PeriodicCycle available = new PeriodicCycle(TimeUnit.MINUTE, 0, 100, 0);
+        // The server is available 100 minutes a day, from t = 0
+        final SimulationPeriodicCycle available = SimulationPeriodicCycle.newDailyCycle(unit, 0);
         new Resource(sim, "Server-1")
             .newTimeTableOrCancelEntriesAdder(serverType)
             .withDuration(available, 100)
             .addTimeTableEntry();
 
-        // ── 3. Tipo de elemento ──────────────────────────────────────────
-        ElementType customerType = new ElementType(sim, "Customer");
+        // ── 3. Element type ──────────────────────────────────────────────
+        final ElementType customerType = new ElementType(sim, "Customer");
 
-        // ── 4. Actividad de servicio (ActivityFlow encapsula
-        //       solicitud + delay + liberación) ──────────────────────────
-        ActivityFlow service = new ActivityFlow(sim, "Service");
-        WorkGroup wg = new WorkGroup(sim, serverType, 1);   // 1 servidor necesario
+        // ── 4. Service activity (ActivityFlow bundles
+        //       request + delay + release) ───────────────────────────────
+        final ActivityFlow service = new ActivityFlow(sim, "Service");
+        final WorkGroup wg = new WorkGroup(sim, serverType, 1);   // needs 1 server
         service.newWorkGroupAdder(wg)
-               .withDelay(new ConstantFunction(5.0))        // 5 min de servicio
+               .withDelay(5)                                      // 5 min of service
                .add();
 
-        // ── 5. Generador: 1 cliente cada 10 min ─────────────────────────
-        new TimeDrivenElementGenerator(sim, new ConstantFunction(10.0),
-            customerType, service);
+        // ── 5. Generator: 1 customer every 10 min until t = 100 ─────────
+        final SimulationPeriodicCycle arrivals = new SimulationPeriodicCycle(unit,
+            new TimeStamp(unit, 0),
+            TimeFunctionFactory.getInstance("ConstantVariate", 10.0),
+            new TimeStamp(unit, 100));
+        new TimeDrivenElementGenerator(sim, 1, customerType, service, arrivals);
 
-        // ── 6. Listener de consola ───────────────────────────────────────
+        // ── 6. Console listener ──────────────────────────────────────────
         sim.registerListener(new StdInfoListener());
 
-        // ── 7. Ejecutar t=[0, 100] ───────────────────────────────────────
+        // ── 7. Run t = [0, 100] ──────────────────────────────────────────
         sim.run(0, 100);
     }
 }
@@ -75,73 +86,76 @@ public class BasicServerSimulation {
 
 ---
 
-## Salida esperada (extracto)
+## Output
+
+`StdInfoListener` prints one line per event: the time, the entity and the event.
+The trace starts like this:
 
 ```
-[0.0] Customer[0] created
-[0.0] Customer[0] requests Server-1
-[0.0] Customer[0] seizes  Server-1
-[5.0] Customer[0] releases Server-1
-[5.0] Customer[0] finished
-[10.0] Customer[1] created
-[10.0] Customer[1] seizes  Server-1
-[15.0] Customer[1] releases Server-1
+0 Minutes	[SIM]	SIMULATION STARTS
+0 Minutes	[E0]	ELEMENT START	ET: Customer
+0 Minutes	[RES0]	RESOURCE START	Server-1
+0 Minutes	[RES0]	ROLE ON	Server-1	RT: Server Type
+0 Minutes	[E0]	REQUEST RESOURCES	ACT: Service
+10 Minutes	[E1]	ELEMENT START	ET: Customer
 ...
-[90.0] Customer[9] seizes  Server-1
-[95.0] Customer[9] releases Server-1
-[95.0] Customer[9] finished
+100 Minutes	[SIM]	SIMULATION ENDS
 ```
+
+> **Known issue ([P-58](../pending.md))**: the server should seize at t = 0 and release at
+> t = 5 for each customer, but today no customer is served: the trace stops at
+> REQUEST RESOURCES for every customer. The healthcare examples of `jades-examples`
+> have the same problem.
 
 ---
 
-## Conceptos clave
+## Key concepts
 
-### 1. `ActivityFlow` — unidad de trabajo central
+### 1. `ActivityFlow`: the central unit of work
 
-En versiones previas de JaDES se usaban `RequestResourcesFlow`, `DelayFlow` y
-`ReleaseResourcesFlow` por separado, gestionados por un `ActivityManager`.
-La API actual los unifica en **`ActivityFlow`**:
+Earlier versions of JaDES used `RequestResourcesFlow`, `DelayFlow` and
+`ReleaseResourcesFlow` separately, managed by an `ActivityManager`.
+The current API merges them in **`ActivityFlow`**:
 
 ```java
-ActivityFlow act = new ActivityFlow(sim, "Nombre");
-WorkGroup wg = new WorkGroup(sim, resourceType, cantidad);
+ActivityFlow act = new ActivityFlow(sim, "Name");
+WorkGroup wg = new WorkGroup(sim, resourceType, amount);
 act.newWorkGroupAdder(wg)
-   .withDelay(timeFunction)
+   .withDelay(timeFunction)   // an AbstractTimeFunction or a constant long
    .add();
 ```
 
-### 2. Horario de recursos
+### 2. Resource timetables
 
-Los recursos exponen su disponibilidad mediante una tabla de tiempos
-(`TimeTableEntry`) asociada a un `PeriodicCycle`:
+Resources expose their availability through a timetable
+associated with a cycle (`SimulationPeriodicCycle`):
 
 ```java
-new Resource(sim, "Nombre")
+new Resource(sim, "Name")
     .newTimeTableOrCancelEntriesAdder(resourceType)
-    .withDuration(cycle, duracionEnUnidades)
+    .withDuration(cycle, durationInTimeUnits)
     .addTimeTableEntry();
 ```
 
-### 3. Registro de listeners
+### 3. Registering listeners
 
 ```java
-sim.registerListener(listener);   // ✅ API actual
-// sim.addInfoReceiver(listener);  // ❌ API deprecada
+sim.registerListener(listener);
 ```
 
-### 4. Acotación temporal
+### 4. Bounding the horizon
 
 ```java
-sim.run(double start, double end);
+sim.run(long startTs, long endTs);
 ```
 
-Los tiempos se expresan en la `TimeUnit` indicada al construir la `Simulation`.
+Times are expressed in the `TimeUnit` given when the `Simulation` was built.
 
 ---
 
-## Variaciones
+## Variations
 
-### Servidores múltiples
+### Several servers
 
 ```java
 for (int i = 1; i <= 3; i++) {
@@ -150,32 +164,33 @@ for (int i = 1; i <= 3; i++) {
         .withDuration(available, 100)
         .addTimeTableEntry();
 }
-// Con 3 servidores ρ = 5/(10·3) ≈ 0.17 → sin cola prácticamente
+// With 3 servers ρ = 5/(10·3) ≈ 0.17 → practically no queue
 ```
 
-### Tiempo de servicio aleatorio
+### Random service time
 
 ```java
-// Servicio exponencial con media 5 min
-import simkit.random.ExponentialVariate;
-// Usar RandomFunction de jades-random
+// Exponential service with a mean of 5 min (a variate of jades-random)
 service.newWorkGroupAdder(wg)
-       .withDelay(new ExponentialFunction(5.0))
+       .withDelay(TimeFunctionFactory.getInstance("ExponentialVariate", 5.0))
        .add();
 ```
 
-### Llegadas aleatorias (proceso de Poisson)
+### Random arrivals (Poisson process)
 
 ```java
-// Interarrival exponencial con media 10 min → λ = 6 clientes/hora
-new TimeDrivenElementGenerator(sim, new ExponentialFunction(10.0),
-    customerType, service);
+// Exponential inter-arrival times with a mean of 10 min → λ = 6 customers/hour
+final SimulationPeriodicCycle poissonArrivals = new SimulationPeriodicCycle(unit,
+    new TimeStamp(unit, 0),
+    TimeFunctionFactory.getInstance("ExponentialVariate", 10.0),
+    new TimeStamp(unit, 100));
+new TimeDrivenElementGenerator(sim, 1, customerType, service, poissonArrivals);
 ```
 
 ---
 
-## Próximos pasos
+## Next steps
 
-- [Workflow Patterns](workflow-patterns.md) — bifurcación, sincronización, bucles
-- [Ejemplos sanitarios](../../jades-examples/README.md) — casos de estudio completos
-- [Arquitectura](../architecture/overview.md) — visión global del framework
+- [Workflow patterns](workflow-patterns.md): branching, synchronization, loops
+- [Healthcare examples](../../jades-examples/README.md): full case studies
+- [Architecture](../architecture/overview.md): overview of the framework
