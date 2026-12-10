@@ -54,9 +54,10 @@ src/test/java/
 │   ├── flow/               # Unit tests for flows
 │   │   ├── ActivityFlowTest.java
 │   │   └── ConditionalFlowTest.java
-│   ├── WFP/                # Workflow pattern integration tests
-│   │   ├── WFP01SimulationTest.java
-│   │   └── WFP02SimulationTest.java
+│   ├── WFP/                # Workflow pattern models, run by TestWFP
+│   │   ├── TestWFP.java
+│   │   ├── WFP01Simulation.java
+│   │   └── ...
 │   ├── performance/        # Performance benchmarks
 │   └── integration/        # Cross-component integration tests
 └── resources/              # Test resources (config files, data)
@@ -68,7 +69,7 @@ src/test/java/
 |-----------|-----------|-------------|
 | Unit test | `ClassNameTest.java` | `shouldDoSomething_whenCondition()` |
 | Integration test | `IntegrationTestName.java` | `shouldIntegrate_whenScenario()` |
-| Workflow pattern | `WFP##SimulationTest.java` | `shouldImplementPattern_whenConditions()` |
+| Workflow pattern model | `WFP##Simulation.java`, run by `TestWFP` | — |
 
 **Examples:**
 ```java
@@ -468,71 +469,35 @@ void shouldEmitInfoOnStart_whenSimulationRuns() {
 - Verify end-to-end workflows
 - May take longer (seconds instead of milliseconds)
 
-### Example: Workflow Pattern Test
+### Workflow Pattern Tests
 
-```java
-/**
- * Integration test for WFP-01 (Sequence Pattern).
- * Tests complete simulation with resources, elements, and flows.
- */
-public class WFP01IntegrationTest {
-    
-    @Test
-    void shouldExecuteSequentialActivities_whenElementFollowsFlow() {
-        // Given: Complete simulation setup
-        Simulation sim = new Simulation(0, "WFP-01", TimeUnit.MINUTE, 0, 100);
-        
-        ResourceType cashierType = new ResourceType(sim, "Cashier");
-        Resource cashier1 = new Resource(sim, "Cashier-1", cashierType);
-        Resource cashier2 = new Resource(sim, "Cashier-2", cashierType);
-        
-        WorkGroup wg = new WorkGroup(sim, new ResourceType[]{cashierType}, new int[]{1});
-        
-        ActivityFlow verifyAccount = new ActivityFlow(sim, "Verify Account");
-        verifyAccount.newWorkGroupAdder(wg).withDelay(5.0).add();
-        
-        ActivityFlow getCardDetails = new ActivityFlow(sim, "Get Card Details");
-        getCardDetails.newWorkGroupAdder(wg).withDelay(3.0).add();
-        
-        verifyAccount.link(getCardDetails);
-        
-        ElementType customerType = new ElementType(sim, "Customer");
-        new TimeDrivenElementGenerator(sim, 10, customerType, verifyAccount);
-        
-        // Track simulation events
-        TestListener listener = new TestListener();
-        sim.addInfoReceiver(listener);
-        
-        // When: Run simulation
-        sim.run();
-        
-        // Then: Verify expected behavior
-        List<ElementActionInfo> actions = listener.getActions();
-        
-        // Should have executed both activities in sequence
-        assertTrue(actions.stream().anyMatch(a -> 
-            a.getActivity().getDescription().equals("Verify Account")));
-        assertTrue(actions.stream().anyMatch(a -> 
-            a.getActivity().getDescription().equals("Get Card Details")));
-        
-        // Verify Account should always happen before Get Card Details
-        for (Element elem : sim.getElementList()) {
-            long verifyTime = getActivityTime(actions, elem, "Verify Account");
-            long detailsTime = getActivityTime(actions, elem, "Get Card Details");
-            assertTrue(verifyTime < detailsTime, 
-                "Verify Account should happen before Get Card Details");
-        }
-    }
-    
-    private long getActivityTime(List<ElementActionInfo> actions, Element elem, String activityName) {
-        return actions.stream()
-            .filter(a -> a.getElement().equals(elem))
-            .filter(a -> a.getActivity().getDescription().equals(activityName))
-            .findFirst()
-            .map(ElementActionInfo::getTs)
-            .orElse(-1L);
-    }
-}
+The end-to-end tests of `jades-core` live in `src/test/java/es/ull/`:
+
+- `WFP/WFP##Simulation` classes: one model per workflow pattern, launched by the parameterized
+  test `TestWFP` (one case per pattern).
+- `Test*Simulation` classes (wait-for-signal flow, conditional resource generator, interruptible
+  activities, element priority), launched by the parameterized test `TestAll`.
+- `ReleaseWorkGroupTest` and `ResourcesManagementTest`: request and release flows with groups of
+  resources, checked with `ResourceBalanceListener`.
+- `es.ull.simulation.model.SimpleQueueServiceTest`: a single-server queue with exact times.
+
+The models of `TestWFP` and `TestAll` extend `StandardTestSimulation`, which builds resources,
+activities and generators with known timestamps and registers three checkers:
+
+| Checker | Checks |
+|---------|--------|
+| `CheckResourcesListener` | Every resource starts; each role on and role off happens at its expected time; a resource is never seized twice |
+| `CheckElementsListener` | The expected elements are created and all of them finish |
+| `CheckActivitiesListener` | Every acquisition, start, end and release follows its request; each activity lasts its duration; every request is served by the end |
+
+The checkers assert when the information arrives and at the end of the simulation, so a failure
+makes the JUnit test fail. A new pattern model extends `StandardTestSimulation`, uses its
+`getDef*` methods and gets a case in `WFPTestExperiment` and `TestWFP`.
+
+To see the trace of the test simulations, set the system property `jades.test.trace`:
+
+```bash
+mvn -pl jades-core test -Dtest=TestWFP -Djades.test.trace=true
 ```
 
 ---
