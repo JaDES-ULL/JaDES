@@ -1,14 +1,13 @@
 package es.ull.simulation.examples.emergency;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 
 import es.ull.simulation.info.ElementActionInfo;
 import es.ull.simulation.info.ElementInfo;
 import es.ull.simulation.info.IPieceOfInformation;
+import es.ull.simulation.info.ResourceInfo;
 import es.ull.simulation.info.ResourceUsageInfo;
 import es.ull.simulation.info.SimulationStartStopInfo;
 import es.ull.simulation.inforeceiver.BasicListener;
@@ -48,7 +47,12 @@ public class EmergencyStatsListener extends BasicListener {
     /** Timestamp when each resource was last seized, keyed by resource ID. */
     private final Map<Integer, Long> resourceCaughtAt = new HashMap<>();
     /** All resource IDs seen per type (used to derive the pool size). */
-    private final Map<String, Set<Integer>> resourceIdsByType = new LinkedHashMap<>();
+    /** Per-type time on duty (between ROLE ON and ROLE OFF) of all its resources. */
+    private final Map<String, long[]> resourceOnDutyTime = new LinkedHashMap<>();
+    /** Open on-duty periods, keyed by resource id and resource type. */
+    private final Map<String, OnDuty> roleOnAt = new HashMap<>();
+
+    private record OnDuty(String typeName, long since) {}
 
     private long simulationEndTs = 1;
 
@@ -67,13 +71,14 @@ public class EmergencyStatsListener extends BasicListener {
         addTargetInformation(ElementActionInfo.class);
         addTargetInformation(ElementInfo.class);
         addTargetInformation(ResourceUsageInfo.class);
+        addTargetInformation(ResourceInfo.class);
         addTargetInformation(SimulationStartStopInfo.class);
         for (String name : activityNames) {
             waitStats.put(name, new long[3]);          // [totalWait, count, maxWait]
         }
         for (String name : resourceTypeNames) {
             resourceBusyTime.put(name, new long[1]);   // [totalBusyMinutes]
-            resourceIdsByType.put(name, new HashSet<>());
+            resourceOnDutyTime.put(name, new long[1]);
         }
     }
 
@@ -87,9 +92,12 @@ public class EmergencyStatsListener extends BasicListener {
             handleElementInfo(ei);
         } else if (info instanceof ResourceUsageInfo rui) {
             handleResourceUsage(rui);
+        } else if (info instanceof ResourceInfo ri) {
+            handleResourceInfo(ri);
         } else if (info instanceof SimulationStartStopInfo ssi
                 && ssi.getType() == SimulationStartStopInfo.Type.END) {
             simulationEndTs = Math.max(1, ssi.getTs());
+            closeOnDutyPeriods(ssi.getTs());
         }
     }
 
@@ -131,15 +139,39 @@ public class EmergencyStatsListener extends BasicListener {
         final int resId = rui.getResource().getIdentifier();
         if (rui.getType() == ResourceUsageInfo.Type.CAUGHT) {
             resourceCaughtAt.put(resId, rui.getTs());
-            if (resourceIdsByType.containsKey(typeName)) {
-                resourceIdsByType.get(typeName).add(resId);
-            }
         } else if (rui.getType() == ResourceUsageInfo.Type.RELEASED) {
             final Long caughtTs = resourceCaughtAt.remove(resId);
             if (caughtTs != null && resourceBusyTime.containsKey(typeName)) {
                 resourceBusyTime.get(typeName)[0] += rui.getTs() - caughtTs;
             }
         }
+    }
+
+    private void handleResourceInfo(ResourceInfo ri) {
+        if (ri.getResourceType() == null) {
+            return;
+        }
+        final String typeName = ri.getResourceType().getDescription();
+        if (!resourceOnDutyTime.containsKey(typeName)) {
+            return;
+        }
+        final String key = ri.getResource().getIdentifier() + "/" + typeName;
+        if (ri.getType() == ResourceInfo.Type.ROLON) {
+            roleOnAt.put(key, new OnDuty(typeName, ri.getTs()));
+        } else if (ri.getType() == ResourceInfo.Type.ROLOFF) {
+            final OnDuty onDuty = roleOnAt.remove(key);
+            if (onDuty != null) {
+                resourceOnDutyTime.get(typeName)[0] += ri.getTs() - onDuty.since();
+            }
+        }
+    }
+
+    /** Closes the on-duty periods still open when the simulation ends. */
+    private void closeOnDutyPeriods(long endTs) {
+        for (OnDuty onDuty : roleOnAt.values()) {
+            resourceOnDutyTime.get(onDuty.typeName())[0] += endTs - onDuty.since();
+        }
+        roleOnAt.clear();
     }
 
     // ── Output ───────────────────────────────────────────────────────────────
@@ -173,8 +205,7 @@ public class EmergencyStatsListener extends BasicListener {
         System.out.printf(" %-28s  %12s%n", "Resource Type", "Utilisation");
         System.out.println(" " + "─".repeat(42));
         for (Map.Entry<String, long[]> e : resourceBusyTime.entrySet()) {
-            final int nRes = resourceIdsByType.getOrDefault(e.getKey(), Set.of()).size();
-            final long maxPossible = (long) nRes * simulationEndTs;
+            final long maxPossible = resourceOnDutyTime.get(e.getKey())[0];
             System.out.printf(" %-28s  %10.1f %%%n",
                     e.getKey(),
                     maxPossible > 0 ? 100.0 * e.getValue()[0] / maxPossible : 0.0);
