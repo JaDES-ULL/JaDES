@@ -38,6 +38,25 @@ xdg-open target/site/jacoco/index.html  # Linux
 start target\site\jacoco\index.html  # Windows
 ```
 
+### Test Output
+
+The tests print little by default, so that the build log (and the log of GitHub Actions) only shows the results:
+
+- The output of each test class goes to `target/surefire-reports/<class>-output.txt`, not to the console (`maven.test.redirectTestOutputToFile`, parent POM). When the build fails in GitHub Actions, these files are uploaded as the `test-output` artifact.
+- JaDES only logs warnings and errors in the tests (`log4j2-test.xml` of `jades-hta` and `jades-utils`; `jades-examples` logs nothing).
+
+To see more, on demand:
+
+```bash
+# Print the output on the console
+mvn test -Dmaven.test.redirectTestOutputToFile=false
+
+# Log JaDES with more detail (INFO, DEBUG, TRACE)
+mvn -pl jades-hta test -Dtest=TestDESHazards -Dtest.log.level=DEBUG
+```
+
+`LogCapture` (`jades-hta`) receives the messages through the `es.ull.simulation` logger, so it only captures what that level lets through: the tests that use it check warnings.
+
 ---
 
 ## 📁 Test Organization
