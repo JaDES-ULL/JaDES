@@ -202,10 +202,10 @@ class NodeTest {
         Node node2 = new Node("Node 2", 10);
 
         // Then: a node only equals itself, and does not fail with other types
-        assertEquals(node1, node1);
-        assertNotEquals(node1, node2);
-        assertNotEquals(node1, "Node 1");
-        assertNotEquals(null, node1);
+        final Object description = "Node 1";
+        assertNotEquals(node2, node1);
+        assertFalse(node1.equals(description));
+        assertFalse(node1.equals(null));
         assertTrue(java.util.Set.of(node1, node2).contains(node1));
     }
 }

@@ -53,15 +53,15 @@ public class OSDiMain {
             ExperimentWrapper experiment = osdi.buildExperiment(osdi.toIRI(args.osdiExperiment));
             CentralModelFactory.registerDefaultFactories();
             Model tempModel = CentralModelFactory.create(experiment);
-            if (!(tempModel instanceof SingleDiseaseAndPopulationModel)) {
+            if (!(tempModel instanceof SingleDiseaseAndPopulationModel singleModel)) {
                 log.error("The OSDi experiment " + args.osdiExperiment + " at " + args.osdiPath + " does not represent a single disease and population decision tree model. Currently, only this type of model is supported for Excel generation.");
             }
             else {
-                HTAExcelModelFactory.build(args.excelPath, (SingleDiseaseAndPopulationModel)tempModel);
+                HTAExcelModelFactory.build(args.excelPath, singleModel);
                 if (args.verify) {
                     // The file that was written is verified, not the model in memory
                     try (InputStream in = Files.newInputStream(Paths.get(args.excelPath)); Workbook workbook = new XSSFWorkbook(in)) {
-                        final VerificationReport report = new ExtremeValueVerifier((SingleDiseaseAndPopulationModel)tempModel).verify(workbook);
+                        final VerificationReport report = new ExtremeValueVerifier(singleModel).verify(workbook);
                         System.out.println(report);
                         return !report.hasFailures();
                     }
@@ -91,6 +91,16 @@ public class OSDiMain {
             log.error("Error running DES simulation from OSDi experiment " + args.osdiExperiment + " at " + args.osdiPath, e);
         }
     }
+    /**
+     * Ends the program with exit code 2 when a command fails, e.g., when a scenario of the extreme value verification fails
+     * @param succeeded Whether the command succeeded
+     */
+    private static void exitOnFailure(boolean succeeded) {
+        if (!succeeded) {
+            System.exit(2);
+        }
+    }
+
     public static void main(String[] args) {
         RootArgs root = new RootArgs();
         CheckOsdiArgs check = new CheckOsdiArgs();
@@ -113,12 +123,7 @@ public class OSDiMain {
 
         switch (jc.getParsedCommand()) {
             case "check" -> runCheck(check);
-            case "genExcel" -> {
-                if (!runGenerateExcel(genExcel)) {
-                    // A scenario of the extreme value verification failed
-                    System.exit(2);
-                }
-            }
+            case "genExcel" -> exitOnFailure(runGenerateExcel(genExcel));
             case "runDES" -> runDES(runDES);
             default -> throw new IllegalStateException("Unknown command");
         }

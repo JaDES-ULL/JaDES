@@ -15,7 +15,6 @@ import es.ull.simulation.hta.osdi.decisiontree.SingleDiseaseAndPopulationModel;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
-import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWithUtilityWrapper;
@@ -105,18 +104,7 @@ final class ParameterRoles {
                 effects.add(effect);
             }
             else if (item instanceof ClinicalProgressionWrapper progression) {
-                // A risk characterization is a parameter or a pathway
-                final Set<ParameterWrapper> own = new TreeSet<>();
-                for (IModelItemWrapper risk : progression.getProgressionRisks()) {
-                    if (risk instanceof ParameterWrapper parameter) {
-                        own.add(parameter);
-                    }
-                    else if (risk instanceof PathwayWrapper pathway) {
-                        own.addAll(pathwayRisks(model, pathway));
-                    }
-                }
-                // The proportion of the population that starts with the progression (OSDi-A20)
-                own.addAll(model.getModelWrapper().getWrappersForPropertyAs(progression.getIndividualIRI(), OSDiObjectProperty.HAS_INITIAL_PROPORTION, ParameterWrapper.class));
+                final Set<ParameterWrapper> own = progressionRisks(model, progression);
                 progressionRisks.put(progression, own);
                 risks.addAll(own);
             }
@@ -141,7 +129,41 @@ final class ParameterRoles {
         for (EffectWrapper effect : effects) {
             classifyEffect(effect);
         }
-        // The risks of the progressions of each set of alternatives
+        classifyRisks(risks, alternativesOf(alternativeRules, progressionRisks));
+        classifyParameters(model);
+    }
+
+    /**
+     * Returns the risks of a progression: its risk characterization, which is a parameter or a pathway, and the proportion of the population
+     * that starts with the progression (OSDi-A20)
+     * @param model A decision tree model
+     * @param progression A progression of the model
+     * @return The risks of the progression
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
+     */
+    private static Set<ParameterWrapper> progressionRisks(SingleDiseaseAndPopulationModel model, ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final Set<ParameterWrapper> own = new TreeSet<>();
+        for (IModelItemWrapper risk : progression.getProgressionRisks()) {
+            if (risk instanceof ParameterWrapper parameter) {
+                own.add(parameter);
+            }
+            else if (risk instanceof PathwayWrapper pathway) {
+                own.addAll(pathwayRisks(model, pathway));
+            }
+        }
+        own.addAll(model.getModelWrapper().getWrappersForPropertyAs(progression.getIndividualIRI(), OSDiObjectProperty.HAS_INITIAL_PROPORTION, ParameterWrapper.class));
+        return own;
+    }
+
+    /**
+     * Returns, for each risk of a progression in a set of alternatives, the risks of the other progressions of the set; registers the sets of
+     * alternatives without a null progression as exhaustive
+     * @param alternativeRules The rules of alternatives of the model
+     * @param progressionRisks The risks of each progression
+     * @return The risks of the alternatives of each risk
+     */
+    private Map<String, Set<String>> alternativesOf(List<ProgressionCombinationRuleWrapper> alternativeRules, Map<ClinicalProgressionWrapper, Set<ParameterWrapper>> progressionRisks) {
         final Map<String, Set<String>> alternativesOf = new TreeMap<>();
         for (ProgressionCombinationRuleWrapper rule : alternativeRules) {
             final Set<String> members = new TreeSet<>();
@@ -157,6 +179,15 @@ final class ParameterRoles {
                 exhaustiveAlternatives.add(rule.getShortName());
             }
         }
+        return alternativesOf;
+    }
+
+    /**
+     * Classifies the risks of the disease into probabilities, rates and risks that cannot be set to 0
+     * @param risks The risks of the disease
+     * @param alternativesOf The risks of the alternatives of each risk
+     */
+    private void classifyRisks(Set<ParameterWrapper> risks, Map<String, Set<String>> alternativesOf) {
         for (ParameterWrapper risk : risks) {
             final String name = risk.getShortName();
             if (magnitudes.contains(name)) {
@@ -174,6 +205,16 @@ final class ParameterRoles {
                 risksWithoutZero.add(name + " (" + type + ")");
             }
         }
+    }
+
+    /**
+     * Classifies the parameters of the model by their group: costs, utilities, disutilities and parameters whose role is unknown
+     * @param model A decision tree model
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
+     * @throws MalformedSimulationModelException If the model is malformed
+     */
+    private void classifyParameters(SingleDiseaseAndPopulationModel model) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
         for (ParameterWrapper param : model.getParameters()) {
             final String name = param.getShortName();
             switch (param.getParameterGroup()) {

@@ -91,9 +91,6 @@ public abstract class BaseModel implements Model {
     public ChoiceNode getTree() throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
         if (rootNode == null) {
             rootNode = createTree();
-            if (rootNode == null) {
-                throw new MalformedSimulationModelException("The decision tree model must have a root node.");
-            }
             finishTree(rootNode);
         }
         return rootNode;

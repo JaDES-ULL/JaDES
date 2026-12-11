@@ -2,12 +2,14 @@ package es.ull.simulation.hta.osdi.decisiontree.verification;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.OptionalDouble;
 
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Cell;
@@ -23,6 +25,9 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.ss.util.CellReference;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 
+import es.ull.simulation.hta.MalformedSimulationModelException;
+import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.decisiontree.BaseModel;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
 import es.ull.simulation.hta.osdi.decisiontree.Model;
@@ -52,9 +57,12 @@ public final class ExtremeValueVerifier {
          * Creates the workbook of a decision tree model
          * @param model A decision tree model
          * @return The workbook of the model; the caller closes it
-         * @throws Exception If the workbook cannot be created
+         * @throws IOException If the workbook cannot be created
+         * @throws MalformedSimulationModelException If the model is malformed
+         * @throws MalformedOSDiModelException If the model is malformed
+         * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
          */
-        Workbook create(SingleDiseaseAndPopulationModel model) throws Exception;
+        Workbook create(SingleDiseaseAndPopulationModel model) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException;
     }
 
     /** Relative tolerance of the comparisons between results */
@@ -95,9 +103,12 @@ public final class ExtremeValueVerifier {
     /**
      * Verifies the workbook of the model created by the factory of this verifier
      * @return The report of the verification
-     * @throws Exception If the workbook cannot be created or evaluated, or the tree cannot be generated again
+     * @throws IOException If the workbook cannot be created or evaluated, or the tree cannot be generated again
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    public VerificationReport verify() throws Exception {
+    public VerificationReport verify() throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         // The workbook is created here, so the scenarios can change it without a copy
         try (Workbook workbook = factory.create(model)) {
             return run(workbook);
@@ -108,9 +119,12 @@ public final class ExtremeValueVerifier {
      * Verifies the workbook of the model. The workbook is not modified: the scenarios work on a copy.
      * @param workbook The workbook generated from the model of this verifier
      * @return The report of the verification
-     * @throws Exception If the workbook cannot be copied or evaluated, or the tree cannot be generated again
+     * @throws IOException If the workbook cannot be copied or evaluated, or the tree cannot be generated again
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    public VerificationReport verify(Workbook workbook) throws Exception {
+    public VerificationReport verify(Workbook workbook) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         try (Workbook copy = copy(workbook)) {
             return run(copy);
         }
@@ -120,9 +134,12 @@ public final class ExtremeValueVerifier {
      * Runs the scenarios on a workbook, whose changes are restored after each scenario
      * @param workbook The workbook generated from the model of this verifier, which the scenarios change
      * @return The report of the verification
-     * @throws Exception If the workbook cannot be evaluated, or the tree cannot be generated again
+     * @throws IOException If the workbook cannot be evaluated, or the tree cannot be generated again
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    private VerificationReport run(Workbook workbook) throws Exception {
+    private VerificationReport run(Workbook workbook) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final VerificationReport report = new VerificationReport(model.getExperimentWrapper().getShortName());
         final ParameterRoles roles = new ParameterRoles(model);
         report.addUnclassified(roles.getUnclassified());
@@ -358,7 +375,7 @@ public final class ExtremeValueVerifier {
     /**
      * {@link ExtremeValueScenario#IDENTICAL_ARMS}
      */
-    private void identicalArms(VerificationReport report) throws Exception {
+    private void identicalArms(VerificationReport report) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final List<String> details = new ArrayList<>();
         final SingleDiseaseAndPopulationModel identical = regenerate(BaseModel.ArmArrangement.COMPARATOR_TWICE, details);
         if (identical == null) {
@@ -384,7 +401,7 @@ public final class ExtremeValueVerifier {
     /**
      * {@link ExtremeValueScenario#SWAPPED_ARMS}
      */
-    private void swappedArms(VerificationReport report, List<String> arms, Map<String, double[]> base) throws Exception {
+    private void swappedArms(VerificationReport report, List<String> arms, Map<String, double[]> base) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final List<String> details = new ArrayList<>();
         final SingleDiseaseAndPopulationModel swapped = regenerate(BaseModel.ArmArrangement.SWAPPED, details);
         if (swapped == null) {
@@ -417,9 +434,12 @@ public final class ExtremeValueVerifier {
      * @param arrangement The arrangement of the arms
      * @param details The details of the scenario, where the reason is added if the model cannot be generated again
      * @return The model generated again, or null if it cannot be generated again with another arrangement of its arms
-     * @throws Exception If the experiment cannot be built or the model cannot be created
+     * @throws IOException If the experiment cannot be built or the model cannot be created
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    private SingleDiseaseAndPopulationModel regenerate(BaseModel.ArmArrangement arrangement, List<String> details) throws Exception {
+    private SingleDiseaseAndPopulationModel regenerate(BaseModel.ArmArrangement arrangement, List<String> details) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         if (!(model instanceof BaseModel)) {
             details.add("The arms of a " + model.getClass().getSimpleName() + " cannot be arranged");
             return null;
@@ -438,9 +458,12 @@ public final class ExtremeValueVerifier {
      * Returns the names of the arms of the tree of a model
      * @param model A decision tree model
      * @return The names of the arms, in order
-     * @throws Exception If the tree cannot be generated
+     * @throws IOException If the tree cannot be generated
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    private static List<String> armNames(SingleDiseaseAndPopulationModel model) throws Exception {
+    private static List<String> armNames(SingleDiseaseAndPopulationModel model) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         return model.getTree().getSuccessors().stream().map(BranchDestinationNode::name).toList();
     }
 
@@ -448,9 +471,12 @@ public final class ExtremeValueVerifier {
      * Returns a copy of a workbook
      * @param workbook A workbook
      * @return A copy of the workbook; the caller closes it
-     * @throws Exception If the workbook cannot be written or read
+     * @throws IOException If the workbook cannot be written or read
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    private static Workbook copy(Workbook workbook) throws Exception {
+    private static Workbook copy(Workbook workbook) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final ByteArrayOutputStream out = new ByteArrayOutputStream();
         workbook.write(out);
         return new XSSFWorkbook(new ByteArrayInputStream(out.toByteArray()));
@@ -703,33 +729,51 @@ public final class ExtremeValueVerifier {
                 }
                 final String formula = check.getCellFormula();
                 final String range = formula.substring(formula.indexOf('(') + 1, formula.indexOf(')'));
-                final CellRangeAddress leaves = CellRangeAddress.valueOf(range);
-                final String armName = row.getCell(ModelSheet.SUMMARY_COLUMN_INDEX).getStringCellValue();
-                double sum = 0.0;
-                final List<String> outOfRange = new ArrayList<>();
-                for (int r = leaves.getFirstRow(); r <= leaves.getLastRow(); r++) {
-                    final Row leafRow = sheet.getRow(r);
-                    final Cell leaf = leafRow == null ? null : leafRow.getCell(leaves.getFirstColumn());
-                    if (leaf == null || (leaf.getCellType() != CellType.FORMULA && leaf.getCellType() != CellType.NUMERIC)) {
-                        continue;
-                    }
-                    final CellValue value = evaluator.evaluate(leaf);
-                    if (value == null || value.getCellType() != CellType.NUMERIC) {
-                        continue;
-                    }
-                    final double p = value.getNumberValue();
+                checkLeaves(sheet, row.getCell(ModelSheet.SUMMARY_COLUMN_INDEX).getStringCellValue(), CellRangeAddress.valueOf(range), details);
+            }
+        }
+
+        /**
+         * Checks that the probabilities of the leaves of an arm are in [0, 1] and add up to 1
+         * @param sheet The model sheet
+         * @param armName The name of the arm
+         * @param leaves The range of the probabilities of the leaves of the arm
+         * @param details The details of the scenario, where the arm is added if it fails
+         */
+        private void checkLeaves(Sheet sheet, String armName, CellRangeAddress leaves, List<String> details) {
+            double sum = 0.0;
+            final List<String> outOfRange = new ArrayList<>();
+            for (int r = leaves.getFirstRow(); r <= leaves.getLastRow(); r++) {
+                final Row leafRow = sheet.getRow(r);
+                final Cell leaf = leafRow == null ? null : leafRow.getCell(leaves.getFirstColumn());
+                final OptionalDouble value = numericValue(leaf);
+                if (value.isPresent()) {
+                    final double p = value.getAsDouble();
                     sum += p;
                     if (p < -TOLERANCE || p > 1.0 + TOLERANCE) {
                         outOfRange.add(new CellReference(leaf).formatAsString(false) + " = " + p);
                     }
                 }
-                if (!outOfRange.isEmpty()) {
-                    details.add("Probabilities out of [0, 1] in " + armName + ": " + String.join("; ", outOfRange.subList(0, Math.min(MAX_LISTED_CELLS, outOfRange.size()))));
-                }
-                if (Math.abs(sum - 1.0) > 1e-6) {
-                    details.add("The probabilities of the leaves of " + armName + " add up to " + sum);
-                }
             }
+            if (!outOfRange.isEmpty()) {
+                details.add("Probabilities out of [0, 1] in " + armName + ": " + String.join("; ", outOfRange.subList(0, Math.min(MAX_LISTED_CELLS, outOfRange.size()))));
+            }
+            if (Math.abs(sum - 1.0) > 1e-6) {
+                details.add("The probabilities of the leaves of " + armName + " add up to " + sum);
+            }
+        }
+
+        /**
+         * Returns the numeric value of a cell
+         * @param cell A cell, or null
+         * @return The value of the cell, or empty if it has no number or formula, or its formula does not give a number
+         */
+        private OptionalDouble numericValue(Cell cell) {
+            if (cell == null || (cell.getCellType() != CellType.FORMULA && cell.getCellType() != CellType.NUMERIC)) {
+                return OptionalDouble.empty();
+            }
+            final CellValue value = evaluator.evaluate(cell);
+            return (value == null || value.getCellType() != CellType.NUMERIC) ? OptionalDouble.empty() : OptionalDouble.of(value.getNumberValue());
         }
     }
 }

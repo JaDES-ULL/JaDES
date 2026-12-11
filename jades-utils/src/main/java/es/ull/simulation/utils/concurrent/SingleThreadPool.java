@@ -40,7 +40,7 @@ public class SingleThreadPool<T extends Runnable> extends Thread implements Thre
     while (!finished) {
       try {
         pLock.acquire();
-      } catch (InterruptedException e) {
+      } catch (InterruptedException _) {
         // An interrupted pool stops
         Thread.currentThread().interrupt();
         return;

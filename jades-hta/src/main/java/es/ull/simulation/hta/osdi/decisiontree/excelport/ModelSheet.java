@@ -56,7 +56,7 @@ public class ModelSheet implements SheetWrapper {
     /**
      * The row and column where the summary starts. More specifically, the row where the first cell of the title of the summary will be placed.
      */
-    private final int[] SUMMARY_CELL = {SUMMARY_ROW_INDEX, SUMMARY_COLUMN_INDEX}; 
+    private static final int[] SUMMARY_CELL = {SUMMARY_ROW_INDEX, SUMMARY_COLUMN_INDEX};
     /**
      * Column where choices should be placed.
      */

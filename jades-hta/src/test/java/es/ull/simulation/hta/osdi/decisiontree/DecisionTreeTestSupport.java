@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -29,7 +30,10 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.semanticweb.owlapi.io.OWLOntologyDocumentSource;
 import org.semanticweb.owlapi.io.StreamDocumentSource;
 
+import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.decisiontree.excelport.HTAExcelModelFactory;
+import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.decisiontree.excelport.ProcessSheet;
 import es.ull.simulation.hta.osdi.decisiontree.factories.AbstractModelFactory;
 import es.ull.simulation.hta.osdi.decisiontree.factories.CentralModelFactory;
@@ -289,9 +293,9 @@ final class DecisionTreeTestSupport {
      * ({@link #SHEETS_NOT_IN_RESULTS}). Reading the template is the most expensive step of generating an Excel model in memory, and the reduced
      * template takes about a third of the time. It is created once, from the template of the generator, so it follows its changes.
      * @return The reduced template
-     * @throws Exception If the template cannot be read or written
+     * @throws IOException If the template cannot be read or written
      */
-    private static synchronized byte[] getReducedTemplate() throws Exception {
+    private static synchronized byte[] getReducedTemplate() throws IOException {
         if (reducedTemplate == null) {
             try (InputStream in = HTAExcelModelFactory.getTemplate(); XSSFWorkbook template = new XSSFWorkbook(in)) {
                 for (String name : SHEETS_NOT_IN_RESULTS) {
@@ -330,9 +334,12 @@ final class DecisionTreeTestSupport {
      * Creates the workbook of a decision tree in memory, from the reduced template (see {@link #getReducedTemplate()})
      * @param model A decision tree model
      * @return The workbook with the Excel model; the caller must close it
-     * @throws Exception If the Excel model cannot be generated
+     * @throws IOException If the template cannot be read
+     * @throws MalformedSimulationModelException If the model is malformed
+     * @throws MalformedOSDiModelException If the model is malformed
+     * @throws UnsupportedOSDiFeatureException If the model contains unsupported features
      */
-    static Workbook createWorkbookInMemory(SingleDiseaseAndPopulationModel model) throws Exception {
+    static Workbook createWorkbookInMemory(SingleDiseaseAndPopulationModel model) throws IOException, MalformedSimulationModelException, MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         return HTAExcelModelFactory.createWorkbook(model, new ByteArrayInputStream(getReducedTemplate()));
     }
 

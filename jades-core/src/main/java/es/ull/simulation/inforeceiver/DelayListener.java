@@ -34,7 +34,7 @@ public class DelayListener extends BasicListener {
 	public void infoEmited(IPieceOfInformation info) {
 		try {
 			TimeUnit.SECONDS.sleep(timeout);
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 		}
 	}

@@ -67,8 +67,10 @@ class RandomVariateExtensionsTest {
 
     @Test
     void dirichletVariatesShouldRejectParametersThatAreNotAnArray() {
-        assertThrows(IllegalArgumentException.class, () -> new DirichletVariate().setParameters("x"));
-        assertThrows(IllegalArgumentException.class, () -> new DirichletBetaVariate().setParameters((Object) null));
+        DirichletVariate dirichlet = new DirichletVariate();
+        DirichletBetaVariate dirichletBeta = new DirichletBetaVariate();
+        assertThrows(IllegalArgumentException.class, () -> dirichlet.setParameters("x"));
+        assertThrows(IllegalArgumentException.class, () -> dirichletBeta.setParameters((Object) null));
     }
 
     @Test

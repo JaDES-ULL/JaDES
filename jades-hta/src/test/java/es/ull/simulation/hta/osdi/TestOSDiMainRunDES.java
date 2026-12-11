@@ -18,7 +18,7 @@ class TestOSDiMainRunDES {
 
     @Test
     @DisplayName("runDES without --outputs reports the missing option instead of failing")
-    void reportsMissingOutputs() throws Exception {
+    void reportsMissingOutputs() {
         final String ontology = Objects.requireNonNull(TestOSDiMainRunDES.class.getResource("/OSDi_test.ttl")).toString();
         try (LogCapture log = LogCapture.start()) {
             OSDiMain.main(new String[] { "runDES", "--osdiPath", ontology, "--osdiExperiment", "TEST_Experiment1" });

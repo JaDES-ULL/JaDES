@@ -53,6 +53,22 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 		return eventList;
 	}
 
+	/**
+	 * Notifies the result of a test and, if it is positive, the diagnosis. A true positive is diagnosed; both a true and a false positive are
+	 * notified as a diagnosis.
+	 * @param pat The patient
+	 * @param result The result of the test
+	 * @param ts The timestamp of the test
+	 */
+	private void notifyResult(Patient pat, DetectionTestResult result, long ts) {
+		final DiseaseProgressionSimulation simul = pat.getSimulation();
+		simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, result, ts));
+		if (result == DetectionTestResult.TP)
+			pat.setDiagnosed(true);
+		if (result == DetectionTestResult.TP || result == DetectionTestResult.FP)
+			simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, this, ts));
+	}
+
 	public class DiagnosisEvent extends DiscreteEvent {
 		private final Patient pat;
 		
@@ -63,7 +79,6 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 
 		@Override
 		public void event() {
-			final DiseaseProgressionSimulation simul = pat.getSimulation();
 			// If the patient is already diagnosed, no sense in performing screening
 			if (!pat.isDiagnosed()) {
 				DetectionTestResult result;
@@ -74,12 +89,7 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 				else {
 					result = (pat.getRandomNumber(name()) >= getSensitivity(DiagnosisIntervention.this, pat)) ? DetectionTestResult.FN : DetectionTestResult.TP;					
 				}
-				simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, result, this.getTs()));
-				// A true positive is diagnosed; both a true and a false positive are notified as a diagnosis
-				if (result == DetectionTestResult.TP)
-					pat.setDiagnosed(true);
-				if (result == DetectionTestResult.TP || result == DetectionTestResult.FP)
-					simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, DiagnosisIntervention.this, this.getTs()));
+				notifyResult(pat, result, this.getTs());
 			}
 		}
 		
@@ -97,7 +107,6 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 
 		@Override
 		public void event() {
-			final DiseaseProgressionSimulation simul = pat.getSimulation();
 			// If the patient is already diagnosed, no sense in performing screening
 			if (!pat.isDiagnosed() && strategyStage.getCondition().check(pat)) {
 				DetectionTestResult result;
@@ -108,12 +117,7 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 				else {
 					result = (pat.getRandomNumber(name() + "_" + strategyStage.name()) >= ((DiagnosisStrategy)getStrategy()).getSensitivity(DiagnosisIntervention.this, pat)) ? DetectionTestResult.FN : DetectionTestResult.TP;					
 				}
-				simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, result, this.getTs()));
-				// A true positive is diagnosed; both a true and a false positive are notified as a diagnosis
-				if (result == DetectionTestResult.TP)
-					pat.setDiagnosed(true);
-				if (result == DetectionTestResult.TP || result == DetectionTestResult.FP)
-					simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, DiagnosisIntervention.this, this.getTs()));
+				notifyResult(pat, result, this.getTs());
 			}
 		}
 		

@@ -58,7 +58,8 @@ public class FileResampleVariate extends RandomVariateBase {
 		this.file = file;
 		try (BufferedReader f = new BufferedReader(new FileReader(file))) {
 			// First line is a commentary
-			if (f.readLine() == null)
+			final String comment = f.readLine();
+			if (comment == null)
 				throw new IllegalArgumentException("Empty file of samples: " + file);
 			// Second line is number of samples
 			double []data = new double[Integer.parseInt(f.readLine())];
