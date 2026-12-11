@@ -18,7 +18,7 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [ADR-003](adr-003-deprecate-factory-package.md) | Deprecate the factory package | Accepted | 2026-01-08 |
 | [ADR-004](adr-004-self-registration.md) | Self-registration pattern for simulation objects | Accepted | 2026-01-08 |
 | [ADR-005](adr-005-jacoco-by-default.md) | JaCoCo coverage enabled by default | Accepted | 2026-01-08 |
-| [ADR-006](adr-006-conventional-commits.md) | Conventional Commits | Accepted | 2026-01-08 |
+| [ADR-006](adr-006-conventional-commits.md) | Conventional Commits | Superseded by ADR-020 | 2026-01-08 |
 | [ADR-007](adr-007-google-java-style.md) | Google Java Style Guide with adaptations | Accepted | 2026-01-08 |
 | [ADR-008](adr-008-modularize-jades-utils.md) | Planned modularization of jades-utils | Proposed | 2026-01-08 |
 | [ADR-009](adr-009-jades-random-module.md) | `jades-random` module for probability distributions | Accepted | 2026-01-09 |
@@ -32,6 +32,7 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [ADR-017](adr-017-cumulative-hazard-scheduler.md) | Scheduling of the progression by cumulative hazard in the DES | Accepted | 2026-12-02 |
 | [ADR-018](adr-018-decision-tree-approximations.md) | Approximations of the decision tree when reading the canonical form | Accepted | 2026-12-01 |
 | [ADR-019](adr-019-validation-examples.md) | Published studies as validation examples | Accepted | 2026-11-24 |
+| [ADR-020](adr-020-commit-conventions.md) | Conventional commit types, one commit per functionality | Accepted | 2026-12-11 |
 
 ### Semantics of OSDi
 

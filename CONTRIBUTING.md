@@ -65,18 +65,14 @@ mvn verify
 
 3. **Write tests** for your changes (required for new features)
 
-4. **Commit your changes**:
+4. **Commit your changes** following [ADR-020](docs/adr/adr-020-commit-conventions.md):
    ```bash
-   git commit -m "feat: add awesome feature"
+   git commit -m "fix(core): grant resource requests again (P-58)"
    ```
-   
-   Use conventional commits format:
-   - `feat:` for new features
-   - `fix:` for bug fixes
-   - `docs:` for documentation
-   - `test:` for tests
-   - `refactor:` for refactoring
-   - `chore:` for maintenance
+
+   - Format: `<type>(<scope>): <subject> (P-xx)`, with an imperative subject in English and the backlog item, if any, at the end.
+   - Types: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci` and `chore`. The scope is the module without the `jades-` prefix (`core`, `hta`…), left out for changes that span the repository.
+   - **One commit per functionality:** the code, its tests, the documentation, the line of `CHANGELOG.md` and the removal of the item from `docs/pending.md` go together.
 
 ## 📤 Submitting Changes
 

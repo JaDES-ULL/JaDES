@@ -45,7 +45,7 @@ Tree tests load each ontology once (`DecisionTreeTestSupport.loadModel`) and eva
 1. **To fix a defect, first confirm that the test fails** and copy the actual message. Never change an expected value to make a test pass: if it looks wrong, stop and explain why.
 2. **Compute expected values by hand, before implementing**, from the semantics (not from what the code returns). Show the computation. In delicate cases, use a subagent that has not seen the implementation.
 3. **Show the change and wait for approval before applying it** when it affects the semantics of OSDi, the ontology, or more than one production file.
-4. **One defect per commit.** Do not touch anything outside the requested scope; if you see another problem, note it and tell the user.
+4. **One commit per functionality** ([ADR-020](docs/adr/adr-020-commit-conventions.md)): `<type>(<scope>): <subject> (P-xx)`, with the code, tests, documentation, `CHANGELOG.md` line and removal of the item from `docs/pending.md` together. Do not touch anything outside the requested scope; if you see another problem, record it in `docs/pending.md` and tell the user.
 5. After each code change, run the full suite of `jades-hta`. If something fails, stop and explain why. Changes that only touch documentation or comments do not need it.
 6. If you investigate without changing anything, say so explicitly and do not edit files.
 7. Document each decision according to its level:

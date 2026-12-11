@@ -1,7 +1,7 @@
 # ADR-006: Conventional Commits
 
 - **Date:** 2026-01-08
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-020](adr-020-commit-conventions.md)
 - **Deciders:** JaDES maintainers
 
 ## Context
