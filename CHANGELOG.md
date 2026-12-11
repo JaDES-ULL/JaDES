@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)
 - `RequestResourcesFlow(model, description, priority)`, easy to confuse with `ReleaseResourcesFlow(model, description, resourcesId)`: use the four-argument constructor (P-54)
+- `equals(IVariable)` of the variables of `jades-core` (and `LongVariable.equas`): it does not override `Object.equals`; use `IVariable.hasSameValue`
 
 ### Removed
 - Duplicate .github/ workflows from modules
@@ -49,6 +50,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Location.equals` threw `ClassCastException` with an object of another type, and `Location` did not override `hashCode` (SonarCloud)
 - An interruption was printed and lost in `BaseExperiment`, `DelayListener`, `SingleThreadPool` and `StandardThreadPool`: the interrupt status is now restored, and an interrupted pool stops (SonarCloud)
 - The collectors of incidence, prevalence, budget impact and costs updated their results without synchronization when the parallel experiments ended; `Explainator.getInferredAxioms` returned the axioms found so far when the reasoner failed (SonarCloud)
+- `equals(IVariable)` of the variables compared the boxed values, so variables of different numeric types were never equal and a `CharacterVariable` never equalled anything: it now compares the values as numbers, through the new `IVariable.hasSameValue` (SonarCloud)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

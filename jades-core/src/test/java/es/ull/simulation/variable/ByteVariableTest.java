@@ -202,7 +202,7 @@ class ByteVariableTest {
         ByteVariable var2 = new ByteVariable((byte) 42);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should be equal
         assertTrue(result);
@@ -215,7 +215,7 @@ class ByteVariableTest {
         ByteVariable var2 = new ByteVariable((byte) 100);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should not be equal
         assertFalse(result);

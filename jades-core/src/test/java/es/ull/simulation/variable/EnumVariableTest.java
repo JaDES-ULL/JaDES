@@ -137,14 +137,14 @@ class EnumVariableTest {
     void shouldEquals_returnTrue_forEqualValues() {
         EnumVariable other = new EnumVariable(colorType, 0);
 
-        assertTrue(enumVariable.equals(other));
+        assertTrue(enumVariable.hasSameValue(other));
     }
 
     @Test
     void shouldEquals_returnFalse_forDifferentValues() {
         EnumVariable other = new EnumVariable(colorType, 1);
 
-        assertFalse(enumVariable.equals(other));
+        assertFalse(enumVariable.hasSameValue(other));
     }
 
     @Test

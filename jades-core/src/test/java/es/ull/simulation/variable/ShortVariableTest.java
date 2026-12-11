@@ -202,7 +202,7 @@ class ShortVariableTest {
         ShortVariable var2 = new ShortVariable((short) 1234);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should be equal
         assertTrue(result);
@@ -215,7 +215,7 @@ class ShortVariableTest {
         ShortVariable var2 = new ShortVariable((short) 5678);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should not be equal
         assertFalse(result);

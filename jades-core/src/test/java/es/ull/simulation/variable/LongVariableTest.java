@@ -203,7 +203,7 @@ class LongVariableTest {
 
         // When: comparing them
         // Note: LongVariable has a typo - method is "equas" not "equals"
-        assertTrue(var1.equas(var2));
+        assertTrue(var1.hasSameValue(var2));
     }
 
     @Test
@@ -214,7 +214,7 @@ class LongVariableTest {
 
         // When: checking their values
         // Then: they should not be equal
-        assertFalse(var1.equas(var2));
+        assertFalse(var1.hasSameValue(var2));
     }
 
     @Test

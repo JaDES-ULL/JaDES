@@ -192,7 +192,7 @@ class DoubleVariableTest {
         DoubleVariable var2 = new DoubleVariable(3.14159);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should be equal
         assertTrue(result);
@@ -205,7 +205,7 @@ class DoubleVariableTest {
         DoubleVariable var2 = new DoubleVariable(2.71);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should not be equal
         assertFalse(result);

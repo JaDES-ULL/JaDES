@@ -226,7 +226,7 @@ class IntVariableTest {
         IntVariable var2 = new IntVariable(42);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should be equal
         assertTrue(result);
@@ -239,7 +239,7 @@ class IntVariableTest {
         IntVariable var2 = new IntVariable(100);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should not be equal
         assertFalse(result);
@@ -279,5 +279,17 @@ class IntVariableTest {
 
         // Then: it should have the final value
         assertEquals(Integer.valueOf(40), var.getValue());
+    }
+
+    @Test
+    void shouldCompareValuesOfOtherNumericTypes() {
+        // Given: an IntVariable with value 1
+        IntVariable variable = new IntVariable(1);
+
+        // When/Then: the value is compared as a number, whatever the type of the other variable
+        assertTrue(variable.hasSameValue(new LongVariable(1L)));
+        assertTrue(variable.hasSameValue(new DoubleVariable(1.0)));
+        assertFalse(variable.hasSameValue(new DoubleVariable(1.5)));
+        assertFalse(variable.hasSameValue(null));
     }
 }

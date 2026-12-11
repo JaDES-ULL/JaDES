@@ -202,7 +202,7 @@ class FloatVariableTest {
         FloatVariable var2 = new FloatVariable(3.14f);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should be equal
         assertTrue(result);
@@ -215,7 +215,7 @@ class FloatVariableTest {
         FloatVariable var2 = new FloatVariable(2.71f);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should not be equal
         assertFalse(result);

@@ -1,6 +1,8 @@
 package es.ull.simulation.variable;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -147,8 +149,19 @@ class CharacterVariableTest {
             }
         };
 
-        // When/Then: equals should be false based on current implementation
-        assertEquals(false, variable.equals(other));
+        // When/Then: a character is only compared with other characters
+        assertFalse(variable.hasSameValue(other));
+    }
+
+    @Test
+    void shouldCompareCharacters() {
+        // Given: character variables
+        CharacterVariable variable = new CharacterVariable('A');
+
+        // When/Then: only the same character has the same value
+        assertTrue(variable.hasSameValue(new CharacterVariable('A')));
+        assertFalse(variable.hasSameValue(new CharacterVariable('B')));
+        assertFalse(variable.hasSameValue(null));
     }
 
     @Test

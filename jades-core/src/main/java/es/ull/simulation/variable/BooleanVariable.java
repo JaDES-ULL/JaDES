@@ -41,12 +41,14 @@ public class BooleanVariable implements IUserVariable {
 	}
 
 	/**
-	 * Compare two Variables. 
+	 * Compare two Variables.
 	 * @param arg0 The Variable which you want compare.
-	 * @return True if both are equal.
+	 * @return True if both have the same value.
+	 * @deprecated This method does not override {@link Object#equals(Object)}: use {@link IVariable#hasSameValue(IVariable)}.
 	 */
+	@Deprecated
 	public boolean equals(IVariable arg0) {
-		return (getValue().equals(arg0.getValue()));
+		return hasSameValue(arg0);
 	}
 	
 	/**

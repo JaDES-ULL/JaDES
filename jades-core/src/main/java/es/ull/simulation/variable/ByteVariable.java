@@ -29,11 +29,13 @@ public class ByteVariable extends NumberVariable {
 	
 	/**
 	 * Compare two Variables.
-	 * @param obj Variable whitch you want compare.
-	 * @return True if both are equals.
+	 * @param obj The Variable which you want compare.
+	 * @return True if both have the same value.
+	 * @deprecated This method does not override {@link Object#equals(Object)}: use {@link IVariable#hasSameValue(IVariable)}.
 	 */
+	@Deprecated
 	public boolean equals(IVariable obj) {
-		return (value.equals(obj.getValue()));
+		return hasSameValue(obj);
 	}
 
 	/**

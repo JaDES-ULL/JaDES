@@ -25,12 +25,14 @@ public class LongVariable extends NumberVariable{
 	}
 	
 	/**
-	 * Compare two Variables. 
+	 * Compare two Variables.
 	 * @param obj The Variable which you want compare.
-	 * @return True if both are equal.
-	 */	
+	 * @return True if both have the same value.
+	 * @deprecated This method does not override {@link Object#equals(Object)} and its name is misspelt: use {@link IVariable#hasSameValue(IVariable)}.
+	 */
+	@Deprecated
 	public boolean equas(IVariable obj) {
-		return value.equals(obj.getValue());
+		return hasSameValue(obj);
 	}
 
 	/**

@@ -28,12 +28,25 @@ public class CharacterVariable implements IUserVariable {
 	}
 
 	/**
-	 * Compare two Variables. 
+	 * Compare two Variables.
 	 * @param arg0 The Variable which you want compare.
-	 * @return True if both are equal.
+	 * @return True if both have the same value.
+	 * @deprecated This method does not override {@link Object#equals(Object)}: use {@link IVariable#hasSameValue(IVariable)}.
 	 */
+	@Deprecated
 	public boolean equals(IVariable arg0) {
-		return (value.equals(arg0.getValue()));
+		return hasSameValue(arg0);
+	}
+
+	/**
+	 * Returns true if the other variable is also a character variable with the same character. {@link #getValue(Object...)}
+	 * does not return the code of the character (see P-70), so it cannot be compared as a number.
+	 * @param other Another variable
+	 * @return True if the other variable is a character variable with the same character
+	 */
+	@Override
+	public boolean hasSameValue(IVariable other) {
+		return (other instanceof CharacterVariable c) && value.equals(c.value);
 	}
 	
 	/**

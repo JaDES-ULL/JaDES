@@ -274,7 +274,7 @@ class BooleanVariableTest {
         BooleanVariable var2 = new BooleanVariable(true);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should be equal
         assertTrue(result);
@@ -287,7 +287,7 @@ class BooleanVariableTest {
         BooleanVariable var2 = new BooleanVariable(false);
 
         // When: comparing them
-        boolean result = var1.equals(var2);
+        boolean result = var1.hasSameValue(var2);
 
         // Then: they should not be equal
         assertFalse(result);
