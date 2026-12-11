@@ -1262,3 +1262,40 @@ osdi:TC_NPs_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TC_NPs_E_Risk ,
         osdi:TC_NPs_Pop .
 
+#  SMs. Shared models. Two models include the same element with ages: the pathway derived when normalizing one of them must not make the other one declare the ages twice (V15).
+
+osdi:TC_SMs_E_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TC_SMs_E_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TC_SMs_E_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "70.0"^^xsd:double .
+
+osdi:TC_SMs_E rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TC_SMs_E_Risk ;
+    osdi:hasOnsetAge osdi:TC_SMs_E_OnsetAge ;
+    osdi:hasEndAge osdi:TC_SMs_E_EndAge .
+
+osdi:TC_SMs_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TC_SMs_E .
+
+osdi:TC_SMs_Model1 rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "SMs. First model. Two models include the same element with ages: the pathway derived when normalizing one of them must not make the other one declare the ages twice (V15)." ;
+    osdi:includesModelItem osdi:TC_SMs_Disease ,
+        osdi:TC_SMs_E ,
+        osdi:TC_SMs_E_EndAge ,
+        osdi:TC_SMs_E_OnsetAge ,
+        osdi:TC_SMs_E_Risk .
+
+osdi:TC_SMs_Model2 rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "SMs. Second model. Two models include the same element with ages: the pathway derived when normalizing one of them must not make the other one declare the ages twice (V15)." ;
+    osdi:includesModelItem osdi:TC_SMs_Disease ,
+        osdi:TC_SMs_E ,
+        osdi:TC_SMs_E_EndAge ,
+        osdi:TC_SMs_E_OnsetAge ,
+        osdi:TC_SMs_E_Risk .
