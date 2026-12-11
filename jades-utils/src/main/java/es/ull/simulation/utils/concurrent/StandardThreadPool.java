@@ -113,7 +113,9 @@ public class StandardThreadPool<T extends Runnable> implements ThreadPool<T> {
         try {
           pLock.acquire();
         } catch (InterruptedException e) {
-          e.printStackTrace();
+          // An interrupted pool element stops
+          Thread.currentThread().interrupt();
+          return;
         }
         if (event != null) {
           event.run();

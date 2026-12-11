@@ -77,7 +77,8 @@ public abstract class BaseExperiment implements IExperiment {
 						workers[nTh].join();
 					}
 				} catch (InterruptedException e) {
-					e.printStackTrace();
+					log.error("Interrupted while waiting for the parallel experiments", e);
+					Thread.currentThread().interrupt();
 				}
 				}
 			else {

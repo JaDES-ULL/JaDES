@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `IndividualQuery.getAssertedTypes` (and `OWLOntologyWrapper.getTypes` with `ASSERTED_ALL`) returned only the direct types when it looked at the local ontology alone (`Imports.EXCLUDED`), without its superclasses (SonarCloud)
 - `OSDiMain runDES` without `--outputs` failed with a `NullPointerException` in `OutputHub`; it now reports that the option is needed (SonarCloud)
 - `Location.equals` threw `ClassCastException` with an object of another type, and `Location` did not override `hashCode` (SonarCloud)
+- An interruption was printed and lost in `BaseExperiment`, `DelayListener`, `SingleThreadPool` and `StandardThreadPool`: the interrupt status is now restored, and an interrupted pool stops (SonarCloud)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 
