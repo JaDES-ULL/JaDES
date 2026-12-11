@@ -12,7 +12,7 @@ import es.ull.simulation.model.flow.StructuredPartialJoinFlow;
  * @author Iván Castilla Rodríguez
  *
  */
-// TODO(P-53): check carefully
+// TODO(P-65): the activity after the join starts when every branch ends, not when 2 of them do (WFP30Test)
 public class WFP30Simulation extends StandardTestSimulation {
 
 	/**

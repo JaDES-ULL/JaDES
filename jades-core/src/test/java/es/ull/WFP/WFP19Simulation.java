@@ -48,7 +48,6 @@ public class WFP19Simulation extends StandardTestSimulation {
         getDefResource("BankTeller2", rt0);
         getDefResource("BankTeller3", rt0);
 
-        // TODO(P-53): this pattern did not work; check it
     	final ActivityFlow act0 = new TestActivityFlow("Verify account", 0, wg, false) {
     		@Override
     		public boolean beforeRequest(ElementInstance fe) {

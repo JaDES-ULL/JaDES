@@ -226,8 +226,8 @@ public class SimulationEngine implements IIdentifiable {
 			while (waitQueue.peek().getTs() == lvt) {
             	addExecution(waitQueue.poll());
 			}
-			// Checks the condition-driven generators and executes the events
-			// TODO(P-53): not sure whether it would work
+			// Checks the condition-driven generators once per timestamp with events, after executing them, and executes the events of the
+			// event sources they create at this same timestamp (ConditionDrivenGenerationTest)
 			simul.checkConditions();
 			while (waitQueue.peek().getTs() == lvt) {
             	addExecution(waitQueue.poll());

@@ -462,8 +462,8 @@ public class Resource extends VariableStoreSimulationObject implements IResource
 		            engine.incValidTimeTableEntries();
 				}
 				else {
-					/* TODO(P-53): check whether it works when using a condition to end simulation:
-					should I use simul.getEndTs() instead of Long.MAX_VALUE?*/
+					// The iterator has no end (Long.MAX_VALUE), so that it also works when the simulation ends by a condition: it only
+					// gives the next timestamp when the previous one is reached, and the events after the end are never executed
 			        DiscreteCycleIterator iter = ((es.ull.simulation.utils.cycle.Cycle) tte.getCycle().getCycle())
 						.iterator(getTs(), Long.MAX_VALUE);
 			        final long nextTs = iter.next();
@@ -477,8 +477,7 @@ public class Resource extends VariableStoreSimulationObject implements IResource
 			}
 			Collection<TimeTableEntry> cancelPeriodEntries = resourceAvailability.getCancellationPeriodEntries();
 			for (TimeTableEntry tte : cancelPeriodEntries) {
-				/* TODO(P-53): check whether it works when using a condition to end simulation:
-				 should I use simul.getEndTs() instead of Long.MAX_VALUE?*/
+				// No end, as with the timetable entries above
 		        final DiscreteCycleIterator iter = ((es.ull.simulation.utils.cycle.Cycle) tte.getCycle().getCycle())
 					.iterator(getTs(), Long.MAX_VALUE);
 		        long nextTs = iter.next();

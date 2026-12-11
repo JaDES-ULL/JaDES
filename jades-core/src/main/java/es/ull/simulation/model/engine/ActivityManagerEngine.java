@@ -107,23 +107,17 @@ public class ActivityManagerEngine extends AbstractEngineObject {
     }
 
 	/**
-     * Informs the activities of new available resources. Reviews the queue of waiting element instances 
+     * Informs the activities of new available resources. Reviews the whole queue of waiting element instances 
      * looking for those which can be executed with the new available resources. The element instances 
      * used are removed from the waiting queue.<p>
-     * In order not to traverse the whole list of element instances, this method determines the
-     * amount of "useless" ones, that is, the amount of element instances belonging to an activity 
-     * which can't be performed with the current resources. If this amount is equal to the size
-     * of waiting element instances, this method stops. 
+     * The whole queue is reviewed because whether an activity can be performed depends on each element instance
+     * (the conditions of its workgroups): an instance that cannot be performed says nothing about the next ones.
      */
 	public void processAvailableResources() {
-        // A count of the useless single flows 
-    	int uselessSF = 0;
     	// A postponed removal list
     	final ArrayList<ElementInstance> toRemove = new ArrayList<ElementInstance>();
-    	final int queueSize = waitingQueue.size();
     	for (final ElementInstance ei : waitingQueue) {
             final Element e = ei.getElement();
-            // TODO(P-53): check whether it always works fine
             final RequestResourcesFlow reqFlow = (RequestResourcesFlow) ei.getCurrentFlow();
             if (!e.isExclusive() || !reqFlow.isInExclusiveActivity()) {
 				final ArrayDeque<Resource> solution = reqFlow.isFeasible(ei);
@@ -137,17 +131,11 @@ public class ActivityManagerEngine extends AbstractEngineObject {
     				else
     					reqFlow.next(ei);
             		toRemove.add(ei);
-            		uselessSF--;
-    			}
-    			else { // The activity can't be performed with the current resources
-                	uselessSF += reqFlow.getQueueSize();
     			}
     		}
-            // A little optimization to stop if it is detected that no more activities can be performed
-            if (uselessSF == queueSize)
-            	break;
     	}
-    	// Postponed removal to avoid conflict with the activity manager queue
+    	// Postponed removal to avoid conflict with the activity manager queue. The current flow of each instance is still the request:
+    	// next() only schedules the request of the successor, and the current flow changes when that event is executed
     	for (ElementInstance fe : toRemove)
     		((RequestResourcesFlow) fe.getCurrentFlow()).queueRemove(fe);
 		// After executing the work there are no more available resources
