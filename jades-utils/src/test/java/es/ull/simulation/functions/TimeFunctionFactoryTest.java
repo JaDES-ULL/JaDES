@@ -52,4 +52,37 @@ class TimeFunctionFactoryTest {
             "es.ull.simulation.functions.LinearFunction"));
         assertNull(TimeFunctionFactory.findFullyQualifiedNameFor("NonExistingFunction"));
     }
+
+    @Test
+    void shouldFindTimeFunctionsByShortName_inTheirOwnPackage() {
+        AbstractTimeFunction fn = TimeFunctionFactory.getInstance("ConstantFunction", 4.0);
+
+        assertTrue(fn instanceof ConstantFunction);
+        assertEquals(4.0, fn.getValue(null), 1e-9);
+    }
+
+    @Test
+    void shouldAppendFunctionToTheShortName() {
+        AbstractTimeFunction fn = TimeFunctionFactory.getInstance("Linear",
+            new ConstantFunction(2.0), new ConstantFunction(1.0));
+
+        assertTrue(fn instanceof LinearFunction);
+        assertEquals(5.0, fn.getValue(() -> 2.0), 1e-9);
+    }
+
+    @Test
+    void shouldKeepCreatingSimkitVariates() {
+        AbstractTimeFunction fn = TimeFunctionFactory.getInstance("ConstantVariate", 6.0);
+
+        assertTrue(fn instanceof RandomFunction);
+        assertEquals(6.0, fn.getValue(null), 1e-9);
+    }
+
+    @Test
+    void shouldIgnoreClassesThatAreNotConcreteTimeFunctions() {
+        assertNull(TimeFunctionFactory.findFullyQualifiedNameFor("java.lang.String"));
+        assertNull(TimeFunctionFactory.findFullyQualifiedNameFor("AbstractTimeFunction"));
+        assertNull(TimeFunctionFactory.findFullyQualifiedNameFor("TimeFunction"));
+        assertEquals(ConstantFunction.class, TimeFunctionFactory.findFullyQualifiedNameFor("ConstantFunction"));
+    }
 }

@@ -1,6 +1,7 @@
 package es.ull.simulation.functions;
 
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Modifier;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -52,7 +53,7 @@ public class TimeFunctionFactory {
 
   static {
     searchPackages = new LinkedHashSet<String>();
-    searchPackages.add("es.ull.iis.function");
+    searchPackages.add(AbstractTimeFunction.class.getPackageName());
     cache = new WeakHashMap<String, Class<?>>();
   }
 
@@ -130,34 +131,43 @@ public class TimeFunctionFactory {
   /**
    * Finds the TimeFunction Class corresponding to the given name. First
    * attempts to find the TimeFunction assuming the the name is fully qualified.
-   * Then searches the "search packages." The search path defaults to "es.ull.iis.function"
-   * but additional search packages can be added.
+   * Then searches the "search packages." The search path defaults to the package of
+   * {@link AbstractTimeFunction} but additional search packages can be added.
+   * @return The first concrete class found that extends {@link AbstractTimeFunction}, or null if there is none
    * @see #addSearchPackage(String)
    * @see #setSearchPackages(Set)
    **/
   public static Class<?> findFullyQualifiedNameFor(String className) {
     Class<?> theClass = null;
     //        First see if name passed is "fully qualified"
-    try {
-      theClass = Thread.currentThread().getContextClassLoader().loadClass(className);
-      return theClass;
-    }
+    theClass = loadTimeFunction(className);
     //        If not, then try the search path
-    catch (ClassNotFoundException e) {}
-    for (String searchPackage : searchPackages) {
-      if (verbose) {
-        System.out.println("Checking " + searchPackage + "." + className);
-      }
-      try {
-        theClass = Thread.currentThread().getContextClassLoader().loadClass(
-            searchPackage + "." + className );
-        if (!AbstractTimeFunction.class.isAssignableFrom(theClass)) {
-          continue;
+    if (theClass == null) {
+      for (String searchPackage : searchPackages) {
+        if (verbose) {
+          System.out.println("Checking " + searchPackage + "." + className);
         }
-      } catch (ClassNotFoundException e) { continue; }
+        theClass = loadTimeFunction(searchPackage + "." + className);
+        if (theClass != null) {
+          break;
+        }
+      }
     }
     if (verbose) {System.out.println("returning " + theClass);}
     return theClass;
   }
-}
 
+  /**
+   * Loads a class by its fully qualified name, if it is a concrete class that extends {@link AbstractTimeFunction}
+   * @param name The fully qualified name of the class
+   * @return The class, or null if it does not exist, is abstract or does not extend {@link AbstractTimeFunction}
+   */
+  private static Class<?> loadTimeFunction(String name) {
+    try {
+      final Class<?> theClass = Thread.currentThread().getContextClassLoader().loadClass(name);
+      return (AbstractTimeFunction.class.isAssignableFrom(theClass) && !Modifier.isAbstract(theClass.getModifiers())) ? theClass : null;
+    } catch (ClassNotFoundException e) {
+      return null;
+    }
+  }
+}

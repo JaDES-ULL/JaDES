@@ -128,7 +128,7 @@ public class PeriodicCycle extends Cycle {
   }
 
   /* (non-Javadoc)
-   * @see es.ull.iis.util.Cycle#getIteratorLevel(es.ull.iis.util.Cycle.CycleIterator, double, double)
+   * @see Cycle#getIteratorLevel(double, double)
    */
   @Override
   protected IteratorLevel getIteratorLevel(double start, double end) {

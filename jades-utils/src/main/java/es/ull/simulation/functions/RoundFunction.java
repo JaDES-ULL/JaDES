@@ -33,7 +33,7 @@ public class RoundFunction extends AbstractTimeFunction {
   }
 
   /* (non-Javadoc)
-   * @see es.ull.iis.function.TimeFunction#getValue(double)
+   * @see AbstractTimeFunction#getValue(TimeFunctionParams)
    */
   @Override
   public double getValue(TimeFunctionParams params) {
@@ -56,7 +56,7 @@ public class RoundFunction extends AbstractTimeFunction {
   }
 
   /* (non-Javadoc)
-   * @see es.ull.iis.function.TimeFunction#setParameters(java.lang.Object[])
+   * @see AbstractTimeFunction#setParameters(Object...)
    */
   @Override
   public void setParameters(Object... params) {

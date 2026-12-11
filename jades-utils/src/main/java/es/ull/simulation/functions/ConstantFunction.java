@@ -9,6 +9,13 @@ public class ConstantFunction extends AbstractTimeFunction {
 
     private double constantValue;
 
+    /**
+     * Creates a constant function of value 0. Required by {@link TimeFunctionFactory}, which sets the value afterwards
+     */
+    public ConstantFunction() {
+        this(0.0);
+    }
+
     public ConstantFunction(double constantValue) {
         // super();
         this.constantValue = constantValue;
