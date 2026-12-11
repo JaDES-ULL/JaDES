@@ -63,28 +63,42 @@ class SimulationTimeFunctionTest {
     }
 
     @Test
-    void shouldCallSetParameters_withNoEffect() {
-        // Test setParameters method (currently a no-op, P-54)
+    void shouldSetParametersOfInnerFunction_unwrappingSimulationTimeFunctions() {
+        // The parameters of a LinearFunction are time functions: scale * time + shift
+        final String linear = "es.ull.simulation.functions.LinearFunction";
+        SimulationTimeFunction function = new SimulationTimeFunction(TimeUnit.MINUTE, linear,
+            new SimulationTimeFunction(TimeUnit.MINUTE, "ConstantVariate", 1.0),
+            new SimulationTimeFunction(TimeUnit.MINUTE, "ConstantVariate", 0.0));
+        assertEquals(10.0, function.getValue(() -> 10.0), 0.001);
+
+        // The simulation time functions passed are replaced by their inner functions, as in the constructor
+        function.setParameters(new SimulationTimeFunction(TimeUnit.MINUTE, "ConstantVariate", 2.0),
+            new SimulationTimeFunction(TimeUnit.MINUTE, "ConstantVariate", 5.0));
+        assertEquals(25.0, function.getValue(() -> 10.0), 0.001);
+    }
+
+    @Test
+    void shouldSetParametersOfRandomInnerFunction() {
+        // The inner function of a ConstantVariate is a RandomFunction, whose parameter is a random variate
         SimulationTimeFunction function = new SimulationTimeFunction(
             TimeUnit.DAY,
             "ConstantVariate",
             7.0
         );
 
-        // Should not throw exception even though method is empty
-        assertDoesNotThrow(() -> function.setParameters(1.0, 2.0, 3.0));
+        function.setParameters(simkit.random.RandomVariateFactory.getInstance("ConstantVariate", 3.0));
+        assertEquals(3.0, function.getValue(null), 0.001);
     }
 
     @Test
-    void shouldCallSetParameters_withEmptyParameters() {
-        // Test setParameters with no parameters
+    void shouldRejectMissingParameters_whenInnerFunctionNeedsThem() {
         SimulationTimeFunction function = new SimulationTimeFunction(
             TimeUnit.YEAR,
             "ConstantVariate",
             365.0
         );
 
-        assertDoesNotThrow(() -> function.setParameters());
+        assertThrows(IllegalArgumentException.class, () -> function.setParameters());
     }
 
     @Test
