@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the Excel model of a decision tree, a probability of 1 over a reference period gave `#NUM!` in the window of a pathway (`-LN(1 - p)`), so the arm had no result: the probability of no event is now written as `(1 - p) ^ (W / T)` (P-68)
 - `CharacterVariable.getValue` returned `Character.charCount` of its character (1 or 2) instead of its code (P-70)
 - The seed of the experiment (`-s`) did not change the random numbers of the patients in `jades-hta` (first order uncertainty), which always used the same fixed seed (P-66)
+- A parallel experiment (`-p`) lost replications: each thread ran `runs / threads` of them, so the remainder never ran, and none ran with fewer replications than threads (e.g., `-r 5` on eight processors)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

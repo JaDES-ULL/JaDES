@@ -63,14 +63,15 @@ public abstract class BaseExperiment implements IExperiment {
 		progress.print();
 		if (nExperiments > 0) {
 			if (configProvider.isParallel().orElse(false)) {
-				final int nThreads = configProvider.getNThreads().isPresent() ? configProvider.getNThreads().getAsInt()
-						: IExperiment.DEFAULT_N_THREADS;
+				// No more threads than replications
+				final int nThreads = Math.min(nExperiments, configProvider.getNThreads().isPresent() ? configProvider.getNThreads().getAsInt()
+						: IExperiment.DEFAULT_N_THREADS);
 				try {
 					final Thread[] workers = new Thread[nThreads];
-					int nExperimentsPerThread = nExperiments / nThreads;
+					// The replications are split as evenly as possible, so that every one runs
 					for (int nTh = 0; nTh < nThreads; nTh++) {
-						workers[nTh] = new Thread(new ParallelExperimentsLauncher(nExperimentsPerThread * nTh,
-								Math.min(nExperiments, nExperimentsPerThread * (nTh + 1)) - 1));
+						workers[nTh] = new Thread(new ParallelExperimentsLauncher((int) ((long) nExperiments * nTh / nThreads),
+								(int) ((long) nExperiments * (nTh + 1) / nThreads) - 1));
 						workers[nTh].start();
 					}
 					for (int nTh = 0; nTh < nThreads; nTh++) {

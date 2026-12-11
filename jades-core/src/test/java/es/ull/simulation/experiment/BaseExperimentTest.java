@@ -151,6 +151,22 @@ class BaseExperimentTest {
         assertEquals(1, tracking.afterCalls);
     }
 
+    @Test
+    void shouldRunEveryReplicationInParallel_whenTheyDoNotDivideAmongTheThreads() {
+        for (int[] runsAndThreads : new int[][] { {10, 3}, {2, 4}, {7, 7}, {1, 8} }) {
+            CommonArguments args = new CommonArguments();
+            args.nRuns = runsAndThreads[0];
+            args.parallel = true;
+            args.nThreads = runsAndThreads[1];
+
+            TrackingExperiment tracking = new TrackingExperiment("Par", args);
+            tracking.run();
+
+            final java.util.List<Integer> expected = java.util.stream.IntStream.range(0, runsAndThreads[0]).boxed().toList();
+            assertEquals(expected, tracking.executed.stream().sorted().toList(), runsAndThreads[0] + " replications in " + runsAndThreads[1] + " threads");
+        }
+    }
+
     // Concrete implementation for testing
     private static class TestExperiment extends BaseExperiment {
 
@@ -177,7 +193,7 @@ class BaseExperimentTest {
     private static class TrackingExperiment extends BaseExperiment {
         private int beforeCalls = 0;
         private int afterCalls = 0;
-        private final java.util.List<Integer> executed = new java.util.ArrayList<>();
+        private final java.util.List<Integer> executed = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
         public TrackingExperiment(String description, CommonArguments arguments) {
             super(description, arguments);
