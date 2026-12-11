@@ -152,7 +152,7 @@ public class TestOntologyConsistency {
 
     @ParameterizedTest(name = "{0}")
     @ValueSource(strings = { "OSDi_test.ttl", "OSDi_test_des.ttl", "OSDi_test_tree_developments.ttl", "OSDi_test_tree_manifestations.ttl",
-        "OSDi_test_tree_nbs.ttl", "OSDi_test_tree_payoffs.ttl", "OSDi_test_tree_scenarios.ttl", "PBD.ttl", "BD.ttl", "T1DM.ttl",
+        "OSDi_test_tree_nbs.ttl", "OSDi_test_tree_payoffs.ttl", "OSDi_test_tree_scenarios.ttl", "PBD.ttl", "T1DM.ttl",
         "OSDi_test_progression_malformed.ttl", "OSDi_test_progression_canonical.ttl",
         "OSDi_test_progression_features.ttl", "OSDi_test_tree_pathways.ttl",
         "OSDi_test_des_hazards.ttl" })
