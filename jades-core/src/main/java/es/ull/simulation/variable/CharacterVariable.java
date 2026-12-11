@@ -21,10 +21,10 @@ public class CharacterVariable implements IUserVariable {
 	
 	/**
 	 * Obtain de current Variable's value.
-	 * @return Variable's value.
+	 * @return The code of the character.
 	 */
 	public Number getValue(Object... params) {
-		return (Integer.valueOf(Character.charCount(value.charValue())));
+		return Integer.valueOf(value.charValue());
 	}
 
 	/**
@@ -36,17 +36,6 @@ public class CharacterVariable implements IUserVariable {
 	@Deprecated
 	public boolean equals(IVariable arg0) {
 		return hasSameValue(arg0);
-	}
-
-	/**
-	 * Returns true if the other variable is also a character variable with the same character. {@link #getValue(Object...)}
-	 * does not return the code of the character (see P-70), so it cannot be compared as a number.
-	 * @param other Another variable
-	 * @return True if the other variable is a character variable with the same character
-	 */
-	@Override
-	public boolean hasSameValue(IVariable other) {
-		return (other instanceof CharacterVariable c) && value.equals(c.value);
 	}
 	
 	/**

@@ -241,11 +241,10 @@ class VariableStoreSimulationObjectTest {
         testObject.putVar("charVar", 'A');
 
         // Then: should create a CharacterVariable
-        // Note: CharacterVariable.getValue() returns Character.charCount() which is always 1 for normal chars
         IVariable result = testObject.getVar("charVar");
         assertNotNull(result);
         assertTrue(result instanceof CharacterVariable);
-        assertEquals(1, ((CharacterVariable) result).getValue());
+        assertEquals((int) 'A', ((CharacterVariable) result).getValue());
     }
 
     @Test
@@ -257,9 +256,8 @@ class VariableStoreSimulationObjectTest {
         testObject.putVar("charVar", 'Y');
 
         // Then: should update the variable
-        // Note: CharacterVariable.getValue() returns Character.charCount() which is always 1
         IVariable result = testObject.getVar("charVar");
-        assertEquals(1, ((CharacterVariable) result).getValue());
+        assertEquals((int) 'Y', ((CharacterVariable) result).getValue());
         // Verify the actual character through toString()
         assertEquals("Y", result.toString());
     }
@@ -273,10 +271,9 @@ class VariableStoreSimulationObjectTest {
         testObject.putVar("space", ' ');
 
         // Then: should store correctly
-        // Note: CharacterVariable.getValue() returns Character.charCount() which is always 1
-        assertEquals(1, ((CharacterVariable) testObject.getVar("newline")).getValue());
-        assertEquals(1, ((CharacterVariable) testObject.getVar("tab")).getValue());
-        assertEquals(1, ((CharacterVariable) testObject.getVar("space")).getValue());
+        assertEquals((int) '\n', ((CharacterVariable) testObject.getVar("newline")).getValue());
+        assertEquals((int) '\t', ((CharacterVariable) testObject.getVar("tab")).getValue());
+        assertEquals((int) ' ', ((CharacterVariable) testObject.getVar("space")).getValue());
         // Verify actual characters through toString()
         assertEquals("\n", testObject.getVar("newline").toString());
         assertEquals("\t", testObject.getVar("tab").toString());
@@ -491,8 +488,7 @@ class VariableStoreSimulationObjectTest {
         assertEquals(42, ((IntVariable) testObject.getVar("intVar")).getValue());
         assertEquals(3.14, ((DoubleVariable) testObject.getVar("doubleVar")).getValue());
         assertEquals(1, ((BooleanVariable) testObject.getVar("boolVar")).getValue());
-        // CharacterVariable.getValue() returns Character.charCount() which is always 1
-        assertEquals(1, ((CharacterVariable) testObject.getVar("charVar")).getValue());
+        assertEquals((int) 'X', ((CharacterVariable) testObject.getVar("charVar")).getValue());
         assertEquals("X", testObject.getVar("charVar").toString());
         assertEquals((byte) 10, ((ByteVariable) testObject.getVar("byteVar")).getValue());
         assertEquals(2.5f, ((FloatVariable) testObject.getVar("floatVar")).getValue());

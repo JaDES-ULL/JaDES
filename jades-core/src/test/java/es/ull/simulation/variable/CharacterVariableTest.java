@@ -17,8 +17,8 @@ class CharacterVariableTest {
         // When: creating a CharacterVariable
         CharacterVariable variable = new CharacterVariable('A');
 
-        // Then: it should return character count (always 1)
-        assertEquals(Integer.valueOf(1), variable.getValue());
+        // Then: it should return the code of the character
+        assertEquals(Integer.valueOf('A'), variable.getValue());
     }
 
     @Test
@@ -28,7 +28,7 @@ class CharacterVariableTest {
         CharacterVariable variable = new CharacterVariable('z');
 
         // Then: it should store the character
-        assertEquals(Integer.valueOf(1), variable.getValue());
+        assertEquals(Integer.valueOf('z'), variable.getValue());
         assertEquals("z", variable.toString());
     }
 
@@ -149,8 +149,9 @@ class CharacterVariableTest {
             }
         };
 
-        // When/Then: a character is only compared with other characters
+        // When/Then: the code of the character is compared with the value of the other variable
         assertFalse(variable.hasSameValue(other));
+        assertTrue(variable.hasSameValue(new IntVariable('A')));
     }
 
     @Test
