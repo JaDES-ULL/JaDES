@@ -43,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The seed of the experiment (`-s`) had no effect: it was applied to a generator that nothing used, the random time functions of a simulation all used their own generator with the same fixed seed, and `PercentageCondition`, `ProbabilitySelectionFlow`, `Generator` and `StudentVariate` used `Math.random()`. Every random draw now uses the default generator of `RandomVariateFactory`, whose seed `IExperiment.setSeed` sets, so a sequential experiment is reproducible (P-64)
 - In the DES, the duration of a pathway (`hasDuration`) was registered in the `UNKNOWN` parameter group instead of `RISK` (P-61)
 - `TimeFunctionFactory` searched time functions by short name in `es.ull.iis.function`, the package before the rename, and could return a class that is not a concrete time function; a short name such as `ConstantFunction` or `Linear` now resolves in `es.ull.simulation.functions` (P-62)
+- `DirichletVariate` and `DirichletBetaVariate` threw `ArrayIndexOutOfBoundsException` instead of `IllegalArgumentException` when their parameter was not an array; `FileResampleVariate` did not close its file on errors and only printed them, leaving a variate that could not generate (SonarCloud)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

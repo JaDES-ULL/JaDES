@@ -64,4 +64,16 @@ class RandomVariateExtensionsTest {
         assertThrows(IllegalArgumentException.class, () -> discrete.setParameters());
         assertThrows(IllegalArgumentException.class, () -> discrete.setParameters("x"));
     }
+
+    @Test
+    void dirichletVariatesShouldRejectParametersThatAreNotAnArray() {
+        assertThrows(IllegalArgumentException.class, () -> new DirichletVariate().setParameters("x"));
+        assertThrows(IllegalArgumentException.class, () -> new DirichletBetaVariate().setParameters((Object) null));
+    }
+
+    @Test
+    void fileResampleVariateShouldRejectAFileThatCannotBeRead() {
+        FileResampleVariate variate = new FileResampleVariate();
+        assertThrows(IllegalArgumentException.class, () -> variate.setFile("does-not-exist.txt"));
+    }
 }

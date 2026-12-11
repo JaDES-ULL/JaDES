@@ -4,7 +4,6 @@
 package simkit.random;
 
 import java.io.BufferedReader;
-import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 
@@ -57,10 +56,10 @@ public class FileResampleVariate extends RandomVariateBase {
 	 */
 	public void setFile(String file) {
 		this.file = file;
-		try {
-			BufferedReader f = new BufferedReader(new FileReader(file));
+		try (BufferedReader f = new BufferedReader(new FileReader(file))) {
 			// First line is a commentary
-			f.readLine();
+			if (f.readLine() == null)
+				throw new IllegalArgumentException("Empty file of samples: " + file);
 			// Second line is number of samples
 			double []data = new double[Integer.parseInt(f.readLine())];
 			// Rest of file
@@ -68,13 +67,9 @@ public class FileResampleVariate extends RandomVariateBase {
 				data[i] = Double.parseDouble(f.readLine());
 			rVar = new ResampleVariate();
 			rVar.setParameters(data);
-			f.close();
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
 		} catch (IOException e) {
-			e.printStackTrace();
-		}	
-		
+			throw new IllegalArgumentException("Cannot read the file of samples: " + file, e);
+		}
 	}
 	
 }

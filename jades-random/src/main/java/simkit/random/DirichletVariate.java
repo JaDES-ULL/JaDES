@@ -63,9 +63,8 @@ public class DirichletVariate extends RandomVariateBase {
 		}
 		if (!(params[0] instanceof double[])) {
 			throw new IllegalArgumentException(
-					"Parameter muct be double[]: "
-	                + params[0].getClass().getName() + ", "
-	                    + params[1].getClass().getName() + "}");
+					"Parameter must be double[]: "
+	                + (params[0] == null ? "null" : params[0].getClass().getName()));
 		}
 		setCoefficients((double[])params[0]);
 	}
