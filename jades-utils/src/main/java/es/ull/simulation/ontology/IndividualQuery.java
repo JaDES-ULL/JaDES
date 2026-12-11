@@ -115,17 +115,8 @@ public final class IndividualQuery {
         final Set<IRI> closure = new LinkedHashSet<>();
         final OWLNamedIndividual ind = Objects.requireNonNull(ctx.getFactory().getOWLNamedIndividual(individualIri));
 
-        if (imports == Imports.EXCLUDED) {
-            for (OWLClassAssertionAxiom ax : ctx.getOntology().getClassAssertionAxioms(ind)) {
-                OWLClassExpression ce = ax.getClassExpression();
-                if (!ce.isAnonymous()) {
-                    closure.add(ce.asOWLClass().getIRI());
-                }
-            }
-            return closure;
-        }
-
-        for (OWLOntology o : ctx.getOntology().getImportsClosure()) {
+        final Set<OWLOntology> scope = (imports == Imports.EXCLUDED) ? Set.of(ctx.getOntology()) : ctx.getOntology().getImportsClosure();
+        for (OWLOntology o : scope) {
             for (OWLClassAssertionAxiom ax : o.getClassAssertionAxioms(ind)) {
                 OWLClassExpression ce = ax.getClassExpression();
                 if (!ce.isAnonymous()) {

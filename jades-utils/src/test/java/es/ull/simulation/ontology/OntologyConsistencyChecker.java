@@ -134,7 +134,7 @@ public class OntologyConsistencyChecker {
     public int countWrongTypesForIndividual(OWLOntologyWrapper checkedWrapper, IRI individualIRI, List<String> issues) {
         Objects.requireNonNull(individualIRI, "individualIRI must not be null");
         int errors = 0;
-        Set<IRI> assertedClasses = checkedWrapper.getTypes(individualIRI, Imports.EXCLUDED, InstanceCheckMode.ASSERTED_ALL);
+        Set<IRI> assertedClasses = checkedWrapper.getTypes(individualIRI, Imports.EXCLUDED, InstanceCheckMode.ASSERTED_DIRECT);
         for (IRI classIRI : assertedClasses) {
             final EntityType refType = refEntityTypes.get(classIRI);
             if (refType != EntityType.CLASS) {
@@ -147,7 +147,7 @@ public class OntologyConsistencyChecker {
 
     public boolean checkEmptyTypeForIndividual(OWLOntologyWrapper checkedWrapper, IRI individualIRI, List<String> issues) {
         Objects.requireNonNull(individualIRI, "individualIRI must not be null");
-        Set<IRI> assertedClasses = checkedWrapper.getTypes(individualIRI, Imports.EXCLUDED, InstanceCheckMode.ASSERTED_ALL);
+        Set<IRI> assertedClasses = checkedWrapper.getTypes(individualIRI, Imports.EXCLUDED, InstanceCheckMode.ASSERTED_DIRECT);
         return assertedClasses.isEmpty();
     }
 
