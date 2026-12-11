@@ -72,6 +72,7 @@ Milestone of this area: the biotinidase example in the DES.
 | P-33 | Time-to-event risks of adverse events (N32). | [decision-tree.md](generators/decision-tree.md); code | — |
 | P-34 | Cost update outside the Spanish CPI from 2002 to 2026, and in other currencies. | 1.3 design | — |
 | P-35 | Budget impact analysis. | 1.3 design | — |
+| P-67 | Extreme value verification of the decision trees ([ADR-021](adr/adr-021-extreme-value-verification.md)): `ExtremeValueVerifier` applies scenarios (no discount, zero costs, perfect health, no or certain disease risk, neutral effects, identical and swapped arms) to the generated workbook and checks a property of the results of each one; `OSDiMain genExcel --verify` prints the report, and a parameterised test applies it to every case of `TestHTAExcelGeneration` and to the validation examples. The DES will be a separate item. | Request of the maintainer, 2026-12-11 | ADR-021 accepted |
 
 ## OSDi 1.5
 
