@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Security policy
 - Code of Conduct
 - JaCoCo coverage enabled by default
+- `Location.setWaitingOrder` to sort the entities waiting to enter a location (P-54)
 
 ### Changed
 - Upgraded to Java 25 (`maven.compiler.release` 25; ADR-011), superseding the downgrade to Java 17 LTS (ADR-002)
@@ -22,9 +23,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Consolidated repositories (JaDES-core + utils-library → JaDES)
 - Centralized dependency management in parent POM
 - Updated LICENSE metadata (Apache 2.0)
+- `ResourceList.remove` throws `IllegalStateException` instead of `RuntimeException` for a resource that is not available (P-54)
+- `SimulationTimeFunction.setParameters` sets the parameters of the inner function instead of doing nothing (P-54)
 
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)
+- `RequestResourcesFlow(model, description, priority)`, easy to confuse with `ReleaseResourcesFlow(model, description, resourcesId)`: use the four-argument constructor (P-54)
 
 ### Removed
 - Duplicate .github/ workflows from modules
