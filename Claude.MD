@@ -21,9 +21,17 @@ OSDi represents the **knowledge** about a health intervention to be evaluated (t
 
 ## Commands
 
+Which tests to run depends on the module changed. Modules depend in a chain (random → api → utils → core → {examples, hta}), and `-am` runs the tests of the upstream modules too, so filter them out when only a leaf module changes:
+
+| Module changed | Tests to run |
+|---|---|
+| `jades-hta` only | hta suite (command below) |
+| `jades-examples` only | `mvn -pl jades-examples -am test` |
+| `jades-core`, `jades-utils`, `jades-api` or `jades-random` | everything: `mvn test` |
+
 ```bash
-# Full suite of jades-hta
-mvn -pl jades-hta -am test
+# Full suite of jades-hta, without the tests of upstream modules (all hta tests are in es.ull.simulation.hta)
+mvn -pl jades-hta -am test -Dtest='es/ull/simulation/hta/**/*' -Dsurefire.failIfNoSpecifiedTests=false
 
 # Only the decision tree tests and the Excel regression
 mvn -pl jades-hta -am test -Dtest='TestDecisionTreeOutcomes,TestDecisionTreeStructure,TestDecisionTreeMalformedModels,TestHTAExcelGeneration' -Dsurefire.failIfNoSpecifiedTests=false
@@ -46,7 +54,7 @@ Tree tests load each ontology once (`DecisionTreeTestSupport.loadModel`) and eva
 2. **Compute expected values by hand, before implementing**, from the semantics (not from what the code returns). Show the computation. In delicate cases, use a subagent that has not seen the implementation.
 3. **Show the change and wait for approval before applying it** when it affects the semantics of OSDi, the ontology, or more than one production file.
 4. **One commit per functionality** ([ADR-020](docs/adr/adr-020-commit-conventions.md)): `<type>(<scope>): <subject> (P-xx)`, with the code, tests, documentation, `CHANGELOG.md` line and removal of the item from `docs/pending.md` together. Do not touch anything outside the requested scope; if you see another problem, record it in `docs/pending.md` and tell the user.
-5. After each code change, run the full suite of `jades-hta`. If something fails, stop and explain why. Changes that only touch documentation or comments do not need it.
+5. While working on a change, run the test classes it affects. Before each commit, run the tests that the module changed requires (see "Commands"): the full suite of `jades-hta` for changes in hta, everything for changes in core or below. If something fails, stop and explain why. Changes that only touch documentation or comments do not need it.
 6. If you investigate without changing anything, say so explicitly and do not edit files.
 7. Document each decision according to its level:
    - **conceptual**: in the comment of the property in `OSDi.ttl`, following "Reference copy" below (only in a `-dev` draft; a published copy is never edited), and as an ADR in [docs/adr/](docs/adr/README.md);
