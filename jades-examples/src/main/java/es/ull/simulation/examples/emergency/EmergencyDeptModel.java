@@ -94,7 +94,7 @@ public class EmergencyDeptModel extends Simulation {
     /**
      * Builds and fully initialises the Emergency Department model.
      *
-     * @param id Replication index (used to seed randomness per-replication).
+     * @param id Replication index. The random numbers depend on the seed of the experiment, not on this index.
      */
     public EmergencyDeptModel(int id) {
         super(id, "Emergency Department – 8-hour shift");

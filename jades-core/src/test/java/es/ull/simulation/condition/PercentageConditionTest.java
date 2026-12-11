@@ -1,9 +1,17 @@
 package es.ull.simulation.condition;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+
+import es.ull.simulation.experiment.IExperiment;
 
 /**
  * Unit tests for the PercentageCondition class
@@ -129,5 +137,35 @@ class PercentageConditionTest {
         double actualPercentage = (trueCount * 100.0) / iterations;
         assertTrue(actualPercentage > 3.0 && actualPercentage < 7.0,
             "Expected ~5%, got " + actualPercentage + "%");
+    }
+
+    /** The seed of the experiment before each test, restored afterwards because the default generator is shared */
+    private final long originalSeed = IExperiment.getSeed();
+
+    @AfterEach
+    void restoreSeed() {
+        IExperiment.setSeed(originalSeed);
+    }
+
+    /**
+     * Checks a 50 % condition a number of times after setting the seed of the experiment.
+     * @param seed The seed of the experiment
+     * @return The results of the checks
+     */
+    private static List<Boolean> checkWithSeed(long seed) {
+        IExperiment.setSeed(seed);
+        final PercentageCondition<Object> condition = new PercentageCondition<>(50.0);
+        final List<Boolean> results = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            results.add(condition.check(null));
+        }
+        return results;
+    }
+
+    @Test
+    void shouldDependOnTheSeedOfTheExperiment() {
+        // Same seed, same results; another seed, other results (P-64)
+        assertEquals(checkWithSeed(12345), checkWithSeed(12345));
+        assertNotEquals(checkWithSeed(12345), checkWithSeed(54321));
     }
 }

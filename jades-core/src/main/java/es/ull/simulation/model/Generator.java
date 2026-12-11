@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import es.ull.simulation.functions.AbstractTimeFunction;
 import es.ull.simulation.functions.TimeFunctionFactory;
 import es.ull.simulation.model.engine.SimulationEngine;
+import simkit.random.RandomVariateFactory;
 
 /**
  * Defines the way a generator creates elements when it's time to create them.
@@ -85,7 +86,8 @@ public abstract class Generator<INF extends Generator.GenerationInfo> extends Si
 	public abstract IEventSource createEventSource(final int ind, final INF info);
 	
 	/**
-	 * Creates all the event sources. It uses the specified proportions and the total number to create event sources.
+	 * Creates all the event sources. It uses the specified proportions and the total number to create event sources. The kind of each
+	 * event source is chosen with the default random number generator, whose seed is the seed of the experiment.
 	 * @return The event sources created
 	 */
 	public IEventSource[] create() {
@@ -93,7 +95,8 @@ public abstract class Generator<INF extends Generator.GenerationInfo> extends Si
 		n = beforeCreateElements(n);
 		final IEventSource[] elems = new IEventSource[n];
         for (int i = 0; i < n; i++) {
-            double p = Math.random();
+            // A single kind of event source with proportion 1 needs no draw, so the sequence of random numbers does not depend on the number of event sources
+            double p = (genInfo.size() == 1 && genInfo.get(0).getProp() >= 1.0) ? 0.0 : RandomVariateFactory.getDefaultRandomNumber().draw();
             for (INF gt : genInfo) {
             	p -= gt.getProp();
             	if (p <= 0.0){

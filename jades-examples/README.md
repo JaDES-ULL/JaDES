@@ -134,7 +134,7 @@ The options come from `CommonArguments` in `jades-core`:
 | Option | Default | Description |
 |--------|---------|-------------|
 | `-r`, `--runs <n>` | 1 (10 in `ICUMain`) | Number of independent replications; the event trace is printed only with `-r 1` |
-| `-s`, `--seed <n>` | the default seed of `IExperiment` | Seed of the pseudo-random generator |
+| `-s`, `--seed <n>` | the default seed of `IExperiment` | Seed of the pseudo-random generator; the same seed gives the same results when the replications run sequentially |
 | `-p`, `--parallel` | false | Run the replications in parallel |
 | `-th`, `--nthreads <n>` | available processors | Number of threads for parallel runs |
 
@@ -144,7 +144,7 @@ The options come from `CommonArguments` in `jades-core`:
 
 With the parameters of Table 2, all 96 patients should go through triage, nearly all of them should start their consultation before the end of the shift, and about 19 should go through the diagnostic branch. As a face validity check, the physician utilisation can be compared with the offered load of an M/D/3 approximation: with $\lambda = 12\ \mathrm{patients/h}$, $\mu_{\mathrm{cons}}^{-1} \approx 11.5\ \mathrm{min}$ and $c = 3$ servers, the consultations alone give $\rho = \lambda / (c \cdot \mu) \approx 0.77$.
 
-A replication with seed 12345 gives this: all 96 patients go through triage and consultation, 18 of them need diagnostic tests, and 91 have left by the end of the shift with an average sojourn of 19.2 min. Utilisation is 30.0 % for the nurses (exactly $96 \cdot 3 / (2 \cdot 480)$), 80.6 % for the physicians (consultations plus second evaluations) and 33.3 % for the technicians.
+A single replication with seed 12345 (`-r 1 -s 12345`) gives this: all 96 patients go through triage and consultation, 19 of them need diagnostic tests, and 92 have left by the end of the shift with an average sojourn of 19.8 min. Utilisation is 30.0 % for the nurses (exactly $96 \cdot 3 / (2 \cdot 480)$), 81.6 % for the physicians (consultations plus second evaluations) and 35.4 % for the technicians.
 
 ---
 
@@ -235,7 +235,7 @@ Verification happens at two complementary levels:
 
 1. **Structural verification (static analysis):** the topology of the flow graph can be inspected through the internal representation of JaDES when the simulation is initialised. Each `ActivityFlow` node has exactly the expected successors.
 
-2. **Behavioural verification (dynamic trace analysis):** the CI tests (`EmergencyDeptTest`, `ICUTest`) run complete model executions, check that no unhandled exception is thrown, and check that the patients are served: in the emergency department, all 96 patients go through triage, nearly all start their consultation and most leave before the end of the shift; in the ICU, patients are discharged with at least one treatment round each. For single-replication runs, the event trace of `StdInfoListener` allows a manual inspection of the order of events and of the causal relations between activities.
+2. **Behavioural verification (dynamic trace analysis):** the CI tests (`EmergencyDeptTest`, `ICUTest`) run complete model executions, check that no unhandled exception is thrown, and check that the patients are served: in the emergency department, all 96 patients go through triage, nearly all start their consultation and most leave before the end of the shift, and two runs with the same seed give the same results; in the ICU, patients are discharged with at least one treatment round each. For single-replication runs, the event trace of `StdInfoListener` allows a manual inspection of the order of events and of the causal relations between activities.
 
 ### 5.2 Face validity
 

@@ -4,8 +4,7 @@
 package es.ull.simulation.experiment;
 
 import es.ull.simulation.model.ILoggable;
-import simkit.random.RandomNumber;
-import simkit.random.RandomNumberFactory;
+import simkit.random.RandomVariateFactory;
 import es.ull.simulation.model.IDescribable;
 
 /**
@@ -13,18 +12,26 @@ import es.ull.simulation.model.IDescribable;
  * @author Iván Castilla Rodríguez
  */
 public interface IExperiment extends IDescribable, ILoggable {
-	RandomNumber randomNumber = RandomNumberFactory.getInstance();
 	final static int DEFAULT_RUNS = 1;
 	final static int DEFAULT_N_THREADS = Runtime.getRuntime().availableProcessors();
 	final static int DEFAULT_TIME_HORIZON = 100;
 
-	/** */
+	/**
+	 * Returns the seed of the default random number generator, which every random draw of a simulation uses: random variates, random time
+	 * functions, percentage conditions, probability selection flows and generators.
+	 * @return The seed of the default random number generator
+	 */
 	public static long getSeed() {
-		return randomNumber.getSeed();
+		return RandomVariateFactory.getDefaultRandomNumber().getSeed();
 	}
 
+	/**
+	 * Sets the seed of the default random number generator (see {@link #getSeed()}), so that the same seed gives the same results.
+	 * The generator is shared, so the results are reproducible only when the simulations run sequentially.
+	 * @param seed The new seed
+	 */
 	public static void setSeed(long seed) {
-		randomNumber.setSeed(seed);
+		RandomVariateFactory.getDefaultRandomNumber().setSeed(seed);
 	}
 
 	/** 

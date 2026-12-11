@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Elements never finished: the extraction of `ElementInstanceHierarchy` (b57aaa9) dropped the end notification of the root instance (P-58)
 - Resource requests were never granted: `PrioritizedTable.balancedIterator()` reported no work groups (P-58)
 - An activity manager stopped reviewing its waiting queue too early when several element instances of an activity that could not be performed came first, so other activities could wait although their resources were available (P-53)
+- The seed of the experiment (`-s`) had no effect: it was applied to a generator that nothing used, the random time functions of a simulation all used their own generator with the same fixed seed, and `PercentageCondition`, `ProbabilitySelectionFlow`, `Generator` and `StudentVariate` used `Math.random()`. Every random draw now uses the default generator of `RandomVariateFactory`, whose seed `IExperiment.setSeed` sets, so a sequential experiment is reproducible (P-64)
 - In the DES, the duration of a pathway (`hasDuration`) was registered in the `UNKNOWN` parameter group instead of `RISK` (P-61)
 - `TimeFunctionFactory` searched time functions by short name in `es.ull.iis.function`, the package before the rename, and could return a class that is not a concrete time function; a short name such as `ConstantFunction` or `Linear` now resolves in `es.ull.simulation.functions` (P-62)
 - Build compatibility with Java 17

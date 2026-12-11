@@ -8,6 +8,7 @@ import java.util.Collection;
 
 import es.ull.simulation.model.ElementInstance;
 import es.ull.simulation.model.Simulation;
+import simkit.random.RandomVariateFactory;
 
 
 /**
@@ -82,7 +83,7 @@ public class ProbabilitySelectionFlow extends MultipleSuccessorFlow {
 	public void next(ElementInstance wThread) {
 		super.next(wThread);
 		if (wThread.isExecutable()) {
-			double ref = Math.random();
+			double ref = RandomVariateFactory.getDefaultRandomNumber().draw();
 			double aux = 0.0;
 			for (int i = 0; i < successorList.size(); i++) {
 				boolean res = (ref >= aux) && (ref < (aux + probabilities.get(i)));

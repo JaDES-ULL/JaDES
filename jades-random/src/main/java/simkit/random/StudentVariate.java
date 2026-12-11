@@ -21,13 +21,13 @@ public class StudentVariate extends RandomVariateBase {
 		double v, z, r, theta;
 		v = 0;
 		for (int i = 1; i <= degrees; i++){
-			r = Math.sqrt(-2 * Math.log(Math.random()));
-			theta = 2 * Math.PI * Math.random();
+			r = Math.sqrt(-2 * Math.log(rng.draw()));
+			theta = 2 * Math.PI * rng.draw();
 			z = r * Math.cos(theta);
 			v = v + z * z;
 		}
-		r = Math.sqrt(-2 * Math.log(Math.random()));
-		theta = 2 * Math.PI * Math.random();
+		r = Math.sqrt(-2 * Math.log(rng.draw()));
+		theta = 2 * Math.PI * rng.draw();
 		z = r * Math.cos(theta);
 		return z / Math.sqrt(v / degrees);
 	}

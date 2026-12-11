@@ -3,7 +3,7 @@
  */
 package es.ull.simulation.model;
 
-import simkit.random.RandomNumberFactory;
+import simkit.random.RandomVariateFactory;
 import es.ull.simulation.functions.RandomFunction;
 import es.ull.simulation.functions.AbstractTimeFunction;
 import es.ull.simulation.functions.TimeFunctionFactory;
@@ -53,11 +53,11 @@ public class SimulationTimeFunction extends AbstractTimeFunction {
 	}
 
 	/**
-	 * Makes a random inner function use the random number generator of the simulation
+	 * Makes a random inner function use the default random number generator, whose seed is the seed of the experiment
 	 */
 	private void initRandomNumber() {
 		if (function instanceof RandomFunction) {
-			((RandomFunction)function).getRandom().setRandomNumber(RandomNumberFactory.getInstance());
+			((RandomFunction)function).getRandom().setRandomNumber(RandomVariateFactory.getDefaultRandomNumber());
 		}
 	}
 
