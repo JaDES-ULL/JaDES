@@ -46,12 +46,12 @@ public class ResourceList extends AbstractResourceList {
      * this case, it's no t really removed.
      * @param res The resource removed.
      * @return True if the resource is completely removed from the list. False in other case.
+     * @throws IllegalStateException if the resource is not in the list, which means that the availability of the resource is inconsistent
      */
     public boolean remove(Resource res) {
     	int pos = resources.indexOf(res);
-    	// TODO(P-54): use a custom exception
     	if (pos == -1)
-    		throw new RuntimeException("Unexpected error: Resource not found in resource type");
+    		throw new IllegalStateException("The resource " + res + " is not available in this resource type, so it cannot be removed");
     	if (counter.get(pos).intValue() > 1) {
     		counter.set(pos, Integer.valueOf(counter.get(pos).intValue() - 1));
     		return false;
