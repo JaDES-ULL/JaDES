@@ -194,5 +194,19 @@ class NodeTest {
         assertTrue(node1.getLinkedTo().contains(node2));
         assertTrue(node2.getLinkedFrom().contains(node1));
     }
+
+    @Test
+    void shouldCompareWithObjectsOfOtherTypes_andHashConsistently() {
+        // Given: two nodes
+        Node node1 = new Node("Node 1", 10);
+        Node node2 = new Node("Node 2", 10);
+
+        // Then: a node only equals itself, and does not fail with other types
+        assertEquals(node1, node1);
+        assertNotEquals(node1, node2);
+        assertNotEquals(node1, "Node 1");
+        assertNotEquals(null, node1);
+        assertTrue(java.util.Set.of(node1, node2).contains(node1));
+    }
 }
 

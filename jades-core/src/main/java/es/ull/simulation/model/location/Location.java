@@ -262,9 +262,12 @@ public abstract class Location implements ILocation, Comparable<Location> {
 
 	@Override
 	public boolean equals(Object obj) {
-		if (obj == null)
-			return false;
-		return ((Location)obj).id == id;
+		return (obj instanceof Location other) && other.id == id;
+	}
+
+	@Override
+	public int hashCode() {
+		return Integer.hashCode(id);
 	}
 
 	@Override

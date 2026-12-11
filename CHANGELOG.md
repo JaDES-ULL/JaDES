@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `DirichletVariate` and `DirichletBetaVariate` threw `ArrayIndexOutOfBoundsException` instead of `IllegalArgumentException` when their parameter was not an array; `FileResampleVariate` did not close its file on errors and only printed them, leaving a variate that could not generate (SonarCloud)
 - `IndividualQuery.getAssertedTypes` (and `OWLOntologyWrapper.getTypes` with `ASSERTED_ALL`) returned only the direct types when it looked at the local ontology alone (`Imports.EXCLUDED`), without its superclasses (SonarCloud)
 - `OSDiMain runDES` without `--outputs` failed with a `NullPointerException` in `OutputHub`; it now reports that the option is needed (SonarCloud)
+- `Location.equals` threw `ClassCastException` with an object of another type, and `Location` did not override `hashCode` (SonarCloud)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 
