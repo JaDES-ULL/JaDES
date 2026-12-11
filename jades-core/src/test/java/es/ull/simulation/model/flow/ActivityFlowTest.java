@@ -181,8 +181,9 @@ class ActivityFlowTest {
         ActivityFlow activity = new ActivityFlow(simulation, ACTIVITY_DESC);
         ResourceType rt = new ResourceType(simulation, "RT");
 
-        // No debe lanzar excepción
         activity.addResourceCancellation(rt, 100L);
+
+        assertEquals(100L, ((ReleaseResourcesFlow) activity.getFinalFlow()).getResourceCancellation(rt, null));
     }
 
     @Test
@@ -196,8 +197,9 @@ class ActivityFlowTest {
             }
         };
 
-        // No debe lanzar excepción
         activity.addResourceCancellation(rt, 200L, cond);
+
+        assertEquals(200L, ((ReleaseResourcesFlow) activity.getFinalFlow()).getResourceCancellation(rt, null));
     }
 
     @Test

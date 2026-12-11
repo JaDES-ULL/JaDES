@@ -1,6 +1,7 @@
 package es.ull.simulation.model.flow.adapter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -72,8 +73,7 @@ class FlowContractToCoreAdapterTest {
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
         FlowContractToCoreAdapter predecessor = new FlowContractToCoreAdapter(new DummyContract());
 
-        // No debe lanzar excepción
-        adapter.addPredecessor(predecessor);
+        assertDoesNotThrow(() -> adapter.addPredecessor(predecessor));
     }
 
     // ── getParent ─────────────────────────────────────────────────────────────
@@ -121,8 +121,7 @@ class FlowContractToCoreAdapterTest {
     @Test
     void shouldSetParentNull_whenCalledWithNull() {
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
-        // No debe lanzar excepción
-        adapter.setParent(null);
+        assertDoesNotThrow(() -> adapter.setParent(null));
     }
 
     @Test
@@ -130,8 +129,7 @@ class FlowContractToCoreAdapterTest {
         ActivityFlow activityFlow = new ActivityFlow(simulation, "Parent");
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
 
-        // No debe lanzar excepción
-        adapter.setParent(activityFlow);
+        assertDoesNotThrow(() -> adapter.setParent(activityFlow));
     }
 
     // ── setRecursiveStructureLink ─────────────────────────────────────────────
@@ -139,8 +137,7 @@ class FlowContractToCoreAdapterTest {
     @Test
     void shouldSetRecursiveStructureLink_withNullParentAndNullVisited() {
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
-        // No debe lanzar excepción
-        adapter.setRecursiveStructureLink(null, null);
+        assertDoesNotThrow(() -> adapter.setRecursiveStructureLink(null, null));
     }
 
     @Test
@@ -148,8 +145,7 @@ class FlowContractToCoreAdapterTest {
         ActivityFlow parent = new ActivityFlow(simulation, "Parent");
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
 
-        // No debe lanzar excepción
-        adapter.setRecursiveStructureLink(parent, new HashSet<>());
+        assertDoesNotThrow(() -> adapter.setRecursiveStructureLink(parent, new HashSet<>()));
     }
 
     @Test
@@ -159,8 +155,8 @@ class FlowContractToCoreAdapterTest {
         Set<IFlow> visitedSet = new HashSet<>();
         visitedSet.add(visited1);
 
-        // No debe lanzar excepción; visited son convertidos a contratos
-        adapter.setRecursiveStructureLink(null, visitedSet);
+        // The visited flows are converted to contracts
+        assertDoesNotThrow(() -> adapter.setRecursiveStructureLink(null, visitedSet));
     }
 
     // ── beforeRequest / request / next ────────────────────────────────────────
@@ -168,22 +164,20 @@ class FlowContractToCoreAdapterTest {
     @Test
     void shouldDelegateBeforeRequest_toContract() {
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
-        // DummyContract.beforeRequest siempre devuelve true
+        // DummyContract.beforeRequest always returns true
         assertTrue(adapter.beforeRequest(null));
     }
 
     @Test
     void shouldDelegateRequest_toContract() {
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
-        // No debe lanzar excepción
-        adapter.request(null);
+        assertDoesNotThrow(() -> adapter.request(null));
     }
 
     @Test
     void shouldDelegateNext_toContract() {
         FlowContractToCoreAdapter adapter = new FlowContractToCoreAdapter(new DummyContract());
-        // No debe lanzar excepción
-        adapter.next(null);
+        assertDoesNotThrow(() -> adapter.next(null));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────

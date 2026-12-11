@@ -337,9 +337,8 @@ public class OntologyTest {
 
     @Test
     public void testNonCompliantOntology() throws OWLOntologyCreationException {
-        assertThrows(OWLOntologyCreationException.class, () -> {
-            final LoadedOntology loaded = loader.load(new StreamDocumentSource(Objects.requireNonNull(getClass().getResourceAsStream(WRONG_DATA_FILE))));
-            new OWLOntologyWrapper(loaded, new OWL2DLProfile());
-        }, "Loading " + WRONG_DATA_FILE + ", which is a non-compliant ontology, should throw exception");
+        final LoadedOntology loaded = loader.load(new StreamDocumentSource(Objects.requireNonNull(getClass().getResourceAsStream(WRONG_DATA_FILE))));
+        assertThrows(OWLOntologyCreationException.class, () -> new OWLOntologyWrapper(loaded, new OWL2DLProfile()),
+            "Loading " + WRONG_DATA_FILE + ", which is a non-compliant ontology, should throw exception");
     }
 }

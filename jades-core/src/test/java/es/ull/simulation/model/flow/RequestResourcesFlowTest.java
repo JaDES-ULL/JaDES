@@ -1,6 +1,7 @@
 package es.ull.simulation.model.flow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -196,25 +197,25 @@ class RequestResourcesFlowTest {
     @Test
     void shouldNotThrow_whenAddPredecessorCalled() {
         RequestResourcesFlow flow = new RequestResourcesFlow(simulation, FLOW_DESC);
-        flow.addPredecessor(null);
+        assertDoesNotThrow(() -> flow.addPredecessor(null));
     }
 
     @Test
     void shouldNotThrow_whenAfterAcquireCalledWithNull() {
         RequestResourcesFlow flow = new RequestResourcesFlow(simulation, FLOW_DESC);
-        flow.afterAcquire(null);
+        assertDoesNotThrow(() -> flow.afterAcquire(null));
     }
 
     @Test
     void shouldNotThrow_whenInqueueCalledWithNull() {
         RequestResourcesFlow flow = new RequestResourcesFlow(simulation, FLOW_DESC);
-        flow.inqueue(null);
+        assertDoesNotThrow(() -> flow.inqueue(null));
     }
 
     @Test
     void shouldNotThrow_whenAfterFinalizeCalledWithNull() {
         RequestResourcesFlow flow = new RequestResourcesFlow(simulation, FLOW_DESC);
-        flow.afterFinalize(null);
+        assertDoesNotThrow(() -> flow.afterFinalize(null));
     }
 
     @Test

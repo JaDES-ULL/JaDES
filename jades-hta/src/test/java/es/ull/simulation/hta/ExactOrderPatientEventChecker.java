@@ -2,6 +2,7 @@ package es.ull.simulation.hta;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 
@@ -46,11 +47,21 @@ public class ExactOrderPatientEventChecker extends BasicListener {
                 final PatientEvent ev = (PatientEvent) obj;
                 return ev.getPatientId() == patientId && ev.getTs() == ts && ev.getType().equals(type);
             }
-            else if (obj instanceof PatientInfo) {
-                final PatientInfo pInfo = (PatientInfo) obj;
-                return pInfo.getPatient().getIdentifier() == patientId && pInfo.getTs() == ts && pInfo.getType().equals(type);
-            }
             return false;
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(patientId, ts, type);
+        }
+
+        /**
+         * Returns true if a piece of information about a patient describes this event
+         * @param pInfo The information about a patient
+         * @return true if the information has the patient, timestamp and type of this event
+         */
+        public boolean matches(PatientInfo pInfo) {
+            return pInfo.getPatient().getIdentifier() == patientId && pInfo.getTs() == ts && pInfo.getType().equals(type);
         }
     
         @Override
@@ -73,7 +84,7 @@ public class ExactOrderPatientEventChecker extends BasicListener {
             assertNotEquals(0, expectedEvents.size(), "Unexpected event: " + info);
             final ExactOrderPatientEventChecker.PatientEvent ev = expectedEvents.remove(0);
             final PatientInfo pInfo = (PatientInfo) info;
-            assertEquals(ev, pInfo);
+            assertTrue(ev.matches(pInfo), () -> "Expected " + ev + ", found " + pInfo);
         }
         else if (info instanceof SimulationStartStopInfo) {
             if (((SimulationStartStopInfo) info).getType() == SimulationStartStopInfo.Type.END) {

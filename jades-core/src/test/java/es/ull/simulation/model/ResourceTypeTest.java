@@ -1,6 +1,7 @@
 package es.ull.simulation.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -151,7 +152,7 @@ class ResourceTypeTest {
         ResourceType rt = new ResourceType(simulation, "RT After Role On");
 
         // When/Then: calling afterRoleOn should not throw
-        rt.afterRoleOn();
+        assertDoesNotThrow(() -> rt.afterRoleOn());
     }
 
     @Test
@@ -172,7 +173,7 @@ class ResourceTypeTest {
         ResourceType rt = new ResourceType(simulation, "RT After Role Off");
 
         // When/Then: calling afterRoleOff should not throw
-        rt.afterRoleOff();
+        assertDoesNotThrow(() -> rt.afterRoleOff());
     }
 
     @Test

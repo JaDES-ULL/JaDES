@@ -1,5 +1,7 @@
 package es.ull.WFP;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -22,7 +24,8 @@ public class TestWFP {
     public void testAllWFP(int wfp) {
         arguments.wfp = wfp;
         final WFPTestExperiment exp = new WFPTestExperiment(arguments);
-        exp.run();
+        // The checkers of StandardTestSimulation assert during the simulation
+        assertDoesNotThrow(exp::run);
     }
     
     public static class TestWFPArguments extends TestArguments {

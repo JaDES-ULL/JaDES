@@ -108,22 +108,22 @@ class GeneratorFlowTest {
 
     @Test
     void shouldNotThrow_whenAddPredecessorCalledOnBaseClass() {
-        // addPredecessor es un no-op en GeneratorFlow
-        generatorFlow.addPredecessor(null);
+        // addPredecessor does nothing in GeneratorFlow
+        assertDoesNotThrow(() -> generatorFlow.addPredecessor(null));
     }
 
     @Test
     void shouldNotThrow_whenBaseCreateCalledWithNull() {
-        // Crear instancia directa (no subclase) → llama al create() vacío de GeneratorFlow
+        // A direct instance (not a subclass) calls the empty create() of GeneratorFlow
         GeneratorFlow baseFlow = new GeneratorFlow(simulation, "base");
-        baseFlow.create(null);
+        assertDoesNotThrow(() -> baseFlow.create(null));
     }
 
     @Test
     void shouldNotThrow_whenBaseAfterFinalizeCalledWithNull() {
-        // afterFinalize es un no-op en GeneratorFlow
+        // afterFinalize does nothing in GeneratorFlow
         GeneratorFlow baseFlow = new GeneratorFlow(simulation, "base");
-        baseFlow.afterFinalize(null);
+        assertDoesNotThrow(() -> baseFlow.afterFinalize(null));
     }
 
     /**

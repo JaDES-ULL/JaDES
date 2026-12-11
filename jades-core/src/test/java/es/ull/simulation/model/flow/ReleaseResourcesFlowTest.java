@@ -1,6 +1,7 @@
 package es.ull.simulation.model.flow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
@@ -156,15 +157,15 @@ class ReleaseResourcesFlowTest {
         ReleaseResourcesFlow flow = new ReleaseResourcesFlow(simulation, FLOW_DESC);
         ReleaseResourcesFlow other = new ReleaseResourcesFlow(simulation, "other");
 
-        // addPredecessor es un no-op
-        flow.addPredecessor(other);
+        // addPredecessor does nothing
+        assertDoesNotThrow(() -> flow.addPredecessor(other));
     }
 
     @Test
     void shouldNotThrow_whenAfterFinalizeCalled() {
         ReleaseResourcesFlow flow = new ReleaseResourcesFlow(simulation, FLOW_DESC);
 
-        // afterFinalize es un no-op
-        flow.afterFinalize(null);
+        // afterFinalize does nothing
+        assertDoesNotThrow(() -> flow.afterFinalize(null));
     }
 }

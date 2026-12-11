@@ -1,6 +1,7 @@
 package es.ull.simulation.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -366,12 +367,12 @@ class SimulationTest {
 
     @Test
     void shouldNotThrow_beforeClockTick() {
-        simulation.beforeClockTick();
+        assertDoesNotThrow(() -> simulation.beforeClockTick());
     }
 
     @Test
     void shouldNotThrow_afterClockTick() {
-        simulation.afterClockTick();
+        assertDoesNotThrow(() -> simulation.afterClockTick());
     }
 
     // -----------------------------------------------------------------------

@@ -142,7 +142,7 @@ class ResourceUsageInfoTest {
         assertEquals(resourceType, info.getResourceType());
         assertEquals(ResourceUsageInfo.Type.CAUGHT, info.getType());
         assertEquals(activity, info.getActivity());
-        assertEquals(null, info.getElementInstance());
+        assertNull(info.getElementInstance());
 
         String text = info.toString();
         assertNotNull(text);

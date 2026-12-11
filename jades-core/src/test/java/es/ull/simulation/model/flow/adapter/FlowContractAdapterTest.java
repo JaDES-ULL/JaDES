@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashSet;
@@ -81,7 +82,7 @@ class FlowContractAdapterTest {
         DummyTaskFlow coreFlow = new DummyTaskFlow(simulation);
         FlowContractAdapter adapter = new FlowContractAdapter(coreFlow);
 
-        assertEquals(coreFlow, adapter.getDelegate());
+        assertSame(coreFlow, adapter.getDelegate());
     }
 
     @Test
