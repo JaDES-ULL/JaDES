@@ -69,7 +69,10 @@ public class RequestResourcesFlow extends AbstractSingleSuccessorFlow implements
 	 * @param model The simulation model this IFlow belongs to
 	 * @param description A brief description of the IFlow
 	 * @param priority Priority. The lowest the value, the highest the priority
+	 * @deprecated Easy to confuse with {@link ReleaseResourcesFlow#ReleaseResourcesFlow(Simulation, String, int)}, whose third argument is
+	 * the group of resources: use {@link #RequestResourcesFlow(Simulation, String, int, int)} with a group of resources of 0
 	 */
+	@Deprecated
 	public RequestResourcesFlow(final Simulation model, final String description, final int priority) {
 		this(model, description, 0, priority);
 	}

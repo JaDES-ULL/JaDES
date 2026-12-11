@@ -57,7 +57,9 @@ public class ReleaseResourcesFlow extends AbstractSingleSuccessorFlow implements
 	}
 	
 	/**
-	 * Creates a release resources IFlow that will release all the resources within the group identified by resourcesId 
+	 * Creates a release resources IFlow that will release all the resources within the group identified by resourcesId.
+	 * Unlike the third argument of {@link RequestResourcesFlow#RequestResourcesFlow(Simulation, String, int)}, which is a priority, the third
+	 * argument is the group of resources.
 	 * @param model The simulation model this IFlow belongs to
 	 * @param description A brief description of the IFlow
 	 * @param resourcesId Identifier of the group of resources

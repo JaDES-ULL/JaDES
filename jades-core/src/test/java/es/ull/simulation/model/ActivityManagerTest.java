@@ -96,7 +96,7 @@ class ActivityManagerTest {
     void shouldShowPriorityInDescription_whenActivityAdded() {
         ResourceType rt = new ResourceType(simulation, "RT");
         WorkGroup wg = new WorkGroup(simulation, rt, 1);
-        RequestResourcesFlow flow = new RequestResourcesFlow(simulation, "TestFlow", 5);
+        RequestResourcesFlow flow = new RequestResourcesFlow(simulation, "TestFlow", 0, 5);
         flow.newWorkGroupAdder(wg).add();
 
         activityManager.add(flow);
@@ -109,9 +109,9 @@ class ActivityManagerTest {
     void shouldMaintainMultipleActivities_whenAdded() {
         ResourceType rt = new ResourceType(simulation, "RT");
         WorkGroup wg = new WorkGroup(simulation, rt, 1);
-        RequestResourcesFlow flow1 = new RequestResourcesFlow(simulation, "Flow1", 1);
+        RequestResourcesFlow flow1 = new RequestResourcesFlow(simulation, "Flow1", 0, 1);
         flow1.newWorkGroupAdder(wg).add();
-        RequestResourcesFlow flow2 = new RequestResourcesFlow(simulation, "Flow2", 2);
+        RequestResourcesFlow flow2 = new RequestResourcesFlow(simulation, "Flow2", 0, 2);
         flow2.newWorkGroupAdder(wg).add();
 
         activityManager.add(flow1);

@@ -42,6 +42,7 @@ class RequestResourcesFlowTest {
     }
 
     @Test
+    @SuppressWarnings("deprecation")
     void shouldHaveCustomPriority_whenConstructedWithPriority() {
         int priority = 5;
         RequestResourcesFlow flow = new RequestResourcesFlow(simulation, FLOW_DESC, priority);
