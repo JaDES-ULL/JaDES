@@ -14,4 +14,6 @@ public class GenerateExcelOsdiArgs {
         public String osdiExperiment = "";
         @Parameter(names = { "--excelPath", "-eP" }, description = "Path to the Excel file to generate", required = true, order = 3)
         public String excelPath = null;
+        @Parameter(names = { "--verify", "-v" }, description = "Verify the generated Excel file with extreme values (ADR-021) and print the report", order = 4)
+        public boolean verify = false;
 }

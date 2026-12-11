@@ -21,6 +21,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import es.ull.simulation.hta.osdi.decisiontree.verification.ExtremeValueVerifier;
+import es.ull.simulation.hta.osdi.decisiontree.verification.VerificationReport;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 
 /**
@@ -109,6 +111,20 @@ public class TestValidationExamples {
             }
         }
         assertTrue(failures.isEmpty(), name + ": " + failures);
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("examples")
+    @DisplayName("The model of the example passes the extreme value verification (ADR-021)")
+    void passesExtremeValueVerification(Path example) throws Exception {
+        final JsonNode expected = new ObjectMapper().readTree(example.resolve("expected-results.json").toFile());
+        final String name = example.getFileName().toString();
+        org.junit.jupiter.api.Assumptions.assumeFalse(expected.has("status") && "pending".equals(expected.get("status").asText()),
+            () -> name + " is pending");
+        final SingleDiseaseAndPopulationModel model = DecisionTreeTestSupport.loadModelFromFile(example.resolve(expected.get("ontology").asText()),
+            expected.get("experiment").asText());
+        final VerificationReport report = new ExtremeValueVerifier(model, DecisionTreeTestSupport::createWorkbookInMemory).verify();
+        assertFalse(report.hasFailures(), report.toString());
     }
 
     private static String fmt(double value) {

@@ -327,6 +327,16 @@ final class DecisionTreeTestSupport {
     }
 
     /**
+     * Creates the workbook of a decision tree in memory, from the reduced template (see {@link #getReducedTemplate()})
+     * @param model A decision tree model
+     * @return The workbook with the Excel model; the caller must close it
+     * @throws Exception If the Excel model cannot be generated
+     */
+    static Workbook createWorkbookInMemory(SingleDiseaseAndPopulationModel model) throws Exception {
+        return HTAExcelModelFactory.createWorkbook(model, new ByteArrayInputStream(getReducedTemplate()));
+    }
+
+    /**
      * Generates the Excel model of a decision tree (see {@link #generateExcel(SingleDiseaseAndPopulationModel, Path)}) and returns its deterministic results
      * @param model A decision tree model
      * @param excelFile The file to generate, if the Excel files are written to disk

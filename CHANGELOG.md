@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Code of Conduct
 - JaCoCo coverage enabled by default
 - `Location.setWaitingOrder` to sort the entities waiting to enter a location (P-54)
+- Extreme value verification of the decision trees (ADR-021): `ExtremeValueVerifier` checks the generated Excel model with no discount, zero costs, perfect health, no or certain disease risk, neutral effects, and identical or swapped arms; `OSDiMain genExcel --verify` prints its report (P-67)
 
 ### Changed
 - Upgraded to Java 25 (`maven.compiler.release` 25; ADR-011), superseding the downgrade to Java 17 LTS (ADR-002)
@@ -25,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated LICENSE metadata (Apache 2.0)
 - `ResourceList.remove` throws `IllegalStateException` instead of `RuntimeException` for a resource that is not available (P-54)
 - `SimulationTimeFunction.setParameters` sets the parameters of the inner function instead of doing nothing (P-54)
+- `BaseModel` builds the two arms of a decision tree: a type of model implements `generateArm` and `getArmName` instead of `createTree`, and the arms can be arranged in another order or with the comparator twice (`ArmArrangement`, P-67)
 
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)

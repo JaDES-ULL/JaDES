@@ -25,11 +25,13 @@ public class ProcessSheet implements SheetWrapper {
     /**
      * Column index for the first payoff column (G)
      */
-    private final static int FIRST_PAYOFF_COL_INDEX = 6;
+    public final static int FIRST_PAYOFF_COL_INDEX = 6;
     /**
      * The first row where the simulation (PSA) data starts.
      */
     static final int FIRST_SIMULATION_ROW_INDEX = 11;
+    /** The row with the deterministic results: cost, life years and QALYs of each arm, from {@link #FIRST_PAYOFF_COL_INDEX} */
+    public static final int RESULTS_ROW_INDEX = FIRST_SIMULATION_ROW_INDEX - 1;
     /**
      * A collection of formulas used in the Process sheet.
      */

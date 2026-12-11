@@ -9,7 +9,7 @@ import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
-import es.ull.simulation.hta.osdi.decisiontree.ChoiceNode;
+import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.decisiontree.BaseModel;
 import es.ull.simulation.hta.osdi.decisiontree.SingleDiseaseAndPopulationModel;
@@ -184,12 +184,15 @@ public class NBSModel extends BaseModel implements SingleDiseaseAndPopulationMod
         return new NBSModelFactory();
     }
 
+    /** The screening arm is the assessed one, and the arm without screening, the comparator */
     @Override
-    protected ChoiceNode createTree() throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
-        ChoiceNode rootNode = new ChoiceNode(this);
-        rootNode.link(screeningTreePart.generate(screeningTreePart.getInterventionWrapper().getShortName()));
-        rootNode.link(noScreeningTreePart.generate(noScreeningTreePart.getInterventionWrapper().getShortName()));
-        return rootNode;
+    protected BranchDestinationNode generateArm(boolean assessed, String name) throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
+        return assessed ? screeningTreePart.generate(name) : noScreeningTreePart.generate(name);
+    }
+
+    @Override
+    protected String getArmName(boolean assessed) {
+        return (assessed ? screeningTreePart : noScreeningTreePart).getInterventionWrapper().getShortName();
     }
     
     @Override

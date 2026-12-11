@@ -33,7 +33,7 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [ADR-018](adr-018-decision-tree-approximations.md) | Approximations of the decision tree when reading the canonical form | Accepted | 2026-12-01 |
 | [ADR-019](adr-019-validation-examples.md) | Published studies as validation examples | Accepted | 2026-11-24 |
 | [ADR-020](adr-020-commit-conventions.md) | Conventional commit types, one commit per functionality | Accepted | 2026-12-11 |
-| [ADR-021](adr-021-extreme-value-verification.md) | Extreme value verification of the decision trees | Proposed | 2026-12-11 |
+| [ADR-021](adr-021-extreme-value-verification.md) | Extreme value verification of the decision trees | Accepted | 2026-12-11 |
 
 ### Semantics of OSDi
 

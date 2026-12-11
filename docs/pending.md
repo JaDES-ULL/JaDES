@@ -61,6 +61,7 @@ Milestone of this area: the biotinidase example in the DES.
 | P-27 | Target in a manifestation of one or several developments: which developments does the patient present? | 1.3 design, "Pendientes de decidir" | — |
 | P-28 | Periodic guidelines, continuous or discrete: the tree spreads the cost of each application over its period (about 62 € per case for the hearing aids of the biotinidase example). Decide whether applications are counted as discrete, at the start of each period. | 1.4 plan, phase 9 | — |
 | P-29 | A relapse with its own clinical evolution: consider whether a pathway may require a strategy outcome. | 1.3 design, phase 10 | — |
+| P-69 | An effect whose magnitude is a risk difference (`SUBTRACT`) can give a probability below 0 or above 1, both in the decision tree (`x - m` in the Excel model) and in the DES (`ModifierOperation.SUBTRACT`): e.g., `TT_P02_Experiment` with a risk of 0 gives -0.3. Decide whether the result is bounded to [0, 1], or whether the validator warns about it (OSDi-D3). | Found on 2026-12-11 while closing P-67 | — |
 
 ## Decision tree improvements
 
@@ -72,7 +73,7 @@ Milestone of this area: the biotinidase example in the DES.
 | P-33 | Time-to-event risks of adverse events (N32). | [decision-tree.md](generators/decision-tree.md); code | — |
 | P-34 | Cost update outside the Spanish CPI from 2002 to 2026, and in other currencies. | 1.3 design | — |
 | P-35 | Budget impact analysis. | 1.3 design | — |
-| P-67 | Extreme value verification of the decision trees ([ADR-021](adr/adr-021-extreme-value-verification.md)): `ExtremeValueVerifier` applies scenarios (no discount, zero costs, perfect health, no or certain disease risk, neutral effects, identical and swapped arms) to the generated workbook and checks a property of the results of each one; `OSDiMain genExcel --verify` prints the report, and a parameterised test applies it to every case of `TestHTAExcelGeneration` and to the validation examples. The DES will be a separate item. | Request of the maintainer, 2026-12-11 | ADR-021 accepted |
+| P-68 | A probability of 1 over a reference period gives `#NUM!` in the Excel model of a decision tree: the rate is computed as `-LN(1 - p) / period` (`HTAExcelModelFactory.getParameterTextFormula`, window probabilities), so the whole arm has no result; the probability within the window should be 1. Found by the certain disease risk scenario of the extreme value verification in `TT_R14_Experiment`, listed in `TestExtremeValueVerification.KNOWN_FINDINGS`. | Found on 2026-12-11 while closing P-67 | — |
 
 ## OSDi 1.5
 

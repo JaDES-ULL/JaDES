@@ -85,12 +85,14 @@ public class ParamSheet implements SheetWrapper {
     }
 
     public static final String SHEET_NAME = "Parameters";
+    /** Column of the live value of each parameter, the one that the formulas of the model use (named after the parameter) */
+    public static final int LIVE_VALUE_COLUMN_INDEX = 5;
     private static final String PARAMETER_ROW_RANGE = "parameterRow";
     enum ColumnNames {
         NAME(1), // Column B in Excel
         GROUP(2), // Column C in Excel
         NATURE(3), // Column D in Excel
-        LIVE_VALUE(5), // Column F in Excel
+        LIVE_VALUE(LIVE_VALUE_COLUMN_INDEX), // Column F in Excel
         PROBABILISTIC_VALUE(6), // Column G in Excel
         DETERMINISTIC_VALUE(7), // Column H in Excel
         STD_ERROR(8), // Column I in Excel

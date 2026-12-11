@@ -1,5 +1,11 @@
 package es.ull.simulation.hta.osdi;
 
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.semanticweb.owlapi.io.OWLOntologyDocumentSource;
 import org.slf4j.Logger;
 
@@ -14,6 +20,8 @@ import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.decisiontree.SingleDiseaseAndPopulationModel;
 import es.ull.simulation.hta.osdi.decisiontree.excelport.HTAExcelModelFactory;
 import es.ull.simulation.hta.osdi.decisiontree.factories.CentralModelFactory;
+import es.ull.simulation.hta.osdi.decisiontree.verification.ExtremeValueVerifier;
+import es.ull.simulation.hta.osdi.decisiontree.verification.VerificationReport;
 import es.ull.simulation.hta.osdi.des.OSDiExperiment;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -33,7 +41,12 @@ public class OSDiMain {
         }
     }
 
-    private static void runGenerateExcel(GenerateExcelOsdiArgs args) {
+    /**
+     * Generates the Excel file of a decision tree and, if asked, verifies it with extreme values (see {@link ExtremeValueVerifier})
+     * @param args The arguments of the command
+     * @return false if the verification found a scenario that fails; true otherwise
+     */
+    private static boolean runGenerateExcel(GenerateExcelOsdiArgs args) {
         try {
             OWLOntologyDocumentSource source = OntologyLoader.getOntologyDocumentSourceFromString(args.osdiPath);
             OSDiWrapper osdi = new OSDiWrapper.Builder().build(source);
@@ -45,11 +58,19 @@ public class OSDiMain {
             }
             else {
                 HTAExcelModelFactory.build(args.excelPath, (SingleDiseaseAndPopulationModel)tempModel);
-
+                if (args.verify) {
+                    // The file that was written is verified, not the model in memory
+                    try (InputStream in = Files.newInputStream(Paths.get(args.excelPath)); Workbook workbook = new XSSFWorkbook(in)) {
+                        final VerificationReport report = new ExtremeValueVerifier((SingleDiseaseAndPopulationModel)tempModel).verify(workbook);
+                        System.out.println(report);
+                        return !report.hasFailures();
+                    }
+                }
             }
         } catch (Exception e) {
             log.error("Error generating simulation model from OSDi experiment " + args.osdiExperiment + " at " + args.osdiPath, e);
         }
+        return true;
     }
 
     private static void runDES(RunDESOsdiArgs args) {
@@ -91,7 +112,12 @@ public class OSDiMain {
 
         switch (jc.getParsedCommand()) {
             case "check" -> runCheck(check);
-            case "genExcel" -> runGenerateExcel(genExcel);
+            case "genExcel" -> {
+                if (!runGenerateExcel(genExcel)) {
+                    // A scenario of the extreme value verification failed
+                    System.exit(2);
+                }
+            }
             case "runDES" -> runDES(runDES);
             default -> throw new IllegalStateException("Unknown command");
         }

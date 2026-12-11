@@ -30,6 +30,10 @@ import es.ull.simulation.utils.ExcelTools;
 public class ModelSheet implements SheetWrapper {
     private final static OSDiLogger log = OSDiLogger.getLogger(ModelSheet.class);
     public static final String SHEET_NAME = "Model";
+    /** Row of the titles of the summary: the row of each arm follows, with its name, whether the probabilities of its leaves add up to 1 (SUM(range)=1) and its results */
+    public static final int SUMMARY_ROW_INDEX = 1;
+    /** Column of the names of the arms in the summary */
+    public static final int SUMMARY_COLUMN_INDEX = 1;
     private static final String PAYOFF_TITLE_RANGE = "payoffTitles";
     private static final String SUMMARY_TITLE_RANGE = "summaryTitles";
     private static final String SUMMARY_RANGE = "summaryRow";
@@ -52,7 +56,7 @@ public class ModelSheet implements SheetWrapper {
     /**
      * The row and column where the summary starts. More specifically, the row where the first cell of the title of the summary will be placed.
      */
-    private final int[] SUMMARY_CELL = {1, 1}; 
+    private final int[] SUMMARY_CELL = {SUMMARY_ROW_INDEX, SUMMARY_COLUMN_INDEX}; 
     /**
      * Column where choices should be placed.
      */

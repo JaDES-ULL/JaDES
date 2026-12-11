@@ -11,7 +11,6 @@ import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.decisiontree.BaseModel;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
-import es.ull.simulation.hta.osdi.decisiontree.ChoiceNode;
 import es.ull.simulation.hta.osdi.decisiontree.SingleDiseaseAndPopulationModel;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
@@ -118,14 +117,14 @@ public class SimpleModel extends BaseModel implements SingleDiseaseAndPopulation
     }
 
     @Override
-    public ChoiceNode createTree()
+    protected BranchDestinationNode generateArm(boolean assessed, String name)
             throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
-        ChoiceNode rootNode = new ChoiceNode(this);
-        BranchDestinationNode assessedInterventionPart = assessedIntervention.generate(assessedIntervention.getInterventionWrapper().getShortName());
-        BranchDestinationNode comparatorInterventionPart = comparatorIntervention.generate(comparatorIntervention.getInterventionWrapper().getShortName());
-        rootNode.link(assessedInterventionPart);
-        rootNode.link(comparatorInterventionPart);
-        return rootNode;
+        return (assessed ? assessedIntervention : comparatorIntervention).generate(name);
+    }
+
+    @Override
+    protected String getArmName(boolean assessed) {
+        return (assessed ? assessedIntervention : comparatorIntervention).getInterventionWrapper().getShortName();
     }
 
     @Override

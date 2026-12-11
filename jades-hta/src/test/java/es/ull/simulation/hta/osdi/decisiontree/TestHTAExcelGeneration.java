@@ -196,7 +196,7 @@ public class TestHTAExcelGeneration {
         }
     }
 
-    private static record DecisionTreeExcelCase(
+    static record DecisionTreeExcelCase(
         String ontologyResource,
         String modelName,
         String excelFileName,
