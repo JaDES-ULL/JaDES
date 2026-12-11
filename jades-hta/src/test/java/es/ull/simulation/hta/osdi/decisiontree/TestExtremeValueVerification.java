@@ -43,9 +43,7 @@ class TestExtremeValueVerification {
      * Scenarios that fail in a case because of a known defect, with the backlog item that records it. The test checks that they still fail, so
      * that the entry is removed when the defect is fixed.
      */
-    static final Map<String, Map<ExtremeValueScenario, String>> KNOWN_FINDINGS = Map.of(
-        // -LN(1 - p) of a probability of 1 over a reference period
-        "TT_R14_Experiment", Map.of(ExtremeValueScenario.CERTAIN_DISEASE_RISK, "P-68"));
+    static final Map<String, Map<ExtremeValueScenario, String>> KNOWN_FINDINGS = Map.of();
 
     /**
      * Cases of the catalog that cover what the cases of the Excel generation do not: alternatives with and without null progression (S07, S08),

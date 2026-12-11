@@ -246,15 +246,21 @@ public class HTAExcelModelFactory {
         if (window.isPresent()) {
             final AbstractModelFactory.WindowProbability w = window.get();
             final String risk = getParameterTextFormula(w.risk(), effects);
-            final String rate = w.period().isPresent() ? "(-LN(1 - " + risk + ") / " + getParameterTextFormula(w.period().get(), effects) + ")" : risk;
             final String age = w.age().isPresent() ? w.age().get().getShortName() : Double.toString(w.defaultAge());
             final String limit = w.horizon().isPresent() ? Double.toString(w.horizon().getAsDouble()) : w.lifeExpectancy().getShortName();
             final String start = w.onset().isPresent() ? "MAX(0, " + w.onset().get().getShortName() + " - " + age + ")" : "0";
             final String end = w.end().isPresent() ? "MIN(" + limit + ", " + w.end().get().getShortName() + " - " + age + ")" : limit;
+            // The time without event: half the window after a first episode
+            final String length = "MAX(0, " + end + " - " + start + ")" + (w.firstEpisode().isPresent() ? " / 2" : "");
+            // The probability of no event: e^(-lambda * W) for a rate; for a probability p over a period T, (1 - p) ^ (W / T), which is
+            // e^(ln(1 - p) / T * W) without the logarithm of 0 when p = 1 (P-68); an empty window has no event, since 0 ^ 0 is an error in Excel
+            final String noEvent = w.period().isPresent()
+                ? "IF(" + length + " > 0, (1 - " + risk + ") ^ (" + length + " / " + getParameterTextFormula(w.period().get(), effects) + "), 1)"
+                : "EXP(-" + risk + " * " + length + ")";
             if (w.firstEpisode().isPresent()) {
-                return "(1 - (1 - " + getParameterTextFormula(w.firstEpisode().get(), effects) + ") * EXP(-" + rate + " * MAX(0, " + end + " - " + start + ") / 2))";
+                return "(1 - (1 - " + getParameterTextFormula(w.firstEpisode().get(), effects) + ") * " + noEvent + ")";
             }
-            return "(1 - EXP(-" + rate + " * MAX(0, " + end + " - " + start + ")))";
+            return "(1 - " + noEvent + ")";
         }
         // The rate of the events triggered by the episodes of an acute manifestation: p * f
         final Optional<AbstractModelFactory.TriggeredRate> triggered = AbstractModelFactory.getTriggeredRate(param);

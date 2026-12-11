@@ -73,7 +73,6 @@ Milestone of this area: the biotinidase example in the DES.
 | P-33 | Time-to-event risks of adverse events (N32). | [decision-tree.md](generators/decision-tree.md); code | — |
 | P-34 | Cost update outside the Spanish CPI from 2002 to 2026, and in other currencies. | 1.3 design | — |
 | P-35 | Budget impact analysis. | 1.3 design | — |
-| P-68 | A probability of 1 over a reference period gives `#NUM!` in the Excel model of a decision tree: the rate is computed as `-LN(1 - p) / period` (`HTAExcelModelFactory.getParameterTextFormula`, window probabilities), so the whole arm has no result; the probability within the window should be 1. Found by the certain disease risk scenario of the extreme value verification in `TT_R14_Experiment`, listed in `TestExtremeValueVerification.KNOWN_FINDINGS`. | Found on 2026-12-11 while closing P-67 | — |
 
 ## OSDi 1.5
 

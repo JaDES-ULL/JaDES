@@ -225,15 +225,17 @@ final class DecisionTreeTestSupport {
         if (window.isPresent()) {
             final AbstractModelFactory.WindowProbability w = window.get();
             final double risk = expectedValue(w.risk());
-            final double rate = w.period().isPresent() ? -Math.log(1.0 - risk) / expectedValue(w.period().get()) : risk;
             final double age = w.age().isPresent() ? expectedValue(w.age().get()) : w.defaultAge();
             final double limit = w.horizon().isPresent() ? w.horizon().getAsDouble() : expectedValue(w.lifeExpectancy());
             final double start = w.onset().isPresent() ? Math.max(0.0, expectedValue(w.onset().get()) - age) : 0.0;
             final double end = w.end().isPresent() ? Math.min(limit, expectedValue(w.end().get()) - age) : limit;
+            final double length = Math.max(0.0, end - start) / (w.firstEpisode().isPresent() ? 2.0 : 1.0);
+            // (1 - p) ^ (W / T) for a probability over a period T, as in the Excel model (P-68)
+            final double noEvent = w.period().isPresent() ? (length > 0.0 ? Math.pow(1.0 - risk, length / expectedValue(w.period().get())) : 1.0) : Math.exp(-risk * length);
             if (w.firstEpisode().isPresent()) {
-                return 1.0 - (1.0 - expectedValue(w.firstEpisode().get())) * Math.exp(-rate * Math.max(0.0, end - start) / 2.0);
+                return 1.0 - (1.0 - expectedValue(w.firstEpisode().get())) * noEvent;
             }
-            return 1.0 - Math.exp(-rate * Math.max(0.0, end - start));
+            return 1.0 - noEvent;
         }
         // The rate of the events triggered by the episodes of an acute manifestation: p * f
         final Optional<AbstractModelFactory.TriggeredRate> triggered = AbstractModelFactory.getTriggeredRate(parameter);
