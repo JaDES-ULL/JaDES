@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `equals(IVariable)` of the variables compared the boxed values, so variables of different numeric types were never equal and a `CharacterVariable` never equalled anything: it now compares the values as numbers, through the new `IVariable.hasSameValue` (SonarCloud)
 - In the Excel model of a decision tree, a probability of 1 over a reference period gave `#NUM!` in the window of a pathway (`-LN(1 - p)`), so the arm had no result: the probability of no event is now written as `(1 - p) ^ (W / T)` (P-68)
 - `CharacterVariable.getValue` returned `Character.charCount` of its character (1 or 2) instead of its code (P-70)
+- The seed of the experiment (`-s`) did not change the random numbers of the patients in `jades-hta` (first order uncertainty), which always used the same fixed seed (P-66)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

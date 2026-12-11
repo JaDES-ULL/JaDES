@@ -1,5 +1,7 @@
 package es.ull.simulation.hta;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -44,5 +46,18 @@ public class TestPatientCommonRandomNumbers {
         for (int i = 0; i < n; i++) {
             assertTrue(Math.abs(list.get(i) - expectedResults2[i]) < EPSILON);
         }
+    }
+
+    @Test
+    @DisplayName("The seed of the experiment sets the random numbers of the patients")
+    public void testSeed() {
+        PatientCommonRandomNumbers.setSeed(12345);
+        final List<Double> first = new PatientCommonRandomNumbers().draw("key", 5);
+        PatientCommonRandomNumbers.setSeed(12345);
+        assertEquals(first, new PatientCommonRandomNumbers().draw("key", 5), "The same seed must give the same random numbers");
+        PatientCommonRandomNumbers.setSeed(12346);
+        assertNotEquals(first, new PatientCommonRandomNumbers().draw("key", 5), "Another seed must give other random numbers");
+        // The seed that the mask turns into 0, which is not a valid seed, is accepted
+        PatientCommonRandomNumbers.setSeed(0x5DEECE66DL);
     }
 }

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.time.Year;
 import java.util.ArrayList;
 import es.ull.simulation.experiment.BaseExperiment;
+import es.ull.simulation.experiment.IExperiment;
 import es.ull.simulation.hta.config.IHTAExperimentConfigProvider;
 import es.ull.simulation.hta.config.IHTAOutputConfigProvider;
 import es.ull.simulation.hta.inforeceiver.BasicHTAListener;
@@ -72,6 +73,8 @@ public abstract class HTAExperiment extends BaseExperiment {
 	 */
 	public HTAExperiment(IHTAExperimentConfigProvider configProvider, IHTAOutputConfigProvider outputConfigProvider) throws MalformedSimulationModelException, IOException {
 		super("HTA experiment", configProvider);
+		// The seed of the experiment also sets the random numbers of the patients (first order uncertainty)
+		PatientCommonRandomNumbers.setSeed(configProvider.getSeed().isPresent() ? configProvider.getSeed().getAsLong() : IExperiment.getSeed());
 		this.outputHub = new OutputHub(this, outputConfigProvider);
 		this.nPatients = configProvider.getNPatients().orElse(DEFAULT_PATIENTS);
 		this.studyYear = configProvider.getStudyYear().orElse(DEFAULT_STUDY_YEAR);
