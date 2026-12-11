@@ -8,9 +8,11 @@ import es.ull.simulation.model.Simulation;
  * A structured IFlow which defines a repetitive subflow. Different subclasses
  * of this class represent different loop structures: while-do, do-while, for...
  * Meets the Structured Loop pattern (WFP21). 
+ * <p>
+ * It is not an {@link AbstractPredefinedStructuredFlow}: those create their own entry and exit points and add any number of branches between
+ * them, whereas a loop has a single subflow whose first and last steps are its entry and exit points.
  * @author ycallero
  */
-// TODO(P-54): consider merging StructuredLoopFlows into PredefinedStructuredFlows
 public abstract class StructuredLoopFlow extends AbstractStructuredFlow {
 	
 	/**
