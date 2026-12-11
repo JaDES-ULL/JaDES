@@ -4,6 +4,7 @@
 package es.ull.simulation.model.location;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
 
@@ -30,9 +31,10 @@ public abstract class Location implements ILocation, Comparable<Location> {
 	private int occupied;
 	/** A list of the entities currently at this location */
 	private final List<IMovable> entitiesIn;
-	// TODO(P-54): change by a customizable queue
-	/** A simple FIFO queue for entities waiting to enter into the location */
+	/** The queue of entities waiting to enter into the location, sorted by {@link #waitingOrder} */
 	private final List<IMovable> entitiesWaiting;
+	/** The order of the entities waiting to enter into the location; null for first in, first out */
+	private Comparator<? super IMovable> waitingOrder = null;
 	/** The time that it takes to exit (or go through) the location */
 	private final AbstractTimeFunction delayAtExit;
 	/** An internal unique identifier */
@@ -185,11 +187,30 @@ public abstract class Location implements ILocation, Comparable<Location> {
 	}
 
 	/**
-	 * Puts the entity into a waiting queue until the location has enough available capacity
+	 * Sets the order of the entities waiting to enter into the location. The entities that compare equal keep their order of arrival.
+	 * The entities already waiting are sorted again.
+	 * @param waitingOrder The order of the waiting entities, or null for first in, first out (the default)
+	 */
+	public void setWaitingOrder(Comparator<? super IMovable> waitingOrder) {
+		this.waitingOrder = waitingOrder;
+		if (waitingOrder != null) {
+			entitiesWaiting.sort(waitingOrder);
+		}
+	}
+
+	/**
+	 * Puts the entity into a waiting queue until the location has enough available capacity. The entity goes after every waiting entity
+	 * that does not come after it in the {@link #setWaitingOrder(Comparator) waiting order}.
 	 * @param entity Entity currently trying to arrive at the location
 	 */
 	public void waitFor(IMovable entity) {
-		entitiesWaiting.add(entity);
+		int pos = entitiesWaiting.size();
+		if (waitingOrder != null) {
+			while (pos > 0 && waitingOrder.compare(entitiesWaiting.get(pos - 1), entity) > 0) {
+				pos--;
+			}
+		}
+		entitiesWaiting.add(pos, entity);
 	}
 
 	/**
