@@ -4,6 +4,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.slf4j.Logger;
 
+import simkit.random.RandomStreams;
+import simkit.random.RandomVariateFactory;
+
 /**
  * A class to execute several simulation experiments sequentially. It uses a single thread to execute the simuation experiments.
  */
@@ -21,6 +24,8 @@ public abstract class BaseExperiment implements IExperiment {
 	private final PrintProgress progress;
 	/** The number of experiments to be carried out */
 	private final int nExperiments;
+	/** The seed of the experiment, from which the streams of random numbers of each replication are derived (ADR-022) */
+	private final long seed;
 
 	/**
 	 * Creates a new experiment.
@@ -32,8 +37,28 @@ public abstract class BaseExperiment implements IExperiment {
 		this.configProvider = config;
 		this.nExperiments = (config.getNRuns().isPresent()) ? config.getNRuns().getAsInt() : IExperiment.DEFAULT_RUNS;
 		this.progress = new PrintProgress(nExperiments + 1);
-		IExperiment.setSeed(config.getSeed().isPresent() ? config.getSeed().getAsLong() : IExperiment.getSeed());
+		this.seed = config.getSeed().isPresent() ? config.getSeed().getAsLong() : IExperiment.getSeed();
+		// The model and whatever runs before the replications draw from the seed of the experiment itself
+		IExperiment.setSeed(seed);
     }
+
+	/**
+	 * Returns the seed of the experiment
+	 * @return The seed of the experiment
+	 */
+	public long getExperimentSeed() {
+		return seed;
+	}
+
+	/**
+	 * Gives the current thread the streams of random numbers of a replication, derived from the seed of the experiment and the index of
+	 * the replication (ADR-022), so that a replication draws the same numbers whether it runs alone, after others or in parallel. It is
+	 * called before each replication, in the thread that runs it. Subclasses that use other generators override it to seed them too.
+	 * @param index The index of the replication
+	 */
+	protected void assignStreams(int index) {
+		RandomVariateFactory.getDefaultRandomNumber().setSeed(RandomStreams.seedOf(seed, index, RandomStreams.DEFAULT_STREAM));
+	}
 
 	@Override
 	public String getDescription() {
@@ -84,6 +109,7 @@ public abstract class BaseExperiment implements IExperiment {
 				}
 			else {
 				for (int i = 0; i < nExperiments; i++) {
+					assignStreams(i);
 					runExperiment(i);
 				}
 			}
@@ -107,6 +133,7 @@ public abstract class BaseExperiment implements IExperiment {
 		@Override
 		public void run() {
 			for (int sim = firstIndex; sim <= lastIndex; sim++) {
+				assignStreams(sim);
 				runExperiment(sim);
 				progress.print();
 			}

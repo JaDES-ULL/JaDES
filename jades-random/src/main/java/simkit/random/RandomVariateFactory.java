@@ -24,7 +24,7 @@ public class RandomVariateFactory {
     protected static final Map<String, Class<?>> cache = new HashMap<>();
     protected static Set<String> searchPackages = new LinkedHashSet<>();
     protected static boolean verbose = false;
-    protected static RandomNumber DEFAULT_RNG = RandomNumberFactory.getInstance();
+    protected static RandomNumber DEFAULT_RNG = new PerThreadRandomNumber();
 
     static {
         searchPackages.add("simkit.random");

@@ -167,6 +167,28 @@ class BaseExperimentTest {
         }
     }
 
+    /** Runs an experiment that draws three numbers in each replication, and returns them by replication */
+    private static java.util.Map<Integer, java.util.List<Double>> draws(int nRuns, boolean parallel, int nThreads) {
+        CommonArguments args = new CommonArguments();
+        args.nRuns = nRuns;
+        args.seed = 12345L;
+        args.parallel = parallel;
+        args.nThreads = nThreads;
+        DrawingExperiment experiment = new DrawingExperiment(args);
+        experiment.run();
+        return experiment.draws;
+    }
+
+    @Test
+    void shouldDrawTheSameNumbersInEachReplication_sequentiallyOrInParallel() {
+        final java.util.Map<Integer, java.util.List<Double>> sequential = draws(6, false, 1);
+        assertEquals(sequential, draws(6, true, 3), "Parallel replications must draw what they draw sequentially");
+        assertEquals(sequential, draws(6, true, 4));
+        // A replication does not depend on how many come after it
+        assertEquals(sequential.get(1), draws(2, false, 1).get(1));
+        assertNotEquals(sequential.get(0), sequential.get(1), "Each replication has its own stream");
+    }
+
     // Concrete implementation for testing
     private static class TestExperiment extends BaseExperiment {
 
@@ -187,6 +209,30 @@ class BaseExperimentTest {
         @Override
         public void runExperiment(int ind) {
             // Test implementation
+        }
+    }
+
+    private static class DrawingExperiment extends BaseExperiment {
+        private final java.util.Map<Integer, java.util.List<Double>> draws = new java.util.concurrent.ConcurrentHashMap<>();
+
+        public DrawingExperiment(CommonArguments arguments) {
+            super("Drawing", arguments);
+        }
+
+        @Override
+        public void beforeStart() {
+            // Nothing to prepare
+        }
+
+        @Override
+        public void afterFinalize() {
+            // Nothing to close
+        }
+
+        @Override
+        public void runExperiment(int ind) {
+            final simkit.random.RandomNumber rng = simkit.random.RandomVariateFactory.getDefaultRandomNumber();
+            draws.put(ind, java.util.List.of(rng.draw(), rng.draw(), rng.draw()));
         }
     }
 

@@ -134,7 +134,7 @@ The options come from `CommonArguments` in `jades-core`:
 | Option | Default | Description |
 |--------|---------|-------------|
 | `-r`, `--runs <n>` | 1 (10 in `ICUMain`) | Number of independent replications; the event trace is printed only with `-r 1` |
-| `-s`, `--seed <n>` | the default seed of `IExperiment` | Seed of the pseudo-random generator; the same seed gives the same results when the replications run sequentially |
+| `-s`, `--seed <n>` | the default seed of `IExperiment` | Seed of the pseudo-random generator; the same seed gives the same results, and each replication draws from streams of its own, so it gives the same results sequentially or in parallel |
 | `-p`, `--parallel` | false | Run the replications in parallel |
 | `-th`, `--nthreads <n>` | available processors | Number of threads for parallel runs |
 
@@ -144,7 +144,7 @@ The options come from `CommonArguments` in `jades-core`:
 
 With the parameters of Table 2, all 96 patients should go through triage, nearly all of them should start their consultation before the end of the shift, and about 19 should go through the diagnostic branch. As a face validity check, the physician utilisation can be compared with the offered load of an M/D/3 approximation: with $\lambda = 12\ \mathrm{patients/h}$, $\mu_{\mathrm{cons}}^{-1} \approx 11.5\ \mathrm{min}$ and $c = 3$ servers, the consultations alone give $\rho = \lambda / (c \cdot \mu) \approx 0.77$.
 
-A single replication with seed 12345 (`-r 1 -s 12345`) gives this: all 96 patients go through triage and consultation, 19 of them need diagnostic tests, and 92 have left by the end of the shift with an average sojourn of 19.8 min. Utilisation is 30.0 % for the nurses (exactly $96 \cdot 3 / (2 \cdot 480)$), 81.6 % for the physicians (consultations plus second evaluations) and 35.4 % for the technicians.
+A single replication with seed 12345 (`-r 1 -s 12345`) gives this: all 96 patients go through triage and consultation, 16 of them need diagnostic tests, and 92 have left by the end of the shift with an average sojourn of 18.9 min. Utilisation is 30.0 % for the nurses (exactly $96 \cdot 3 / (2 \cdot 480)$), 79.4 % for the physicians (consultations plus second evaluations) and 31.3 % for the technicians.
 
 ---
 

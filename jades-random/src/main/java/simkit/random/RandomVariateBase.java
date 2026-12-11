@@ -17,10 +17,11 @@ public abstract class RandomVariateBase implements RandomVariate {
     protected RandomNumber rng;
 
     /**
-     * Creates a new instance with a fresh {@link Congruential} generator.
+     * Creates a new instance that draws from the default generator ({@link RandomVariateFactory#getDefaultRandomNumber()}), so that a
+     * variate created without the factory, e.g., inside another variate, also depends on the seed of the experiment (ADR-022).
      */
     public RandomVariateBase() {
-        this.rng = RandomNumberFactory.getInstance();
+        this.rng = RandomVariateFactory.getDefaultRandomNumber();
     }
 
     @Override
