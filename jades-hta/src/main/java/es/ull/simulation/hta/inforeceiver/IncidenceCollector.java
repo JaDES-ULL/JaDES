@@ -114,7 +114,7 @@ public class IncidenceCollector extends EpidemiologicCollector {
 	}
 
 	@Override
-	public void incrementExperimentsPerformed() {
+	public synchronized void incrementExperimentsPerformed() {
 		super.incrementExperimentsPerformed();
 		final HTAModel model = getModel();
 		if (getExperimentsPerformed() == getNExperiments()) {

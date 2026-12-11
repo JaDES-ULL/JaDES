@@ -124,17 +124,8 @@ public class Guideline implements NamedAndDescribed {
 		
 		@Override
 		public int compareTo(GuidelineRange o) {
-			if (start < o.start)
-				return -1;
-			else if (start > o.start)
-				return 1;
-			else {
-				if (end < o.end)
-					return -1;
-				else if (end > o.end)
-					return 1;
-			}
-			return 0;
+			final int byStart = Double.compare(start, o.start);
+			return (byStart != 0) ? byStart : Double.compare(end, o.end);
 		}
 		
 	}

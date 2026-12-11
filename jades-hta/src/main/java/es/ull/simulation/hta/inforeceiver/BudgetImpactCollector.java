@@ -96,7 +96,7 @@ public class BudgetImpactCollector extends BasicListenerCollector implements JSO
 	}
 	
 	@Override
-	public void incrementExperimentsPerformed() {
+	public synchronized void incrementExperimentsPerformed() {
 		super.incrementExperimentsPerformed();
 		if (getExperimentsPerformed() == getNExperiments()) {
 			for (int interventionId = 0; interventionId < interventions.length; interventionId++) {

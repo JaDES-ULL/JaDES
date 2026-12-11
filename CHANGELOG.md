@@ -48,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `OSDiMain runDES` without `--outputs` failed with a `NullPointerException` in `OutputHub`; it now reports that the option is needed (SonarCloud)
 - `Location.equals` threw `ClassCastException` with an object of another type, and `Location` did not override `hashCode` (SonarCloud)
 - An interruption was printed and lost in `BaseExperiment`, `DelayListener`, `SingleThreadPool` and `StandardThreadPool`: the interrupt status is now restored, and an interrupted pool stops (SonarCloud)
+- The collectors of incidence, prevalence, budget impact and costs updated their results without synchronization when the parallel experiments ended; `Explainator.getInferredAxioms` returned the axioms found so far when the reasoner failed (SonarCloud)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

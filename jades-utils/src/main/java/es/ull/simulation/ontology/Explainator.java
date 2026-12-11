@@ -105,8 +105,9 @@ public class Explainator {
 
         try {
             iog.fillOntology(dataFactory, inferredOnt);
-        } catch (Exception e) {
-            e.printStackTrace();
+        } catch (RuntimeException e) {
+            reasoner.dispose();
+            throw new IllegalStateException("The reasoner could not infer the axioms of the ontology", e);
         }
 
         reasoner.dispose();

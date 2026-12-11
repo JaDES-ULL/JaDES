@@ -108,7 +108,7 @@ public class DiseaseMain extends HTAExperiment {
 		try {
 			final JCommander jc = JCommander.newBuilder().addObject(arguments).defaultProvider(new CommonArgumentsDefaultProvider()).build();
 			try {
-				jc.parse((PARAMS == "") ? args : PARAMS.split(" "));
+				jc.parse(PARAMS.isEmpty() ? args : PARAMS.split(" "));
 			} catch (Exception e) {
 				log.error("Error parsing arguments: " + e.getMessage());
 				jc.usage();

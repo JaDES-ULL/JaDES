@@ -76,7 +76,7 @@ public class BreakdownCostCollector extends BasicListenerCollector implements JS
 	}
 
 	@Override
-	public void incrementExperimentsPerformed() {
+	public synchronized void incrementExperimentsPerformed() {
 		super.incrementExperimentsPerformed();
 		if (getExperimentsPerformed() == getNExperiments()) {
 			for (int year = 0; year < maxAge-minAge+1; year++) {

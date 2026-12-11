@@ -57,7 +57,7 @@ public class EffectWrapper extends BaseModelItemWrapper {
 	/**
 	 * The cost parameter associated with this effect, if any.
 	 */
-    private Optional<ParameterWrapper> cost = null;
+    private Optional<ParameterWrapper> cost = Optional.empty();
 	/**
 	 * The strategies that replace those of the affected health condition, if this is a strategy replacement effect.
 	 */

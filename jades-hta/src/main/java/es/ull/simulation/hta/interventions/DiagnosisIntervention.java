@@ -75,18 +75,11 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 					result = (pat.getRandomNumber(name()) >= getSensitivity(DiagnosisIntervention.this, pat)) ? DetectionTestResult.FN : DetectionTestResult.TP;					
 				}
 				simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, result, this.getTs()));
-				switch(result) {
-				case TP:
+				// A true positive is diagnosed; both a true and a false positive are notified as a diagnosis
+				if (result == DetectionTestResult.TP)
 					pat.setDiagnosed(true);
-				case FP:
+				if (result == DetectionTestResult.TP || result == DetectionTestResult.FP)
 					simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, DiagnosisIntervention.this, this.getTs()));
-					break;
-				case FN:
-				case TN:
-				default:
-					break;
-				
-				}
 			}
 		}
 		
@@ -116,18 +109,11 @@ public abstract class DiagnosisIntervention extends Intervention implements Defi
 					result = (pat.getRandomNumber(name() + "_" + strategyStage.name()) >= ((DiagnosisStrategy)getStrategy()).getSensitivity(DiagnosisIntervention.this, pat)) ? DetectionTestResult.FN : DetectionTestResult.TP;					
 				}
 				simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, result, this.getTs()));
-				switch(result) {
-				case TP:
+				// A true positive is diagnosed; both a true and a false positive are notified as a diagnosis
+				if (result == DetectionTestResult.TP)
 					pat.setDiagnosed(true);
-				case FP:
+				if (result == DetectionTestResult.TP || result == DetectionTestResult.FP)
 					simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, DiagnosisIntervention.this, this.getTs()));
-					break;
-				case FN:
-				case TN:
-				default:
-					break;
-				
-				}
 			}
 		}
 		

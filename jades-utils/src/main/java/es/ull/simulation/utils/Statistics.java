@@ -442,7 +442,7 @@ public class Statistics {
 
 		@Override
 		public int compareTo(WeightedValue o) {
-			return (int)Math.signum(value - o.value);
+			return Double.compare(value, o.value);
 		}
 	}
 }

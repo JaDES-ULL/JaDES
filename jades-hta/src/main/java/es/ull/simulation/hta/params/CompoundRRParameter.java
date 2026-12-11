@@ -45,8 +45,6 @@ public class CompoundRRParameter extends Parameter {
 	protected final Collection<String> combinedParameterNames;
 	/** Combination method used to combine the relative risks */
 	private final CombinationMethod combMethod;
-    /** The model this component belongs to */
-    protected final HTAModel model;
 
 	/**
 	 * Creates a relative risk parameter that combines several parameters
@@ -55,7 +53,6 @@ public class CompoundRRParameter extends Parameter {
 	 */
 	public CompoundRRParameter(HTAModel model, String paramName, String description, String source, int year, Collection<String> combinedParameterNames, CombinationMethod combMethod) {
 		super(model, paramName, description, source, year, ParameterGroup.RISK);
-		this.model = model;
 		this.combinedParameterNames = combinedParameterNames;
 		this.combMethod = combMethod;
 	}
