@@ -74,15 +74,16 @@ public class OSDiMain {
     }
 
     private static void runDES(RunDESOsdiArgs args) {
+        if (args.htaArguments.outputsConfigFile == null) {
+            log.error("runDES needs a configuration file for the outputs (--outputs): the simulation would produce no results without it");
+            return;
+        }
         try {
             OWLOntologyDocumentSource source = OntologyLoader.getOntologyDocumentSourceFromString(args.osdiPath);
             OSDiWrapper osdi = new OSDiWrapper.Builder().build(source);
 
             OSDiExperimentConfigurationProvider configProvider = new OSDiExperimentConfigurationProvider(args, osdi);
-            JsonOutputConfigProvider outputConfigProvider = null;
-            if (args.htaArguments.outputsConfigFile != null) {
-                outputConfigProvider = new JsonOutputConfigProvider(args.htaArguments.outputsConfigFile);
-            }
+            JsonOutputConfigProvider outputConfigProvider = new JsonOutputConfigProvider(args.htaArguments.outputsConfigFile);
             OSDiExperiment desExperiment = new OSDiExperiment(configProvider, outputConfigProvider);
             desExperiment.initializeModel();
             desExperiment.run();

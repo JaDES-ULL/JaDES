@@ -2,6 +2,8 @@ package es.ull.simulation.hta.output;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Objects;
+
 import es.ull.simulation.hta.HTAExperiment;
 import es.ull.simulation.hta.config.IHTAOutputConfigProvider;
 import es.ull.simulation.hta.inforeceiver.BasicHTAListener;
@@ -28,6 +30,7 @@ public class OutputHub {
 	 * @throws IOException If there is an error reading the configuration file
 	 */
 	public OutputHub(HTAExperiment exp, IHTAOutputConfigProvider config) throws IOException {
+		Objects.requireNonNull(config, "The configuration of the outputs must not be null");
 		this.exp = exp;
 		this.baseCaseOutputItems.addAll(config.getBaseCaseOutputItems(exp));
 		this.psaOutputItems.addAll(config.getPSAOutputItems(exp));
