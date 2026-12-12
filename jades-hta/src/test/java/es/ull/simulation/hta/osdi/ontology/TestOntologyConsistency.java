@@ -51,9 +51,9 @@ import org.semanticweb.owlapi.util.SimpleIRIMapper;
 public class TestOntologyConsistency {
     /** The local copies of the ontologies imported by OSDi (see {@link OSDiWrapper}) */
     private static final Map<String, String> LOCAL_IMPORTS = Map.of(
-        "http://www.w3.org/2004/02/skos/core", "/skos.rdf",
-        "http://www.w3.org/2006/time", "/time.owl",
-        "http://www.w3.org/2006/time#2016", "/time.owl");
+        "http://www.w3.org/2004/02/skos/core", "skos.rdf",
+        "http://www.w3.org/2006/time", "time.owl",
+        "http://www.w3.org/2006/time#2016", "time.owl");
     /** The ontology of malformed models, checked case by case */
     private static final String MALFORMED = "OSDi_test_tree_malformed.ttl";
     /**
@@ -76,7 +76,7 @@ public class TestOntologyConsistency {
             final URL resource = Objects.requireNonNull(TestOntologyConsistency.class.getResource(entry.getValue()), entry.getValue());
             manager.getIRIMappers().add(new SimpleIRIMapper(IRI.create(entry.getKey()), IRI.create(resource)));
         }
-        final URL osdi = Objects.requireNonNull(TestOntologyConsistency.class.getResource("/OSDi.ttl"));
+        final URL osdi = Objects.requireNonNull(TestOntologyConsistency.class.getResource("OSDi.ttl"));
         final OWLOntology core = manager.loadOntologyFromOntologyDocument(IRI.create(osdi));
         // The test ontologies import the version IRI of OSDi, which is solved with the local copy
         final IRI versionIRI = core.getOntologyID().getVersionIRI().orElseThrow();

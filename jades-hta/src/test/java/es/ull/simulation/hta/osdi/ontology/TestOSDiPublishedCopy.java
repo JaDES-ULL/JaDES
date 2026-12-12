@@ -55,7 +55,7 @@ public class TestOSDiPublishedCopy {
     private static final String OSDI_IRI = "https://w3id.org/ontologies-ULL/OSDi";
     /**
      * The SHA-256 fingerprint (line endings normalized to LF) of the OSDi.ttl published for each version in the repository of OSDi. When a
-     * new version is published, its OSDi.ttl is copied unchanged into jades-hta/src/main/resources and its fingerprint is added here.
+     * new version is published, its OSDi.ttl is copied unchanged into jades-hta/src/main/resources/es/ull/simulation/hta/osdi/ontology and its fingerprint is added here.
      */
     private static final Map<String, String> PUBLISHED_SHA256 = Map.of(
         "1.3", "bc1295056d702387c2f9bb7f02bde2c0d31c596b4e4e0942bd4e8a9faaf5e60b",
@@ -65,9 +65,9 @@ public class TestOSDiPublishedCopy {
     private static final String DRAFT_SUFFIX = "-dev";
     /** The local copies of the ontologies imported by OSDi (see {@link OSDiWrapper}) */
     private static final Map<String, String> LOCAL_IMPORTS = Map.of(
-        "http://www.w3.org/2004/02/skos/core", "/skos.rdf",
-        "http://www.w3.org/2006/time", "/time.owl",
-        "http://www.w3.org/2006/time#2016", "/time.owl");
+        "http://www.w3.org/2004/02/skos/core", "skos.rdf",
+        "http://www.w3.org/2006/time", "time.owl",
+        "http://www.w3.org/2006/time#2016", "time.owl");
     /** An import of some version of OSDi in a Turtle file */
     private static final Pattern OSDI_IMPORT = Pattern.compile("owl:imports\\s+<(" + Pattern.quote(OSDI_IRI) + "/[^>]*)>");
     /** A mention of a version of OSDi in a comment, e.g., "Individuals for OSDi ontology, version 1.3" */
@@ -85,7 +85,7 @@ public class TestOSDiPublishedCopy {
             final URL resource = Objects.requireNonNull(TestOSDiPublishedCopy.class.getResource(entry.getValue()), entry.getValue());
             manager.getIRIMappers().add(new SimpleIRIMapper(IRI.create(entry.getKey()), IRI.create(resource)));
         }
-        final URL copy = Objects.requireNonNull(TestOSDiPublishedCopy.class.getResource("/OSDi.ttl"));
+        final URL copy = Objects.requireNonNull(TestOSDiPublishedCopy.class.getResource("OSDi.ttl"));
         osdi = manager.loadOntologyFromOntologyDocument(IRI.create(copy));
         versionInfo = getHeaderLiteral(OWLRDFVocabulary.OWL_VERSION_INFO.getIRI())
             .orElseThrow(() -> new AssertionError("The copy of OSDi declares no owl:versionInfo"));
@@ -136,7 +136,7 @@ public class TestOSDiPublishedCopy {
         assertNotNull(expected, "No fingerprint recorded for OSDi " + versionInfo + ": if it is published, add the SHA-256 of its OSDi.ttl to "
             + "PUBLISHED_SHA256; otherwise, mark the copy as a draft (owl:versionInfo \"" + versionInfo + DRAFT_SUFFIX + "\")");
         final byte[] content;
-        try (InputStream stream = Objects.requireNonNull(TestOSDiPublishedCopy.class.getResourceAsStream("/OSDi.ttl"))) {
+        try (InputStream stream = Objects.requireNonNull(TestOSDiPublishedCopy.class.getResourceAsStream("OSDi.ttl"))) {
             content = stream.readAllBytes();
         }
         assertEquals(expected, fingerprint(content), "The copy of OSDi " + versionInfo + " differs from the published file. Publish the change in "

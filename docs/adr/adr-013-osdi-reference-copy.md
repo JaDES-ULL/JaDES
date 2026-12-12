@@ -6,13 +6,13 @@
 
 ## Context
 
-`jades-hta` reads OSDi from a local copy, `jades-hta/src/main/resources/OSDi.ttl`, and the ontology is published in its own repository (`ontologies-ULL/OSDi`) and resolved through w3id. During phases 2 to 18 of the OSDi 1.3 design, the ontology was changed in the copy of JaDES, which kept declaring version 1.2 without being it: the same version IRI meant two different files, and whoever used OSDi without JaDES saw something else.
+`jades-hta` reads OSDi from a local copy, `jades-hta/src/main/resources/es/ull/simulation/hta/osdi/ontology/OSDi.ttl`, and the ontology is published in its own repository (`ontologies-ULL/OSDi`) and resolved through w3id. During phases 2 to 18 of the OSDi 1.3 design, the ontology was changed in the copy of JaDES, which kept declaring version 1.2 without being it: the same version IRI meant two different files, and whoever used OSDi without JaDES saw something else.
 
 ## Decision
 
 **Option A: OSDi is pinned to a published version.**
 
-- The OSDi repository is the reference. `jades-hta/src/main/resources/OSDi.ttl` is an identical copy of a published version.
+- The OSDi repository is the reference. `jades-hta/src/main/resources/es/ull/simulation/hta/osdi/ontology/OSDi.ttl` is an identical copy of a published version.
 - **Changes to the ontology** are published in the OSDi repository: X.Y.Z if they are additive, X.(Y+1) if they change the meaning of something published.
 - **Drafts.** If a phase of JaDES needs the ontology before publishing it, the copy becomes a draft with its own version (e.g., `owl:versionInfo "1.5-dev"`, `owl:versionIRI <…/OSDi/1.5>`), never that of a published version, and the imports of the test ontologies, the examples and their catalogs change at the same time.
 - **Check.** `TestOSDiPublishedCopy` checks the header (version and a single `owl:priorVersion`), compares the SHA-256 fingerprint of the copy (with LF line endings) with the one recorded for its version in `PUBLISHED_SHA256`, and requires every test ontology and example to import the version of the copy. A draft skips the fingerprint. When a version is published, the fingerprint of the published file is recorded.

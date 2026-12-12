@@ -53,16 +53,17 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 	private final static OSDiLogger log = OSDiLogger.getLogger(OSDiWrapper.class);
 
 	/**
-	 * The local resource that contains the OSDi ontology (expressed as String)
+	 * The local resource that contains the OSDi ontology, relative to the package of this class (the resources of the ontologies are
+	 * in the path of the package, so that they cannot collide with resources of other jars)
 	 */
-	private final static String LOCAL_ONTOLOGY = "/OSDi.ttl";
+	private final static String LOCAL_ONTOLOGY = "OSDi.ttl";
 	/**
-	 * Local copies of the ontologies imported by OSDi: ontology IRI (or version IRI) -> resource
+	 * Local copies of the ontologies imported by OSDi: ontology IRI (or version IRI) -> resource, relative to the package of this class
 	 */
 	private final static Map<String, String> LOCAL_IMPORTS = Map.of(
-		"http://www.w3.org/2004/02/skos/core", "/skos.rdf",
-		"http://www.w3.org/2006/time", "/time.owl",
-		"http://www.w3.org/2006/time#2016", "/time.owl");
+		"http://www.w3.org/2004/02/skos/core", "skos.rdf",
+		"http://www.w3.org/2006/time", "time.owl",
+		"http://www.w3.org/2006/time#2016", "time.owl");
 	/**
 	 * The IRI for the OSDi ontology (expressed as String)
 	 */

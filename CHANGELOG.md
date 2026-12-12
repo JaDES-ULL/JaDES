@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `BaseModel` builds the two arms of a decision tree: a type of model implements `generateArm` and `getArmName` instead of `createTree`, and the arms can be arranged in another order or with the comparator twice (`ArmArrangement`, P-67)
 - Each replication of an experiment draws from streams of its own, derived from the seed of the experiment and its index, so that it gives the same results alone, after others or in parallel; the results of a given seed change (ADR-022, P-66)
 - Variates created without `RandomVariateFactory` (e.g., inside other variates) draw from the default generator instead of a private one with a fixed seed (ADR-022)
+- `OSDi.ttl`, `skos.rdf`, `time.owl` and their `catalog-v001.xml` are in the package path `es/ull/simulation/hta/osdi/ontology/` of the `jades-hta` jar instead of its root, so that they cannot collide with resources of other jars (P-02)
 - The warning about a linear effect that turns a probability into a value out of [0, 1] also uses the expected values of uncertain parameters, and the DES warns about the first modified value out of [0, 1] during the simulation; the values are still not truncated (OSDi-D3, P-69)
 
 ### Deprecated
