@@ -706,6 +706,11 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P77_Experiment", "Coexistent composite guideline: its sub-guidelines apply together",
                 leaves("TT_P77_", leaf(1.0)),
                 outcomes(72700.0, 65.0, 55.25), outcomes(66200.0, 65.0, 55.25)));
+        // P78: P02 with second-order parameters (exponential cost, Bernoulli risk, beta disutility): the deterministic
+        // values are the expected ones, so the results are those of P02
+        cases.add(tc(PAYOFFS, "TT_P78_Experiment", "Second-order parameters with distributions of one and two parameters",
+                leaves("TT_P78_", leaf(0.8, "Severe"), leaf(0.2, "Normal")),
+                outcomes(83000.0, 55.0, 37.75), outcomes(85000.0, 49.0, 27.25)));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.

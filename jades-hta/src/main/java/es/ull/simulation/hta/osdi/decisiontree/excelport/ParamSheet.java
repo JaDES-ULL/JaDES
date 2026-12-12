@@ -229,8 +229,15 @@ public class ParamSheet implements SheetWrapper {
                 if (probabilisticExpressionOpt.isPresent()) {
                     ProbabilisticExpressionWrapper probabilisticExpression = probabilisticExpressionOpt.get();
                     ColumnNames.PROBABILISTIC_DISTRIBUTION.getOrCreateCell(newRow).setCellValue(probabilisticExpression.getProbabilityDistribution().name());
-                    ColumnNames.DIST_PARAM1.getOrCreateCell(newRow).setCellValue(probabilisticExpression.getParameterValues()[0]);
-                    ColumnNames.DIST_PARAM2.getOrCreateCell(newRow).setCellValue(probabilisticExpression.getParameterValues()[1]);
+                    // A distribution has one or two parameters (DIST_PARAM1 and DIST_PARAM2): the unused column is left blank
+                    final double[] distParams = probabilisticExpression.getParameterValues();
+                    ColumnNames.DIST_PARAM1.getOrCreateCell(newRow).setCellValue(distParams[0]);
+                    if (distParams.length > 1) {
+                        ColumnNames.DIST_PARAM2.getOrCreateCell(newRow).setCellValue(distParams[1]);
+                    }
+                    else {
+                        ColumnNames.DIST_PARAM2.getOrCreateCell(newRow).setBlank();
+                    }
                     ProbabilisticFormulas refFormula = ProbabilisticFormulas.fromOSDiDistribution(probabilisticExpression.getProbabilityDistribution());
                     String formula = refFormula.getFormula(newRow.getRowNum());
                     ColumnNames.PROBABILISTIC_VALUE.getOrCreateCell(newRow).setCellFormula(formula);
