@@ -16,7 +16,6 @@ Sources:
 
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
-| P-06 | DES: there is no Poisson generator (`PoissonVariate`). | 1.3 transfer | — |
 | P-08 | Coverage gaps: strategies with utilities; guidelines with discount or within the time window of a node; `ADD_DISTINCT` with shared guideline costs; stages and sequential rules; assertions on pathways and acute manifestations in the DES; probabilistic or calculated parameters; in the DES, costs of the health technologies of a strategy and replacements on a development. Check which ones are still uncovered before writing tests. | Claude.MD; 1.3 design, phases 5 and 20.5 | — |
 | P-09 | Tree tests compare the structure of the arms only when the leaves are declared for each arm; the rest assume that the leaves are the same in every arm. | 1.3 design, phase 9 | — |
 | P-10 | The warning about the frequency of an acute target is emitted twice per model. Check whether it still happens. | 1.3 design, phase 15 | — |
