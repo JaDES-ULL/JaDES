@@ -108,7 +108,7 @@ osdi:TT_I01_DevA_OnsetCost rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I01_DevA_Risk
 osdi:TT_I01_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_I01_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.6"^^xsd:double .
@@ -251,7 +251,7 @@ osdi:TT_I01_ManX_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I01_ManX_Risk
 osdi:TT_I01_ManX_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_I01_Model ;
                       osdi:hasDescription "Probability of ManX" ;
                       osdi:hasExpectedValue "0.2"^^xsd:double .
@@ -313,7 +313,7 @@ osdi:TT_I01_ManY_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I01_ManY_Risk
 osdi:TT_I01_ManY_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_I01_Model ;
                       osdi:hasDescription "Probability of ManY" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -509,7 +509,7 @@ osdi:TT_I02_ManX_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I02_ManX_Risk
 osdi:TT_I02_ManX_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_I02_Model ;
                       osdi:hasDescription "Probability of ManX" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -584,7 +584,7 @@ osdi:TT_I02_ManY_OnsetCost rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I02_ManY_Risk
 osdi:TT_I02_ManY_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_I02_Model ;
                       osdi:hasDescription "Probability of ManY" ;
                       osdi:hasExpectedValue "0.2"^^xsd:double .
@@ -867,7 +867,7 @@ osdi:TT_I03_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I03_DevA_Risk
 osdi:TT_I03_DevA_Risk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:includedByModel osdi:TT_I03_Model ;
     osdi:hasDescription "Probability of DevA" ;
     osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -948,7 +948,7 @@ osdi:TT_I03_ManC_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I03_ManC_Risk
 osdi:TT_I03_ManC_Risk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:includedByModel osdi:TT_I03_Model ;
     osdi:hasDescription "Probability of an episode of ManC (ignored, since ManC is the target of the interventions)" ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
@@ -990,7 +990,7 @@ osdi:TT_I03_ManX_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I03_ManX_Risk
 osdi:TT_I03_ManX_Risk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:includedByModel osdi:TT_I03_Model ;
     osdi:hasDescription "Probability of ManX" ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
@@ -1118,7 +1118,7 @@ osdi:TT_I04_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I04_DevA_Risk
 osdi:TT_I04_DevA_Risk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:includedByModel osdi:TT_I04_Model ;
     osdi:hasDescription "Probability of DevA (ignored, since DevA is the target of the interventions)" ;
     osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -1196,7 +1196,7 @@ osdi:TT_I04_ManX_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I04_ManX_Risk
 osdi:TT_I04_ManX_Risk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:includedByModel osdi:TT_I04_Model ;
     osdi:hasDescription "Probability of ManX" ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
@@ -1257,7 +1257,7 @@ osdi:TT_I04_ManY_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_I04_ManY_Risk
 osdi:TT_I04_ManY_Risk rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
-    osdi:hasDataItemType osdi:DI_Incidence ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:includedByModel osdi:TT_I04_Model ;
     osdi:hasDescription "Probability of ManY" ;
     osdi:hasExpectedValue "0.5"^^xsd:double .

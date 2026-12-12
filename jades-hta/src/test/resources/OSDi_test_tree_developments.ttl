@@ -266,7 +266,7 @@ osdi:TT_S02_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S02_DevA_Risk
 osdi:TT_S02_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S02_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -497,7 +497,7 @@ osdi:TT_S04_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S04_DevA_Risk
 osdi:TT_S04_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S04_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -558,7 +558,7 @@ osdi:TT_S04_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S04_DevB_Risk
 osdi:TT_S04_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S04_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -694,7 +694,7 @@ osdi:TT_S05_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S05_DevA_Risk
 osdi:TT_S05_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S05_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -755,7 +755,7 @@ osdi:TT_S05_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S05_DevB_Risk
 osdi:TT_S05_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S05_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -895,7 +895,7 @@ osdi:TT_S06_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S06_DevA_Risk
 osdi:TT_S06_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S06_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -956,7 +956,7 @@ osdi:TT_S06_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S06_DevB_Risk
 osdi:TT_S06_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S06_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -998,7 +998,7 @@ osdi:TT_S06_DevC_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S06_DevC_Risk
 osdi:TT_S06_DevC_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S06_Model ;
                       osdi:hasDescription "Probability of DevC" ;
                       osdi:hasExpectedValue "0.2"^^xsd:double .
@@ -1142,7 +1142,7 @@ osdi:TT_S07_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S07_DevA_Risk
 osdi:TT_S07_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S07_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -1203,7 +1203,7 @@ osdi:TT_S07_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S07_DevB_Risk
 osdi:TT_S07_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S07_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -1351,7 +1351,7 @@ osdi:TT_S08_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S08_DevA_Risk
 osdi:TT_S08_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S08_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.6"^^xsd:double .
@@ -1444,7 +1444,7 @@ osdi:TT_S08_DevC_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S08_DevC_Risk
 osdi:TT_S08_DevC_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S08_Model ;
                       osdi:hasDescription "Probability of DevC" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -1486,7 +1486,7 @@ osdi:TT_S08_DevD_Disutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S08_DevD_Risk
 osdi:TT_S08_DevD_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S08_Model ;
                       osdi:hasDescription "Probability of DevD" ;
                       osdi:hasExpectedValue "0.7"^^xsd:double .
@@ -1636,7 +1636,7 @@ osdi:TT_S09_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S09_DevA_Risk
 osdi:TT_S09_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S09_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -1697,7 +1697,7 @@ osdi:TT_S09_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S09_DevB_Risk
 osdi:TT_S09_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S09_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -1758,7 +1758,7 @@ osdi:TT_S09_DevE_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S09_DevE_Risk
 osdi:TT_S09_DevE_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S09_Model ;
                       osdi:hasDescription "Probability of DevE" ;
                       osdi:hasExpectedValue "0.4"^^xsd:double .
@@ -1895,7 +1895,7 @@ osdi:TT_S10_DevA_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S10_DevA_Risk
 osdi:TT_S10_DevA_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S10_Model ;
                       osdi:hasDescription "Probability of DevA" ;
                       osdi:hasExpectedValue "0.3"^^xsd:double .
@@ -2102,7 +2102,7 @@ osdi:TT_S20_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S20_DevB_Risk
 osdi:TT_S20_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S20_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -2288,7 +2288,7 @@ osdi:TT_S21_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S21_DevB_Risk
 osdi:TT_S21_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S21_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .
@@ -2476,7 +2476,7 @@ osdi:TT_S24_DevB_LERMagnitude rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_S24_DevB_Risk
 osdi:TT_S24_DevB_Risk rdf:type owl:NamedIndividual ,
                                osdi:DeterministicParameter ;
-                      osdi:hasDataItemType osdi:DI_Incidence ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                       osdi:includedByModel osdi:TT_S24_Model ;
                       osdi:hasDescription "Probability of DevB" ;
                       osdi:hasExpectedValue "0.5"^^xsd:double .

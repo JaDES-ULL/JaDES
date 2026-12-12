@@ -433,7 +433,7 @@ osdi:TEST_SevereDevelopmentDisutility rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#TEST_SevereDevelopmentIncidence
 osdi:TEST_SevereDevelopmentIncidence rdf:type owl:NamedIndividual ,
                                               osdi:DeterministicParameter ;
-                                     osdi:hasDataItemType osdi:DI_Incidence ;
+                                     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
                                      osdi:includedByModel osdi:TEST_DecisionTreeModel1 ,
                                                           osdi:TEST_DecisionTreeModel2 ,
                                                           osdi:TEST_DecisionTreeModel3 ,

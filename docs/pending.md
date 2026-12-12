@@ -16,7 +16,6 @@ Sources:
 
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
-| P-01 | About 150 `DI_Incidence` without reference period remain in eight tree test files; they only produce W3 warnings. Declare each as `DI_LifetimeProbability` (no expected value changes). | 1.4 plan, phase 10.3 | — |
 | P-02 | `/OSDi.ttl`, `/skos.rdf` and `/time.owl` are at the root of the jar: move them to a package path to avoid classpath collisions. | Claude.MD | — |
 | P-03 | Excel: `ParamSheet` always reads two parameters of a distribution, so it fails with one-parameter distributions (exponential, Poisson, Bernoulli). | 1.3 transfer | — |
 | P-04 | Excel: the exponential formula `-LN(RAND() / λ)` is not the inverse of the exponential (`-LN(RAND()) / λ`). | 1.3 transfer | — |
