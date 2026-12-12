@@ -43,6 +43,10 @@ public class EffectWrapper extends BaseModelItemWrapper {
 	 */
 	private final TreeMap<IModelItemWrapper, ModifierOperation> operations = new TreeMap<>();
 	/**
+	 * The modified items that are probabilities, whose modified values should be within [0, 1].
+	 */
+	private final Set<IModelItemWrapper> probabilityItems = new TreeSet<>();
+	/**
 	 * The name of the intervention or condition that produced this effect.
 	 */
 	private final Set<IModelItemWrapper> causes = new TreeSet<>();
@@ -174,6 +178,9 @@ public class EffectWrapper extends BaseModelItemWrapper {
 		// The data item type is read from the ontology, since the affected item may not be initialized yet
 		final OSDiDataItemType targetType = OSDiDataItemType.fromIndividualIRI(wrap.getValue(itemIRI, OSDiObjectProperty.HAS_DATA_ITEM_TYPE).orElse(null));
 		final ModifierOperation operation = resolveOperation(effectMagnitude.getDataItemType(), targetType, getShortName(), modifiedItem.getShortName());
+		if (targetType.isProbability()) {
+			probabilityItems.add(modifiedItem);
+		}
 		if (ModifierOperation.TIME_HAZARD_RATIO.equals(operation)) {
 			if (wrap.isInstanceOf(itemIRI, OSDiClass.FIRST_ORDER_UNCERTAINTY_PARAMETER)) {
 				throw new UnsupportedOSDiFeatureException("The effect " + getShortName() + " applies a hazard ratio to the time to event " + modifiedItem.getShortName()
@@ -191,22 +198,38 @@ public class EffectWrapper extends BaseModelItemWrapper {
 	}
 
 	/**
-	 * Warns if a linear operation on a probability produces a value out of [0, 1]. It can only be checked when the probability and the
-	 * magnitude are deterministic.
+	 * Warns if a linear operation on a probability produces a value out of [0, 1] with the expected values of the probability and the
+	 * magnitude (decision OSDi-D3: the value is not truncated). The check needs both expected values; with uncertain parameters, the
+	 * sampled values may still leave [0, 1], which the DES reports when it happens (see {@link es.ull.simulation.hta.params.modifiers.CompositeParameterModifier}).
 	 */
 	private void warnIfOutOfRange(OSDiWrapper wrap, IRI itemIRI, ModifierOperation operation, String itemName) {
 		final IRI magnitudeIRI = effectMagnitude.getIndividualIRI();
-		if (wrap.isInstanceOf(itemIRI, OSDiClass.DETERMINISTIC_PARAMETER) && wrap.isInstanceOf(magnitudeIRI, OSDiClass.DETERMINISTIC_PARAMETER)) {
-			final OptionalDouble value = wrap.getDoubleValue(itemIRI, OSDiDataProperty.HAS_EXPECTED_VALUE);
-			final OptionalDouble magnitude = wrap.getDoubleValue(magnitudeIRI, OSDiDataProperty.HAS_EXPECTED_VALUE);
-			if (value.isPresent() && magnitude.isPresent()) {
-				final double result = operation.apply(value.getAsDouble(), magnitude.getAsDouble());
-				if (result < 0.0 || result > 1.0) {
-					log.warn(getIndividualIRI(), OSDiObjectProperty.HAS_EFFECT_MAGNITUDE, "The effect " + getShortName() + " turns the probability " + itemName
-						+ " into " + result + ", which is out of [0, 1]. The value is not truncated.");
-				}
-			}
+		final OptionalDouble value = wrap.getDoubleValue(itemIRI, OSDiDataProperty.HAS_EXPECTED_VALUE);
+		final OptionalDouble magnitude = wrap.getDoubleValue(magnitudeIRI, OSDiDataProperty.HAS_EXPECTED_VALUE);
+		if (value.isPresent() && magnitude.isPresent()) {
+			final boolean deterministic = wrap.isInstanceOf(itemIRI, OSDiClass.DETERMINISTIC_PARAMETER) && wrap.isInstanceOf(magnitudeIRI, OSDiClass.DETERMINISTIC_PARAMETER);
+			outOfRangeMessage(getShortName(), itemName, operation, value.getAsDouble(), magnitude.getAsDouble(), deterministic)
+				.ifPresent(msg -> log.warn(getIndividualIRI(), OSDiObjectProperty.HAS_EFFECT_MAGNITUDE, msg));
 		}
+	}
+
+	/**
+	 * Returns the warning for a linear operation on a probability whose result, with the expected values, is out of [0, 1]
+	 * @param effectName The name of the effect
+	 * @param itemName The name of the probability
+	 * @param operation The operation of the effect
+	 * @param value The expected value of the probability
+	 * @param magnitude The expected value of the magnitude
+	 * @param deterministic True if both the probability and the magnitude are deterministic
+	 * @return The warning, or an empty optional if the result is within [0, 1]
+	 */
+	static Optional<String> outOfRangeMessage(String effectName, String itemName, ModifierOperation operation, double value, double magnitude, boolean deterministic) {
+		final double result = operation.apply(value, magnitude);
+		if (result >= 0.0 && result <= 1.0) {
+			return Optional.empty();
+		}
+		return Optional.of("The effect " + effectName + " turns the probability " + itemName + " into " + result
+			+ (deterministic ? "" : " with the expected values") + ", which is out of [0, 1]. The value is not truncated.");
 	}
 
 	/**
@@ -343,6 +366,15 @@ public class EffectWrapper extends BaseModelItemWrapper {
 	 */
 	public ModifierOperation getOperation(IModelItemWrapper modifiedItem) {
 		return operations.get(modifiedItem);
+	}
+
+	/**
+	 * Returns true if an item modified by this effect is a probability, according to its data item type
+	 * @param modifiedItem An item modified by this effect
+	 * @return True if the item is a probability; false if it is not, or if the effect does not modify it
+	 */
+	public boolean modifiesProbability(IModelItemWrapper modifiedItem) {
+		return probabilityItems.contains(modifiedItem);
 	}
 
 	/**

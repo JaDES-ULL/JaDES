@@ -61,7 +61,6 @@ Milestone of this area: the biotinidase example in the DES.
 | P-27 | Target in a manifestation of one or several developments: which developments does the patient present? | 1.3 design, "Pendientes de decidir" | — |
 | P-28 | Periodic guidelines, continuous or discrete: the tree spreads the cost of each application over its period (about 62 € per case for the hearing aids of the biotinidase example). Decide whether applications are counted as discrete, at the start of each period. | 1.4 plan, phase 9 | — |
 | P-29 | A relapse with its own clinical evolution: consider whether a pathway may require a strategy outcome. | 1.3 design, phase 10 | — |
-| P-69 | An effect whose magnitude is a risk difference (`SUBTRACT`) can give a probability below 0 or above 1, both in the decision tree (`x - m` in the Excel model) and in the DES (`ModifierOperation.SUBTRACT`): e.g., `TT_P02_Experiment` with a risk of 0 gives -0.3. Decide whether the result is bounded to [0, 1], or whether the validator warns about it (OSDi-D3). | Found on 2026-12-11 while closing P-67 | — |
 
 ## Decision tree improvements
 

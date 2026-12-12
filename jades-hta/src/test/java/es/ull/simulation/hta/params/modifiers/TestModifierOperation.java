@@ -62,6 +62,22 @@ public class TestModifierOperation {
         assertEquals(1 - Math.sqrt(0.6), composite.getModifiedValue(null, 0.8), TOLERANCE);
     }
 
+    @Test
+    @DisplayName("A modified probability out of [0, 1] is counted, not truncated")
+    void probabilityOutOfRange() {
+        final CompositeParameterModifier probability = new CompositeParameterModifier("P of the intervention I");
+        probability.add(constant(ModifierOperation.SUBTRACT, 0.3));
+        assertEquals(-0.3, probability.getModifiedValue(null, 0.0), TOLERANCE);
+        assertEquals(0.2, probability.getModifiedValue(null, 0.5), TOLERANCE);
+        assertEquals(-0.1, probability.getModifiedValue(null, 0.2), TOLERANCE);
+        assertEquals(2, probability.getOutOfRangeCount());
+        // The same values on a parameter that is not a probability are not checked
+        final CompositeParameterModifier other = new CompositeParameterModifier();
+        other.add(constant(ModifierOperation.SUBTRACT, 0.3));
+        assertEquals(-0.3, other.getModifiedValue(null, 0.0), TOLERANCE);
+        assertEquals(0, other.getOutOfRangeCount());
+    }
+
     private static OperationParameterModifier constant(ModifierOperation operation, double magnitude) {
         return new OperationParameterModifier(operation, pat -> magnitude);
     }

@@ -41,7 +41,7 @@ The operation depends on the `DataItemType` of the magnitude **and** on that of 
 
 **Negative:**
 - The rate conversion assumes a constant rate within the period of the probability.
-- Linear operations on a probability may produce values out of [0, 1]; they are not truncated (a warning is logged when the values are deterministic).
+- Linear operations on a probability may produce values out of [0, 1]; they are not truncated. A warning is logged when the expected values give a result out of [0, 1], and the DES warns about the first sampled value out of range (P-69, 2026-12-12).
 
 **Neutral:**
 - Generator conventions (warnings, rejections of a relative risk on a time to event, etc.) are in `docs/generators/common.md`.

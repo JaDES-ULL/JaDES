@@ -20,7 +20,8 @@ public interface EffectFactory extends DESModelComponentFactory {
 	 * Creates the parameter that represents the magnitude of an effect, and registers in the model a modifier for each item affected by
 	 * the effect. The modifier applies the operation defined by {@link EffectWrapper#getOperation(IModelItemWrapper)} (see decision D3
 	 * in docs/archive/osdi-1.3-design.md). When several effects of the same intervention modify the same item, their modifiers are combined into a
-	 * {@link CompositeParameterModifier}, which applies them in the order: replace, multiply, subtract.
+	 * {@link CompositeParameterModifier}, which applies them in the order: replace, multiply, subtract. If the item is a probability, the
+	 * composite modifier warns about the first modified value out of [0, 1], which is not truncated.
 	 * Currently, only interventions are considered as causes of the effects.
 	 * @param model The model to which the parameter modifier will be added.
 	 * @param effectWrapper The wrapper containing parameter modifier details.
@@ -48,7 +49,9 @@ public interface EffectFactory extends DESModelComponentFactory {
 					((CompositeParameterModifier) previous).add(mod);
 				}
 				else {
-					final CompositeParameterModifier composite = new CompositeParameterModifier();
+					final CompositeParameterModifier composite = effectWrapper.modifiesProbability(modifiedParam)
+						? new CompositeParameterModifier(modifiedParam.getShortName() + " of the intervention " + intervention.name())
+						: new CompositeParameterModifier();
 					composite.add(mod);
 					model.addParameterModifier(modifiedParam.getShortName(), intervention, composite);
 				}

@@ -2,6 +2,7 @@ package es.ull.simulation.hta.osdi.ontology;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -75,6 +76,17 @@ public class TestEffectOperationResolution {
         assertEquals(ModifierOperation.REPLACE, resolve(OSDiDataItemType.DI_PROBABILITY, OSDiDataItemType.CURRENCY_EURO));
         assertEquals(ModifierOperation.REPLACE, resolve(OSDiDataItemType.DI_UNDEFINED, OSDiDataItemType.DI_PROBABILITY));
         assertEquals(ModifierOperation.REPLACE, resolve(OSDiDataItemType.DI_OTHER, OSDiDataItemType.DI_PROBABILITY));
+    }
+
+    @Test
+    @DisplayName("Linear operations on a probability warn if the expected values leave [0, 1]")
+    void outOfRangeWarnings() {
+        assertTrue(EffectWrapper.outOfRangeMessage("E", "P", ModifierOperation.SUBTRACT, 0.4, 0.3, true).isEmpty());
+        assertTrue(EffectWrapper.outOfRangeMessage("E", "P", ModifierOperation.MULTIPLY, 0.5, 2.0, true).isEmpty());
+        final String deterministic = EffectWrapper.outOfRangeMessage("E", "P", ModifierOperation.SUBTRACT, 0.25, 0.5, true).orElseThrow();
+        assertTrue(deterministic.contains("into -0.25") && deterministic.contains("not truncated") && !deterministic.contains("expected values"), deterministic);
+        final String uncertain = EffectWrapper.outOfRangeMessage("E", "P", ModifierOperation.MULTIPLY, 0.6, 2.0, false).orElseThrow();
+        assertTrue(uncertain.contains("with the expected values"), uncertain);
     }
 
     @Test
