@@ -62,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A parallel experiment (`-p`) lost replications: each thread ran `runs / threads` of them, so the remainder never ran, and none ran with fewer replications than threads (e.g., `-r 5` on eight processors)
 - Excel: a second-order parameter with a distribution of one parameter (exponential, Poisson, Bernoulli) made the generation of the sheet of parameters fail, since it always read two parameters (P-03)
 - Excel: the probabilistic value of an exponential distribution used `-LN(u / λ)`, which is not its inverse; it is `-LN(1 - u) / λ` (`ExcelFormulaLibrary.EXPONENTIAL_INV`, P-04)
+- Excel: the probabilistic value of a Poisson distribution used `POISSON.INV`, which does not exist in Excel; it counts the values whose cumulative probability is lower than the uniform with `SUMPRODUCT` (`ExcelFormulaLibrary.POISSON_INV`, P-05)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

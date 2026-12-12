@@ -23,7 +23,7 @@ import es.ull.simulation.hta.osdi.decisiontree.excelport.ParamSheet;
 
 /**
  * Checks the columns of the second-order parameters in the sheet of parameters of the Excel model, with distributions of one and two
- * parameters (case P78: P02 with an exponential cost, a Bernoulli risk and a beta disutility).
+ * parameters (case P78: P02 with an exponential cost, Poisson years of life lost, a Bernoulli risk and a beta disutility).
  */
 @DisplayName("Distributions of the second-order parameters in the Excel model")
 class TestParamSheetDistributions {
@@ -50,6 +50,7 @@ class TestParamSheetDistributions {
     static Stream<Arguments> parameters() {
         return Stream.of(
             Arguments.of("TT_P78_Severe_Cost", "EXPONENTIAL", 1000.0, new double[] {0.001}),
+            Arguments.of("TT_P78_Severe_LERMagnitude", "POISSON", 20.0, new double[] {20.0}),
             Arguments.of("TT_P78_Severe_Risk", "BERNOULLI", 0.8, new double[] {0.8}),
             Arguments.of("TT_P78_Severe_Disutility", "BETA", 0.4, new double[] {4.0, 6.0}));
     }

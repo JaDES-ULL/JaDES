@@ -40,6 +40,17 @@ class ExcelFormulaLibraryTest {
         }
     }
 
+    @Test
+    void shouldInvertThePoissonDistribution() throws IOException {
+        // POI does not evaluate POISSON over the array of SUMPRODUCT, so the formula is only checked to be well formed: it counts the values
+        // k = 0, 1, ... below lambda + 10 * sqrt(lambda) + 10 whose cumulative probability is lower than u
+        final String formula = ExcelFormulaLibrary.POISSON_INV.getFormula("A1", "B1");
+        assertEquals("SUMPRODUCT(1*(POISSON(ROW(INDIRECT(\"1:\"&CEILING(B1+10*SQRT(B1)+10,1)))-1,B1,TRUE)<A1))", formula);
+        try (Workbook workbook = new XSSFWorkbook()) {
+            assertDoesNotThrow(() -> workbook.createSheet().createRow(0).createCell(0).setCellFormula(formula));
+        }
+    }
+
     /**
      * Evaluates with POI the inverse of a distribution of one parameter, with the uniform and the parameter in cells A1 and B1
      */

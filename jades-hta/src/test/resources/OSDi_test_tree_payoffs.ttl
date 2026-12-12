@@ -11866,6 +11866,7 @@ osdi:TT_P78_Model rdf:type owl:NamedIndividual ,
                                          osdi:TT_P78_TreatEffect ,
                                          osdi:TT_P78_TreatEffectMagnitude ,
                                          osdi:TT_P78_Severe_Cost_Uncertainty ,
+                                         osdi:TT_P78_Severe_LERMagnitude_Uncertainty ,
                                          osdi:TT_P78_Severe_Risk_Uncertainty ,
                                          osdi:TT_P78_Severe_Disutility_Uncertainty ,
                                          osdi:TT_Population ,
@@ -11873,7 +11874,7 @@ osdi:TT_P78_Model rdf:type owl:NamedIndividual ,
                                          osdi:TT_PopulationBaseUtility ,
                                          osdi:TT_PopulationSex ,
                                          osdi:TT_TreatAnnualCost ;
-                  osdi:hasDescription "P78. Second-order parameters with distributions of one and two parameters: exponential, Bernoulli and beta (same values as P02)." .
+                  osdi:hasDescription "P78. Second-order parameters with distributions of one and two parameters: exponential, Poisson, Bernoulli and beta (same values as P02)." .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P78_Normal
@@ -11944,11 +11945,19 @@ osdi:TT_P78_Severe_LER rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P78_Severe_LERMagnitude
 osdi:TT_P78_Severe_LERMagnitude rdf:type owl:NamedIndividual ,
-                                         osdi:DeterministicParameter ;
+                                         osdi:SecondOrderUncertaintyParameter ;
                                 osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+                                osdi:hasUncertaintyCharacterization osdi:TT_P78_Severe_LERMagnitude_Uncertainty ;
                                 osdi:includedByModel osdi:TT_P78_Model ;
                                 osdi:hasDescription "Years of life lost due to Severe" ;
                                 osdi:hasExpectedValue "20.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P78_Severe_LERMagnitude_Uncertainty
+osdi:TT_P78_Severe_LERMagnitude_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:PoissonDistributionExpression ;
+    osdi:includedByModel osdi:TT_P78_Model ;
+    osdi:hasLambdaParameter "20.0"^^xsd:double .
 
 
 

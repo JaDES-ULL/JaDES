@@ -23,7 +23,12 @@ public enum ExcelFormulaLibrary implements ExcelFormula {
     BETA_INV("_xlfn.BETA.INV(%s,%s,%s)"),
     GAMMA_INV("_xlfn.GAMMA.INV(%s,%s,%s)"),
     NORMAL_INV("_xlfn.NORM.INV(%s,%s,%s)"),
-    POISSON_INV("_xlfn.POISSON.INV(%s,%s,%s)"),
+    /**
+     * Inverse of the Poisson distribution of mean lambda for a uniform u in [0, 1): the smallest k such that P(X &le; k) &ge; u, computed as the
+     * number of values k = 0, 1, ... with P(X &le; k) &lt; u (Excel has no inverse of the Poisson distribution). The values are bounded by
+     * lambda + 10 * sqrt(lambda) + 10, beyond which P(X &le; k) is 1 within the precision of a double. Operands: u and lambda.
+     */
+    POISSON_INV("SUMPRODUCT(1*(POISSON(ROW(INDIRECT(\"1:\"&CEILING(%2$s+10*SQRT(%2$s)+10,1)))-1,%2$s,TRUE)<%1$s))"),
     /** Inverse of the exponential distribution of rate lambda for a uniform u in [0, 1): -LN(1 - u) / lambda (1 - u is never 0) */
     EXPONENTIAL_INV("-LN(1 - %s) / %s"),
     UNIFORM_INV("%s * (%s - %s) + %s") {
