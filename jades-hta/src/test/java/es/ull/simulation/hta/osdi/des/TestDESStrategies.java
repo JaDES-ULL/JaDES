@@ -31,6 +31,9 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * the assessed arm by another one (400 per episode, and an annual cost of 30 that is ignored with a warning).</li>
  * <li>D11: the chronic manifestation ManX (annual probability 0.2) has a treatment strategy (100 once, 20 per year).</li>
  * <li>D14: a treatment strategy with outcomes (failsIf). D15: a treatment strategy with a guideline.</li>
+ * <li>D17: as D09, and the treatment of the comparator uses a drug (200 per year, 50 once), whose costs are added to those of the strategy.</li>
+ * <li>D18: as D09, and the disease has a development DevA with a treatment (1000 per year), whose strategy the assessed intervention replaces
+ * instead of that of the disease: the DES does not simulate developments, so their strategies and the replacement are ignored with a warning.</li>
  * </ul>
  * The detection strategies (D12, D13) are checked in {@link TestDESDetection}.
  */
@@ -43,12 +46,16 @@ public class TestDESStrategies {
     private Run d09;
     private Run d10;
     private Run d11;
+    private Run d17;
+    private Run d18;
 
     @BeforeAll
     public void setUp() throws Exception {
         d09 = DESTestSupport.run("D09");
         d10 = DESTestSupport.run("D10");
         d11 = DESTestSupport.run("D11");
+        d17 = DESTestSupport.run("D17");
+        d18 = DESTestSupport.run("D18");
     }
 
     @Test
@@ -121,6 +128,40 @@ public class TestDESStrategies {
             assertEquals(expected, d11.costs()[d11.comparator().ordinal()][pat.getIdentifier()], TOLERANCE, "Cost of patient " + pat.getIdentifier());
         }
         assertTrue(withManX > 0, "No patient suffered ManX");
+    }
+
+    @Test
+    @DisplayName("D17. The costs of the health technologies of a strategy are added to those of the strategy, and the replacement removes them")
+    public void addsCostsOfHealthTechnologiesOfStrategy() {
+        // Comparator: 100 + 50 + (50 + 300 + 200) * years lived; assessed: as D09, 400 + (50 + 800) * years lived
+        assertCosts(d17, 150.0, 550.0, 400.0, 850.0);
+    }
+
+    @Test
+    @DisplayName("D18. A strategy replacement on a development is ignored with a warning, as the strategies of the development")
+    public void ignoresStrategyReplacementOnDevelopment() {
+        // Both arms: 100 + (50 + 300) * years lived, without the treatment of DevA
+        assertTrue(d18.containsWarning("replaces the strategies of the development TD_D18_DevA"), "Warning not found: " + d18.messages());
+        assertCosts(d18, 100.0, 350.0, 100.0, 350.0);
+    }
+
+    /**
+     * Checks that the cost of each patient is a one-time cost plus an annual cost per year lived, in each arm
+     */
+    private static void assertCosts(Run run, double comparatorOnce, double comparatorAnnual, double assessedOnce, double assessedAnnual) {
+        assertAll("Cost of each patient",
+            () -> {
+                for (Patient pat : run.comparatorPatients()) {
+                    final double expected = comparatorOnce + comparatorAnnual * DESTestSupport.yearsLived(run.model(), pat);
+                    assertEquals(expected, run.costs()[run.comparator().ordinal()][pat.getIdentifier()], TOLERANCE, "Cost of patient " + pat.getIdentifier() + " without intervention");
+                }
+            },
+            () -> {
+                for (Patient pat : run.assessedPatients()) {
+                    final double expected = assessedOnce + assessedAnnual * DESTestSupport.yearsLived(run.model(), pat);
+                    assertEquals(expected, run.costs()[run.assessed().ordinal()][pat.getIdentifier()], TOLERANCE, "Cost of patient " + pat.getIdentifier() + " with the intervention");
+                }
+            });
     }
 
     @Test
