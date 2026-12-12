@@ -725,6 +725,11 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P80_ExperimentDistinct", "Health technology with a guideline shared by two strategies of a path: its cost is counted once (ADD_DISTINCT)",
                 leaves("TT_P80_", leaf(0.3, "DevA", "ManY"), leaf(0.3, "DevA"), leaf(0.4, "DevB")),
                 outcomes(71644.0, 65.0, 55.25), outcomes(65144.0, 65.0, 55.25)));
+        // P81: as P17 (ManY, 0.5, from 10 to 30 years; newborns with a life expectancy of 80), without the payoffs of ManY. Its strategy uses T:
+        // 12 applications of 10 per year during 30 years, cut to the 20 years of ManY = 2400. Comparator: 80000 + 0.5 * 2400 = 81200. Assessed: + 8000
+        cases.add(tc(PAYOFFS, "TT_P81_Experiment", "Guideline in the strategy of a manifestation with an end age: the guideline ends with the manifestation",
+                leaves("TT_P81_", leaf(0.5, "ManY"), leaf(0.5)),
+                outcomes(89200.0, 80.0, 68.0), outcomes(81200.0, 80.0, 68.0)));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.

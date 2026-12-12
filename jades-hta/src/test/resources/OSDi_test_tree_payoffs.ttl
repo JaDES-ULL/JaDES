@@ -12354,3 +12354,173 @@ osdi:TT_P80_Model rdf:type owl:NamedIndividual ,
         osdi:TT_P80_InterventionNone ,
         osdi:TT_P80_InterventionTreat ;
     osdi:hasDescription "P80. A health technology with a guideline shared by the strategies of a development and of its manifestation." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_Disease
+osdi:TT_P81_Disease rdf:type owl:NamedIndividual ,
+                             osdi:Disease ;
+                    osdi:hasCost osdi:TT_BaseAnnualCost ;
+                    osdi:hasIntervention osdi:TT_P81_InterventionTreat ,
+                                         osdi:TT_P81_InterventionNone ;
+                    osdi:hasProgressionElement osdi:TT_P81_ManY ;
+                    osdi:includedByModel osdi:TT_P81_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_EndAge
+osdi:TT_P81_EndAge rdf:type owl:NamedIndividual ,
+                            osdi:DeterministicParameter ,
+                            osdi:Parameter ;
+                   osdi:hasDataItemType osdi:DI_Count ;
+                   osdi:includedByModel osdi:TT_P81_Model ;
+                   osdi:hasDescription "Age 30" ;
+                   osdi:hasExpectedValue "30.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_Experiment
+osdi:TT_P81_Experiment rdf:type owl:NamedIndividual ,
+                                osdi:Experiment ;
+                       osdi:usesModel osdi:TT_P81_Model ;
+                       osdi:hasDescription "Guideline in the strategy of a manifestation between two ages (newborns, 10 to 30 years): the guideline lasts 30 years, but it ends with the manifestation. No discount" ;
+                       osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+                       osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+                       osdi:hasDisutilityCombinationMethod "ADD" ;
+                       osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_ManY
+osdi:TT_P81_ManY rdf:type owl:NamedIndividual ,
+                          osdi:ChronicManifestation ;
+                 osdi:hasEndAge osdi:TT_P81_EndAge ;
+                 osdi:hasOnsetAge osdi:TT_P81_OnsetAge ;
+                 osdi:hasRiskCharacterization osdi:TT_P81_ManY_Risk ;
+                 osdi:hasStrategy osdi:TT_P81_S ;
+                 osdi:includedByModel osdi:TT_P81_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_ManY_Risk
+osdi:TT_P81_ManY_Risk rdf:type owl:NamedIndividual ,
+                               osdi:DeterministicParameter ;
+                      osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+                      osdi:includedByModel osdi:TT_P81_Model ;
+                      osdi:hasDescription "Probability of ManY" ;
+                      osdi:hasExpectedValue "0.5"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_InterventionNone
+osdi:TT_P81_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P81_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_InterventionTreat
+osdi:TT_P81_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P81_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_Model
+osdi:TT_P81_Model rdf:type owl:NamedIndividual ,
+                           osdi:DecisionTreeModel ;
+                  osdi:hasAssessedIntervention osdi:TT_P81_InterventionTreat ;
+                  osdi:hasComparatorIntervention osdi:TT_P81_InterventionNone ;
+                  osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+                                         osdi:TT_P81_InterventionNone ,
+                                         osdi:TT_P81_InterventionTreat ,
+                                         osdi:TT_NewbornLifeExpectancy ,
+                                         osdi:TT_NewbornPopulation ,
+                                         osdi:TT_NewbornPopulationAge ,
+                                         osdi:TT_P81_Disease ,
+                                         osdi:TT_P81_EndAge ,
+                                         osdi:TT_P81_ManY ,
+                                         osdi:TT_P81_S ,
+                                         osdi:TT_P81_T ,
+                                         osdi:TT_P81_T_Cost ,
+                                         osdi:TT_P81_G ,
+                                         osdi:TT_P81_G_Frequency ,
+                                         osdi:TT_P81_G_Period ,
+                                         osdi:TT_P81_G_Duration ,
+                                         osdi:TT_P81_ManY_Risk ,
+                                         osdi:TT_P81_OnsetAge ,
+                                         osdi:TT_PopulationBaseUtility ,
+                                         osdi:TT_PopulationSex ,
+                                         osdi:TT_TreatAnnualCost ;
+                  osdi:hasDescription "P81. Guideline in the strategy of a manifestation with an end age: the guideline ends at the end age of the manifestation." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_OnsetAge
+osdi:TT_P81_OnsetAge rdf:type owl:NamedIndividual ,
+                              osdi:DeterministicParameter ,
+                              osdi:Parameter ;
+                     osdi:hasDataItemType osdi:DI_Count ;
+                     osdi:includedByModel osdi:TT_P81_Model ;
+                     osdi:hasDescription "Age 10" ;
+                     osdi:hasExpectedValue "10.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_S
+osdi:TT_P81_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P81_T ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:hasDescription "Follow-up strategy of ManY, which uses T" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_T
+osdi:TT_P81_T rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P81_T_Cost ;
+    osdi:hasGuideline osdi:TT_P81_G ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:hasDescription "Health technology applied according to a guideline" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_T_Cost
+osdi:TT_P81_T_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of T" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_G
+osdi:TT_P81_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasDuration osdi:TT_P81_G_Duration ;
+    osdi:hasFrequency osdi:TT_P81_G_Frequency ;
+    osdi:hasPeriod osdi:TT_P81_G_Period ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:hasDescription "One application every 730 hours (12 per year) during 30 years" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_G_Frequency
+osdi:TT_P81_G_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_G_Period
+osdi:TT_P81_G_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:hasDescription "Period of 730 hours" ;
+    osdi:hasExpectedValue "730.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P81_G_Duration
+osdi:TT_P81_G_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P81_Model ;
+    osdi:hasDescription "Duration of 30 years, longer than the manifestation" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double .
