@@ -730,6 +730,11 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P81_Experiment", "Guideline in the strategy of a manifestation with an end age: the guideline ends with the manifestation",
                 leaves("TT_P81_", leaf(0.5, "ManY"), leaf(0.5)),
                 outcomes(89200.0, 80.0, 68.0), outcomes(81200.0, 80.0, 68.0)));
+        // P82: P02 with calculated parameters: the risk of Severe is 0.4 * 2 = 0.8, and its cost is 50 * visits per year, a calculated parameter
+        // (5 * 4 = 20) written after it in alphabetical order, so the dependencies decide the order. The results are those of P02
+        cases.add(tc(PAYOFFS, "TT_P82_Experiment", "Calculated parameters: a risk and a cost computed with Excel expressions, the cost from another calculated parameter",
+                leaves("TT_P82_", leaf(0.8, "Severe"), leaf(0.2, "Normal")),
+                outcomes(83000.0, 55.0, 37.75), outcomes(85000.0, 49.0, 27.25)));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.

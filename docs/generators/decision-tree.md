@@ -40,7 +40,7 @@ Confirmed in phase 6 of the OSDi 1.4 transitions plan (section 6.1, which define
 - **Sequential rules:** read in their canonical form ([OSDi-A11](../adr/osdi-a11-sequences.md)): a pathway towards the first step and a pathway with origin from each step to the next one (R10). The duration of a step (F8) is not supported.
 - **`supersedesClinicalProgression`:** read in its canonical form (A9): the pathways towards the superseding element end the superseded one and, in one direction, the pathways towards the superseded element require the absence of the other (R04).
 - **`hasDuration` of a progression:** an exit transition ([OSDi-A14](../adr/osdi-a14-duration-of-an-element.md)), which depends on the time spent in a state (F8): the tree does not support it and the analyzer rejects it. Exception: the duration of an acute episode whose end changes nothing (one-time payoffs, no effects, no strategies with annual costs or guidelines, and no pathways that start from it or depend on its presence or absence) is not F8, and the tree ignores it (F8c, F8d; Evans et al., 1997).
-- **Calculated parameters in the Excel file:** their formula uses the named cells of the parameters they depend on (`dependsOn`), so they are written after the rest, in dependency order; a cycle between calculated parameters is `Malformed`.
+- **Calculated parameters in the Excel file:** their formula uses the named cells of the parameters they depend on (`dependsOn`), so they are written after the rest, in dependency order (P82: a calculated risk, and a calculated cost that depends on another calculated parameter and on a currency parameter that is not a cost, which has no year and is not updated); a cycle between calculated parameters is `Malformed`.
 
 ## Ages, horizon and payoffs
 

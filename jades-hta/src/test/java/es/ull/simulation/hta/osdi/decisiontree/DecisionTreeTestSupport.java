@@ -27,6 +27,8 @@ import org.apache.poi.ss.usermodel.FormulaEvaluator;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import com.fathzer.soft.javaluator.DoubleEvaluator;
+import com.fathzer.soft.javaluator.StaticVariableSet;
 import org.semanticweb.owlapi.io.OWLOntologyDocumentSource;
 import org.semanticweb.owlapi.io.StreamDocumentSource;
 
@@ -43,6 +45,7 @@ import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
+import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.CalculatedParameterData;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.DeterministicParameterData;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SecondOrderUncertaintyParameterData;
 import es.ull.simulation.utils.ExcelTools;
@@ -262,6 +265,15 @@ final class DecisionTreeTestSupport {
         }
         if (parameter.getParameterNatureData() instanceof SecondOrderUncertaintyParameterData data) {
             return data.expectedValue();
+        }
+        // A calculated parameter: its expression with the expected values of the parameters it depends on (the arithmetic of Excel and of
+        // Javaluator coincide for the expressions of the tests)
+        if (parameter.getParameterNatureData() instanceof CalculatedParameterData data && data.dependantAttributes().isEmpty()) {
+            final StaticVariableSet<Double> variables = new StaticVariableSet<>();
+            for (ParameterWrapper dependency : data.dependantParameters()) {
+                variables.set(dependency.getShortName(), expectedValue(dependency));
+            }
+            return new DoubleEvaluator().evaluate(data.expression(), variables);
         }
         return fail("The value of the parameter " + parameter.getShortName() + " cannot be computed in the tests: " + parameter.getNature());
     }

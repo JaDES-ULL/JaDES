@@ -12524,3 +12524,220 @@ osdi:TT_P81_G_Duration rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:TT_P81_Model ;
     osdi:hasDescription "Duration of 30 years, longer than the manifestation" ;
     osdi:hasExpectedValue "30.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Developments
+osdi:TT_P82_Developments rdf:type owl:NamedIndividual ,
+                                  osdi:AlternativeCombinationRule ;
+                         osdi:affectsProgressionElement osdi:TT_P82_Severe ,
+                                                        osdi:TT_P82_Normal ;
+                         osdi:includedByModel osdi:TT_P82_Model ;
+                         osdi:hasNullProgression "false"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Disease
+osdi:TT_P82_Disease rdf:type owl:NamedIndividual ,
+                             osdi:Disease ;
+                    osdi:hasCost osdi:TT_BaseAnnualCost ;
+                    osdi:hasIntervention osdi:TT_P82_InterventionTreat ,
+                                         osdi:TT_P82_InterventionNone ;
+                    osdi:hasProgressionElement osdi:TT_P82_Severe ,
+                                               osdi:TT_P82_Normal ,
+                                               osdi:TT_P82_Developments ;
+                    osdi:includedByModel osdi:TT_P82_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Experiment
+osdi:TT_P82_Experiment rdf:type owl:NamedIndividual ,
+                                osdi:Experiment ;
+                       osdi:usesModel osdi:TT_P82_Model ;
+                       osdi:hasDescription "Calculated parameters: a risk and a cost computed with Excel expressions, the cost from another calculated parameter (same values as P02)." ;
+                       osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+                       osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+                       osdi:hasDisutilityCombinationMethod "ADD" ;
+                       osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_InterventionTreat
+osdi:TT_P82_InterventionTreat rdf:type owl:NamedIndividual ,
+                                       osdi:TherapeuticIntervention ;
+                              osdi:hasCost osdi:TT_TreatAnnualCost ;
+                              osdi:hasEffect osdi:TT_P82_TreatEffect ;
+                              osdi:includedByModel osdi:TT_P82_Model ;
+                              osdi:hasDescription "The intervention reduces the incidence of the severe development in 0.3" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_InterventionNone
+osdi:TT_P82_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P82_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Model
+osdi:TT_P82_Model rdf:type owl:NamedIndividual ,
+                           osdi:DecisionTreeModel ;
+                  osdi:hasAssessedIntervention osdi:TT_P82_InterventionTreat ;
+                  osdi:hasComparatorIntervention osdi:TT_P82_InterventionNone ;
+                  osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+                                         osdi:TT_P82_InterventionNone ,
+                                         osdi:TT_LifeExpectancy ,
+                                         osdi:TT_P82_Developments ,
+                                         osdi:TT_P82_Disease ,
+                                         osdi:TT_P82_InterventionTreat ,
+                                         osdi:TT_P82_Normal ,
+                                         osdi:TT_P82_Severe ,
+                                         osdi:TT_P82_Severe_Cost ,
+                                         osdi:TT_P82_Severe_Disutility ,
+                                         osdi:TT_P82_Severe_LER ,
+                                         osdi:TT_P82_Severe_LERMagnitude ,
+                                         osdi:TT_P82_Severe_Risk ,
+                                         osdi:TT_P82_TreatEffect ,
+                                         osdi:TT_P82_TreatEffectMagnitude ,
+                                         osdi:TT_P82_BaseRisk ,
+                                         osdi:TT_P82_RiskFactor ,
+                                         osdi:TT_P82_UnitCost ,
+                                         osdi:TT_P82_VisitsPerQuarter ,
+                                         osdi:TT_P82_VisitsPerYear ,
+                                         osdi:TT_Population ,
+                                         osdi:TT_PopulationAge ,
+                                         osdi:TT_PopulationBaseUtility ,
+                                         osdi:TT_PopulationSex ,
+                                         osdi:TT_TreatAnnualCost ;
+                  osdi:hasDescription "P82. Calculated parameters: the risk of Severe (0.4 * 2) and its cost (50 * visits per year, which is 5 * 4), with the values of P02." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Normal
+osdi:TT_P82_Normal rdf:type owl:NamedIndividual ,
+                            osdi:Development ;
+                   osdi:includedByModel osdi:TT_P82_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Severe
+osdi:TT_P82_Severe rdf:type owl:NamedIndividual ,
+                            osdi:Development ;
+                   osdi:hasCost osdi:TT_P82_Severe_Cost ;
+                   osdi:hasEffect osdi:TT_P82_Severe_LER ;
+                   osdi:hasRiskCharacterization osdi:TT_P82_Severe_Risk ;
+                   osdi:hasUtility osdi:TT_P82_Severe_Disutility ;
+                   osdi:includedByModel osdi:TT_P82_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Severe_Cost
+osdi:TT_P82_Severe_Cost rdf:type owl:NamedIndividual ,
+                                 osdi:Cost ,
+                                 osdi:CalculatedParameter ;
+                        osdi:hasDataItemType osdi:Currency_Euro ;
+                        osdi:includedByModel osdi:TT_P82_Model ;
+                        osdi:appliesOneTime "false"^^xsd:boolean ;
+                        osdi:hasDescription "Annual cost of Severe" ;
+                        osdi:hasYear "2026"^^xsd:short ;
+                        osdi:hasExpressionLanguage osdi:Exp_Excel ;
+                        osdi:hasExpressionValue "TT_P82_UnitCost*TT_P82_VisitsPerYear" ;
+                        osdi:dependsOn osdi:TT_P82_UnitCost , osdi:TT_P82_VisitsPerYear .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Severe_Disutility
+osdi:TT_P82_Severe_Disutility rdf:type owl:NamedIndividual ,
+                                       osdi:DeterministicParameter ,
+                                       osdi:Utility ;
+                              osdi:hasDataItemType osdi:DI_Generic_Utility ;
+                              osdi:includedByModel osdi:TT_P82_Model ;
+                              osdi:appliesOneTime "false"^^xsd:boolean ;
+                              osdi:hasDescription "Annual disutility of Severe" ;
+                              osdi:hasExpectedValue "0.4"^^xsd:double ;
+                              osdi:isDisutility "true"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Severe_LER
+osdi:TT_P82_Severe_LER rdf:type owl:NamedIndividual ,
+                                osdi:LifeExpectancyReductionEffect ;
+                       osdi:affects osdi:Attribute_LifeExpectancy ;
+                       osdi:hasEffectMagnitude osdi:TT_P82_Severe_LERMagnitude ;
+                       osdi:includedByModel osdi:TT_P82_Model ;
+                       osdi:hasDescription "Life expectancy reduction due to Severe" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Severe_LERMagnitude
+osdi:TT_P82_Severe_LERMagnitude rdf:type owl:NamedIndividual ,
+                                         osdi:DeterministicParameter ;
+                                osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+                                osdi:includedByModel osdi:TT_P82_Model ;
+                                osdi:hasDescription "Years of life lost due to Severe" ;
+                                osdi:hasExpectedValue "20.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_Severe_Risk
+osdi:TT_P82_Severe_Risk rdf:type owl:NamedIndividual ,
+                                 osdi:CalculatedParameter ;
+                        osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+                        osdi:includedByModel osdi:TT_P82_Model ;
+                        osdi:hasDescription "Probability of Severe" ;
+                        osdi:hasExpressionLanguage osdi:Exp_Excel ;
+                        osdi:hasExpressionValue "TT_P82_BaseRisk*TT_P82_RiskFactor" ;
+                        osdi:dependsOn osdi:TT_P82_BaseRisk , osdi:TT_P82_RiskFactor .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_TreatEffect
+osdi:TT_P82_TreatEffect rdf:type owl:NamedIndividual ,
+                                 osdi:Effect ;
+                        osdi:affects osdi:TT_P82_Severe_Risk ;
+                        osdi:hasEffectMagnitude osdi:TT_P82_TreatEffectMagnitude ;
+                        osdi:includedByModel osdi:TT_P82_Model ;
+                        osdi:hasDescription "The intervention reduces the incidence of the severe development in 0.3" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_TreatEffectMagnitude
+osdi:TT_P82_TreatEffectMagnitude rdf:type owl:NamedIndividual ,
+                                          osdi:DeterministicParameter ;
+                                 osdi:hasDataItemType osdi:DI_MeanDifference ;
+                                 osdi:includedByModel osdi:TT_P82_Model ;
+                                 osdi:hasDescription "The intervention reduces the incidence of the severe development in 0.3" ;
+                                 osdi:hasExpectedValue "0.3"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_BaseRisk
+osdi:TT_P82_BaseRisk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:includedByModel osdi:TT_P82_Model ;
+    osdi:hasDescription "Base probability of Severe" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_RiskFactor
+osdi:TT_P82_RiskFactor rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:includedByModel osdi:TT_P82_Model ;
+    osdi:hasDescription "Factor that multiplies the base probability" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_UnitCost
+osdi:TT_P82_UnitCost rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_P82_Model ;
+    osdi:hasDescription "Cost of a visit" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_VisitsPerQuarter
+osdi:TT_P82_VisitsPerQuarter rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:includedByModel osdi:TT_P82_Model ;
+    osdi:hasDescription "Visits per quarter" ;
+    osdi:hasExpectedValue "5.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P82_VisitsPerYear
+osdi:TT_P82_VisitsPerYear rdf:type owl:NamedIndividual ,
+        osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:includedByModel osdi:TT_P82_Model ;
+    osdi:hasDescription "Visits per year, from the visits per quarter" ;
+    osdi:hasExpressionLanguage osdi:Exp_Excel ;
+    osdi:hasExpressionValue "TT_P82_VisitsPerQuarter*4" ;
+    osdi:dependsOn osdi:TT_P82_VisitsPerQuarter .
