@@ -61,6 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The seed of the experiment (`-s`) did not change the random numbers of the patients in `jades-hta` (first order uncertainty), which always used the same fixed seed (P-66)
 - A parallel experiment (`-p`) lost replications: each thread ran `runs / threads` of them, so the remainder never ran, and none ran with fewer replications than threads (e.g., `-r 5` on eight processors)
 - Excel: a second-order parameter with a distribution of one parameter (exponential, Poisson, Bernoulli) made the generation of the sheet of parameters fail, since it always read two parameters (P-03)
+- Excel: the probabilistic value of an exponential distribution used `-LN(u / λ)`, which is not its inverse; it is `-LN(1 - u) / λ` (`ExcelFormulaLibrary.EXPONENTIAL_INV`, P-04)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

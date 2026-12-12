@@ -2,7 +2,13 @@ package es.ull.simulation.utils;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.io.IOException;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.util.CellReference;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
 class ExcelFormulaLibraryTest {
@@ -24,5 +30,27 @@ class ExcelFormulaLibraryTest {
     void shouldHandleUniformInverse() {
         String formula = ExcelFormulaLibrary.UNIFORM_INV.getFormula("RAND()", "A1", "B1");
         assertEquals("RAND() * (A1 - B1) + B1", formula);
+    }
+
+    @Test
+    void shouldInvertTheExponentialDistribution() throws IOException {
+        // Quantile of an exponential of rate 0.5: -ln(1 - u) / 0.5, from 0 when u = 0
+        for (double u : new double[] {0.0, 0.1, 0.5, 0.9, 0.999}) {
+            assertEquals(-Math.log(1 - u) / 0.5, evaluate(ExcelFormulaLibrary.EXPONENTIAL_INV, u, 0.5), 1e-12, "u = " + u);
+        }
+    }
+
+    /**
+     * Evaluates with POI the inverse of a distribution of one parameter, with the uniform and the parameter in cells A1 and B1
+     */
+    static double evaluate(ExcelFormulaLibrary inverse, double u, double parameter) throws IOException {
+        try (Workbook workbook = new XSSFWorkbook()) {
+            final Row row = workbook.createSheet().createRow(0);
+            row.createCell(0).setCellValue(u);
+            row.createCell(1).setCellValue(parameter);
+            final Cell cell = row.createCell(2);
+            cell.setCellFormula(inverse.getFormula("A1", "B1"));
+            return workbook.getCreationHelper().createFormulaEvaluator().evaluate(cell).getNumberValue();
+        }
     }
 }

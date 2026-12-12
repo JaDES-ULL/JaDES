@@ -24,7 +24,8 @@ public enum ExcelFormulaLibrary implements ExcelFormula {
     GAMMA_INV("_xlfn.GAMMA.INV(%s,%s,%s)"),
     NORMAL_INV("_xlfn.NORM.INV(%s,%s,%s)"),
     POISSON_INV("_xlfn.POISSON.INV(%s,%s,%s)"),
-    EXPONENTIAL_INV("-LN(%s / %s)"),
+    /** Inverse of the exponential distribution of rate lambda for a uniform u in [0, 1): -LN(1 - u) / lambda (1 - u is never 0) */
+    EXPONENTIAL_INV("-LN(1 - %s) / %s"),
     UNIFORM_INV("%s * (%s - %s) + %s") {
         @Override
         public String getFormula(Object... operands) {
