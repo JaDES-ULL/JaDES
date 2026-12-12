@@ -711,6 +711,20 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P78_Experiment", "Second-order parameters with distributions of one and two parameters",
                 leaves("TT_P78_", leaf(0.8, "Severe"), leaf(0.2, "Normal")),
                 outcomes(83000.0, 55.0, 37.75), outcomes(85000.0, 49.0, 27.25)));
+        // P79: P39 with discount (3% costs, 1.5% effects). With PV(r, n, c) = c * (1 - (1 + r)^-n) / r: comparator PV(0.03, 65, 1000);
+        // assessed PV(0.03, 65, 1100) + PV(0.03, 1, 120) / 1.03^64 (12 applications of 10 during the only year of the guideline before death,
+        // discounted from its start). Life years PV(0.015, 65, 1); QALYs 0.85 * life years
+        cases.add(tc(PAYOFFS, "TT_P79_Experiment", "Guideline with a start offset, with discount: its cost is discounted from the start of the guideline",
+                leaves("TT_P79_", leaf(1.0)),
+                outcomes(31315.750260743, 41.337786183, 35.137118256), outcomes(28452.891518372, 41.337786183, 35.137118256)));
+        // P80: DevA (0.6) or DevB; ManY (0.5) below DevA. The strategies of DevA and ManY use T: 12 applications of 10 per year during 2 years = 240.
+        // ADD: 240 for each strategy, 65000 + 0.3 * 480 + 0.3 * 240 = 65216. ADD_DISTINCT: 240 once, 65000 + 0.6 * 240 = 65144. Assessed: + 6500
+        cases.add(tc(PAYOFFS, "TT_P80_ExperimentAdd", "Health technology with a guideline shared by two strategies of a path: its cost is added for each one (ADD)",
+                leaves("TT_P80_", leaf(0.3, "DevA", "ManY"), leaf(0.3, "DevA"), leaf(0.4, "DevB")),
+                outcomes(71716.0, 65.0, 55.25), outcomes(65216.0, 65.0, 55.25)));
+        cases.add(tc(PAYOFFS, "TT_P80_ExperimentDistinct", "Health technology with a guideline shared by two strategies of a path: its cost is counted once (ADD_DISTINCT)",
+                leaves("TT_P80_", leaf(0.3, "DevA", "ManY"), leaf(0.3, "DevA"), leaf(0.4, "DevB")),
+                outcomes(71644.0, 65.0, 55.25), outcomes(65144.0, 65.0, 55.25)));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.

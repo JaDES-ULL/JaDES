@@ -11994,3 +11994,363 @@ osdi:TT_P78_TreatEffectMagnitude rdf:type owl:NamedIndividual ,
                                  osdi:includedByModel osdi:TT_P78_Model ;
                                  osdi:hasDescription "The intervention reduces the incidence of the severe development in 0.3" ;
                                  osdi:hasExpectedValue "0.3"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_S3
+osdi:TT_P79_S3 rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P79_T1 ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Follow-up strategy that uses T1" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_T1
+osdi:TT_P79_T1 rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P79_T1_Cost ;
+    osdi:hasGuideline osdi:TT_P79_G1 ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Health technology used by the follow-up strategy" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_T1_Cost
+osdi:TT_P79_T1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of T1" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_G1
+osdi:TT_P79_G1 rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasDuration osdi:TT_P79_G1_Duration ;
+    osdi:hasFrequency osdi:TT_P79_G1_Frequency ;
+    osdi:hasPeriod osdi:TT_P79_G1_Period ;
+    osdi:hasStartOffset osdi:TT_P79_G1_Offset ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Twelve applications per year during 2 years, starting 64 years after the start" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_Replacement
+osdi:TT_P79_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_P79_Disease ;
+    osdi:hasReplacementStrategy osdi:TT_P79_S3 ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Assigns the follow-up strategy S3 to the disease" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_InterventionTreat
+osdi:TT_P79_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasEffect osdi:TT_P79_Replacement ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Assigns the follow-up strategy S3 to the disease" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_G1_Frequency
+osdi:TT_P79_G1_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_G1_Period
+osdi:TT_P79_G1_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Period of 730 hours" ;
+    osdi:hasExpectedValue "730.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_G1_Duration
+osdi:TT_P79_G1_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Duration of 2 years" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_G1_Offset
+osdi:TT_P79_G1_Offset rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Start offset of 64 years" ;
+    osdi:hasExpectedValue "64.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_Disease
+osdi:TT_P79_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P79_InterventionTreat ,
+        osdi:TT_P79_InterventionNone ;
+    osdi:includedByModel osdi:TT_P79_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_Experiment
+osdi:TT_P79_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P79_Model ;
+    osdi:hasDescription "Guideline with a start offset, with discount (3% costs, 1.5% effects): the cost of the applications is discounted from the start of the guideline." ;
+    osdi:hasDiscountForCosts "0.03"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.015"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_InterventionNone
+osdi:TT_P79_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P79_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P79_Model
+osdi:TT_P79_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P79_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P79_InterventionNone ;
+    osdi:includesModelItem 
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_P79_InterventionNone ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P79_S3 ,
+        osdi:TT_P79_T1 ,
+        osdi:TT_P79_T1_Cost ,
+        osdi:TT_P79_G1 ,
+        osdi:TT_P79_Replacement ,
+        osdi:TT_P79_InterventionTreat ,
+        osdi:TT_P79_G1_Frequency ,
+        osdi:TT_P79_G1_Period ,
+        osdi:TT_P79_G1_Duration ,
+        osdi:TT_P79_G1_Offset ,
+        osdi:TT_P79_Disease ;
+    osdi:hasDescription "P79. P39 with discount (3% costs, 1.5% effects): a guideline that starts 64 years after the start." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_AlternativeDevs
+osdi:TT_P80_AlternativeDevs rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_P80_DevA ,
+        osdi:TT_P80_DevB ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasNullProgression "false"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_DevA
+osdi:TT_P80_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_P80_DevA_Risk ;
+    osdi:hasStrategy osdi:TT_P80_SA ;
+    osdi:hasSubProgression osdi:TT_P80_ManY ;
+    osdi:includedByModel osdi:TT_P80_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_DevA_Risk
+osdi:TT_P80_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Probability of DevA" ;
+    osdi:hasExpectedValue "0.6"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_DevB
+osdi:TT_P80_DevB rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:includedByModel osdi:TT_P80_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_ManY
+osdi:TT_P80_ManY rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_P80_ManY_Risk ;
+    osdi:hasStrategy osdi:TT_P80_SY ;
+    osdi:includedByModel osdi:TT_P80_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_ManY_Risk
+osdi:TT_P80_ManY_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Probability of ManY" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_SA
+osdi:TT_P80_SA rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P80_T ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Follow-up strategy of DevA, which uses T" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_SY
+osdi:TT_P80_SY rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TT_P80_T ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Follow-up strategy of ManY, which also uses T" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_T
+osdi:TT_P80_T rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TT_P80_T_Cost ;
+    osdi:hasGuideline osdi:TT_P80_G ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Health technology shared by the strategies of DevA and ManY" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_T_Cost
+osdi:TT_P80_T_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of T" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_G
+osdi:TT_P80_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasDuration osdi:TT_P80_G_Duration ;
+    osdi:hasFrequency osdi:TT_P80_G_Frequency ;
+    osdi:hasPeriod osdi:TT_P80_G_Period ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "One application every 730 hours (12 per year) during 2 years" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_G_Frequency
+osdi:TT_P80_G_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "One application per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_G_Period
+osdi:TT_P80_G_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Period of 730 hours" ;
+    osdi:hasExpectedValue "730.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_G_Duration
+osdi:TT_P80_G_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P80_Model ;
+    osdi:hasDescription "Duration of 2 years" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_Disease
+osdi:TT_P80_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P80_InterventionTreat ,
+        osdi:TT_P80_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_P80_DevA ,
+        osdi:TT_P80_DevB ,
+        osdi:TT_P80_ManY ,
+        osdi:TT_P80_AlternativeDevs ;
+    osdi:includedByModel osdi:TT_P80_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_InterventionNone
+osdi:TT_P80_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P80_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_InterventionTreat
+osdi:TT_P80_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_P80_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_ExperimentAdd
+osdi:TT_P80_ExperimentAdd rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P80_Model ;
+    osdi:hasCostCombinationMethod "ADD" ;
+    osdi:hasDescription "The strategies of DevA and ManY share a health technology with a guideline: its cost is added for each strategy (ADD)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_ExperimentDistinct
+osdi:TT_P80_ExperimentDistinct rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P80_Model ;
+    osdi:hasCostCombinationMethod "ADD_DISTINCT" ;
+    osdi:hasDescription "The strategies of DevA and ManY share a health technology with a guideline: its cost is counted only once (ADD_DISTINCT)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P80_Model
+osdi:TT_P80_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P80_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P80_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_P80_AlternativeDevs ,
+        osdi:TT_P80_DevA ,
+        osdi:TT_P80_DevA_Risk ,
+        osdi:TT_P80_DevB ,
+        osdi:TT_P80_ManY ,
+        osdi:TT_P80_ManY_Risk ,
+        osdi:TT_P80_SA ,
+        osdi:TT_P80_SY ,
+        osdi:TT_P80_T ,
+        osdi:TT_P80_T_Cost ,
+        osdi:TT_P80_G ,
+        osdi:TT_P80_G_Frequency ,
+        osdi:TT_P80_G_Period ,
+        osdi:TT_P80_G_Duration ,
+        osdi:TT_P80_Disease ,
+        osdi:TT_P80_InterventionNone ,
+        osdi:TT_P80_InterventionTreat ;
+    osdi:hasDescription "P80. A health technology with a guideline shared by the strategies of a development and of its manifestation." .
