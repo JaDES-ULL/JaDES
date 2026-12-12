@@ -16,6 +16,7 @@ import es.ull.simulation.hta.osdi.decisiontree.excelport.HTAExcelModelFactory.Co
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ExpressionLanguageType;
+import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.ParameterNatureType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
@@ -214,8 +215,14 @@ public class ParamSheet implements SheetWrapper {
         ColumnNames.GROUP.getOrCreateCell(newRow).setCellValue(type.name());
         ColumnNames.NATURE.getOrCreateCell(newRow).setCellValue(param.getNature().name());
         if (ParameterGroup.COST.equals(type)) {
-            SpecificInformationForCost specificInfo = (SpecificInformationForCost) param.getSpecificInformation();
-            ColumnNames.YEAR.getOrCreateCell(newRow).setCellValue(specificInfo.year());
+            final Optional<Integer> year = getYear(param);
+            if (year.isPresent()) {
+                ColumnNames.YEAR.getOrCreateCell(newRow).setCellValue(year.get());
+            }
+            else {
+                log.warn("The parameter " + param.getShortName() + " is expressed in a currency, but it is not a cost (" + OSDiClass.COST.getShortName()
+                    + "), so it has no year: its value is not updated to the year of the study.");
+            }
         }
         ColumnNames.DESCRIPTION.getOrCreateCell(newRow).setCellValue(param.getDescription().orElse(""));
         ColumnNames.SOURCE.getOrCreateCell(newRow).setCellValue(param.getSource());
@@ -304,11 +311,24 @@ public class ParamSheet implements SheetWrapper {
      * @return The formula of the updated cost
      */
     private String updateCost(String liveValueFormula, ParameterWrapper param, XSSFRow row) {
-        final int year = ((SpecificInformationForCost) param.getSpecificInformation()).year();
-        if (year == modelBuilder.getModel().getStudyYear()) {
+        final Optional<Integer> year = getYear(param);
+        if (year.isEmpty() || year.get() == modelBuilder.getModel().getStudyYear()) {
             return liveValueFormula;
         }
         return FormulaLibrary.UPDATE_COST.getFormula(liveValueFormula, row.getCell(ColumnNames.YEAR.getColIndex()).getReference());
+    }
+
+    /**
+     * Returns the year of a cost. A parameter is in the group of costs if it is a cost (osdi:Cost) or if it is expressed in a currency; only
+     * the first ones have a year.
+     * @param param A parameter of the group of costs
+     * @return The year of the cost, or an empty optional if the parameter is not a cost
+     */
+    private static Optional<Integer> getYear(ParameterWrapper param) {
+        if (param.getSpecificInformation() instanceof SpecificInformationForCost info) {
+            return Optional.of(info.year());
+        }
+        return Optional.empty();
     }
 
     /**
