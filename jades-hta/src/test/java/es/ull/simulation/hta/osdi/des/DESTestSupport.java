@@ -115,11 +115,24 @@ final class DESTestSupport {
         final Intervention assessed = model.getIntervention("TD_" + code + "_InterventionTreat");
         assertNotNull(comparator, "The comparator intervention must be registered");
         assertNotNull(assessed, "The assessed intervention must be registered");
+        return simulate(experiment, comparator, assessed, 0, messages);
+    }
+
+    /**
+     * Simulates both arms of an experiment whose model is built, with the same procedure as HTAExperiment (common random numbers)
+     * @param experiment The experiment, with its model built
+     * @param comparator The comparator intervention
+     * @param assessed The assessed intervention
+     * @param id The identifier of the simulation: 0 for the base case, and 1 to the number of runs of the probabilistic analysis for each run
+     * @param messages The messages logged while building the model
+     */
+    private static Run simulate(OSDiExperiment experiment, Intervention comparator, Intervention assessed, int id, List<String> messages) {
+        final OSDiDESModel model = (OSDiDESModel) experiment.getModel();
         final CostListener costListener = new CostListener(experiment, new CostCollector(experiment, true, "Costs", Discount.ZERO_DISCOUNT), Discount.ZERO_DISCOUNT);
         final QALYListener qalyListener = new QALYListener(experiment, new QALYCollector(experiment, true, "QALYs", Discount.ZERO_DISCOUNT), Discount.ZERO_DISCOUNT,
             experiment.getDisutilityCombinationMethod());
         final long timeHorizon = model.getSimulationTimeUnit().convert(experiment.getYearsHorizon(), TimeUnit.YEAR);
-        DiseaseProgressionSimulation simul = new DiseaseProgressionSimulation(0, comparator, model);
+        DiseaseProgressionSimulation simul = new DiseaseProgressionSimulation(id, comparator, model);
         simul.registerListener(costListener);
         simul.registerListener(qalyListener);
         simul.run(timeHorizon);
@@ -129,6 +142,29 @@ final class DESTestSupport {
         simul.registerListener(qalyListener);
         simul.run(timeHorizon);
         return new Run(model, comparator, assessed, comparatorPatients, simul.getGeneratedPatients(), costListener.getValues(), qalyListener.getValues(), messages);
+    }
+
+    /**
+     * Builds the model of a case with a seed, and simulates both arms in the base case and in each run of its probabilistic analysis
+     * (hasNumberOfPSARuns), with the same procedure as HTAExperiment
+     * @param code The code of the case (e.g., "D19")
+     * @param seed The seed of the experiment
+     * @return The result of each simulation, indexed by its identifier (0: base case; 1 to the number of runs: probabilistic runs)
+     */
+    static List<Run> runProbabilistic(String code, long seed) throws Exception {
+        final RunDESOsdiArgs args = new RunDESOsdiArgs();
+        args.osdiExperiment = "TD_" + code + "_Experiment";
+        args.htaArguments.commonArgs.seed = seed;
+        final OSDiExperiment experiment = new OSDiExperiment(new OSDiExperimentConfigurationProvider(args, getOntology(OWL_PATH)), new BaseHTAOutputConfigProvider());
+        experiment.initializeModel();
+        final OSDiDESModel model = (OSDiDESModel) experiment.getModel();
+        final Intervention comparator = model.getIntervention("TD_" + code + "_InterventionNone");
+        final Intervention assessed = model.getIntervention("TD_" + code + "_InterventionTreat");
+        final List<Run> runs = new java.util.ArrayList<>();
+        for (int id = 0; id <= model.getNExperiments(); id++) {
+            runs.add(simulate(experiment, comparator, assessed, id, List.of()));
+        }
+        return runs;
     }
 
     /**
