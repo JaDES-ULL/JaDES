@@ -56,29 +56,20 @@ public class TestDecisionTreeStructure {
         assertEquals(2, interventions.size(), "The tree must have one branch per intervention");
         final String hint = (tc.structureIssue() == null) ? "" : " [Known issue: " + tc.structureIssue().getDescription() + "]";
 
+        // Each arm is checked against its expected leaves: those of the case, or those declared for the assessed intervention when they differ
+        // (e.g., when it replaces a strategy with outcomes). The probabilities are the expected values of the parameters of the branches, without
+        // the effects of the interventions, which the tests of the outcomes check
         for (int i = 0; i < interventions.size(); i++) {
             final String arm = interventions.get(i).name();
             final Map<String, Double> leaves = DecisionTreeTestSupport.readLeaves(interventions.get(i));
-            // Same combinations of progressions in both arms, unless the case declares the leaves of the assessed intervention
             final Map<String, Double> expectedLeaves = (i == DecisionTreeTestSupport.COMPARATOR || tc.assessedLeaves() == null) ? tc.leaves() : tc.assessedLeaves();
             assertEquals(expectedLeaves.keySet(), leaves.keySet(), "Unexpected leaves in the arm " + arm + hint);
             final double sum = leaves.values().stream().mapToDouble(value -> value == null ? Double.NaN : value).sum();
             assertTrue(DecisionTreeTestSupport.close(1.0, sum), "The probabilities of the leaves of the arm " + arm + " sum " + sum + hint);
-        }
-        // The probabilities are checked only for the comparator, since the effects of the intervention are not applied when reading the tree
-        final Map<String, Double> comparatorLeaves = DecisionTreeTestSupport.readLeaves(interventions.get(DecisionTreeTestSupport.COMPARATOR));
-        for (Map.Entry<String, Double> expected : tc.leaves().entrySet()) {
-            final double actual = comparatorLeaves.get(expected.getKey());
-            assertTrue(DecisionTreeTestSupport.close(expected.getValue(), actual), "Probability of the leaf '" + expected.getKey()
-                + "' in the comparator arm. Expected " + expected.getValue() + " but found " + actual + hint);
-        }
-        // The leaves declared for the assessed intervention are also checked (the case must not apply effects on their probabilities)
-        if (tc.assessedLeaves() != null) {
-            final Map<String, Double> assessedLeaves = DecisionTreeTestSupport.readLeaves(interventions.get(1 - DecisionTreeTestSupport.COMPARATOR));
-            for (Map.Entry<String, Double> expected : tc.assessedLeaves().entrySet()) {
-                final double actual = assessedLeaves.get(expected.getKey());
+            for (Map.Entry<String, Double> expected : expectedLeaves.entrySet()) {
+                final double actual = leaves.get(expected.getKey());
                 assertTrue(DecisionTreeTestSupport.close(expected.getValue(), actual), "Probability of the leaf '" + expected.getKey()
-                    + "' in the assessed arm. Expected " + expected.getValue() + " but found " + actual + hint);
+                    + "' in the arm " + arm + ". Expected " + expected.getValue() + " but found " + actual + hint);
             }
         }
     }

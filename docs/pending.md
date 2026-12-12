@@ -16,7 +16,6 @@ Sources:
 
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
-| P-09 | Tree tests compare the structure of the arms only when the leaves are declared for each arm; the rest assume that the leaves are the same in every arm. | 1.3 design, phase 9 | — |
 | P-10 | The warning about the frequency of an acute target is emitted twice per model. Check whether it still happens. | 1.3 design, phase 15 | — |
 | P-11 | Some progressions are shared between diseases in `OSDi_test.ttl` (e.g., `TEST_CoexistentDevelopment1`). Harmless today; separate them if OSDi ever restricts `hasProgressionElement`. | 1.3 design, phase 17 | An OSDi change |
 
