@@ -2,10 +2,12 @@ package es.ull.simulation.hta.osdi.decisiontree;
 
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.semanticweb.owlapi.model.OWLOntologyCreationException;
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
+import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -43,6 +45,8 @@ public abstract class BaseModel implements Model {
     private ChoiceNode rootNode;
     /** The arrangement of the arms of the tree (see {@link #setArmArrangement(ArmArrangement)}) */
     private ArmArrangement armArrangement = ArmArrangement.AS_DEFINED;
+    /** The warnings already logged for this model (see {@link #warnOnce(OSDiLogger, String)}) */
+    private final Set<String> warnings = ConcurrentHashMap.newKeySet();
 
     /**
      * Arrangements of the two arms of the tree. Besides the arms as defined by the experiment, the extreme value verification
@@ -80,6 +84,13 @@ public abstract class BaseModel implements Model {
     @Override
     public OSDiWrapper getOSDiWrapper() {
         return wrap;
+    }
+
+    @Override
+    public void warnOnce(OSDiLogger log, String message) {
+        if (warnings.add(message)) {
+            log.warn(message);
+        }
     }
 
     @Override

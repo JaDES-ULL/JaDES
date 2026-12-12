@@ -463,7 +463,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         // time 0, within the model, so its instant death applies
         if (!ClinicalProgressionType.ACUTE_MANIFESTATION.equals(target.getClinicalProgressionType())) {
             for (EffectWrapper death : targetNode.getOnsetDeathEffects()) {
-                log.warn("The instant death " + death.getShortName() + " of " + target.getShortName() + ", the target of the interventions, is ignored:"
+                parentTreeModel.warnOnce(log, "The instant death " + death.getShortName() + " of " + target.getShortName() + ", the target of the interventions, is ignored:"
                     + " every patient presents the target at time 0, so they survived its onset.");
             }
             targetNode.getOnsetDeathEffects().clear();
@@ -501,7 +501,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         final Optional<IRI> frequencyIRI = CanonicalProgressionRisk.of(getOSDiWrapper(), manifestation.getIndividualIRI()).frequency();
         final Optional<ParameterWrapper> frequency = frequencyIRI.isEmpty() ? Optional.empty() : Optional.of(getParameter(frequencyIRI.get(), manifestation));
         if (frequency.isPresent() && targetProgression.isPresent() && targetProgression.get().getIndividualIRI().equals(manifestation.getIndividualIRI())) {
-            log.warn("The acute manifestation " + manifestation.getShortName() + ", the target of the interventions, defines a frequency (" + frequency.get().getShortName()
+            parentTreeModel.warnOnce(log, "The acute manifestation " + manifestation.getShortName() + ", the target of the interventions, defines a frequency (" + frequency.get().getShortName()
                 + "), which is ignored: the decision tree evaluates a single episode, the one that every patient suffers at time 0 (a discrete event simulation also simulates the next episodes).");
             return Optional.empty();
         }
@@ -947,7 +947,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      */
     private ParameterWrapper adaptTriggeredRisk(ParameterWrapper risk, List<ParameterWrapper> modifiers, CanonicalProgressionRisk.RecurrentTrigger trigger,
         ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        final ParameterWrapper probability = AbstractModelFactory.getProbabilityParameterFromGenericParameter(modifiers.isEmpty() ? risk : AbstractModelFactory.getModifiedRiskParameter(risk, modifiers));
+        final ParameterWrapper probability = AbstractModelFactory.getProbabilityParameterFromGenericParameter(parentTreeModel, modifiers.isEmpty() ? risk : AbstractModelFactory.getModifiedRiskParameter(risk, modifiers));
         if (AbstractModelFactory.getTimeToEventProbability(probability).isPresent() || AbstractModelFactory.getWindowProbability(probability).isPresent()) {
             throw new UnsupportedOSDiFeatureException("The risk " + risk.getShortName() + " of a pathway triggered by the episodes of an acute manifestation must be a probability per episode.");
         }
@@ -1011,7 +1011,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             }
         }
         // In case the original parameter was not a valid probability parameter, we need to convert it
-        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(param);
+        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(parentTreeModel, param);
     }
 
     /**
@@ -1102,7 +1102,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                     throw new MalformedOSDiModelException("Development " + development.getShortName() + " does not define a risk parameter and it is affected by an alternative combination rule that is supposed to include a null progression. Both things are not compatible.");
                 }
                 hasDefaultDevelopment = true;
-                log.warn("Development " + development.getShortName() + " does not define a risk parameter and it is affected by an alternative combination rule. It will be treated as a default development.");
+                parentTreeModel.warnOnce(log, "Development " + development.getShortName() + " does not define a risk parameter and it is affected by an alternative combination rule. It will be treated as a default development.");
                 // Links the default development as the default branch
                 rootNode.link(destinationNode);
             }
@@ -1222,7 +1222,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                     throw new MalformedOSDiModelException("Manifestation " + manifestation.getShortName() + " does not define a risk parameter and it is affected by an alternative combination rule that is supposed to include a null progression. Both things are not compatible.");
                 }
                 hasDefaultManifestation = true;
-                log.warn("Manifestation " + manifestation.getShortName() + " does not define a risk parameter and it is affected by an alternative combination rule. It will be treated as a default manifestation.");
+                parentTreeModel.warnOnce(log, "Manifestation " + manifestation.getShortName() + " does not define a risk parameter and it is affected by an alternative combination rule. It will be treated as a default manifestation.");
                 // Links the default manifestation as the default branch
                 rootNode.link(destinationNode);
             }
@@ -1267,8 +1267,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         node.updateEffectsOfProgression(progression);
         if (ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progression.getClinicalProgressionType())) {
             final String owner = "The acute manifestation " + progression.getShortName();
-            removeAnnualPayoffs(owner, node.getCostParameters());
-            removeAnnualPayoffs(owner, node.getDisutilityParameters());
+            removeAnnualPayoffs(parentTreeModel, owner, node.getCostParameters());
+            removeAnnualPayoffs(parentTreeModel, owner, node.getDisutilityParameters());
             final Optional<ParameterWrapper> frequency = getEpisodeFrequency(progression);
             if (frequency.isPresent()) {
                 node.setEpisodeFrequency(frequency.get());
@@ -1283,13 +1283,14 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * Removes, with a warning, the annual costs or utilities that apply to a single episode of an acute manifestation: those of the acute
      * manifestation itself (see {@link #generateNode}) and those of an intervention whose target is an acute manifestation (see
      * {@link SimpleInterventionGenerator#generate(String)}).
+     * @param model The model, which logs the warning once
      * @param owner A description of the item that defines the parameters, used in the warning (e.g., "The acute manifestation X").
      * @param parameters The cost or utility parameters, from which the annual ones are removed.
      */
-    static void removeAnnualPayoffs(String owner, Collection<ParameterWrapper> parameters) {
+    static void removeAnnualPayoffs(Model model, String owner, Collection<ParameterWrapper> parameters) {
         final List<ParameterWrapper> annual = parameters.stream().filter(param -> !appliesOneTime(param)).toList();
         if (!annual.isEmpty()) {
-            log.warn(owner + " defines annual costs or utilities (" + annual
+            model.warnOnce(log, owner + " defines annual costs or utilities (" + annual
                 + "), which are ignored in decision trees: an acute manifestation is a single episode, so only one-time costs and utilities apply.");
             parameters.removeAll(annual);
         }

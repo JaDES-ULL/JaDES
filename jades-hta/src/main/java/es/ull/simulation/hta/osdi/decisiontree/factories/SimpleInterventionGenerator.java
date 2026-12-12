@@ -55,8 +55,8 @@ public class SimpleInterventionGenerator extends InterventionGenerator {
         interventionPayoffs.updateEffects(this.getInterventionWrapper());
         if (hasAcuteTarget) {
             final String owner = "The intervention " + getInterventionWrapper().getShortName() + ", whose target is an acute manifestation,";
-            DiseaseSubTreeGenerator.removeAnnualPayoffs(owner, interventionPayoffs.getCostParameters());
-            DiseaseSubTreeGenerator.removeAnnualPayoffs(owner, interventionPayoffs.getDisutilityParameters());
+            DiseaseSubTreeGenerator.removeAnnualPayoffs(getParentTreeModel(), owner, interventionPayoffs.getCostParameters());
+            DiseaseSubTreeGenerator.removeAnnualPayoffs(getParentTreeModel(), owner, interventionPayoffs.getDisutilityParameters());
         }
         interventionNode.addCostParameters(interventionPayoffs.getCostParameters());
         interventionNode.addDisutilityParameters(interventionPayoffs.getDisutilityParameters());

@@ -66,6 +66,15 @@ public final class LogCapture implements AutoCloseable {
         return messages.stream().anyMatch(message -> message.startsWith("WARN ") && message.contains(text));
     }
 
+    /**
+     * Returns the number of captured warnings that contain a text
+     * @param text The text
+     * @return The number of captured warnings that contain the text
+     */
+    public long countWarnings(String text) {
+        return messages.stream().filter(message -> message.startsWith("WARN ") && message.contains(text)).count();
+    }
+
     @Override
     public void close() {
         config.removeAppender(APPENDER_NAME);

@@ -1,5 +1,6 @@
 package es.ull.simulation.hta.osdi.decisiontree;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -43,6 +44,7 @@ public class TestDecisionTreeWarnings {
             assertTrue(log.containsWarning("The acute manifestation TT_P64_ManA, the target of the interventions, defines a frequency (TT_P64_ManA_Frequency), which is ignored:"
                 + " the decision tree evaluates a single episode, the one that every patient suffers at time 0 (a discrete event simulation also simulates the next episodes)."),
                 "Warning not found: " + log.getMessages());
+            assertEquals(1, log.countWarnings("The acute manifestation TT_P64_ManA, the target of the interventions, defines a frequency (TT_P64_ManA_Frequency), which is ignored:"), "The warning must be emitted once: " + log.getMessages());
         }
     }
 
@@ -54,6 +56,7 @@ public class TestDecisionTreeWarnings {
             assertTrue(log.containsWarning("The instant death TT_P67_ManX_Death of TT_P67_ManX, the target of the interventions, is ignored:"
                 + " every patient presents the target at time 0, so they survived its onset."),
                 "Warning not found: " + log.getMessages());
+            assertEquals(1, log.countWarnings("The instant death TT_P67_ManX_Death of TT_P67_ManX, the target of the interventions, is ignored:"), "The warning must be emitted once: " + log.getMessages());
         }
     }
 }

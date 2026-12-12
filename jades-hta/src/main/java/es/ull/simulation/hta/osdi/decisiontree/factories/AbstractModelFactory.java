@@ -57,16 +57,18 @@ public interface AbstractModelFactory {
      * A time to event T (DI_TimeToEvent, assumed exponential) is converted into the probability that the event happens within the time horizon
      * H of the experiment, 1 - e^(-H/T) (decision D6). If the experiment does not declare a time horizon, the annual probability 1 - e^(-1/T)
      * is used, with a warning. See {@link #getProbabilityParameterFromTimeToEvent(ParameterWrapper, Optional, double)}.
+     * @param model The model, which logs the warning once
+     * @param originalParam The original parameter
      * @throws UnsupportedOSDiFeatureException
      * @throws MalformedOSDiModelException
      */
-    static ParameterWrapper getProbabilityParameterFromGenericParameter(ParameterWrapper originalParam) throws UnsupportedOSDiFeatureException, MalformedOSDiModelException {
+    static ParameterWrapper getProbabilityParameterFromGenericParameter(Model model, ParameterWrapper originalParam) throws UnsupportedOSDiFeatureException, MalformedOSDiModelException {
         if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(originalParam.getDataItemType())) {
             final OptionalDouble horizon = originalParam.getModelWrapper().getExperimentWrapper().getDeclaredTimeHorizon();
             if (horizon.isPresent()) {
                 return getProbabilityParameterFromTimeToEvent(originalParam, Optional.empty(), horizon.getAsDouble());
             }
-            OSDiLogger.getLogger(AbstractModelFactory.class).warn("The risk " + originalParam.getShortName() + " is a time to event, but the experiment does not declare a time horizon (hasTimeHorizon). "
+            model.warnOnce(OSDiLogger.getLogger(AbstractModelFactory.class), "The risk " + originalParam.getShortName() + " is a time to event, but the experiment does not declare a time horizon (hasTimeHorizon). "
                 + "The annual probability of the event, 1 - exp(-1 / T), is used. Declare a time horizon to use the probability of the event within it.");
             return getProbabilityParameterFromTimeToEvent(originalParam, Optional.empty(), 1.0);
         }

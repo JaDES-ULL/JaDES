@@ -186,7 +186,7 @@ final class StrategyOutcomeExpander {
      * @param strategy The chosen strategy
      * @param newPending The pending strategies, to which the strategy is added
      */
-    private static void applyChosenStrategy(BranchDestinationNode branch, BranchDestinationNode owner, StrategyWrapper strategy, List<Pending> newPending) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+    private void applyChosenStrategy(BranchDestinationNode branch, BranchDestinationNode owner, StrategyWrapper strategy, List<Pending> newPending) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         if (!strategy.hasOutcomes()) {
             final PayoffWindow window = new PayoffWindow(owner, List.of(), Optional.empty());
             final List<ParameterWrapper> costs = new ArrayList<>();
@@ -196,8 +196,8 @@ final class StrategyOutcomeExpander {
             if (owner.getHealthCondition().isPresent() && owner.getHealthCondition().get() instanceof ClinicalProgressionWrapper progression
                     && ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progression.getClinicalProgressionType())) {
                 final String name = "The strategy " + strategy.getShortName() + " of the acute manifestation " + progression.getShortName();
-                DiseaseSubTreeGenerator.removeAnnualPayoffs(name, costs);
-                DiseaseSubTreeGenerator.removeAnnualPayoffs(name, utilities);
+                DiseaseSubTreeGenerator.removeAnnualPayoffs(model, name, costs);
+                DiseaseSubTreeGenerator.removeAnnualPayoffs(model, name, utilities);
             }
             costs.forEach(cost -> branch.getWindowedCosts().add(new WindowedPayoff(cost, window)));
             guidelineCosts.forEach(cost -> branch.getWindowedGuidelineCosts().add(new BranchDestinationNode.WindowedGuidelineCost(cost, owner)));
@@ -378,8 +378,8 @@ final class StrategyOutcomeExpander {
         final List<ParameterWrapper> costs = new ArrayList<>(adverseEvent.getCosts());
         final List<ParameterWrapper> utilities = new ArrayList<>(adverseEvent.getUtilities());
         final String owner = "The adverse event " + adverseEvent.getShortName();
-        DiseaseSubTreeGenerator.removeAnnualPayoffs(owner, costs);
-        DiseaseSubTreeGenerator.removeAnnualPayoffs(owner, utilities);
+        DiseaseSubTreeGenerator.removeAnnualPayoffs(model, owner, costs);
+        DiseaseSubTreeGenerator.removeAnnualPayoffs(model, owner, utilities);
         costs.forEach(cost -> node.getWindowedCosts().add(new WindowedPayoff(cost, atStart)));
         utilities.forEach(utility -> node.getWindowedDisutilities().add(new WindowedPayoff(utility, atStart)));
         node.updateEffects(adverseEvent, EffectType.GENERAL_EFFECT);
@@ -391,14 +391,14 @@ final class StrategyOutcomeExpander {
     /**
      * Returns the probability of an adverse event per application of the strategy, converted into a probability parameter if needed.
      */
-    private static ParameterWrapper getProbability(StrategyWrapper strategy, AdverseEventWrapper adverseEvent) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+    private ParameterWrapper getProbability(StrategyWrapper strategy, AdverseEventWrapper adverseEvent) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final ParameterWrapper risk = adverseEvent.getRisk();
         // TODO(P-33): support times to event in the risks of the adverse events in decision trees (see docs/generators/decision-tree.md)
         if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(risk.getDataItemType())) {
             throw new UnsupportedOSDiFeatureException("The risk of the adverse event " + adverseEvent.getShortName() + " of the strategy " + strategy.getShortName()
                 + " is a time to event, which is not supported in decision trees: it must be a probability per application of the strategy.");
         }
-        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(risk);
+        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(model, risk);
     }
 
     /**
@@ -415,8 +415,8 @@ final class StrategyOutcomeExpander {
             final List<ParameterWrapper> costs = new ArrayList<>(outcome.wrapper().get().getCosts());
             final List<ParameterWrapper> utilities = new ArrayList<>(outcome.wrapper().get().getUtilities());
             final String owner = "The outcome " + outcome.name();
-            DiseaseSubTreeGenerator.removeAnnualPayoffs(owner, costs);
-            DiseaseSubTreeGenerator.removeAnnualPayoffs(owner, utilities);
+            DiseaseSubTreeGenerator.removeAnnualPayoffs(model, owner, costs);
+            DiseaseSubTreeGenerator.removeAnnualPayoffs(model, owner, utilities);
             costs.forEach(cost -> node.getWindowedCosts().add(new WindowedPayoff(cost, atOutcome)));
             utilities.forEach(utility -> node.getWindowedDisutilities().add(new WindowedPayoff(utility, atOutcome)));
             node.updateEffects(outcome.wrapper().get());
@@ -428,7 +428,7 @@ final class StrategyOutcomeExpander {
             node.setResolution(new Resolution(owner, time, resolved));
             for (EffectWrapper effect : owner.getEffects()) {
                 if (EffectType.LIFE_EXPECTANCY_REDUCTION_EFFECT.equals(effect.getEffectType()) || EffectType.MORTALITY_RATE_EFFECT.equals(effect.getEffectType())) {
-                    log.warn("The outcome " + outcome.name() + " resolves " + owner.name() + ", but its effect " + effect.getShortName() + " on the life expectancy is kept, since it cannot stop in a decision tree.");
+                    model.warnOnce(log, "The outcome " + outcome.name() + " resolves " + owner.name() + ", but its effect " + effect.getShortName() + " on the life expectancy is kept, since it cannot stop in a decision tree.");
                 }
             }
         }
@@ -453,13 +453,13 @@ final class StrategyOutcomeExpander {
     /**
      * Returns the time of an outcome, since the start of the node of its health condition: the start of the strategy plus its evaluation time.
      */
-    private static List<ParameterWrapper> getOutcomeTime(Pending current, Outcome outcome) {
+    private List<ParameterWrapper> getOutcomeTime(Pending current, Outcome outcome) {
         final List<ParameterWrapper> time = new ArrayList<>(current.start());
         if (outcome.evaluationTime().isPresent()) {
             time.add(outcome.evaluationTime().get());
         }
         else if (outcome.failureCondition().isEmpty()) {
-            log.warn("The outcome " + outcome.name() + " does not define an evaluation time. It is assumed to happen at the start of the strategy " + current.strategy().getShortName() + ".");
+            model.warnOnce(log, "The outcome " + outcome.name() + " does not define an evaluation time. It is assumed to happen at the start of the strategy " + current.strategy().getShortName() + ".");
         }
         // Decision D5: the failure produced by a health condition happens when the condition appears, i.e., not before its onset age
         if (outcome.failureCondition().isPresent() && outcome.failureCondition().get() instanceof ClinicalProgressionWrapper condition) {
@@ -490,6 +490,6 @@ final class StrategyOutcomeExpander {
             throw new UnsupportedOSDiFeatureException("The risk of the outcome " + outcome.name() + " of the strategy " + strategy.getShortName() + " is a time to event, "
                 + "but neither the outcome defines an evaluation time (hasEvaluationTime) nor the experiment a time horizon (hasTimeHorizon), so it cannot be converted into a probability.");
         }
-        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(risk);
+        return AbstractModelFactory.getProbabilityParameterFromGenericParameter(model, risk);
     }
 }

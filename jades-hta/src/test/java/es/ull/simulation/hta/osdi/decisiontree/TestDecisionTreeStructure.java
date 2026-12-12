@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.DisplayName;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import es.ull.simulation.hta.osdi.LogCapture;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.osdi.decisiontree.DecisionTreeCatalog.TreeCase;
 
@@ -51,8 +54,14 @@ public class TestDecisionTreeStructure {
     }
 
     private void checkLeaves(TreeCase tc) throws Exception {
-        final SingleDiseaseAndPopulationModel model = DecisionTreeTestSupport.loadModel(tc.ontology(), tc.experiment());
-        final ArrayList<BranchDestinationNode> interventions = model.getTree().getSuccessors();
+        final ArrayList<BranchDestinationNode> interventions;
+        // The generators build part of the tree once per arm, but each warning about the model is logged once
+        try (LogCapture log = LogCapture.start()) {
+            interventions = DecisionTreeTestSupport.loadModel(tc.ontology(), tc.experiment()).getTree().getSuccessors();
+            final Map<String, Long> warnings = log.getMessages().stream().filter(message -> message.startsWith("WARN "))
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+            warnings.forEach((message, count) -> assertEquals(1L, count, "Repeated warning: " + message));
+        }
         assertEquals(2, interventions.size(), "The tree must have one branch per intervention");
         final String hint = (tc.structureIssue() == null) ? "" : " [Known issue: " + tc.structureIssue().getDescription() + "]";
 

@@ -6,6 +6,7 @@ import java.util.Set;
 import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
+import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
@@ -54,6 +55,14 @@ public interface Model {
      */
 
     public OSDiWrapper getOSDiWrapper();
+
+    /**
+     * Logs a warning only the first time it is raised for this model. The generators build part of the tree once per arm, so the same warning
+     * about the knowledge of the model would otherwise be repeated for each arm.
+     * @param log The logger of the class that raises the warning
+     * @param message The warning
+     */
+    public void warnOnce(OSDiLogger log, String message);
 
     /**
      * Returns the experiment wrapper.
