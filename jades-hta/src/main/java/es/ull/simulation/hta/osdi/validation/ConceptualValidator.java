@@ -91,6 +91,7 @@ public final class ConceptualValidator {
 		validator.checkAlternativeProportions();
 		validator.checkInitialProportionRelations();
 		validator.checkAgeWindows();
+		validator.checkDevelopments();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -631,6 +632,122 @@ public final class ConceptualValidator {
 		}
 	}
 
+	/** True if an individual is a development (OSDi-A22) */
+	private boolean isDevelopment(IRI individual) {
+		return wrap.isInstanceOf(individual, OSDiClass.DEVELOPMENT);
+	}
+
+	/** True if a pathway leads to a development */
+	private boolean leadsToDevelopment(IRI pathway) {
+		return destinations.getOrDefault(pathway, Set.of()).stream().anyMatch(this::isDevelopment);
+	}
+
+	/**
+	 * The values of a property declared by an individual, without the copies that the normalization of another model that shares the individual
+	 * may have asserted in the same wrapper
+	 */
+	private Set<IRI> declared(IRI subject, OSDiObjectProperty property) {
+		final Set<IRI> result = new TreeSet<>();
+		for (IRI value : wrap.getValues(subject, property)) {
+			if (!es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, subject, property, value)) {
+				result.add(value);
+			}
+		}
+		return result;
+	}
+
+	/** The types of risk that are measured in time, which a development cannot have (OSDi-A22) */
+	private static final Set<OSDiDataItemType> TEMPORAL_RISK_TYPES = Set.of(OSDiDataItemType.DI_RATE, OSDiDataItemType.DI_INCIDENCE, OSDiDataItemType.DI_TIME_TO_EVENT);
+
+	/**
+	 * True if a risk has a time reference: a rate, an incidence, a time to event, or any risk with a reference period. Other types that are not a
+	 * risk (e.g., a relative risk) are reported by other rules
+	 */
+	private boolean hasTimeReference(IRI param) {
+		return TEMPORAL_RISK_TYPES.contains(dataItemType(param)) || !wrap.getValues(param, OSDiObjectProperty.HAS_REFERENCE_PERIOD).isEmpty();
+	}
+
+	/** The properties that give a temporal component to an element or to a pathway, which a development cannot have (OSDi-A22) */
+	private static final OSDiObjectProperty[] TEMPORAL_PROPERTIES = { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE,
+		OSDiObjectProperty.HAS_DURATION, OSDiObjectProperty.HAS_FREQUENCY };
+
+	/** The conditions of a pathway towards a development that may only involve other developments (OSDi-A22) */
+	private static final OSDiObjectProperty[] CONDITIONS_ON_DEVELOPMENTS = { OSDiObjectProperty.REQUIRES, OSDiObjectProperty.REQUIRES_HISTORY_OF,
+		OSDiObjectProperty.REQUIRES_ABSENCE_OF, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF };
+
+	/** V16 */
+	private void checkDevelopments() {
+		final String reason = " A development is a form of presentation of the disease, with no temporal component (OSDi-A22).";
+		final Set<IRI> developments = new TreeSet<>(elements.stream().filter(this::isDevelopment).toList());
+		for (IRI development : developments) {
+			for (OSDiObjectProperty property : TEMPORAL_PROPERTIES) {
+				if (!declared(development, property).isEmpty()) {
+					add(ConceptualRule.V16, "The development " + name(development) + " declares " + property.getShortName() + "." + reason, development);
+				}
+			}
+			for (IRI param : riskParameters(development)) {
+				if (hasTimeReference(param)) {
+					add(ConceptualRule.V16, "The risk " + name(param) + " of the development " + name(development) + " (" + dataItemType(param).getShortName()
+						+ ") has a time reference. The risk of a development is the proportion of its context that presents it: use DI_Proportion." + reason,
+						development, param);
+				}
+			}
+			for (IRI pathway : pathwaysTowards(development)) {
+				checkPathwayTowardsDevelopment(pathway, development, reason);
+			}
+		}
+		for (IRI superseding : elements) {
+			for (IRI superseded : elements) {
+				if (!superseding.equals(superseded) && (developments.contains(superseding) || developments.contains(superseded)) && supersedes(superseding, superseded)) {
+					add(ConceptualRule.V16, name(superseding) + " supersedes " + name(superseded) + ", but a development neither supersedes nor is superseded." + reason,
+						superseding, superseded);
+				}
+			}
+		}
+		for (IRI item : items) {
+			for (IRI ended : declared(item, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION)) {
+				if (developments.contains(ended)) {
+					add(ConceptualRule.V16, name(item) + " ends the development " + name(ended) + ", but nothing ends a development." + reason, item, ended);
+				}
+			}
+		}
+		for (IRI rule : rulesOfClass(OSDiClass.SEQUENTIAL_COMBINATION_RULE)) {
+			for (IRI member : members(rule)) {
+				if (developments.contains(member)) {
+					add(ConceptualRule.V16, "The development " + name(member) + " is a step of the sequential combination rule " + name(rule) + "." + reason, rule, member);
+				}
+			}
+		}
+	}
+
+	private void checkPathwayTowardsDevelopment(IRI pathway, IRI development, String reason) {
+		final String towards = "The pathway " + name(pathway) + " towards the development " + name(development);
+		for (OSDiObjectProperty property : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ORIGIN, OSDiObjectProperty.IS_TRIGGERED_BY }) {
+			if (!declared(pathway, property).isEmpty()) {
+				add(ConceptualRule.V16, towards + " declares " + property.getShortName() + "." + reason, pathway, development);
+			}
+		}
+		for (OSDiObjectProperty property : TEMPORAL_PROPERTIES) {
+			if (!declared(pathway, property).isEmpty()) {
+				add(ConceptualRule.V16, towards + " declares " + property.getShortName() + "." + reason, pathway, development);
+			}
+		}
+		for (IRI param : baseRisksOfPathway(pathway)) {
+			if (hasTimeReference(param)) {
+				add(ConceptualRule.V16, towards + " has the risk " + name(param) + " (" + dataItemType(param).getShortName() + "), which has a time reference."
+					+ " Use DI_Proportion." + reason, pathway, development, param);
+			}
+		}
+		for (OSDiObjectProperty property : CONDITIONS_ON_DEVELOPMENTS) {
+			for (IRI condition : declared(pathway, property)) {
+				if (wrap.isInstanceOf(condition, OSDiClass.CLINICAL_PROGRESSION_ELEMENT) && !isDevelopment(condition)) {
+					add(ConceptualRule.V16, towards + " depends on " + name(condition) + " (" + property.getShortName() + "), which is not a development and happens"
+						+ " in time. A pathway towards a development may only depend on other developments." + reason, pathway, development, condition);
+				}
+			}
+		}
+	}
+
 	/** W1 */
 	private void checkInterventionEffects() {
 		for (IRI pathway : pathways) {
@@ -701,14 +818,20 @@ public final class ConceptualValidator {
 		}
 	}
 
-	/** W3 */
+	/** W3, which does not apply to developments: they have no time reference by definition (OSDi-A22) */
 	private void checkTimeReferences() {
 		for (IRI element : elements) {
+			if (isDevelopment(element)) {
+				continue;
+			}
 			for (IRI param : riskParameters(element)) {
 				checkTimeReference(param, element);
 			}
 		}
 		for (IRI pathway : pathways) {
+			if (leadsToDevelopment(pathway)) {
+				continue;
+			}
 			// A pathway triggered by an event has a probability per event (isTriggeredBy)
 			boolean perEpisode = !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty();
 			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
@@ -856,20 +979,23 @@ public final class ConceptualValidator {
 		}
 	}
 
-	/** W8 */
+	/** W8, which does not apply to developments: the proportion is the preferred type of their risk (OSDi-A22) */
 	private void checkProportionsAsRisks() {
 		final Set<IRI> members = new TreeSet<>();
 		for (IRI rule : rulesOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
 			members.addAll(members(rule));
 		}
 		for (IRI element : elements) {
-			if (!members.contains(element)) {
+			if (!members.contains(element) && !isDevelopment(element)) {
 				for (IRI param : riskParameters(element)) {
 					checkProportionAsRisk(param, element);
 				}
 			}
 		}
 		for (IRI pathway : pathways) {
+			if (leadsToDevelopment(pathway)) {
+				continue;
+			}
 			for (IRI param : baseRisksOfPathway(pathway)) {
 				checkProportionAsRisk(param, pathway);
 			}

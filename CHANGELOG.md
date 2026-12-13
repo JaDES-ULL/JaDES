@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Extreme value verification of the decision trees (ADR-021): `ExtremeValueVerifier` checks the generated Excel model with no discount, zero costs, perfect health, no or certain disease risk, neutral effects, and identical or swapped arms; `OSDiMain genExcel --verify` prints its report (P-67)
 - `PerThreadRandomNumber` and `RandomStreams` (`jades-random`): a generator with a stream of its own in each thread, and the seeds of the streams of each replication (ADR-022, P-66)
 - `PoissonVariate` (`jades-random`): Poisson values by inversion, one random number per value (or per part of at most 500 for larger means), so that a second-order parameter with a Poisson distribution can be simulated in the DES (P-06)
+- Rule V16 of the conceptual validator: a development with a temporal component (a rate, incidence, time to event or risk with a reference period; onset or end age, duration or frequency; a pathway towards it with origin, triggered, with a temporal property or that depends on an element that is not a development; ended, superseding or superseded; a step of a sequence) is `Malformed` for every generator; W3 and W8 do not apply to developments (OSDi-A22, P-17)
 
 ### Changed
 - Upgraded to Java 25 (`maven.compiler.release` 25; ADR-011), superseding the downgrade to Java 17 LTS (ADR-002)

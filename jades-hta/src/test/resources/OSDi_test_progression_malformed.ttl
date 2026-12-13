@@ -384,7 +384,7 @@ osdi:TV_V7a_A_RR rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_RelativeRisk ;
     osdi:hasExpectedValue "2.0"^^xsd:double .
 
-osdi:TV_V7a_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V7a_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V7a_A_Risk , osdi:TV_V7a_A_RR .
 
 osdi:TV_V7a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -418,7 +418,7 @@ osdi:TV_V7b_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requires osdi:TV_V7b_A ;
     osdi:hasParameter osdi:TV_V7b_B_Rate , osdi:TV_V7b_B_RR .
 
-osdi:TV_V7b_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V7b_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V7b_B_Pathway .
 
 osdi:TV_V7b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -558,7 +558,7 @@ osdi:TV_W3_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Probability ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TV_W3_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W3_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W3_A_Risk .
 
 osdi:TV_W3_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
@@ -572,7 +572,7 @@ osdi:TV_W3_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Prevalence ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TV_W3_C rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W3_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W3_C_Risk .
 
 osdi:TV_W3_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -1454,7 +1454,7 @@ osdi:TV_W8a_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParame
     osdi:hasDataItemType osdi:DI_Proportion ;
     osdi:hasExpectedValue "0.3"^^xsd:double .
 
-osdi:TV_W8a_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W8a_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W8a_A_Proportion .
 
 osdi:TV_W8a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -1472,7 +1472,7 @@ osdi:TV_W8b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_W8b_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W8b_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W8b_A_Risk .
 
 osdi:TV_W8b_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
@@ -1483,7 +1483,7 @@ osdi:TV_W8b_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requires osdi:TV_W8b_A ;
     osdi:hasTransitionRisk osdi:TV_W8b_B_Proportion .
 
-osdi:TV_W8b_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W8b_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W8b_B_Pathway .
 
 osdi:TV_W8b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -1917,3 +1917,271 @@ osdi:TV_V15s_ModelB rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_V15s_C_Pathway ,
         osdi:TV_V15s_C_Rate ,
         osdi:TV_V15s_Disease .
+
+#  V16a. The risk of the development A is a rate.
+
+osdi:TV_V16a_A_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V16a_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16a_A_Rate .
+
+osdi:TV_V16a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16a_A .
+
+osdi:TV_V16a_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16a. The risk of the development A is a rate." ;
+    osdi:includesModelItem osdi:TV_V16a_A ,
+        osdi:TV_V16a_A_Rate ,
+        osdi:TV_V16a_Disease .
+
+#  V16b. The development A declares an onset age.
+
+osdi:TV_V16b_A_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "40.0"^^xsd:double .
+
+osdi:TV_V16b_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V16b_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16b_A_Risk ;
+    osdi:hasOnsetAge osdi:TV_V16b_A_OnsetAge .
+
+osdi:TV_V16b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16b_A .
+
+osdi:TV_V16b_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16b. The development A declares an onset age." ;
+    osdi:includesModelItem osdi:TV_V16b_A ,
+        osdi:TV_V16b_A_OnsetAge ,
+        osdi:TV_V16b_A_Risk ,
+        osdi:TV_V16b_Disease .
+
+#  V16c. The pathway towards the development B has the chronic manifestation A as origin.
+
+osdi:TV_V16c_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V16c_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V16c_A_Risk .
+
+osdi:TV_V16c_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V16c_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasOrigin osdi:TV_V16c_A ;
+    osdi:hasTransitionRisk osdi:TV_V16c_B_Proportion .
+
+osdi:TV_V16c_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16c_B_Pathway .
+
+osdi:TV_V16c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16c_A , osdi:TV_V16c_B .
+
+osdi:TV_V16c_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16c. The pathway towards the development B has the chronic manifestation A as origin." ;
+    osdi:includesModelItem osdi:TV_V16c_A ,
+        osdi:TV_V16c_A_Risk ,
+        osdi:TV_V16c_B ,
+        osdi:TV_V16c_B_Pathway ,
+        osdi:TV_V16c_B_Proportion ,
+        osdi:TV_V16c_Disease .
+
+#  V16d. The pathway towards the development B requires the chronic manifestation A.
+
+osdi:TV_V16d_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V16d_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V16d_A_Risk .
+
+osdi:TV_V16d_B_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V16d_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_V16d_A ;
+    osdi:hasTransitionRisk osdi:TV_V16d_B_Proportion .
+
+osdi:TV_V16d_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16d_B_Pathway .
+
+osdi:TV_V16d_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16d_A , osdi:TV_V16d_B .
+
+osdi:TV_V16d_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16d. The pathway towards the development B requires the chronic manifestation A." ;
+    osdi:includesModelItem osdi:TV_V16d_A ,
+        osdi:TV_V16d_A_Risk ,
+        osdi:TV_V16d_B ,
+        osdi:TV_V16d_B_Pathway ,
+        osdi:TV_V16d_B_Proportion ,
+        osdi:TV_V16d_Disease .
+
+#  V16e. The pathway towards the chronic manifestation B ends the development A.
+
+osdi:TV_V16e_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V16e_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16e_A_Risk .
+
+osdi:TV_V16e_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V16e_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TV_V16e_B_Rate ;
+    osdi:endsClinicalProgression osdi:TV_V16e_A .
+
+osdi:TV_V16e_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V16e_B_Pathway .
+
+osdi:TV_V16e_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16e_A , osdi:TV_V16e_B .
+
+osdi:TV_V16e_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16e. The pathway towards the chronic manifestation B ends the development A." ;
+    osdi:includesModelItem osdi:TV_V16e_A ,
+        osdi:TV_V16e_A_Risk ,
+        osdi:TV_V16e_B ,
+        osdi:TV_V16e_B_Pathway ,
+        osdi:TV_V16e_B_Rate ,
+        osdi:TV_V16e_Disease .
+
+#  V16f. The development A supersedes the chronic manifestation B.
+
+osdi:TV_V16f_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_V16f_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16f_A_Risk ;
+    osdi:supersedesClinicalProgression osdi:TV_V16f_B .
+
+osdi:TV_V16f_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V16f_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V16f_B_Risk .
+
+osdi:TV_V16f_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16f_A , osdi:TV_V16f_B .
+
+osdi:TV_V16f_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16f. The development A supersedes the chronic manifestation B." ;
+    osdi:includesModelItem osdi:TV_V16f_A ,
+        osdi:TV_V16f_A_Risk ,
+        osdi:TV_V16f_B ,
+        osdi:TV_V16f_B_Risk ,
+        osdi:TV_V16f_Disease .
+
+#  V16g. The development S2 is the second step of a sequence.
+
+osdi:TV_V16g_S1_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "2.0"^^xsd:double .
+
+osdi:TV_V16g_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TV_V16g_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V16g_S1_Risk ;
+    osdi:hasDuration osdi:TV_V16g_S1_Duration ;
+    osdi:hasNext osdi:TV_V16g_S2 .
+
+osdi:TV_V16g_S2 rdf:type owl:NamedIndividual , osdi:Development .
+
+osdi:TV_V16g_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
+    osdi:affectsProgressionElement osdi:TV_V16g_S1 , osdi:TV_V16g_S2 ;
+    osdi:hasFirst osdi:TV_V16g_S1 .
+
+osdi:TV_V16g_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16g_S1 , osdi:TV_V16g_S2 , osdi:TV_V16g_Seq .
+
+osdi:TV_V16g_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16g. The development S2 is the second step of a sequence." ;
+    osdi:includesModelItem osdi:TV_V16g_Disease ,
+        osdi:TV_V16g_S1 ,
+        osdi:TV_V16g_S1_Duration ,
+        osdi:TV_V16g_S1_Risk ,
+        osdi:TV_V16g_S2 ,
+        osdi:TV_V16g_Seq .
+
+#  V16h. The risk of the pathway towards the development A is a probability with a reference period.
+
+osdi:TV_V16h_Period rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "1.0"^^xsd:double .
+
+osdi:TV_V16h_A_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:hasReferencePeriod osdi:TV_V16h_Period .
+
+osdi:TV_V16h_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TV_V16h_A_Probability .
+
+osdi:TV_V16h_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_V16h_A_Pathway .
+
+osdi:TV_V16h_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V16h_A .
+
+osdi:TV_V16h_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V16h. The risk of the pathway towards the development A is a probability with a reference period." ;
+    osdi:includesModelItem osdi:TV_V16h_A ,
+        osdi:TV_V16h_A_Pathway ,
+        osdi:TV_V16h_A_Probability ,
+        osdi:TV_V16h_Disease ,
+        osdi:TV_V16h_Period .
+
+#  OK9. Developments without temporal component, without breaking any rule: A has a proportion as its risk, outside an alternative rule; B a probability without period; and the pathway towards C requires the development A.
+
+osdi:TV_OK9_A_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TV_OK9_A rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK9_A_Proportion .
+
+osdi:TV_OK9_B_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TV_OK9_B rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK9_B_Probability .
+
+osdi:TV_OK9_C_Proportion rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TV_OK9_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TV_OK9_A ;
+    osdi:hasTransitionRisk osdi:TV_OK9_C_Proportion .
+
+osdi:TV_OK9_C rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TV_OK9_C_Pathway .
+
+osdi:TV_OK9_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_OK9_A , osdi:TV_OK9_B , osdi:TV_OK9_C .
+
+osdi:TV_OK9_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK9. Developments without temporal component, without breaking any rule: A has a proportion as its risk, outside an alternative rule; B a probability without period; and the pathway towards C requires the development A." ;
+    osdi:includesModelItem osdi:TV_OK9_A ,
+        osdi:TV_OK9_A_Proportion ,
+        osdi:TV_OK9_B ,
+        osdi:TV_OK9_B_Probability ,
+        osdi:TV_OK9_C ,
+        osdi:TV_OK9_C_Pathway ,
+        osdi:TV_OK9_C_Proportion ,
+        osdi:TV_OK9_Disease .

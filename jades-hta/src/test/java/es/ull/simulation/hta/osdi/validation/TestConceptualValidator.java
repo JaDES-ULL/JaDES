@@ -109,7 +109,18 @@ public class TestConceptualValidator {
 			Arguments.of("TV_V13a", Map.of(ConceptualRule.V13, 1)),
 			Arguments.of("TV_V13b", Map.of(ConceptualRule.V13, 1)),
 			Arguments.of("TV_W10", Map.of(ConceptualRule.W10, 1)),
-			Arguments.of("TV_V15", Map.of(ConceptualRule.V15, 1)));
+			Arguments.of("TV_V15", Map.of(ConceptualRule.V15, 1)),
+			// A development has no temporal component (OSDi-A22)
+			Arguments.of("TV_V16a", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16b", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16c", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16d", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16e", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16f", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16g", Map.of(ConceptualRule.V16, 1)),
+			Arguments.of("TV_V16h", Map.of(ConceptualRule.V16, 1)),
+			// W3 and W8 do not apply to developments
+			Arguments.of("TV_OK9", Map.of()));
 	}
 
 	@ParameterizedTest(name = "{0}")

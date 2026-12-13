@@ -58,6 +58,13 @@ public enum ConceptualRule {
 	 * towards it, so the effective window would be ambiguous
 	 */
 	V15(Severity.ERROR, "Age window declared both by an element and by a pathway towards it"),
+	/**
+	 * A development has a temporal component (OSDi-A22): a risk with a time reference (only DI_Proportion, DI_LifetimeProbability and
+	 * DI_Probability without reference period are accepted); an onset or end age, a duration or a frequency; a pathway towards it with origin,
+	 * triggered, with a temporal property, or that depends on an element that is not a development; it is ended or superseded by another
+	 * element, or supersedes one; or it is a step of a sequential combination rule
+	 */
+	V16(Severity.ERROR, "Development with a temporal component"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** A risk does not declare its time reference (decision C8) */

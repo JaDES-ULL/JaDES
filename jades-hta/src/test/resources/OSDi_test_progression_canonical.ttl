@@ -65,7 +65,7 @@ osdi:TC_A2s_E_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
 osdi:TC_A2s_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasParameter osdi:TC_A2s_E_Rate .
 
-osdi:TC_A2s_E rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TC_A2s_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TC_A2s_E_Pathway .
 
 osdi:TC_A2s_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -1123,7 +1123,7 @@ osdi:TC_A16c_E_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOnsetAge osdi:TC_A16c_E_OnsetAge ;
     osdi:hasEndAge osdi:TC_A16c_E_EndAge .
 
-osdi:TC_A16c_E rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TC_A16c_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TC_A16c_E_Pathway .
 
 osdi:TC_A16c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
