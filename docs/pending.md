@@ -30,6 +30,7 @@ Sources:
 
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
+| P-76 | Stages (`Stage`): define their semantics (e.g., whether they are ordered, exclusive and temporal, and how they relate to developments and manifestations, in an ADR) and implement them. Today decision trees do not build them, the DES simulates them as generic progressions, a stage is rejected as the target of the interventions in both generators (`Unsupported`), and as a sub-progression of a development by the wrapper (`Malformed`). | P-73 | — |
 | P-73 | Sub-developments: `DiseaseWrapper` rejects a development whose sub-progression is another development (`Malformed`, in both generators), although [OSDi-A22](adr/osdi-a22-development-is-a-form-of-the-disease.md) takes the parent development as the context of its sub-developments. Decide whether OSDi allows them and, if so, accept them in the wrapper and simulate them in both generators. | OSDi-A22 (P-17) | — |
 | P-20 | The general effects of the progressions and of the disease on parameters are ignored (`EffectFactory` only processes interventions). | [des.md](generators/des.md); code | — |
 | P-21 | Strategy outcomes, adverse events, guidelines and relapses (D4–D9), and rules of alternative strategies in `hasStrategy`: rejected today. Simulate them so that they match the tree in expected value when the tree can represent them; add Evans to the validation in the DES. | 1.3 design, phase 21 | — |
