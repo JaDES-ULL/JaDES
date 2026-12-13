@@ -436,6 +436,41 @@ public class TestDESHazards {
 		}
 	}
 
+	@Test
+	@DisplayName("H35. An increased mortality rate effect of the disease divides the life expectancy of its patients (P-77)")
+	public void increasedMortalityRateOfDisease() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H35");
+		// Every patient has the disease, and dies after 30 / 2 = 15 years (cost 15000) in both arms
+		assertDeathCosts(run, 15000.0, 15000.0);
+	}
+
+	@Test
+	@DisplayName("H36. A life expectancy reduction effect of the disease reduces the life expectancy of its patients (P-77)")
+	public void lifeExpectancyReductionOfDisease() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H36");
+		// Every patient has the disease, and dies after 30 - 5 = 25 years (cost 25000) in both arms
+		assertDeathCosts(run, 25000.0, 25000.0);
+	}
+
+	@Test
+	@DisplayName("H37. An instant death effect of the disease kills its patients at time 0, the same patients in both arms (P-77)")
+	public void instantDeathOfDisease() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H37");
+		int deadAtStart = 0;
+		for (Patient pat : run.comparatorPatients()) {
+			final double comparatorCost = run.costs()[run.comparator().ordinal()][pat.getIdentifier()];
+			final double assessedCost = run.costs()[run.assessed().ordinal()][pat.getIdentifier()];
+			// Dead at time 0 (no cost) or after 30 years (cost 30000), and the same in both arms
+			assertTrue(Math.abs(comparatorCost) < 1.0 || Math.abs(comparatorCost - 30000.0) < 1.0, "Cost of patient " + pat.getIdentifier() + ": " + comparatorCost);
+			assertEquals(comparatorCost, assessedCost, 1.0, "Cost of patient " + pat.getIdentifier() + " in both arms");
+			if (Math.abs(comparatorCost) < 1.0) {
+				assertEquals(0L, pat.getTimeToDeath(), "Time of death of patient " + pat.getIdentifier());
+				deadAtStart++;
+			}
+		}
+		assertEquals(0.2, (double) deadAtStart / run.comparatorPatients().length, 0.02, "Proportion of patients dead at time 0");
+	}
+
 	private static void assertDeathCosts(DESTestSupport.Run run, double comparatorCost, double assessedCost) {
 		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients without the intervention");
 		assertEquals(1.0, proportionDead(run.assessedPatients()), 1e-9, "Proportion of dead patients with the intervention");

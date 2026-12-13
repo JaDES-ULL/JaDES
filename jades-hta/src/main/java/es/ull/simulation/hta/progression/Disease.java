@@ -60,6 +60,9 @@ public class Disease extends HTAModelComponent implements Comparable<Disease>, P
 		registerUsedParameter(StandardParameter.FOLLOW_UP_COST);
 		registerUsedParameter(StandardParameter.ANNUAL_DISUTILITY);
 		registerUsedParameter(StandardParameter.ANNUAL_UTILITY);
+		// The effects of the disease on the mortality apply to every patient with the disease (P-77)
+		registerUsedParameter(StandardParameter.INCREASED_MORTALITY_RATE);
+		registerUsedParameter(StandardParameter.LIFE_EXPECTANCY_REDUCTION);
 	}
 	
 	/**
