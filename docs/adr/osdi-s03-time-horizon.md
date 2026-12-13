@@ -24,9 +24,10 @@ Comment of `hasTimeHorizon` (English and Spanish), in OSDi 1.3.
 - Short horizons are expressible, and the tree and the DES evaluate the same period.
 
 **Negative:**
-- The DES still rounds the horizon to whole years, with a warning: 24 hours become 0 (pending).
+- The command line (`-h`) still sets the horizon in whole years.
 
 **Neutral:**
+- The DES rounded the horizon to whole years until P-15 (24 hours became 0); it now uses it without rounding, so 24 hours are one day of simulation (D20).
 - In the tree, the horizon limits the life years of each leaf, and through them the annual payoffs, the QALYs and the later one-time payoffs. It is also the period that converts times to event and rates into probabilities (OSDi-D6, OSDi-C8).
 
 ## Alternatives considered

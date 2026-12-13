@@ -17,6 +17,15 @@ public interface IHTAExperimentConfigProvider extends IExperimentConfigurationPr
      * @return the number of patients to be generated during each simulation
      */
     OptionalInt getNPatients();
+    /**
+     * Returns the time horizon for the simulation, in years, which needs not be a whole number (e.g., 24 hours are 1/365 years). By default, the
+     * whole years of {@link #getTimeHorizon()}.
+     * @return the time horizon for the simulation, in years; empty to use the default time horizon
+     */
+    default OptionalDouble getYearsHorizon() {
+        final OptionalInt years = getTimeHorizon();
+        return years.isPresent() ? OptionalDouble.of(years.getAsInt()) : OptionalDouble.empty();
+    }
     
     /**
      * Returns the study year for costs and health outcomes updating

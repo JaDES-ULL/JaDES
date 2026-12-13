@@ -53,7 +53,15 @@ public class OSDiExperimentConfigurationProvider implements IHTAExperimentConfig
 
     @Override
     public OptionalInt getTimeHorizon() {
-        return OptionalInt.of(experiment.getTimeHorizon());
+        return OptionalInt.of((int) Math.round(experiment.getTimeHorizon()));
+    }
+
+    /**
+     * Returns the time horizon of the experiment (hasTimeHorizon, or the one set from the command line), without rounding
+     */
+    @Override
+    public OptionalDouble getYearsHorizon() {
+        return OptionalDouble.of(experiment.getTimeHorizon());
     }
 
     @Override

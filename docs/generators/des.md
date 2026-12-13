@@ -59,7 +59,7 @@ Background mortality with fixed Spanish tables when the population does not decl
   - `Attribute_Age` is the current age of the patient and `Attribute_Sex` their sex (0 man, 1 woman), drawn by the population with `hasAge` and `hasSex`, which are not values of each patient (H28).
   - `Attribute_LifeExpectancy`, only if the population declares its life expectancy: the initial one minus the elapsed time.
 - **Age and sex:** without age, a constant age of 18 years; without sex, Bernoulli(0.5) (D02; see [common.md](common.md)). Sex follows [OSDi-S5](../adr/osdi-s05-sex-of-the-population.md) (`OSDiPopulation.initializeSexVariate`); a sampled value outside [0, 1] is not checked in advance. The age does not distinguish the two levels yet: a second-order age is sampled for each patient.
-- **Time horizon ([OSDi-S3](../adr/osdi-s03-time-horizon.md)):** rounded to whole years, with a warning; 100 years if not declared (`ExperimentWrapper`). It can be overridden from the command line.
+- **Time horizon ([OSDi-S3](../adr/osdi-s03-time-horizon.md)):** used without rounding (e.g., 24 hours are 1/365 years, one day of simulation; D20); 100 years if not declared (`ExperimentWrapper`). It can be overridden from the command line, in whole years.
 - **Probabilistic analysis (`hasNumberOfPSARuns`):** the base case (simulation 0) uses the expected values; each probabilistic run draws one value of each second-order parameter, which every patient of both arms shares (D19, `TestDESProbabilisticAnalysis`). The number of runs can be overridden from the command line.
 
 ## Target of the interventions (D1, `DESInterventionTarget`)

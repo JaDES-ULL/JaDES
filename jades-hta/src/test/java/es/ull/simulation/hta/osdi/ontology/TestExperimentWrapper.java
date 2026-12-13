@@ -18,8 +18,8 @@ import org.semanticweb.owlapi.vocab.OWL2Datatype;
 import es.ull.simulation.hta.outcomes.DisutilityCombinationMethod;
 
 /**
- * Tests how the time horizon of an experiment (hasTimeHorizon) is written and read. OSDi defines it as a double, whereas the models
- * work with whole years.
+ * Tests how the time horizon of an experiment (hasTimeHorizon) is written and read. OSDi defines it as a double, in years, and the models
+ * use it without rounding.
  */
 public class TestExperimentWrapper {
     private final static String INDIVIDUALS_ONTOLOGY = "/OSDi_test.ttl";
@@ -55,12 +55,12 @@ public class TestExperimentWrapper {
 
     @Test
     @OSDiTest
-    @DisplayName("A time horizon that is not a whole number of years is rounded")
-    public void testRoundedTimeHorizon() throws Exception {
+    @DisplayName("A time horizon that is not a whole number of years is not rounded (P-15)")
+    public void testFractionalTimeHorizon() throws Exception {
         replaceTimeHorizon("40.6", OWL2Datatype.XSD_DOUBLE);
-        assertEquals(41, wrap.buildExperiment(experimentIRI).getTimeHorizon());
-        replaceTimeHorizon("40.4", OWL2Datatype.XSD_DOUBLE);
-        assertEquals(40, wrap.buildExperiment(experimentIRI).getTimeHorizon());
+        assertEquals(40.6, wrap.buildExperiment(experimentIRI).getTimeHorizon());
+        replaceTimeHorizon("0.0027397260273972603", OWL2Datatype.XSD_DOUBLE);
+        assertEquals(1.0 / 365.0, wrap.buildExperiment(experimentIRI).getTimeHorizon(), 1e-15, "24 hours");
     }
 
     @Test

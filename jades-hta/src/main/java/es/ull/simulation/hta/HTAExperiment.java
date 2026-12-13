@@ -41,7 +41,7 @@ public abstract class HTAExperiment extends BaseExperiment {
 	/** Number of patients to be generated during each simulation */
 	private final int nPatients;
 	/** Time horizon for the simulation (in years) */
-	private final int yearsHorizon;
+	private final double yearsHorizon;
 	/** The model to be simulated */
 	private HTAModel model = null;
 	/** The method to combine different disutilities. */
@@ -77,7 +77,7 @@ public abstract class HTAExperiment extends BaseExperiment {
 		this.outputHub = new OutputHub(this, outputConfigProvider);
 		this.nPatients = configProvider.getNPatients().orElse(DEFAULT_PATIENTS);
 		this.studyYear = configProvider.getStudyYear().orElse(DEFAULT_STUDY_YEAR);
-		this.yearsHorizon = configProvider.getTimeHorizon().orElse(DEFAULT_TIME_HORIZON);
+		this.yearsHorizon = configProvider.getYearsHorizon().orElse(DEFAULT_TIME_HORIZON);
 		this.defaultDiscountRateForCosts = configProvider.getDefaultDiscountRateForCosts().orElse(DEFAULT_DISCOUNT_RATE);
 		this.defaultDiscountRateForEffects = configProvider.getDefaultDiscountRateForEffects().orElse(DEFAULT_DISCOUNT_RATE);
 		this.baseCase = configProvider.isBaseCaseEnabled().orElse(DEFAULT_BASE_CASE);
@@ -257,10 +257,10 @@ public abstract class HTAExperiment extends BaseExperiment {
 	}
 
 	/**
-	 * Returns the time horizon for the simulation (in years)
-	 * @return the time horizon for the simulation (in years)
+	 * Returns the time horizon for the simulation, in years (not necessarily whole)
+	 * @return the time horizon for the simulation, in years
 	 */
-	public int getYearsHorizon() {
+	public double getYearsHorizon() {
 		return yearsHorizon;
 	}	
 }

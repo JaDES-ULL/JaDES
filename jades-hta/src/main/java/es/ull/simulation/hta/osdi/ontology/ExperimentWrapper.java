@@ -98,9 +98,9 @@ public class ExperimentWrapper implements IIndividualWrapper {
 	 */
 	private int studyYear;
     /**
-     * The time horizon defined for the working model
+     * The time horizon defined for the working model, in years (not necessarily whole)
      */
-    private int timeHorizon;
+    private double timeHorizon;
 	/**
 	 * The time horizon declared in the experiment (hasTimeHorizon), in years, without rounding; empty if not declared
 	 */
@@ -164,23 +164,14 @@ public class ExperimentWrapper implements IIndividualWrapper {
     }
 
 	/**
-	 * Reads the time horizon defined for the experiment. OSDi defines hasTimeHorizon as a double. Decision trees use it without rounding (see
-	 * {@link #getDeclaredTimeHorizon()}), but discrete-event simulations work with whole years, so for them a value that is not a whole number is
-	 * rounded to the nearest year (and a warning is logged). If the property is not defined, or its value is not a valid number, returns the
-	 * default time horizon.
-	 * @return The time horizon, in whole years
+	 * Reads the time horizon defined for the experiment. OSDi defines hasTimeHorizon as a double, in years, and both decision trees and
+	 * discrete-event simulations use it without rounding (e.g., 24 hours are 1/365 years). If the property is not defined, or its value is not a
+	 * valid number, returns the default time horizon.
+	 * @return The time horizon, in years
 	 */
-	private int readTimeHorizon() {
+	private double readTimeHorizon() {
 		declaredTimeHorizon = wrap.getDoubleValue(this.individualIRI, OSDiDataProperty.HAS_TIME_HORIZON);
-		if (declaredTimeHorizon.isEmpty()) {
-			return DEF_TIME_HORIZON;
-		}
-		final int years = (int) Math.round(declaredTimeHorizon.getAsDouble());
-		if (years != declaredTimeHorizon.getAsDouble() && !ModelType.DECISION_TREE.equals(modelType)) {
-			log.warn(this.individualIRI, OSDiDataProperty.HAS_TIME_HORIZON, "The time horizon (" + declaredTimeHorizon.getAsDouble() + ") is not a whole number of years. It is rounded to " + years
-				+ ", since discrete-event simulations work with whole years.");
-		}
-		return years;
+		return declaredTimeHorizon.isPresent() ? declaredTimeHorizon.getAsDouble() : DEF_TIME_HORIZON;
 	}
 
 	/**
@@ -248,18 +239,18 @@ public class ExperimentWrapper implements IIndividualWrapper {
 	}
 
     /**
-     * Returns the time horizon defined for the working model
-     * @return The time horizon
+     * Returns the time horizon defined for the working model, in years (not necessarily whole)
+     * @return The time horizon, in years
      */
-    public int getTimeHorizon() {
+    public double getTimeHorizon() {
         return timeHorizon;
     }
     
 	/**
 	 * Sets the time horizon defined for the working model
-	 * @param timeHorizon The time horizon to set
+	 * @param timeHorizon The time horizon to set, in years
 	 */	
-	public void setTimeHorizon(int timeHorizon) {
+	public void setTimeHorizon(double timeHorizon) {
 		this.timeHorizon = timeHorizon;	
 	}
 
