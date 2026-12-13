@@ -56,6 +56,8 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	protected long startTs;
 	/** True if the patient is dead */
 	private boolean dead; 
+	/** The timestamp when the patient died, whatever the cause (e.g., a death transition, which cancels the scheduled death event); Long.MAX_VALUE while alive */
+	private long deathTs = Long.MAX_VALUE;
 	/** True if the patient has been diagnosed of his/her disease */
 	private boolean diagnosed;
 	/** The detailed state of the patient */
@@ -405,6 +407,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		}
 		nextExitEvents.clear();
 		this.dead = true;
+		this.deathTs = getTs();
 		simul.notifyInfo(new PatientInfo(simul, this, PatientInfo.Type.DEATH, cause, getTs()));
 		notifyEnd();
 	}
@@ -487,10 +490,14 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	}
 	
 	/**
-	 * Returns the predicted time to death of the patient (in simulation time units). If not yet predicted, returns Long.MAX_VALUE.
+	 * Returns the predicted time to death of the patient (in simulation time units), or the time when the patient died. If not yet predicted, returns
+	 * Long.MAX_VALUE.
 	 * @return the predicted time to death of the patient (in simulation time units)
 	 */
 	public long getTimeToDeath() {
+		if (dead) {
+			return deathTs;
+		}
 		return (deathEvent == null) ? Long.MAX_VALUE : deathEvent.getTs();
 	}
 

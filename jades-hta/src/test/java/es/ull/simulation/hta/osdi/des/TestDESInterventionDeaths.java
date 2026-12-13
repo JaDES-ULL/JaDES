@@ -43,11 +43,10 @@ public class TestDESInterventionDeaths {
 	}
 
 	/**
-	 * Returns the years that a patient lived, from its QALYs, since the patients have a utility of 0.85 and no disutility. The time of a death
-	 * caused by a death transition is not kept by the patient (see {@link Patient#getTimeToDeath()}), unlike that of the background mortality
+	 * Returns the years that a patient lived, from the time of its death, which is kept also when a death transition causes it (P-74)
 	 */
 	private static double yearsLived(Run run, Patient pat) {
-		return run.qalys()[pat.getnIntervention()][pat.getIdentifier()] / 0.85;
+		return DESTestSupport.yearsLived(run.model(), pat);
 	}
 
 	private static boolean diesAtStart(Run run, Patient pat) {
@@ -82,6 +81,18 @@ public class TestDESInterventionDeaths {
 					assertEquals(expected, d27.costs()[d27.assessed().ordinal()][pat.getIdentifier()], TOLERANCE, "Cost of patient " + pat.getIdentifier() + " with the intervention");
 				}
 			});
+	}
+
+	@Test
+	@DisplayName("D27 and D28. The time of a death caused by a death transition is kept by the patient (P-74)")
+	public void keepsTheTimeOfDeath() {
+		// The patients have a utility of 0.85 and no disutility, so their QALYs give the years they lived
+		for (Run run : java.util.List.of(d27, d28)) {
+			for (Patient pat : run.assessedPatients()) {
+				assertEquals(run.qalys()[run.assessed().ordinal()][pat.getIdentifier()] / 0.85, yearsLived(run, pat), TOLERANCE,
+					"Years lived by patient " + pat.getIdentifier() + " with the intervention " + run.assessed().name());
+			}
+		}
 	}
 
 	@Test

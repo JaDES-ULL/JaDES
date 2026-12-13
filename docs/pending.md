@@ -17,7 +17,6 @@ Sources:
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
 | P-11 | Some progressions are shared between diseases in `OSDi_test.ttl` (e.g., `TEST_CoexistentDevelopment1`). Harmless today; separate them if OSDi ever restricts `hasProgressionElement`. | 1.3 design, phase 17 | An OSDi change |
-| P-74 | After a death transition (`Patient.ExitEvent`), `Patient.getTimeToDeath()` returns `Long.MAX_VALUE`: cancelling the scheduled death event sets `deathEvent` to null, so the patient keeps no time of death. Costs and QALYs are right; `TestDESInterventionDeaths` derives the years lived from the QALYs. Keep the time of the death caused by the transition. | P-19 | — |
 
 ## Validation examples
 
