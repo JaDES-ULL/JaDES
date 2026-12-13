@@ -96,6 +96,7 @@ Only the short forms whose expansion involved a decision have an ADR; the rest a
 | [OSDi-S5](osdi-s05-sex-of-the-population.md) | Sex of the population | Accepted | 2026-11-16 |
 | [OSDi-S6](osdi-s06-risk-modifier.md) | Risk modifiers are part of the risk, not effects | Accepted | 2026-11-29 |
 | [OSDi-S7](osdi-s07-combination-rules.md) | Unified combination rules; a group only classifies | Accepted | 2026-12-04 |
+| [OSDi-S8](osdi-s08-age-of-the-population.md) | Age of the population | Accepted | 2026-12-13 |
 
 ## Template
 

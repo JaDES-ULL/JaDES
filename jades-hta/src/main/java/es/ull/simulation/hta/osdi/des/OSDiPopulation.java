@@ -28,7 +28,10 @@ public class OSDiPopulation extends StdPopulation {
 	/** The life expectancy of the population, if it declares it */
 	private ParameterWrapper lifeExpectancyWrapper = null;
 	private final static OSDiLogger log = OSDiLogger.getLogger(OSDiPopulation.class);
+	/** The distribution of the initial age of each patient: a constant or a first-order distribution; null if the age is common to the patients of each simulation (see {@link #commonAgeWrapper}) */
 	private final RandomVariate ageVariate;
+	/** The age parameter when it is second-order or calculated: its value is the age of every patient of a simulation; null otherwise (see {@link #initializeAgeVariate}) */
+	private final ParameterWrapper commonAgeWrapper;
 	/** The parameter that defines the sex of the patients: the proportion of women, or a first-order discrete distribution; null if the population does not declare it */
 	private final ParameterWrapper sexWrapper;
 	/** The distribution of the sex when the sex parameter is first-order; null otherwise (see {@link #getSexVariate(Patient)}) */
@@ -57,13 +60,11 @@ public class OSDiPopulation extends StdPopulation {
 		// Process population age
 		// Decision D10: if the population does not declare an age, an initial age of 18 years is assumed, with a warning
 		final java.util.Optional<ParameterWrapper> ageWrapper = populationWrapper.getAgeParameter();
-		if (ageWrapper.isPresent()) {
-			ageVariate = ParameterFactory.getRandomVariateInstance(ageWrapper.get());
-		}
-		else {
+		if (ageWrapper.isEmpty()) {
 			log.warn("The population " + populationWrapper.getShortName() + " does not define an age. An initial age of " + PopulationWrapper.DEFAULT_AGE + " is assumed.");
-			ageVariate = RandomVariateFactory.getInstance("ConstantVariate", PopulationWrapper.DEFAULT_AGE);
 		}
+		this.commonAgeWrapper = ageWrapper.filter(age -> ParameterNatureType.SECOND_ORDER.equals(age.getNature()) || ParameterNatureType.CALCULATED.equals(age.getNature())).orElse(null);
+		this.ageVariate = initializeAgeVariate(populationWrapper.getShortName(), ageWrapper);
 		// Process population sex. Decision D10: if the population does not declare its sex, a proportion of women of 0.5 is assumed, with a warning
 		this.sexWrapper = populationWrapper.getSexParameter().orElse(null);
 		if (sexWrapper == null) {
@@ -84,6 +85,35 @@ public class OSDiPopulation extends StdPopulation {
 	
 	public OSDiDESModel getModel() {
 		return (OSDiDESModel) super.getModel();
+	}
+
+	/**
+	 * Returns the distribution of the initial age of the patients ([OSDi-S8](docs/adr/osdi-s08-age-of-the-population.md)):
+	 * <ul>
+	 * <li>A deterministic age is the age of every patient.</li>
+	 * <li>A first-order age is the heterogeneity of the age in the population: it is sampled for each patient.</li>
+	 * <li>A second-order age is the uncertainty on the age of the population, like any other second-order parameter: it is sampled once per
+	 * simulation (its expected value in the base case), and every patient of the simulation has that age. A warning recommends a first-order
+	 * age, since a discrete event simulation can represent the heterogeneity.</li>
+	 * <li>A calculated age is the value of its expression, the same for every patient of a simulation.</li>
+	 * </ul>
+	 * In every case, the age is limited to the minimum and maximum ages of the population (see {@link StdPopulation#getInitAge(Patient)}).
+	 * @param populationName The name of the population, for the messages
+	 * @param ageWrapper The age parameter of the population, if it declares it
+	 * @return The distribution of the initial age; null if the age is second-order or calculated (see {@link #getBaselineAgeVariate(Patient)})
+	 */
+	private RandomVariate initializeAgeVariate(String populationName, java.util.Optional<ParameterWrapper> ageWrapper) {
+		if (ageWrapper.isEmpty()) {
+			return RandomVariateFactory.getInstance("ConstantVariate", PopulationWrapper.DEFAULT_AGE);
+		}
+		if (commonAgeWrapper == null) {
+			return ParameterFactory.getRandomVariateInstance(ageWrapper.get());
+		}
+		if (ParameterNatureType.SECOND_ORDER.equals(commonAgeWrapper.getNature())) {
+			log.warn("The age " + commonAgeWrapper.getShortName() + " of the population " + populationName + " is a second-order parameter: it is the uncertainty on the age of the population,"
+				+ " so every patient of a simulation has the same age (its expected value in the base case). Use a first-order parameter to define the heterogeneity of the age in a discrete event simulation.");
+		}
+		return null;
 	}
 
 	/**
@@ -158,6 +188,10 @@ public class OSDiPopulation extends StdPopulation {
 	@Override
 	public void createParameters() {
 		registerAttributes();
+		// A second-order or calculated age is a parameter of the population, common to the patients of each simulation (see initializeAgeVariate)
+		if (commonAgeWrapper != null) {
+			registerWithDependencies(commonAgeWrapper);
+		}
 		// The proportion of women is a parameter of the population, not an attribute of each patient (see initializeSexVariate)
 		if (sexVariate == null) {
 			model.addParameter(ParameterFactory.getParameterInstance(getModel(), sexWrapper, ParameterGroup.OTHER));
@@ -240,9 +274,30 @@ public class OSDiPopulation extends StdPopulation {
 		return RandomVariateFactory.getDiscreteRandomVariateInstance("BernoulliVariate", getCommonRandomNumber(), 1.0);
 	}
 	
+	/**
+	 * Registers a parameter and, if it is calculated, the parameters that its expression depends on (dependsOn), recursively
+	 * @param param The parameter
+	 */
+	private void registerWithDependencies(ParameterWrapper param) {
+		model.addParameter(ParameterFactory.getParameterInstance(getModel(), param, ParameterGroup.OTHER));
+		if (param.getParameterNatureData() instanceof ParameterWrapper.CalculatedParameterData data) {
+			for (ParameterWrapper dependency : data.dependantParameters()) {
+				registerWithDependencies(dependency);
+			}
+		}
+	}
+
+	/**
+	 * Returns the distribution of the initial age of the patients. It is called once per simulation (see {@link StdPopulation#getInitAge(Patient)}),
+	 * so a second-order or calculated age is evaluated once per simulation and is the age of every patient of the simulation (see
+	 * {@link #initializeAgeVariate}).
+	 */
 	@Override
 	protected RandomVariate getBaselineAgeVariate(Patient pat) {
-		return ageVariate;
+		if (ageVariate != null) {
+			return ageVariate;
+		}
+		return RandomVariateFactory.getInstance("ConstantVariate", getModel().getParameterValue(commonAgeWrapper.getShortName(), pat));
 	}
 
 	/**

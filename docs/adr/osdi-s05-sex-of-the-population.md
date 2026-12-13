@@ -21,9 +21,10 @@ The DES read the sex of the population (`hasSex`) as a distribution sampled for 
 - The proportion of women, as studies report it, can be declared directly.
 
 **Negative:**
-- The age (`hasAge`) does not distinguish the two levels yet: a second-order age is sampled for each patient (pending).
+- None recorded.
 
 **Neutral:**
+- The age (`hasAge`) distinguishes the two levels since [OSDi-S8](osdi-s08-age-of-the-population.md); until then, a second-order age was sampled for each patient.
 - OSDi 1.5 may unify the meaning of the initial value of every attribute (a proportion, short form of a Bernoulli), correcting the comments of `hasAge` and `hasSex` (P1, P2 and P4 of phase 8).
 
 ## Alternatives considered

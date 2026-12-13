@@ -3210,3 +3210,377 @@ osdi:TD_D20_Treatment2_AnnualDisutility rdf:type owl:NamedIndividual ,
     osdi:hasDescription "Annual disutility of Treatment2" ;
     osdi:hasExpectedValue "0.1"^^xsd:double ;
     osdi:isDisutility "true"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_Experiment
+osdi:TD_D21_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D21_Model ;
+    osdi:hasDescription "D21. As D03, with a second-order age of the population (uniform between 20 and 40, expected value 30): every patient of a simulation has the same age." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfPSARuns 30 ;
+    osdi:hasNumberOfSimulatedIndividuals 50 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_Model
+osdi:TD_D21_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D21_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D21_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D21_Disease ,
+        osdi:TD_D21_InterventionNone ,
+        osdi:TD_D21_InterventionTreat ,
+        osdi:TD_D21_InterventionTreat_OneTimeCost ,
+        osdi:TD_D21_InterventionTreat_OneTimeDisutility ,
+        osdi:TD_D21_Population ,
+        osdi:TD_D21_PopulationAge ,
+        osdi:TD_D21_PopulationAge_Uncertainty ,
+        osdi:TD_D21_PopulationBaseUtility ,
+        osdi:TD_D21_PopulationSex ;
+    osdi:hasDescription "D21. As D03, with a second-order age of the population (uniform between 20 and 40, expected value 30): every patient of a simulation has the same age." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_Population
+osdi:TD_D21_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D21_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D21_PopulationSex ;
+    osdi:hasUtility osdi:TD_D21_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:hasDescription "Everyone has the disease" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 50 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_PopulationAge
+osdi:TD_D21_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:SecondOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasUncertaintyCharacterization osdi:TD_D21_PopulationAge_Uncertainty ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "30.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_PopulationSex
+osdi:TD_D21_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_PopulationBaseUtility
+osdi:TD_D21_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_Disease
+osdi:TD_D21_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasIntervention osdi:TD_D21_InterventionTreat ,
+        osdi:TD_D21_InterventionNone ;
+    osdi:includedByModel osdi:TD_D21_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_InterventionNone
+osdi:TD_D21_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_InterventionTreat
+osdi:TD_D21_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TD_D21_InterventionTreat_OneTimeCost ;
+    osdi:hasUtility osdi:TD_D21_InterventionTreat_OneTimeDisutility ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:hasDescription "Treatment with a one-time cost and a one-time disutility" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_InterventionTreat_OneTimeCost
+osdi:TD_D21_InterventionTreat_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the treatment" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_InterventionTreat_OneTimeDisutility
+osdi:TD_D21_InterventionTreat_OneTimeDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time disutility of the treatment (a loss of QALYs)" ;
+    osdi:hasExpectedValue "0.05"^^xsd:double ;
+    osdi:isDisutility "true"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D21_PopulationAge_Uncertainty
+osdi:TD_D21_PopulationAge_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:UniformDistributionExpression ;
+    osdi:includedByModel osdi:TD_D21_Model ;
+    osdi:hasLowerLimitParameter "20.0"^^xsd:double ;
+    osdi:hasUpperLimitParameter "40.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_Experiment
+osdi:TD_D22_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D22_Model ;
+    osdi:hasDescription "D22. As D03, with a first-order age of the population (uniform between 20 and 40): the heterogeneity of the age, sampled for each patient." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 50 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_Model
+osdi:TD_D22_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D22_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D22_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D22_Disease ,
+        osdi:TD_D22_InterventionNone ,
+        osdi:TD_D22_InterventionTreat ,
+        osdi:TD_D22_InterventionTreat_OneTimeCost ,
+        osdi:TD_D22_InterventionTreat_OneTimeDisutility ,
+        osdi:TD_D22_Population ,
+        osdi:TD_D22_PopulationAge ,
+        osdi:TD_D22_PopulationAge_Uncertainty ,
+        osdi:TD_D22_PopulationBaseUtility ,
+        osdi:TD_D22_PopulationSex ;
+    osdi:hasDescription "D22. As D03, with a first-order age of the population (uniform between 20 and 40): the heterogeneity of the age, sampled for each patient." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_Population
+osdi:TD_D22_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D22_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D22_PopulationSex ;
+    osdi:hasUtility osdi:TD_D22_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:hasDescription "Everyone has the disease" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 50 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_PopulationAge
+osdi:TD_D22_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:FirstOrderUncertaintyParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasUncertaintyCharacterization osdi:TD_D22_PopulationAge_Uncertainty ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_PopulationSex
+osdi:TD_D22_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_PopulationBaseUtility
+osdi:TD_D22_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_Disease
+osdi:TD_D22_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasIntervention osdi:TD_D22_InterventionTreat ,
+        osdi:TD_D22_InterventionNone ;
+    osdi:includedByModel osdi:TD_D22_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_InterventionNone
+osdi:TD_D22_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_InterventionTreat
+osdi:TD_D22_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TD_D22_InterventionTreat_OneTimeCost ;
+    osdi:hasUtility osdi:TD_D22_InterventionTreat_OneTimeDisutility ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:hasDescription "Treatment with a one-time cost and a one-time disutility" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_InterventionTreat_OneTimeCost
+osdi:TD_D22_InterventionTreat_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the treatment" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_InterventionTreat_OneTimeDisutility
+osdi:TD_D22_InterventionTreat_OneTimeDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time disutility of the treatment (a loss of QALYs)" ;
+    osdi:hasExpectedValue "0.05"^^xsd:double ;
+    osdi:isDisutility "true"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D22_PopulationAge_Uncertainty
+osdi:TD_D22_PopulationAge_Uncertainty rdf:type owl:NamedIndividual ,
+        osdi:UniformDistributionExpression ;
+    osdi:includedByModel osdi:TD_D22_Model ;
+    osdi:hasLowerLimitParameter "20.0"^^xsd:double ;
+    osdi:hasUpperLimitParameter "40.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_Experiment
+osdi:TD_D23_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D23_Model ;
+    osdi:hasDescription "D23. As D03, with a calculated age of the population (a base age of 25 plus 5): every patient is 30 years old." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 50 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_Model
+osdi:TD_D23_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D23_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D23_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D23_Disease ,
+        osdi:TD_D23_InterventionNone ,
+        osdi:TD_D23_InterventionTreat ,
+        osdi:TD_D23_InterventionTreat_OneTimeCost ,
+        osdi:TD_D23_InterventionTreat_OneTimeDisutility ,
+        osdi:TD_D23_Population ,
+        osdi:TD_D23_PopulationAge ,
+        osdi:TD_D23_BaseAge ,
+        osdi:TD_D23_PopulationBaseUtility ,
+        osdi:TD_D23_PopulationSex ;
+    osdi:hasDescription "D23. As D03, with a calculated age of the population (a base age of 25 plus 5): every patient is 30 years old." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_Population
+osdi:TD_D23_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D23_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D23_PopulationSex ;
+    osdi:hasUtility osdi:TD_D23_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:hasDescription "Everyone has the disease" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 50 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_PopulationAge
+osdi:TD_D23_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:CalculatedParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:dependsOn osdi:TD_D23_BaseAge ;
+    osdi:hasExpressionLanguage osdi:Exp_Javaluator ;
+    osdi:hasExpressionValue "TD_D23_BaseAge + 5" ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_PopulationSex
+osdi:TD_D23_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_PopulationBaseUtility
+osdi:TD_D23_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_Disease
+osdi:TD_D23_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasIntervention osdi:TD_D23_InterventionTreat ,
+        osdi:TD_D23_InterventionNone ;
+    osdi:includedByModel osdi:TD_D23_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_InterventionNone
+osdi:TD_D23_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_InterventionTreat
+osdi:TD_D23_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TD_D23_InterventionTreat_OneTimeCost ;
+    osdi:hasUtility osdi:TD_D23_InterventionTreat_OneTimeDisutility ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:hasDescription "Treatment with a one-time cost and a one-time disutility" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_InterventionTreat_OneTimeCost
+osdi:TD_D23_InterventionTreat_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the treatment" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_InterventionTreat_OneTimeDisutility
+osdi:TD_D23_InterventionTreat_OneTimeDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time disutility of the treatment (a loss of QALYs)" ;
+    osdi:hasExpectedValue "0.05"^^xsd:double ;
+    osdi:isDisutility "true"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D23_BaseAge
+osdi:TD_D23_BaseAge rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:includedByModel osdi:TD_D23_Model ;
+    osdi:hasDescription "Base age from which the age of the population is calculated" ;
+    osdi:hasExpectedValue "25.0"^^xsd:double .

@@ -24,13 +24,12 @@ Sources:
 |---|---|---|---|
 | P-12 | Coco (2007) in the tree: the validation suite must read four arms; check the calculated parameters of utilities and costs, the effects of an intervention on the risk of an outcome, and the adverse events shared by several strategies. Review the representation decisions of the example (attendance as an outcome, mastoiditis as a `Pathway`, cost split, 5-day odds ratio). Publish it in the OSDi repository once JaDES generates it. | 1.3 design, phase 24; 1.4 plan, phases 9 and 10.5 | — |
 | P-13 | Evans: check the published ICER table in the article and, optionally, add other published values (costs and QALYs per arm). | 1.3 design, phase 18; 1.3 transfer | — |
-| P-14 | Reference cases that need a DES: D (type 1 diabetes; `T1DM.ttl` is migrated, a published example is missing), C (staged cancer), H (hepatitis C), F (heart failure). They test the DES profile and the adequacy analyzer. | 1.4 plan, phase 9 | P-16 to P-22 for a full DES |
+| P-14 | Reference cases that need a DES: D (type 1 diabetes; `T1DM.ttl` is migrated, a published example is missing), C (staged cancer), H (hepatitis C), F (heart failure). They test the DES profile and the adequacy analyzer. | 1.4 plan, phase 9 | P-17 to P-22 for a full DES |
 
 ## DES parity
 
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
-| P-16 | The age of the population does not distinguish heterogeneity from parameter uncertainty: a second-order age is sampled for each patient (as was done for the sex, [OSDi-S5](adr/osdi-s05-sex-of-the-population.md)). | 1.3 design, phase 20.4 | — |
 | P-17 | Developments and their combination rules, including a development as target (rejected today). Possible correspondence with the tree: a rule of alternatives is a categorical draw when entering the context; a coexistent development with risk p is an independent draw; a development without risk is always present; its payoffs are annual while the patient has it; the risk of its manifestations only applies while it is present. Blocks the DES model of the biotinidase example (`BD_ModelKnowledge`). | 1.3 design, phase 22.1; former `known-limitations.md` | — |
 | P-18 | Several costs or utilities of the same type in conditions and interventions: the first one is used (with a warning in `OSDiDiseaseProgression` and `OSDiIntervention`, without it in `OSDiDisease`); they must be added, as in the tree. | 1.3 design, phase 22.3 | — |
 | P-19 | `InstantDeathEffect` caused by an intervention: ignored with a warning; the core has no mechanism for an immediate death when the intervention is applied. | [des.md](generators/des.md) | — |

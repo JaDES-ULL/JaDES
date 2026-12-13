@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Excel: a parameter expressed in a currency that is not a cost (`osdi:Cost`) made the export fail with a `ClassCastException`, since only costs have a year; it is written without year and its value is not updated to the year of the study, with a warning
 - Decision trees: the warnings of the generator about the model (e.g., the frequency of an acute target, a development without risk, an outcome without evaluation time) were logged once per arm, up to 8 times; each one is now logged once per model (`Model.warnOnce`, P-10)
 - DES: the time horizon (`hasTimeHorizon`) was rounded to whole years, with a warning, so a horizon of 24 hours became 0; it is now used without rounding (`IHTAExperimentConfigProvider.getYearsHorizon`, `HTAExperiment.getYearsHorizon` returns a double; the command line still sets whole years, P-15)
+- DES: a second-order age of the population was sampled for each patient, also in the base case; it is now the uncertainty on the age of the population, one value per simulation (its expected value in the base case), with a warning that recommends a first-order age for the heterogeneity. A calculated age was 0 (limited to the minimum age); it is now evaluated (OSDi-S8, P-16)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 
