@@ -13,6 +13,8 @@ import es.ull.simulation.hta.params.Parameter;
 import es.ull.simulation.hta.params.ParameterGroup;
 import es.ull.simulation.hta.params.SpanishCPIUpdate;
 import es.ull.simulation.hta.params.modifiers.ParameterModifier;
+import es.ull.simulation.hta.params.modifiers.CompositeParameterModifier;
+import es.ull.simulation.hta.params.modifiers.OperationParameterModifier;
 import es.ull.simulation.hta.populations.Population;
 import es.ull.simulation.hta.progression.Development;
 import es.ull.simulation.hta.progression.Disease;
@@ -37,6 +39,8 @@ public class HTAModel {
     private final Map<String, Parameter> parameters;
     /** A collection of modifiers of parameters associated to a specific intervention */
 	final private HashMap<String, TreeMap<Intervention, ParameterModifier>> interventionModifiers;
+	/** A collection of modifiers of parameters that apply to the patients that meet a condition (e.g., while a progression is in their state) */
+	final private HashMap<String, CompositeParameterModifier> conditionalModifiers;
 
     /** The experiment this model belongs to */
     final private HTAExperiment experiment;
@@ -72,6 +76,7 @@ public class HTAModel {
         this.experiment = experiment;
         this.parameters = new HashMap<>();
 		this.interventionModifiers = new HashMap<>();
+		this.conditionalModifiers = new HashMap<>();
         this.registeredDiseasesMap = new TreeMap<>();
         this.registeredDevelopmentsMap = new TreeMap<>();
         this.registeredInterventionsMap = new TreeMap<>();
@@ -412,6 +417,29 @@ public class HTAModel {
 	}
 
 	/**
+	 * Adds a conditional modifier of a parameter, which applies to the patients that meet its condition, whatever their intervention (e.g.,
+	 * the effect of a progression while it is in the state of the patient). The conditional modifiers of a parameter are combined with the
+	 * modifier of the intervention of the patient in the order of their operations (see
+	 * {@link CompositeParameterModifier#getModifiedValue(Patient, double, ParameterModifier)}).
+	 * @param paramName The name of the parameter to be modified
+	 * @param modifier The modifier to be added
+	 * @param probabilityDescription A description of the modified parameter for the warning about modified values out of [0, 1], if the
+	 * parameter is a probability; null otherwise. Only the description of the first modifier of each parameter is used.
+	 */
+	public void addConditionalParameterModifier(String paramName, OperationParameterModifier modifier, String probabilityDescription) {
+		conditionalModifiers.computeIfAbsent(paramName, k -> new CompositeParameterModifier(probabilityDescription)).add(modifier);
+	}
+
+	/**
+	 * Returns the conditional modifiers of a parameter (see {@link #addConditionalParameterModifier(String, OperationParameterModifier, String)})
+	 * @param paramName The name of the modified parameter
+	 * @return The conditional modifiers of the parameter, or null if there is none
+	 */
+	public CompositeParameterModifier getConditionalParameterModifier(String paramName) {
+		return conditionalModifiers.get(paramName);
+	}
+
+	/**
 	 * Returns a value for a parameter
 	 * @param name String identifier of the parameter
 	 * @return A value for the specified parameter; {@link Double#NaN} in case the parameter is not defined
@@ -433,11 +461,13 @@ public class HTAModel {
 			return defaultValue;
 		double value = param.getValue(pat);
 		final TreeMap<Intervention, ParameterModifier> map = interventionModifiers.get(name);
-		if (map != null) {
-			final ParameterModifier modifier = map.get(pat.getIntervention());
-			if (modifier != null) {
-				value = modifier.getModifiedValue(pat, value);
-			}
+		final ParameterModifier modifier = (map == null) ? null : map.get(pat.getIntervention());
+		final CompositeParameterModifier conditional = conditionalModifiers.get(name);
+		if (conditional != null) {
+			value = conditional.getModifiedValue(pat, value, modifier);
+		}
+		else if (modifier != null) {
+			value = modifier.getModifiedValue(pat, value);
 		}
 		if (ParameterGroup.COST.equals(param.getGroup())) {
 			return SpanishCPIUpdate.updateCost(value, param.getYear(), getStudyYear());

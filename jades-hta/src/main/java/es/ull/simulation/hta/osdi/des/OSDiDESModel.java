@@ -48,6 +48,8 @@ public class OSDiDESModel extends HTAModel {
 	 * The payoffs of the strategies of the health conditions in each arm (decision D2, see {@link DESStrategyPayoffs})
 	 */
 	private final DESStrategyPayoffs strategyPayoffs;
+	/** The general effects on parameters that depend on the state of the patient (P-20) */
+	private final DESStateEffects stateEffects;
 	
 	/**
 	 * Constructor to initialize the OSDiDESModel with the specified HTA experiment, path to the ontology, model ID, and instance prefix.
@@ -79,6 +81,8 @@ public class OSDiDESModel extends HTAModel {
 		}
 		// The strategies of each arm depend on the strategy replacements of its intervention (D2)
 		this.strategyPayoffs = DESStrategyPayoffs.build(this, diseaseWrapper);
+		// The effects of the disease and its progressions on parameters apply while the patient has the disease or presents the progression (P-20)
+		this.stateEffects = DESStateEffects.collect(diseaseWrapper, interventions);
 		// TODO(P-52): adapt the rest to use the wrapper
 
 		
@@ -142,6 +146,7 @@ public class OSDiDESModel extends HTAModel {
 		}
 
 		super.createParameters();
+		stateEffects.register(this);
 		// Create all of those parameters not directly created from a disease, disease progression, etc.
 		for (ParameterWrapper param : modelWrapper.getParameters()) {
 			if (!getParameters().containsKey(param.getShortName())) {

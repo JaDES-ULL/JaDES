@@ -3,6 +3,7 @@ package es.ull.simulation.hta.osdi.des.factories;
 import java.util.Set;
 
 import es.ull.simulation.hta.interventions.Intervention;
+import es.ull.simulation.hta.osdi.des.DESStateEffects;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
 import es.ull.simulation.hta.osdi.ontology.AttributeWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
@@ -22,7 +23,8 @@ public interface EffectFactory extends DESModelComponentFactory {
 	 * in docs/archive/osdi-1.3-design.md). When several effects of the same intervention modify the same item, their modifiers are combined into a
 	 * {@link CompositeParameterModifier}, which applies them in the order: replace, multiply, subtract. If the item is a probability, the
 	 * composite modifier warns about the first modified value out of [0, 1], which is not truncated.
-	 * Currently, only interventions are considered as causes of the effects.
+	 * Only the interventions among the causes are processed here: a general effect caused by the disease or by a progression in the state of
+	 * the patient is a conditional modifier, which already includes its interventions among its conditions (see {@link DESStateEffects}).
 	 * @param model The model to which the parameter modifier will be added.
 	 * @param effectWrapper The wrapper containing parameter modifier details.
 	 * @param type The type of the parameter (e.g., COST, UTILITY, etc.).
@@ -32,7 +34,9 @@ public interface EffectFactory extends DESModelComponentFactory {
 		final Parameter param = ParameterFactory.getParameterInstance(model, effectWrapper.getEffectMagnitude(), type);
         final Set<IModelItemWrapper> modifiedItems = effectWrapper.getModifiedItems();
         final Set<IModelItemWrapper> causes = effectWrapper.getCauses();
-		// TODO(P-20): process all the causes. Currently, only interventions are considered as causes
+		if (DESStateEffects.hasStateCause(effectWrapper)) {
+			return param;
+		}
 		final Set<IModelItemWrapper> interventionCauses = causes.stream().filter(c -> c instanceof InterventionWrapper).collect(java.util.stream.Collectors.toSet());
 		for (IModelItemWrapper modifiedParam : modifiedItems) {
 			// The effects on the mortality (instant death, reduction of the life expectancy, increased mortality rate) do not modify the value of

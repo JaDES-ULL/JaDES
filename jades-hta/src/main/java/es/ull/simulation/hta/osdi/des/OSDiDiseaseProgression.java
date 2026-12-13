@@ -92,7 +92,8 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 			}
 			this.ownPayoffs = DESStrategyPayoffs.Payoffs.beyondTheFirst(oneTimeCostParams, annualCostParams, oneTimeUtilityParams, annualUtilityParams);
 		}
-		// TODO(P-20): process the general effects of the progression; TODO(P-22): read its probability of diagnosis (clinical detection)
+		// The general effects of the progression are conditional modifiers of the model (DESStateEffects, P-20)
+		// TODO(P-22): read its probability of diagnosis (clinical detection)
 		//createUsedParameter(OSDiObjectProperty.HAS_PROBABILITY_OF_DIAGNOSIS, StandardParameter.DISEASE_PROGRESSION_PROBABILITY_OF_DIAGNOSIS);
 		if (progressionWrapper.getTemporalConstraintForProgression().isPresent()) {
 			TemporalConstraint temporalConstraint = progressionWrapper.getTemporalConstraintForProgression().get();

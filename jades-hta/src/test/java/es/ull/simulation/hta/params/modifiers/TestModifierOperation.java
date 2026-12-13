@@ -78,6 +78,23 @@ public class TestModifierOperation {
         assertEquals(0, other.getOutOfRangeCount());
     }
 
+    @Test
+    @DisplayName("Conditional modifiers are interleaved with those of the intervention in the order: replace, multiply, subtract (P-20)")
+    void conditionalModifiers() {
+        final CompositeParameterModifier intervention = new CompositeParameterModifier();
+        intervention.add(constant(ModifierOperation.REPLACE, 800.0));
+        intervention.add(constant(ModifierOperation.SUBTRACT, 100.0));
+        final CompositeParameterModifier active = new CompositeParameterModifier();
+        active.add(new OperationParameterModifier(ModifierOperation.MULTIPLY, pat -> 1.5, pat -> true));
+        final CompositeParameterModifier inactive = new CompositeParameterModifier();
+        inactive.add(new OperationParameterModifier(ModifierOperation.MULTIPLY, pat -> 1.5, pat -> false));
+        // 800 * 1.5 - 100, and not (800 - 100) * 1.5
+        assertEquals(1100.0, active.getModifiedValue(null, 1000.0, intervention), TOLERANCE);
+        assertEquals(700.0, inactive.getModifiedValue(null, 1000.0, intervention), TOLERANCE);
+        assertEquals(1500.0, active.getModifiedValue(null, 1000.0, null), TOLERANCE);
+        assertEquals(1000.0, inactive.getModifiedValue(null, 1000.0, null), TOLERANCE);
+    }
+
     private static OperationParameterModifier constant(ModifierOperation operation, double magnitude) {
         return new OperationParameterModifier(operation, pat -> magnitude);
     }

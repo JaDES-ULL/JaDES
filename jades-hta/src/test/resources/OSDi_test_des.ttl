@@ -5018,3 +5018,560 @@ osdi:TD_D31_InterventionTreat rdf:type owl:NamedIndividual ,
     osdi:isInterventionOf osdi:TD_D31_DevA1 ;
     osdi:hasDescription "Assessed: an intervention without effects" ;
     osdi:includedByModel osdi:TD_D31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Experiment
+osdi:TD_D32_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D32_Model ;
+    osdi:hasDescription "D32. Effects on parameters that depend on the state of the patient (P-20): the disease doubles the annual cost of ManY (100, always present); ManX (annual probability 0.3) multiplies the annual cost of the disease (1000) by 1.5 from its onset; the intervention replaces the cost of the disease by 800 and subtracts 100 from it." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Model
+osdi:TD_D32_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D32_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D32_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D32_Disease ,
+        osdi:TD_D32_DiseaseCost ,
+        osdi:TD_D32_Disease_Effect ,
+        osdi:TD_D32_Disease_EffectMagnitude ,
+        osdi:TD_D32_InterventionNone ,
+        osdi:TD_D32_InterventionTreat ,
+        osdi:TD_D32_ManX ,
+        osdi:TD_D32_ManX_Effect ,
+        osdi:TD_D32_ManX_EffectMagnitude ,
+        osdi:TD_D32_ManX_Risk ,
+        osdi:TD_D32_ManY ,
+        osdi:TD_D32_ManY_Cost ,
+        osdi:TD_D32_Population ,
+        osdi:TD_D32_PopulationAge ,
+        osdi:TD_D32_PopulationBaseUtility ,
+        osdi:TD_D32_PopulationSex ,
+        osdi:TD_D32_Treat_Replace ,
+        osdi:TD_D32_Treat_ReplaceMagnitude ,
+        osdi:TD_D32_Treat_Subtract ,
+        osdi:TD_D32_Treat_SubtractMagnitude ;
+    osdi:hasDescription "D32. Effects on parameters that depend on the state of the patient (P-20): the disease doubles the annual cost of ManY (100, always present); ManX (annual probability 0.3) multiplies the annual cost of the disease (1000) by 1.5 from its onset; the intervention replaces the cost of the disease by 800 and subtracts 100 from it." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Population
+osdi:TD_D32_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D32_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D32_PopulationSex ;
+    osdi:hasUtility osdi:TD_D32_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_PopulationAge
+osdi:TD_D32_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_PopulationSex
+osdi:TD_D32_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_PopulationBaseUtility
+osdi:TD_D32_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Disease
+osdi:TD_D32_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D32_DiseaseCost ;
+    osdi:hasEffect osdi:TD_D32_Disease_Effect ;
+    osdi:hasProgressionElement osdi:TD_D32_ManX , osdi:TD_D32_ManY ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_DiseaseCost
+osdi:TD_D32_DiseaseCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Disease_Effect
+osdi:TD_D32_Disease_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D32_ManY_Cost ;
+    osdi:hasEffectMagnitude osdi:TD_D32_Disease_EffectMagnitude ;
+    osdi:hasDescription "The disease doubles the annual cost of ManY" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Disease_EffectMagnitude
+osdi:TD_D32_Disease_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor on the annual cost of ManY" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_ManX
+osdi:TD_D32_ManX rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D32_ManX_Risk ;
+    osdi:hasEffect osdi:TD_D32_ManX_Effect ;
+    osdi:hasDescription "Chronic manifestation X" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_ManX_Risk
+osdi:TD_D32_ManX_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManX" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_ManX_Effect
+osdi:TD_D32_ManX_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D32_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D32_ManX_EffectMagnitude ;
+    osdi:hasDescription "ManX multiplies the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_ManX_EffectMagnitude
+osdi:TD_D32_ManX_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor on the annual cost of the disease" ;
+    osdi:hasExpectedValue "1.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_ManY
+osdi:TD_D32_ManY rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasCost osdi:TD_D32_ManY_Cost ;
+    osdi:hasDescription "Chronic manifestation Y, without risk (always present from time 0)" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_ManY_Cost
+osdi:TD_D32_ManY_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManY" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_InterventionNone
+osdi:TD_D32_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D32_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_InterventionTreat
+osdi:TD_D32_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D32_Disease ;
+    osdi:hasEffect osdi:TD_D32_Treat_Replace , osdi:TD_D32_Treat_Subtract ;
+    osdi:hasDescription "Replaces the annual cost of the disease by 800 and subtracts 100 from it" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Treat_Replace
+osdi:TD_D32_Treat_Replace rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D32_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D32_Treat_ReplaceMagnitude ;
+    osdi:hasDescription "The intervention replaces the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Treat_ReplaceMagnitude
+osdi:TD_D32_Treat_ReplaceMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasDescription "New annual cost of the disease" ;
+    osdi:hasExpectedValue "800.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Treat_Subtract
+osdi:TD_D32_Treat_Subtract rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D32_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D32_Treat_SubtractMagnitude ;
+    osdi:hasDescription "The intervention subtracts 100 from the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D32_Treat_SubtractMagnitude
+osdi:TD_D32_Treat_SubtractMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_MeanDifference ;
+    osdi:hasDescription "Reduction of the annual cost of the disease" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D32_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_Experiment
+osdi:TD_D33_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D33_Model ;
+    osdi:hasDescription "D33. Effects on parameters that depend on the state of the patient (P-20): ManA (annual probability 0.3) multiplies the risk of ManB (annual probability 0.1) by a hazard ratio of 3 from its onset; the effect of the acute manifestation AcuteZ on the risk of ManB is ignored, since it is not in the state of the patient." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_Model
+osdi:TD_D33_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D33_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D33_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D33_AcuteZ ,
+        osdi:TD_D33_AcuteZ_Effect ,
+        osdi:TD_D33_AcuteZ_EffectMagnitude ,
+        osdi:TD_D33_AcuteZ_Risk ,
+        osdi:TD_D33_Disease ,
+        osdi:TD_D33_InterventionNone ,
+        osdi:TD_D33_InterventionTreat ,
+        osdi:TD_D33_ManA ,
+        osdi:TD_D33_ManA_Effect ,
+        osdi:TD_D33_ManA_EffectMagnitude ,
+        osdi:TD_D33_ManA_Risk ,
+        osdi:TD_D33_ManB ,
+        osdi:TD_D33_ManB_Risk ,
+        osdi:TD_D33_Population ,
+        osdi:TD_D33_PopulationAge ,
+        osdi:TD_D33_PopulationBaseUtility ,
+        osdi:TD_D33_PopulationSex ;
+    osdi:hasDescription "D33. Effects on parameters that depend on the state of the patient (P-20): ManA (annual probability 0.3) multiplies the risk of ManB (annual probability 0.1) by a hazard ratio of 3 from its onset; the effect of the acute manifestation AcuteZ on the risk of ManB is ignored, since it is not in the state of the patient." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_Population
+osdi:TD_D33_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D33_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D33_PopulationSex ;
+    osdi:hasUtility osdi:TD_D33_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_PopulationAge
+osdi:TD_D33_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_PopulationSex
+osdi:TD_D33_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_PopulationBaseUtility
+osdi:TD_D33_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_Disease
+osdi:TD_D33_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:TD_D33_ManA , osdi:TD_D33_ManB , osdi:TD_D33_AcuteZ ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_ManA
+osdi:TD_D33_ManA rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D33_ManA_Risk ;
+    osdi:hasEffect osdi:TD_D33_ManA_Effect ;
+    osdi:hasDescription "Chronic manifestation A" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_ManA_Risk
+osdi:TD_D33_ManA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_ManA_Effect
+osdi:TD_D33_ManA_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D33_ManB_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D33_ManA_EffectMagnitude ;
+    osdi:hasDescription "ManA multiplies the risk of ManB" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_ManA_EffectMagnitude
+osdi:TD_D33_ManA_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_HazardRatio ;
+    osdi:hasDescription "Hazard ratio of ManB with ManA" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_ManB
+osdi:TD_D33_ManB rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D33_ManB_Risk ;
+    osdi:hasDescription "Chronic manifestation B" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_ManB_Risk
+osdi:TD_D33_ManB_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManB" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_AcuteZ
+osdi:TD_D33_AcuteZ rdf:type owl:NamedIndividual ,
+        osdi:AcuteManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D33_AcuteZ_Risk ;
+    osdi:hasEffect osdi:TD_D33_AcuteZ_Effect ;
+    osdi:hasDescription "Acute manifestation Z" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_AcuteZ_Risk
+osdi:TD_D33_AcuteZ_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of an episode of AcuteZ" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_AcuteZ_Effect
+osdi:TD_D33_AcuteZ_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D33_ManB_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D33_AcuteZ_EffectMagnitude ;
+    osdi:hasDescription "AcuteZ multiplies the risk of ManB (ignored)" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_AcuteZ_EffectMagnitude
+osdi:TD_D33_AcuteZ_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_HazardRatio ;
+    osdi:hasDescription "Hazard ratio of ManB with AcuteZ" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_InterventionNone
+osdi:TD_D33_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D33_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D33_InterventionTreat
+osdi:TD_D33_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D33_Disease ;
+    osdi:hasDescription "Assessed: no effect" ;
+    osdi:includedByModel osdi:TD_D33_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_Experiment
+osdi:TD_D34_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D34_Model ;
+    osdi:hasDescription "D34. Effects on parameters that depend on the state of the patient (P-20): ManX and the intervention may replace the annual cost of the disease at the same time, which is malformed." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_Model
+osdi:TD_D34_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D34_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D34_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D34_Disease ,
+        osdi:TD_D34_DiseaseCost ,
+        osdi:TD_D34_InterventionNone ,
+        osdi:TD_D34_InterventionTreat ,
+        osdi:TD_D34_ManX ,
+        osdi:TD_D34_ManX_Replace ,
+        osdi:TD_D34_ManX_ReplaceMagnitude ,
+        osdi:TD_D34_ManX_Risk ,
+        osdi:TD_D34_Population ,
+        osdi:TD_D34_PopulationAge ,
+        osdi:TD_D34_PopulationBaseUtility ,
+        osdi:TD_D34_PopulationSex ,
+        osdi:TD_D34_Treat_Replace ,
+        osdi:TD_D34_Treat_ReplaceMagnitude ;
+    osdi:hasDescription "D34. Effects on parameters that depend on the state of the patient (P-20): ManX and the intervention may replace the annual cost of the disease at the same time, which is malformed." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_Population
+osdi:TD_D34_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D34_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D34_PopulationSex ;
+    osdi:hasUtility osdi:TD_D34_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 50 ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_PopulationAge
+osdi:TD_D34_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_PopulationSex
+osdi:TD_D34_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_PopulationBaseUtility
+osdi:TD_D34_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_Disease
+osdi:TD_D34_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D34_DiseaseCost ;
+    osdi:hasProgressionElement osdi:TD_D34_ManX ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_DiseaseCost
+osdi:TD_D34_DiseaseCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_ManX
+osdi:TD_D34_ManX rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D34_ManX_Risk ;
+    osdi:hasEffect osdi:TD_D34_ManX_Replace ;
+    osdi:hasDescription "Chronic manifestation X" ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_ManX_Risk
+osdi:TD_D34_ManX_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManX" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_ManX_Replace
+osdi:TD_D34_ManX_Replace rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D34_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D34_ManX_ReplaceMagnitude ;
+    osdi:hasDescription "ManX replaces the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_ManX_ReplaceMagnitude
+osdi:TD_D34_ManX_ReplaceMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasDescription "Annual cost of the disease with ManX" ;
+    osdi:hasExpectedValue "2000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_InterventionNone
+osdi:TD_D34_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D34_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_InterventionTreat
+osdi:TD_D34_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D34_Disease ;
+    osdi:hasEffect osdi:TD_D34_Treat_Replace ;
+    osdi:hasDescription "Replaces the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_Treat_Replace
+osdi:TD_D34_Treat_Replace rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D34_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D34_Treat_ReplaceMagnitude ;
+    osdi:hasDescription "The intervention replaces the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D34_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D34_Treat_ReplaceMagnitude
+osdi:TD_D34_Treat_ReplaceMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasDescription "New annual cost of the disease" ;
+    osdi:hasExpectedValue "800.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D34_Model .

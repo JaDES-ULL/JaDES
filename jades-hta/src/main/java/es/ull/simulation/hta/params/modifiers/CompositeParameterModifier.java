@@ -82,6 +82,40 @@ public class CompositeParameterModifier implements ParameterModifier {
         return value;
     }
 
+    /**
+     * Returns the value modified by the modifiers of this composite and by another modifier, which are applied together in the order of
+     * their operations (replace, multiply, subtract). If the other modifier is also a composite, its modifiers are interleaved with those of
+     * this one (with operations of the same order, those of this composite first); otherwise, it is applied before the modifiers of this
+     * composite. Used to combine the modifiers that depend on the state of the patient with those of the intervention of the patient.
+     * @param pat A patient
+     * @param originalValue The value to modify
+     * @param other Another modifier, or null
+     * @return the modified value
+     */
+    public double getModifiedValue(Patient pat, double originalValue, ParameterModifier other) {
+        if (other == null) {
+            return getModifiedValue(pat, originalValue);
+        }
+        if (!(other instanceof CompositeParameterModifier)) {
+            return getModifiedValue(pat, other.getModifiedValue(pat, originalValue));
+        }
+        final List<OperationParameterModifier> others = ((CompositeParameterModifier) other).modifiers;
+        double value = originalValue;
+        int i = 0;
+        int j = 0;
+        while (i < modifiers.size() || j < others.size()) {
+            final boolean takeOwn = j == others.size()
+                || (i < modifiers.size() && modifiers.get(i).getOperation().getOrder() <= others.get(j).getOperation().getOrder());
+            value = takeOwn ? modifiers.get(i++).getModifiedValue(pat, value) : others.get(j++).getModifiedValue(pat, value);
+        }
+        final String description = (probabilityDescription != null) ? probabilityDescription : ((CompositeParameterModifier) other).probabilityDescription;
+        if (description != null && (value < 0.0 || value > 1.0) && outOfRange.getAndIncrement() == 0) {
+            log.warn("The effects {} and {} turn the probability {} into {} for the patient {}, which is out of [0, 1]. The value is not truncated, "
+                + "and further values out of range are not reported.", modifiers, others, description, value, pat);
+        }
+        return value;
+    }
+
     @Override
     public String toString() {
         return modifiers.toString();
