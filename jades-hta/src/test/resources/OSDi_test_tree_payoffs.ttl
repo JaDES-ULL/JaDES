@@ -12741,3 +12741,178 @@ osdi:TT_P82_VisitsPerYear rdf:type owl:NamedIndividual ,
     osdi:hasExpressionLanguage osdi:Exp_Excel ;
     osdi:hasExpressionValue "TT_P82_VisitsPerQuarter*4" ;
     osdi:dependsOn osdi:TT_P82_VisitsPerQuarter .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Developments
+osdi:TT_P83_Developments rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_P83_Severe ,
+        osdi:TT_P83_Normal ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasNullProgression "false"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Disease
+osdi:TT_P83_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_P83_InterventionTreat ,
+        osdi:TT_P83_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_P83_Severe ,
+        osdi:TT_P83_Normal ,
+        osdi:TT_P83_Developments ;
+    osdi:includedByModel osdi:TT_P83_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Experiment
+osdi:TT_P83_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_P83_Model ;
+    osdi:hasDescription "Instant death caused by an intervention (probability 0.1): it happens when the intervention is applied, at the start of the model." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_InterventionTreat
+osdi:TT_P83_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ,
+        osdi:TT_P83_TreatCost ;
+    osdi:hasEffect osdi:TT_P83_TreatDeath ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasDescription "An intervention with a one-time cost that kills 10% of the patients when it is applied" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_InterventionNone
+osdi:TT_P83_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_P83_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Model
+osdi:TT_P83_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_P83_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_P83_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_P83_InterventionNone ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_P83_Developments ,
+        osdi:TT_P83_Disease ,
+        osdi:TT_P83_InterventionTreat ,
+        osdi:TT_P83_Normal ,
+        osdi:TT_P83_Severe ,
+        osdi:TT_P83_Severe_Cost ,
+        osdi:TT_P83_Severe_Disutility ,
+        osdi:TT_P83_Severe_LER ,
+        osdi:TT_P83_Severe_LERMagnitude ,
+        osdi:TT_P83_Severe_Risk ,
+        osdi:TT_P83_TreatCost ,
+        osdi:TT_P83_TreatDeath ,
+        osdi:TT_P83_TreatDeathProbability ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "P83. Instant death caused by an intervention (probability 0.1): the patients of its arm die when it is applied, at the start of the model, with its one-time cost (P-19)." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Normal
+osdi:TT_P83_Normal rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:includedByModel osdi:TT_P83_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Severe
+osdi:TT_P83_Severe rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_P83_Severe_Cost ;
+    osdi:hasEffect osdi:TT_P83_Severe_LER ;
+    osdi:hasRiskCharacterization osdi:TT_P83_Severe_Risk ;
+    osdi:hasUtility osdi:TT_P83_Severe_Disutility ;
+    osdi:includedByModel osdi:TT_P83_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Severe_Cost
+osdi:TT_P83_Severe_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of Severe" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Severe_Disutility
+osdi:TT_P83_Severe_Disutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual disutility of Severe" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:isDisutility "true"^^xsd:boolean .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Severe_LER
+osdi:TT_P83_Severe_LER rdf:type owl:NamedIndividual ,
+        osdi:LifeExpectancyReductionEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:TT_P83_Severe_LERMagnitude ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasDescription "Life expectancy reduction due to Severe" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Severe_LERMagnitude
+osdi:TT_P83_Severe_LERMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasDescription "Years of life lost due to Severe" ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_Severe_Risk
+osdi:TT_P83_Severe_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasDescription "Probability of Severe" ;
+    osdi:hasExpectedValue "0.8"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_TreatCost
+osdi:TT_P83_TreatCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the intervention" ;
+    osdi:hasExpectedValue "2000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_TreatDeath
+osdi:TT_P83_TreatDeath rdf:type owl:NamedIndividual ,
+        osdi:InstantDeathEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:TT_P83_TreatDeathProbability ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasDescription "Death caused by the intervention when it is applied" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_P83_TreatDeathProbability
+osdi:TT_P83_TreatDeathProbability rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:includedByModel osdi:TT_P83_Model ;
+    osdi:hasDescription "Probability of dying when the intervention is applied" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .

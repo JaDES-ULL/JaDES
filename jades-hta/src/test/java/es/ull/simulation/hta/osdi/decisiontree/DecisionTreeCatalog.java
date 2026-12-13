@@ -735,6 +735,13 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PAYOFFS, "TT_P82_Experiment", "Calculated parameters: a risk and a cost computed with Excel expressions, the cost from another calculated parameter",
                 leaves("TT_P82_", leaf(0.8, "Severe"), leaf(0.2, "Normal")),
                 outcomes(83000.0, 55.0, 37.75), outcomes(85000.0, 49.0, 27.25)));
+        // P83 (P-19): P01 without the effect on the risk; the assessed intervention has a one-time cost of 2000 and kills 10% of the patients when it
+        // is applied, at the start of the model. Survivors: 89900 + 2000 = 91900, 49, 27.25. Dead: only the one-time cost, 2000, 0, 0.
+        // Assessed: 0.9 * survivors + 0.1 * dead = 82910, 44.1, 24.525
+        cases.add(tc(PAYOFFS, "TT_P83_Experiment", "Instant death caused by an intervention: its patients die when it is applied, with its one-time payoffs",
+                leaves("TT_P83_", leaf(0.8, "Severe"), leaf(0.2, "Normal")),
+                outcomes(82910.0, 44.1, 24.525), outcomes(85000.0, 49.0, 27.25))
+                .withAssessedLeaves(leaves("TT_P83_", death(0.1), leaf(0.72, "Severe"), leaf(0.18, "Normal"))));
 
         // ---- Scenarios: several features together ----
         // DevA (0.6) or DevB (default). DevA may lead to ManY; ManX may always appear. DevA and ManY share the cost of the follow-up visits (counted once). Disutilities take the maximum.

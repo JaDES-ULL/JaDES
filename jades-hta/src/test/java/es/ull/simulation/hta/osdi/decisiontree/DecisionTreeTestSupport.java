@@ -160,6 +160,11 @@ final class DecisionTreeTestSupport {
     private static void collectLeaves(BranchDestinationNode node, List<String> path, double probability, Map<String, Double> leaves) {
         if (node.isPayoff()) {
             final String key = leafKey(path);
+            // Every death leaf has the same key: the deaths of several paths (e.g., those caused by an intervention, P-19) are added
+            if (DecisionTreeCatalog.DEATH.equals(key)) {
+                leaves.merge(key, probability, Double::sum);
+                return;
+            }
             assertFalse(leaves.containsKey(key), "The tree contains two leaves for the same combination of progressions (" + key
                 + "). Second one found in the path: " + path);
             leaves.put(key, probability);

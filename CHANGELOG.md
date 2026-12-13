@@ -71,6 +71,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DES: the time horizon (`hasTimeHorizon`) was rounded to whole years, with a warning, so a horizon of 24 hours became 0; it is now used without rounding (`IHTAExperimentConfigProvider.getYearsHorizon`, `HTAExperiment.getYearsHorizon` returns a double; the command line still sets whole years, P-15)
 - DES: a second-order age of the population was sampled for each patient, also in the base case; it is now the uncertainty on the age of the population, one value per simulation (its expected value in the base case), with a warning that recommends a first-order age for the heterogeneity. A calculated age was 0 (limited to the minimum age); it is now evaluated (OSDi-S8, P-16)
 - The DES used only the first cost or utility of each type of the disease, a progression or an intervention; they are added, as in the decision trees (P-18)
+- An `InstantDeathEffect` of an intervention killed the whole assessed arm in decision trees and was ignored in the DES; it now kills its patients with its probability when it is applied, at time 0 or with each episode of an acute target, with its one-time payoffs (P-19)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

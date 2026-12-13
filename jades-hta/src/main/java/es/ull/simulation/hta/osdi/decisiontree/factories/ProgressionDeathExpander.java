@@ -20,7 +20,8 @@ import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
  * <li>Nothing else is expanded after the death, as with the death caused by an adverse event (see {@link StrategyOutcomeExpander}).</li>
  * <li>Several progressions with an instant death along the path are expanded in the order of the path.</li>
  * </ul>
- * The instant death of the disease is not expanded here: it happens at the onset of the disease (see {@link DiseaseSubTreeGenerator}).
+ * The instant death of the disease is not expanded here: it happens at the onset of the disease (see {@link DiseaseSubTreeGenerator}). The instant
+ * deaths of an intervention happen when it is applied (see {@link #expandAtStart(Model, BranchDestinationNode, String, List)}).
  */
 final class ProgressionDeathExpander {
 
@@ -51,6 +52,53 @@ final class ProgressionDeathExpander {
                     leaf = alive;
                 }
             }
+        }
+    }
+
+    /**
+     * Expands the instant deaths of an intervention (P-19) below the leaves of its sub-tree. They happen when the intervention is applied, at the same
+     * moment as its one-time payoffs: at the start of the model (with an acute target, the tree represents a single episode at time 0). Below each
+     * leaf, the branch splits into death, with the probability of the magnitude of the effect, and survival. The death leaf has no death time, so its
+     * life expectancy is 0 (see {@link es.ull.simulation.hta.osdi.decisiontree.excelport.PayoffWrapper}), and only the payoffs at the start of the
+     * model remain.
+     * @param model The tree model
+     * @param root The root of the sub-tree of the intervention
+     * @param interventionName The name of the intervention
+     * @param effects The instant death effects of the intervention
+     * @throws MalformedSimulationModelException If the tree cannot be built
+     */
+    static void expandAtStart(Model model, BranchDestinationNode root, String interventionName, List<EffectWrapper> effects) throws MalformedSimulationModelException {
+        if (effects.isEmpty()) {
+            return;
+        }
+        final List<BranchDestinationNode> leaves = new ArrayList<>();
+        collectAllLeaves(root, leaves);
+        for (BranchDestinationNode leaf : leaves) {
+            for (EffectWrapper effect : effects) {
+                final BranchDestinationNode death = new BranchDestinationNode(model, "Death from " + interventionName);
+                death.addEffects(List.of(effect));
+                leaf.link(death, effect.getEffectMagnitude());
+                final BranchDestinationNode alive = new BranchDestinationNode(model, "Alive with " + interventionName);
+                leaf.link(alive);
+                leaf = alive;
+            }
+        }
+    }
+
+    /**
+     * Collects all the leaves of a sub-tree.
+     */
+    private static void collectAllLeaves(BranchDestinationNode node, List<BranchDestinationNode> leaves) {
+        final List<BranchDestinationNode> children = new ArrayList<>(node.getSuccessors());
+        if (node.getDefaultSuccessor() != null) {
+            children.add(node.getDefaultSuccessor());
+        }
+        if (children.isEmpty()) {
+            leaves.add(node);
+            return;
+        }
+        for (BranchDestinationNode child : children) {
+            collectAllLeaves(child, leaves);
         }
     }
 

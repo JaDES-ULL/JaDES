@@ -159,10 +159,33 @@ public class OSDiIntervention extends Intervention {
 	 * Applies the effects of the intervention on the mortality to the background mortality of its patients (phase 8 of
 	 * docs/archive/osdi-1.4-transitions-plan.md), with the modifications of the intervention that every death submodel uses (see
 	 * {@link OSDiDeathSubmodel}): an increased mortality rate effect multiplies the mortality rate, and a life expectancy reduction effect subtracts
-	 * years from the life expectancy, as the effects of the progressions do. They do not modify an attribute. An instant death effect of an
-	 * intervention is not supported yet: it is ignored with a warning.
+	 * years from the life expectancy, as the effects of the progressions do. They do not modify an attribute. An instant death effect kills the
+	 * patients of the arm of the intervention when it is applied (see {@link #createInstantDeath(OSDiDESModel, String, String)}).
 	 * @param model The model
 	 */
+	/**
+	 * Creates the death transition of an instant death effect of the intervention (P-19): the patients of its arm die with the probability of the
+	 * effect when the intervention is applied, at the same moment as its one-time payoffs. That is at time 0 or, if the target of the
+	 * interventions is an acute manifestation, with each episode of the target, which the intervention treats. The death is decided with a common
+	 * random number of the patient for the effect (and the episode)
+	 * @param model The model
+	 * @param name The name of the effect
+	 * @param probability The name of the parameter of the probability of death
+	 */
+	private void createInstantDeath(OSDiDESModel model, String name, String probability) {
+		final es.ull.simulation.hta.progression.Disease disease = model.getDisease(model.getModelWrapper().getDiseaseIndividuals().iterator().next().getShortName());
+		final String description = "Instant death caused by the intervention " + name();
+		if (model.hasAcuteTarget()) {
+			final CanonicalPathwayCondition inArm = new CanonicalPathwayCondition(model, Set.of(), Set.of(), Set.of(), Set.of(), Set.of(name()));
+			new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, name, description, disease, OSDiHazardCalculator.instant(model),
+				new TriggeredCondition(name, model.getTargetProgression().get(), null, probability, inArm));
+		}
+		else {
+			new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, name, description, disease, OSDiHazardCalculator.instant(model),
+				new InterventionDeathCondition(name, this, probability));
+		}
+	}
+
 	private void initializeMortalityEffects(OSDiDESModel model) {
 		final CompositeParameterModifier mortalityRisk = new CompositeParameterModifier();
 		final CompositeParameterModifier lifeExpectancy = new CompositeParameterModifier();
@@ -176,8 +199,7 @@ public class OSDiIntervention extends Intervention {
 					lifeExpectancy.add(new OperationParameterModifier(ModifierOperation.SUBTRACT, model, magnitude));
 					break;
 				case INSTANT_DEATH_EFFECT:
-					log.warn("The instant death effect " + effect.getShortName() + " of the intervention " + name()
-						+ " is ignored: the discrete event simulation does not support instant death effects caused by an intervention yet.");
+					createInstantDeath(model, effect.getShortName(), magnitude);
 					break;
 				default:
 					break;

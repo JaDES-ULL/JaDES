@@ -1,7 +1,8 @@
 package es.ull.simulation.hta.osdi.decisiontree.factories;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
-
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
@@ -9,6 +10,8 @@ import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.decisiontree.SingleDiseaseModel;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
+import es.ull.simulation.hta.osdi.ontology.EffectType;
+import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ResourceUsageSKOSCategory;
 import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
@@ -32,7 +35,8 @@ public class SimpleInterventionGenerator extends InterventionGenerator {
 
     /**
      * Generates the sub-tree of the intervention: the sub-tree of the disease (see {@link DiseaseSubTreeGenerator}), whose root node also gets the
-     * payoffs and effects of the intervention. The intervention applies from the start of the tree, i.e., from the appearance of its target (D1).
+     * payoffs and effects of the intervention, except its instant deaths, which split each leaf into death and survival at the start of the tree
+     * (P-19, see {@link ProgressionDeathExpander#expandAtStart}). The intervention applies from the start of the tree, i.e., from the appearance of its target (D1).
      * If the target is an acute manifestation, the annual costs and utilities of the intervention are ignored with a warning, as those of the
      * acute manifestation itself: the tree represents a single episode, so an annual payoff would be charged until death because of one episode.
      */
@@ -60,7 +64,14 @@ public class SimpleInterventionGenerator extends InterventionGenerator {
         }
         interventionNode.addCostParameters(interventionPayoffs.getCostParameters());
         interventionNode.addDisutilityParameters(interventionPayoffs.getDisutilityParameters());
-        interventionNode.addEffects(interventionPayoffs.getEffects());
+        // The instant deaths of the intervention happen when it is applied, not in the whole arm (P-19)
+        final List<EffectWrapper> instantDeaths = new ArrayList<>();
+        final List<EffectWrapper> otherEffects = new ArrayList<>();
+        for (EffectWrapper effect : interventionPayoffs.getEffects()) {
+            (EffectType.INSTANT_DEATH_EFFECT.equals(effect.getEffectType()) ? instantDeaths : otherEffects).add(effect);
+        }
+        interventionNode.addEffects(otherEffects);
+        ProgressionDeathExpander.expandAtStart(getParentTreeModel(), interventionNode, getInterventionWrapper().getShortName(), instantDeaths);
         return interventionNode;
     }
 }
