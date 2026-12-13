@@ -48,16 +48,19 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
  * @param pathways The pathways through which the element appears
  * @param frequency The parameter of the frequency of the episodes of the element, if any
  * @param recurrence True if the episodes with the frequency are the next ones, after a first episode
- * @param initialProportion The initial proportion of the element, if any
+ * @param initialProportion The initial proportion of the element, if any: a proportion within its context, so it only applies where one of its
+ * contexts is present
  * @param windowOnset The onset age of the window of appearance of the element, if the element declares no onset age but its pathways do: all of
  * them must share it. A chronic element may appear within the window of its pathways and last for life, after it (e.g., a feature that becomes
  * apparent in the second year of life and is irreversible)
  * @param windowEnd The end age of the window of appearance of the element, if the element declares no end age but its pathways do: all of them must
  * share it
+ * @param contexts The parents of the element (hasSubProgression), which are its context: the element only appears where one of them is present.
+ * Its pathways already require them (OSDi-A8); the initial proportion of a sub-development is a proportion within them (OSDi-A22, P-73)
  * @author Iván Castilla Rodríguez
  */
 record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optional<IRI> frequency, boolean recurrence, Optional<IRI> initialProportion,
-		Optional<IRI> windowOnset, Optional<IRI> windowEnd) {
+		Optional<IRI> windowOnset, Optional<IRI> windowEnd, Set<IRI> contexts) {
 
 	/**
 	 * A pathway through which an element appears, as a decision tree reads it
@@ -216,7 +219,13 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 		final Optional<IRI> initialProportion = initialProportions.isEmpty() ? Optional.empty() : Optional.of(initialProportions.iterator().next());
 		final Optional<IRI> windowOnset = window.getOrDefault(OSDiObjectProperty.HAS_ONSET_AGE, Set.of()).stream().findFirst();
 		final Optional<IRI> windowEnd = window.getOrDefault(OSDiObjectProperty.HAS_END_AGE, Set.of()).stream().findFirst();
-		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence, initialProportion, windowOnset, windowEnd);
+		final Set<IRI> contexts = new TreeSet<>();
+		for (IRI parent : wrap.getSubjectsForObjectProperty(OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
+			if (wrap.getValues(parent, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(element)) {
+				contexts.add(parent);
+			}
+		}
+		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence, initialProportion, windowOnset, windowEnd, contexts);
 	}
 
 	private static UnsupportedOSDiFeatureException unsupported(IRI pathway, IRI element, String what) {
@@ -242,7 +251,8 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 	 * @return the elements that the pathways require
 	 */
 	Set<IRI> positiveDependencies() {
-		final Set<IRI> result = new TreeSet<>();
+		// The context of the element is decided before it
+		final Set<IRI> result = new TreeSet<>(contexts);
 		for (TreePathway pathway : pathways) {
 			result.addAll(pathway.presences());
 			result.addAll(pathway.histories());
@@ -273,8 +283,10 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 			return new BranchRisk(Kind.ALWAYS, List.of(), ends);
 		}
 		final List<PathwayRisk> risks = new ArrayList<>(applicable.stream().map(pathway -> new PathwayRisk(pathway.risk().get(), pathway.modifiers(), pathway.trigger())).toList());
-		// The initial proportion: the element is already present at the start
-		initialProportion.ifPresent(p0 -> risks.add(new PathwayRisk(p0, Set.of(), Optional.empty())));
+		// The initial proportion: the element is already present at the start, if it is in its context
+		if (contexts.isEmpty() || contexts.stream().anyMatch(present::contains)) {
+			initialProportion.ifPresent(p0 -> risks.add(new PathwayRisk(p0, Set.of(), Optional.empty())));
+		}
 		if (risks.isEmpty()) {
 			return new BranchRisk(Kind.NEVER, List.of(), Set.of());
 		}

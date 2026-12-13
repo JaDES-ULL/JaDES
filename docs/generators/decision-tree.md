@@ -84,6 +84,7 @@ The semantics (target, time 0, `Malformed` rejections) is in `OSDi.ttl` (`hasInt
 
 - Target in the disease: the tree does not change. Target in an element T: the tree starts in the patients that present T (a single branch with probability 1; its risk and its rules are ignored). The payoffs and effects of the disease are kept, except its instant death (which happens at the onset of the disease). Only what depends on T is included: the own manifestations of a development (I04); nothing else if T is a manifestation (I03).
 - If T is acute, every patient starts with an episode at time 0 and the tree evaluates that single episode: its frequency is ignored with a warning (P64) and the one-time payoffs of the intervention apply once. The annual payoffs of the intervention are ignored with a warning. Accepted divergence with the DES, which simulates the next episodes too.
+- Target in a development: its sub-developments, at any depth, are decided within the target (S32). A sub-development as target: `Unsupported` (S33).
 - `Unsupported`: stages and manifestations of a development as target (N16; the manifestation may depend on several developments) and targets with an onset or end age (N35). The newborn screening model only accepts the disease as target.
 
 ## Strategies (D2)

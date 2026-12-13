@@ -29,8 +29,11 @@ public class CanonicalPathwayCondition extends AbstractCondition<DiseaseProgress
 	private final Set<DiseaseProgression> absences;
 	private final Set<DiseaseProgression> noHistories;
 	private final Set<String> interventions;
-	/** The pathways that override this one, which are set once all the pathways have been created */
-	private final List<DiseaseProgressionPathway> overriders = new ArrayList<>();
+	/**
+	 * The own conditions of the pathways that override this one, which are set once all the pathways have been created. They are the canonical
+	 * conditions, not those of the pathways, which may wrap them (e.g., a development or a triggered pathway, whose condition also draws a random number)
+	 */
+	private final List<CanonicalPathwayCondition> overriders = new ArrayList<>();
 
 	/**
 	 * Creates the condition of a canonical pathway
@@ -52,10 +55,10 @@ public class CanonicalPathwayCondition extends AbstractCondition<DiseaseProgress
 	}
 
 	/**
-	 * Adds a pathway that overrides this one
-	 * @param overrider A pathway that overrides this one
+	 * Adds the own conditions of a pathway that overrides this one: while they hold, this pathway does not apply
+	 * @param overrider The own conditions of a pathway that overrides this one
 	 */
-	public void addOverrider(DiseaseProgressionPathway overrider) {
+	public void addOverrider(CanonicalPathwayCondition overrider) {
 		overriders.add(overrider);
 	}
 
@@ -98,8 +101,8 @@ public class CanonicalPathwayCondition extends AbstractCondition<DiseaseProgress
 		if (!ownConditionsHold(info.getPatient())) {
 			return false;
 		}
-		for (DiseaseProgressionPathway overrider : overriders) {
-			if (overrider.getCondition() instanceof CanonicalPathwayCondition condition && condition.ownConditionsHold(info.getPatient())) {
+		for (CanonicalPathwayCondition overrider : overriders) {
+			if (overrider.ownConditionsHold(info.getPatient())) {
 				return false;
 			}
 		}

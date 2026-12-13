@@ -2610,3 +2610,1102 @@ osdi:TT_TreatAnnualCost rdf:type owl:NamedIndividual ,
 
 
 ###  Generated from the test specification of JaDES-HTA decision trees
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Experiment
+osdi:TT_S26_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S26_Model ;
+    osdi:hasDescription "Sub-developments (P-73): alternative developments within an alternative development. Severe (0.3) or Mild; within Severe, SevereA (0.6) or SevereB; ManX (0.5) only within SevereA." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Model
+osdi:TT_S26_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S26_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S26_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S26_Disease ,
+        osdi:TT_S26_Forms ,
+        osdi:TT_S26_InterventionNone ,
+        osdi:TT_S26_InterventionTreat ,
+        osdi:TT_S26_ManX ,
+        osdi:TT_S26_ManX_Cost ,
+        osdi:TT_S26_ManX_Risk ,
+        osdi:TT_S26_Mild ,
+        osdi:TT_S26_Mild_Cost ,
+        osdi:TT_S26_Severe ,
+        osdi:TT_S26_SevereA ,
+        osdi:TT_S26_SevereA_Cost ,
+        osdi:TT_S26_SevereA_Disutility ,
+        osdi:TT_S26_SevereA_Risk ,
+        osdi:TT_S26_SevereB ,
+        osdi:TT_S26_SevereB_Cost ,
+        osdi:TT_S26_SevereForms ,
+        osdi:TT_S26_Severe_Cost ,
+        osdi:TT_S26_Severe_Risk ;
+    osdi:hasDescription "S26. Sub-developments (P-73): alternative developments within an alternative development. Severe (0.3) or Mild; within Severe, SevereA (0.6) or SevereB; ManX (0.5) only within SevereA." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Severe_Cost
+osdi:TT_S26_Severe_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of Severe" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Severe_Risk
+osdi:TT_S26_Severe_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of Severe that presents it" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Severe
+osdi:TT_S26_Severe rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S26_Severe_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S26_Severe_Risk ;
+    osdi:hasSubProgression osdi:TT_S26_SevereA , osdi:TT_S26_SevereB ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Mild_Cost
+osdi:TT_S26_Mild_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of Mild" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Mild
+osdi:TT_S26_Mild rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S26_Mild_Cost ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereA_Cost
+osdi:TT_S26_SevereA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of SevereA" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereA_Risk
+osdi:TT_S26_SevereA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of SevereA that presents it" ;
+    osdi:hasExpectedValue "0.6"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereA_Disutility
+osdi:TT_S26_SevereA_Disutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual disutility of SevereA" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereA
+osdi:TT_S26_SevereA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S26_SevereA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S26_SevereA_Risk ;
+    osdi:hasUtility osdi:TT_S26_SevereA_Disutility ;
+    osdi:hasSubProgression osdi:TT_S26_ManX ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereB_Cost
+osdi:TT_S26_SevereB_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of SevereB" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereB
+osdi:TT_S26_SevereB rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S26_SevereB_Cost ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_ManX_Cost
+osdi:TT_S26_ManX_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManX" ;
+    osdi:hasExpectedValue "300.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_ManX_Risk
+osdi:TT_S26_ManX_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManX" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_ManX
+osdi:TT_S26_ManX rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasCost osdi:TT_S26_ManX_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S26_ManX_Risk ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Forms
+osdi:TT_S26_Forms rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_S26_Severe , osdi:TT_S26_Mild ;
+    osdi:hasNullProgression "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_SevereForms
+osdi:TT_S26_SevereForms rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_S26_SevereA , osdi:TT_S26_SevereB ;
+    osdi:hasNullProgression "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_Disease
+osdi:TT_S26_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_S26_InterventionTreat , osdi:TT_S26_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_S26_Severe , osdi:TT_S26_Mild , osdi:TT_S26_SevereA , osdi:TT_S26_SevereB , osdi:TT_S26_ManX , osdi:TT_S26_Forms , osdi:TT_S26_SevereForms ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_InterventionNone
+osdi:TT_S26_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S26_InterventionTreat
+osdi:TT_S26_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S26_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_Experiment
+osdi:TT_S27_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S27_Model ;
+    osdi:hasDescription "Sub-developments (P-73): a coexistent development (0.4) with a sub-development without risk, always present with its parent, and another one with risk (0.5)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_Model
+osdi:TT_S27_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S27_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S27_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S27_DevA ,
+        osdi:TT_S27_DevA1 ,
+        osdi:TT_S27_DevA1_Cost ,
+        osdi:TT_S27_DevA2 ,
+        osdi:TT_S27_DevA2_Cost ,
+        osdi:TT_S27_DevA2_Risk ,
+        osdi:TT_S27_DevA_Cost ,
+        osdi:TT_S27_DevA_Risk ,
+        osdi:TT_S27_Disease ,
+        osdi:TT_S27_InterventionNone ,
+        osdi:TT_S27_InterventionTreat ;
+    osdi:hasDescription "S27. Sub-developments (P-73): a coexistent development (0.4) with a sub-development without risk, always present with its parent, and another one with risk (0.5)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA_Cost
+osdi:TT_S27_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA_Risk
+osdi:TT_S27_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA
+osdi:TT_S27_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S27_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S27_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S27_DevA1 , osdi:TT_S27_DevA2 ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA1_Cost
+osdi:TT_S27_DevA1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA1
+osdi:TT_S27_DevA1 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S27_DevA1_Cost ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA2_Cost
+osdi:TT_S27_DevA2_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA2" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA2_Risk
+osdi:TT_S27_DevA2_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA2 that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_DevA2
+osdi:TT_S27_DevA2 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S27_DevA2_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S27_DevA2_Risk ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_Disease
+osdi:TT_S27_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_S27_InterventionTreat , osdi:TT_S27_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_S27_DevA , osdi:TT_S27_DevA1 , osdi:TT_S27_DevA2 ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_InterventionNone
+osdi:TT_S27_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S27_InterventionTreat
+osdi:TT_S27_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S27_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_Experiment
+osdi:TT_S28_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S28_Model ;
+    osdi:hasDescription "Sub-developments (P-73): a sub-development (0.5) of two coexistent developments (0.4 and 0.5), which appears once with any of them." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_Model
+osdi:TT_S28_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S28_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S28_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S28_DevA ,
+        osdi:TT_S28_DevA_Cost ,
+        osdi:TT_S28_DevA_Risk ,
+        osdi:TT_S28_DevB ,
+        osdi:TT_S28_DevB_Cost ,
+        osdi:TT_S28_DevB_Risk ,
+        osdi:TT_S28_DevC ,
+        osdi:TT_S28_DevC_Cost ,
+        osdi:TT_S28_DevC_Risk ,
+        osdi:TT_S28_Disease ,
+        osdi:TT_S28_InterventionNone ,
+        osdi:TT_S28_InterventionTreat ;
+    osdi:hasDescription "S28. Sub-developments (P-73): a sub-development (0.5) of two coexistent developments (0.4 and 0.5), which appears once with any of them." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevA_Cost
+osdi:TT_S28_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevA_Risk
+osdi:TT_S28_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevA
+osdi:TT_S28_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S28_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S28_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S28_DevC ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevB_Cost
+osdi:TT_S28_DevB_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevB" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevB_Risk
+osdi:TT_S28_DevB_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevB that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevB
+osdi:TT_S28_DevB rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S28_DevB_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S28_DevB_Risk ;
+    osdi:hasSubProgression osdi:TT_S28_DevC ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevC_Cost
+osdi:TT_S28_DevC_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevC" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevC_Risk
+osdi:TT_S28_DevC_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevC that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_DevC
+osdi:TT_S28_DevC rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S28_DevC_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S28_DevC_Risk ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_Disease
+osdi:TT_S28_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_S28_InterventionTreat , osdi:TT_S28_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_S28_DevA , osdi:TT_S28_DevB , osdi:TT_S28_DevC ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_InterventionNone
+osdi:TT_S28_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S28_InterventionTreat
+osdi:TT_S28_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S28_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_Experiment
+osdi:TT_S29_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S29_Model ;
+    osdi:hasDescription "Sub-developments (P-73): three levels. DevA (0.5), its sub-development DevA1 (0.5), and the sub-development of the latter DevA1x (0.5)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_Model
+osdi:TT_S29_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S29_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S29_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S29_DevA ,
+        osdi:TT_S29_DevA1 ,
+        osdi:TT_S29_DevA1_Cost ,
+        osdi:TT_S29_DevA1_Risk ,
+        osdi:TT_S29_DevA1x ,
+        osdi:TT_S29_DevA1x_Cost ,
+        osdi:TT_S29_DevA1x_Risk ,
+        osdi:TT_S29_DevA_Cost ,
+        osdi:TT_S29_DevA_Risk ,
+        osdi:TT_S29_Disease ,
+        osdi:TT_S29_InterventionNone ,
+        osdi:TT_S29_InterventionTreat ;
+    osdi:hasDescription "S29. Sub-developments (P-73): three levels. DevA (0.5), its sub-development DevA1 (0.5), and the sub-development of the latter DevA1x (0.5)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA_Cost
+osdi:TT_S29_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA_Risk
+osdi:TT_S29_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA
+osdi:TT_S29_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S29_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S29_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S29_DevA1 ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA1_Cost
+osdi:TT_S29_DevA1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA1_Risk
+osdi:TT_S29_DevA1_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA1 that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA1
+osdi:TT_S29_DevA1 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S29_DevA1_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S29_DevA1_Risk ;
+    osdi:hasSubProgression osdi:TT_S29_DevA1x ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA1x_Cost
+osdi:TT_S29_DevA1x_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1x" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA1x_Risk
+osdi:TT_S29_DevA1x_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA1x that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_DevA1x
+osdi:TT_S29_DevA1x rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S29_DevA1x_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S29_DevA1x_Risk ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_Disease
+osdi:TT_S29_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_S29_InterventionTreat , osdi:TT_S29_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_S29_DevA , osdi:TT_S29_DevA1 , osdi:TT_S29_DevA1x ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_InterventionNone
+osdi:TT_S29_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S29_InterventionTreat
+osdi:TT_S29_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S29_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_Experiment
+osdi:TT_S30_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S30_Model ;
+    osdi:hasDescription "Sub-developments (P-73): a coexistent sub-development (0.5) of a member (0.4) of an alternative rule." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_Model
+osdi:TT_S30_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S30_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S30_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S30_DevA ,
+        osdi:TT_S30_DevA1 ,
+        osdi:TT_S30_DevA1_Cost ,
+        osdi:TT_S30_DevA1_Risk ,
+        osdi:TT_S30_DevA_Cost ,
+        osdi:TT_S30_DevA_Risk ,
+        osdi:TT_S30_DevB ,
+        osdi:TT_S30_DevB_Cost ,
+        osdi:TT_S30_Disease ,
+        osdi:TT_S30_Forms ,
+        osdi:TT_S30_InterventionNone ,
+        osdi:TT_S30_InterventionTreat ;
+    osdi:hasDescription "S30. Sub-developments (P-73): a coexistent sub-development (0.5) of a member (0.4) of an alternative rule." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevA_Cost
+osdi:TT_S30_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevA_Risk
+osdi:TT_S30_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevA
+osdi:TT_S30_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S30_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S30_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S30_DevA1 ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevB_Cost
+osdi:TT_S30_DevB_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevB" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevB
+osdi:TT_S30_DevB rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S30_DevB_Cost ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevA1_Cost
+osdi:TT_S30_DevA1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevA1_Risk
+osdi:TT_S30_DevA1_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA1 that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_DevA1
+osdi:TT_S30_DevA1 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S30_DevA1_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S30_DevA1_Risk ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_Forms
+osdi:TT_S30_Forms rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_S30_DevA , osdi:TT_S30_DevB ;
+    osdi:hasNullProgression "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_Disease
+osdi:TT_S30_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_S30_InterventionTreat , osdi:TT_S30_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_S30_DevA , osdi:TT_S30_DevB , osdi:TT_S30_DevA1 , osdi:TT_S30_Forms ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_InterventionNone
+osdi:TT_S30_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S30_InterventionTreat
+osdi:TT_S30_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S30_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_Experiment
+osdi:TT_S31_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S31_Model ;
+    osdi:hasDescription "Sub-developments (P-73): the initial proportion (0.4) of a sub-development without risk is a proportion within its parent (0.5)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_Model
+osdi:TT_S31_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S31_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S31_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S31_DevA ,
+        osdi:TT_S31_DevA1 ,
+        osdi:TT_S31_DevA1_Cost ,
+        osdi:TT_S31_DevA1_InitialProportion ,
+        osdi:TT_S31_DevA_Cost ,
+        osdi:TT_S31_DevA_Risk ,
+        osdi:TT_S31_Disease ,
+        osdi:TT_S31_InterventionNone ,
+        osdi:TT_S31_InterventionTreat ;
+    osdi:hasDescription "S31. Sub-developments (P-73): the initial proportion (0.4) of a sub-development without risk is a proportion within its parent (0.5)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_DevA_Cost
+osdi:TT_S31_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_DevA_Risk
+osdi:TT_S31_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_DevA
+osdi:TT_S31_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S31_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S31_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S31_DevA1 ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_DevA1_Cost
+osdi:TT_S31_DevA1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_DevA1_InitialProportion
+osdi:TT_S31_DevA1_InitialProportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Initial proportion of DevA1 within its context" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:isParameterOf osdi:TT_Population ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_DevA1
+osdi:TT_S31_DevA1 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S31_DevA1_Cost ;
+    osdi:hasInitialProportion osdi:TT_S31_DevA1_InitialProportion ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_Disease
+osdi:TT_S31_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_S31_InterventionTreat , osdi:TT_S31_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_S31_DevA , osdi:TT_S31_DevA1 ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_InterventionNone
+osdi:TT_S31_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S31_InterventionTreat
+osdi:TT_S31_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S31_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_Experiment
+osdi:TT_S32_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S32_Model ;
+    osdi:hasDescription "Sub-developments (P-73): the interventions target DevA (0.4), whose sub-development DevA1 (0.5) is decided within it; DevB (0.5) does not depend on DevA, so it is not included." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_Model
+osdi:TT_S32_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S32_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S32_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S32_DevA ,
+        osdi:TT_S32_DevA1 ,
+        osdi:TT_S32_DevA1_Cost ,
+        osdi:TT_S32_DevA1_Risk ,
+        osdi:TT_S32_DevA_Cost ,
+        osdi:TT_S32_DevA_Risk ,
+        osdi:TT_S32_DevB ,
+        osdi:TT_S32_DevB_Cost ,
+        osdi:TT_S32_DevB_Risk ,
+        osdi:TT_S32_Disease ,
+        osdi:TT_S32_InterventionNone ,
+        osdi:TT_S32_InterventionTreat ;
+    osdi:hasDescription "S32. Sub-developments (P-73): the interventions target DevA (0.4), whose sub-development DevA1 (0.5) is decided within it; DevB (0.5) does not depend on DevA, so it is not included." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevA_Cost
+osdi:TT_S32_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevA_Risk
+osdi:TT_S32_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevA
+osdi:TT_S32_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S32_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S32_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S32_DevA1 ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevA1_Cost
+osdi:TT_S32_DevA1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevA1_Risk
+osdi:TT_S32_DevA1_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA1 that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevA1
+osdi:TT_S32_DevA1 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S32_DevA1_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S32_DevA1_Risk ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevB_Cost
+osdi:TT_S32_DevB_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevB" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevB_Risk
+osdi:TT_S32_DevB_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevB that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_DevB
+osdi:TT_S32_DevB rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S32_DevB_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S32_DevB_Risk ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_Disease
+osdi:TT_S32_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasProgressionElement osdi:TT_S32_DevA , osdi:TT_S32_DevA1 , osdi:TT_S32_DevB ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_InterventionNone
+osdi:TT_S32_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TT_S32_DevA ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S32_InterventionTreat
+osdi:TT_S32_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TT_S32_DevA ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S32_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_Experiment
+osdi:TT_S33_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_S33_Model ;
+    osdi:hasDescription "Sub-developments (P-73): the interventions target DevA1, a sub-development of DevA, which is not supported." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_Model
+osdi:TT_S33_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_S33_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_S33_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_S33_DevA ,
+        osdi:TT_S33_DevA1 ,
+        osdi:TT_S33_DevA1_Cost ,
+        osdi:TT_S33_DevA1_Risk ,
+        osdi:TT_S33_DevA_Cost ,
+        osdi:TT_S33_DevA_Risk ,
+        osdi:TT_S33_Disease ,
+        osdi:TT_S33_InterventionNone ,
+        osdi:TT_S33_InterventionTreat ;
+    osdi:hasDescription "S33. Sub-developments (P-73): the interventions target DevA1, a sub-development of DevA, which is not supported." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_DevA_Cost
+osdi:TT_S33_DevA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_DevA_Risk
+osdi:TT_S33_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_DevA
+osdi:TT_S33_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S33_DevA_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S33_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_S33_DevA1 ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_DevA1_Cost
+osdi:TT_S33_DevA1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA1" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_DevA1_Risk
+osdi:TT_S33_DevA1_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA1 that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_DevA1
+osdi:TT_S33_DevA1 rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TT_S33_DevA1_Cost ;
+    osdi:hasRiskCharacterization osdi:TT_S33_DevA1_Risk ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_Disease
+osdi:TT_S33_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasProgressionElement osdi:TT_S33_DevA , osdi:TT_S33_DevA1 ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_InterventionNone
+osdi:TT_S33_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TT_S33_DevA1 ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_S33_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_S33_InterventionTreat
+osdi:TT_S33_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TT_S33_DevA1 ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_S33_Model .

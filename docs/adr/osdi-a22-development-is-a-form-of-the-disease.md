@@ -30,6 +30,7 @@ A development is a simplification of how a disease progresses, used to group dif
    A pathway towards a development may depend on other developments (e.g., a form of a sub-development that only exists with a given form of its parent), since that is not temporal either.
 4. **Rules of the validator that do not apply to developments:** W3 (risk without time reference: a development has none by definition) and W8 (proportion used as a risk outside an alternative combination rule: the proportion is the preferred type).
 5. **Payoffs and effects:** the annual payoffs, strategies and effects on the mortality of a development apply while the individual presents it, i.e., from the entry into its context. An `InstantDeathEffect` of a development happens at that entry.
+6. **Sub-developments.** A development may be a sub-progression (`hasSubProgression`) of another development, at any depth. The parent is its context: the sub-development only appears in the individuals that present the parent, its risk is a proportion within the parent, and the rules of alternatives among sub-developments apply within the parent. A sub-development with several parents appears once, drawn when the individual enters the first parent (the copies of its pathways override each other, OSDi-A8). Its initial proportion is also a proportion within its parents: the prevalent cases of the parent that start with it. A cycle of sub-progressions is `Malformed` (rule V3 of the validator). A sub-development as the target of the interventions is `Unsupported` in every generator: the interventions start in the patients that present the target, which would also have to fix its parents.
 
 ## Changes in OSDi 1.4
 
@@ -56,5 +57,5 @@ A development is a simplification of how a disease progresses, used to group dif
 
 ## References
 
-- P-17 (done: its commits cite the id) and P-73 (sub-developments) in [pending.md](../pending.md)
+- P-17 and P-73 (sub-developments), done: their commits cite the ids
 - [OSDi-A7](osdi-a07-always-present-appears-once.md), [OSDi-A8](osdi-a08-sub-progressions.md), [OSDi-A17](osdi-a17-alternatives.md), [OSDi-A20](osdi-a20-initial-proportion.md), [OSDi-C10](osdi-c10-alternatives-and-supersedes.md)

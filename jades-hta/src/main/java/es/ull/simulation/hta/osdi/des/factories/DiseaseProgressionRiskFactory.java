@@ -174,8 +174,8 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 		// The pathways overridden by an applicable pathway do not apply (decision C3)
 		for (Map.Entry<IRI, OSDiManifestationPathway> entry : created.entrySet()) {
 			for (IRI overridden : wrap.getValues(entry.getKey(), OSDiObjectProperty.OVERRIDES_PATHWAY)) {
-				if (conditions.containsKey(overridden)) {
-					conditions.get(overridden).addOverrider(entry.getValue());
+				if (conditions.containsKey(overridden) && conditions.containsKey(entry.getKey())) {
+					conditions.get(overridden).addOverrider(conditions.get(entry.getKey()));
 				}
 			}
 		}

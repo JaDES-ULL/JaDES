@@ -38,8 +38,8 @@ import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
  * </ul>
  * The population cannot contradict the target: an explicit initial proportion of T different from 1, a prevalence of the disease lower than 1, an
  * incidence of the disease, or a progression with an initial proportion that supersedes T are malformed. If the population does not declare the
- * initial proportion of T, it is assumed to be 1 with a warning. Stages, manifestations that depend on a development and targets with a temporal
- * constraint (onset or end age) are not supported.
+ * initial proportion of T, it is assumed to be 1 with a warning. Stages, manifestations that depend on a development, sub-developments (P-73) and
+ * targets with a temporal constraint (onset or end age) are not supported.
  */
 public final class DESInterventionTarget {
 	private final static OSDiLogger log = OSDiLogger.getLogger(DESInterventionTarget.class);
@@ -80,6 +80,10 @@ public final class DESInterventionTarget {
 			if (diseaseWrapper.getManifestationsLinkedToDevelopment(development).contains(target)) {
 				throw new UnsupportedOSDiFeatureException("The interventions of the model target the manifestation " + target.getShortName() + ", which depends on the development "
 					+ development.getShortName() + ". A manifestation that depends on a development is not supported as the target of the interventions in discrete event simulation models.");
+			}
+			if (diseaseWrapper.getSubDevelopments(development).contains(target)) {
+				throw new UnsupportedOSDiFeatureException("The interventions of the model target the development " + target.getShortName() + ", which is a sub-development of "
+					+ development.getShortName() + ". A sub-development is not supported as the target of the interventions in discrete event simulation models.");
 			}
 		}
 		if (target.getTemporalConstraintForProgression().isPresent()) {

@@ -38,6 +38,11 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	private final ClinicalProgressionWrapper progressionWrapper;
 	/** The costs and utilities of the progression beyond the first one of each type, which are added to it (P-18) */
 	private final DESStrategyPayoffs.Payoffs ownPayoffs;
+	/**
+	 * The initial proportion of a sub-development (OSDi-A22, P-73): a proportion within its parents, its context, so it is not a proportion of the
+	 * population at time 0 but a pathway that applies when the patient enters the context (see {@link es.ull.simulation.hta.osdi.des.factories.DiseaseFactory})
+	 */
+	private ParameterWrapper contextualInitialProportion = null;
 	
 	public OSDiDiseaseProgression(OSDiDESModel model, ClinicalProgressionWrapper progressionWrapper, Disease disease, PopulationWrapper populationWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		super(model, progressionWrapper.getShortName(), progressionWrapper.getDescription().orElse(""), disease, getTypeFromWrapper(progressionWrapper));
@@ -163,6 +168,33 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 		return progressionWrapper;
 	}
 
+	/**
+	 * Returns the developments whose sub-progression this progression is (hasSubProgression), i.e., its context, if it is a sub-development (OSDi-A22,
+	 * P-73); an empty set otherwise
+	 * @return the parent developments of this sub-development
+	 */
+	public Set<org.semanticweb.owlapi.model.IRI> getParentDevelopments() {
+		final Set<org.semanticweb.owlapi.model.IRI> parents = new java.util.TreeSet<>();
+		if (DiseaseProgression.Type.DEVELOPMENT.equals(getType())) {
+			final es.ull.simulation.hta.osdi.ontology.OSDiWrapper wrap = getModel().getOwlWrapper();
+			for (org.semanticweb.owlapi.model.IRI parent : wrap.getSubjectsForObjectProperty(es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
+				if (wrap.isInstanceOf(parent, es.ull.simulation.hta.osdi.ontology.OSDiClass.DEVELOPMENT)
+					&& wrap.getValues(parent, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(progressionWrapper.getIndividualIRI())) {
+					parents.add(parent);
+				}
+			}
+		}
+		return parents;
+	}
+
+	/**
+	 * Returns the initial proportion of this sub-development, which is a proportion within its parents (OSDi-A22, P-73), if any
+	 * @return the initial proportion of this sub-development, or null if it is not a sub-development or has no initial proportion
+	 */
+	public ParameterWrapper getContextualInitialProportion() {
+		return contextualInitialProportion;
+	}
+
 	private void createInitialProportionParam(PopulationWrapper populationWrapper) throws MalformedOSDiModelException {
 		final Map<ClinicalProgressionWrapper, ParameterWrapper> initialProportions = populationWrapper.getInitialProportions();
 		ParameterWrapper initialProportionParam = initialProportions.get(this.progressionWrapper);
@@ -182,7 +214,12 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 			}
 		}
 		if (initialProportionParam != null) {
-			paramMapping.put(StandardParameter.DISEASE_PROGRESSION_INITIAL_PROPORTION, initialProportionParam);
+			if (getParentDevelopments().isEmpty()) {
+				paramMapping.put(StandardParameter.DISEASE_PROGRESSION_INITIAL_PROPORTION, initialProportionParam);
+			}
+			else {
+				contextualInitialProportion = initialProportionParam;
+			}
 		}
 	}
 

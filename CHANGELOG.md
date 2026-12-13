@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PoissonVariate` (`jades-random`): Poisson values by inversion, one random number per value (or per part of at most 500 for larger means), so that a second-order parameter with a Poisson distribution can be simulated in the DES (P-06)
 - Developments in the DES, as forms of presentation of the disease (OSDi-A22): a progression of type `DiseaseProgression.Type.DEVELOPMENT` that appears once when the patient enters its context, with its proportion drawn with a common random number (`DevelopmentCondition`), or always if it has no risk, with its payoffs, strategies and effects on the mortality; pathways may require developments, and a development may be the target of the interventions (P-17)
 - Rule V16 of the conceptual validator: a development with a temporal component (a rate, incidence, time to event or risk with a reference period; onset or end age, duration or frequency; a pathway towards it with origin, triggered, with a temporal property or that depends on an element that is not a development; ended, superseding or superseded; a step of a sequence) is `Malformed` for every generator; W3 and W8 do not apply to developments (OSDi-A22, P-17)
+- Sub-developments (OSDi-A22, P-73): a development may be a sub-progression of another development, at any depth. In both generators, the parent is its context (its risk, its initial proportion and the rules of alternatives among sub-developments apply within the parent), and a sub-development with several parents appears once. A sub-development as the target of the interventions is `Unsupported`
 
 ### Changed
 - Upgraded to Java 25 (`maven.compiler.release` 25; ADR-011), superseding the downgrade to Java 17 LTS (ADR-002)
@@ -74,6 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An `InstantDeathEffect` of an intervention killed the whole assessed arm in decision trees and was ignored in the DES; it now kills its patients with its probability when it is applied, at time 0 or with each episode of an acute target, with its one-time payoffs (P-19)
 - DES: after a death transition, the patient kept no time of death (`Patient.getTimeToDeath()` returned `Long.MAX_VALUE`, since cancelling the scheduled death left it empty); it now returns the time when the patient died (P-74)
 - Newborn screening: an `InstantDeathEffect` of an intervention killed every patient where its effects apply (the whole arm without screening, the true positives with screening); it now kills them with its probability at the start, with the payoffs of that moment (P-75)
+- DES: a pathway that overrides another one (the copies of the pathways towards an element with several parents, OSDi-A8) was ignored when its condition was wrapped (a development or a triggered pathway), so the element could be drawn once per parent (P-73)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

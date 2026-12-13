@@ -8,6 +8,8 @@ import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
 import es.ull.simulation.hta.osdi.des.OSDiDisease;
 import es.ull.simulation.hta.osdi.des.OSDiDiseaseProgression;
+import es.ull.simulation.hta.osdi.des.OSDiHazardCalculator;
+import es.ull.simulation.hta.osdi.des.OSDiManifestationPathway;
 import es.ull.simulation.hta.osdi.des.TargetEpisodePathways;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
@@ -90,6 +92,10 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 			// superseding element end the superseded one and, in a one-way pair, the pathways towards the superseded element require the absence of
 			// the superseding one (A9), so a symmetric pair does not block (C7)
 		}
+		// The initial proportions of the sub-developments: a proportion within their parents (P-73)
+		for (ClinicalProgressionWrapper developmentWrapper : developments) {
+			createContextualInitialProportion(model, (OSDiDiseaseProgression) disease.getDiseaseProgression(developmentWrapper.getShortName()));
+		}
 		// The transitions out of a progression without a new one (phase 8.3)
 		DiseaseProgressionRiskFactory.createExitInstances(model, disease);
 		// The members of the alternative combination rules (phase 8.4)
@@ -97,6 +103,34 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 		// The death transitions of the disease (phase 8.5)
 		DiseaseProgressionRiskFactory.createDeathInstances(model, disease);
 		return disease;
+	}
+
+	/**
+	 * Creates the pathway of the initial proportion of a sub-development (OSDi-A22, P-73), if it has one: the initial proportion is a proportion of
+	 * the patients who present any of its parents, its context, so it is drawn once, with a common random number of the patient, when the patient
+	 * enters the context (see {@link es.ull.simulation.hta.osdi.des.DevelopmentCondition}). Together with the risk of the sub-development, it acts as
+	 * one more competing risk, as in decision trees.
+	 * @param model The model
+	 * @param development The development
+	 */
+	private static void createContextualInitialProportion(OSDiDESModel model, OSDiDiseaseProgression development) {
+		final ParameterWrapper proportion = development.getContextualInitialProportion();
+		if (proportion == null) {
+			return;
+		}
+		final java.util.List<DiseaseProgression> parents = new ArrayList<>();
+		for (org.semanticweb.owlapi.model.IRI parent : development.getParentDevelopments()) {
+			parents.add(model.getDiseaseProgression(parent.getShortForm()));
+		}
+		final es.ull.simulation.condition.AbstractCondition<DiseaseProgressionPathway.ConditionInformation> inContext = new es.ull.simulation.condition.AbstractCondition<>() {
+			@Override
+			public boolean check(DiseaseProgressionPathway.ConditionInformation info) {
+				return parents.stream().anyMatch(parent -> info.getPatient().getState().contains(parent));
+			}
+		};
+		final String name = development.name() + "_InitialProportion";
+		new OSDiManifestationPathway(model, name, "Initial proportion of " + development.name() + " within its context", development, OSDiHazardCalculator.instant(development),
+			new es.ull.simulation.hta.osdi.des.DevelopmentCondition(name, development, proportion.getShortName(), inContext), new ArrayList<>(java.util.List.of(proportion)));
 	}
 
 	/**

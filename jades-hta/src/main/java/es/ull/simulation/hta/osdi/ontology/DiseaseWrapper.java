@@ -30,6 +30,10 @@ public class DiseaseWrapper extends BaseModelItemWrapper implements HealthCondit
      */
     private final Map<ClinicalProgressionWrapper, Set<ClinicalProgressionWrapper>> reverseManifestationsToDevelopment = new TreeMap<>();
     /**
+     * A map of the sub-developments of a development (OSDi-A22, P-73): the developments whose context is the development.
+     */
+    private final Map<ClinicalProgressionWrapper, Set<ClinicalProgressionWrapper>> subDevelopments = new TreeMap<>();
+    /**
      * A map that indicates which combination rule affects which clinical progressions.
      */
     private final Set<ProgressionCombinationRuleWrapper> combinationRules = new TreeSet<>();
@@ -93,9 +97,14 @@ public class DiseaseWrapper extends BaseModelItemWrapper implements HealthCondit
         for (ClinicalProgressionWrapper development : developments) {
             final Set<ClinicalProgressionWrapper> subProgressions = getModelWrapper().getAndInitializeWrappersForPropertyAs(development.getIndividualIRI(), OSDiObjectProperty.HAS_SUB_PROGRESSION, ClinicalProgressionWrapper.class);
             for (ClinicalProgressionWrapper subProgression : subProgressions) {
+                // A sub-development is a form of presentation within its parent, which is its context (OSDi-A22, P-73)
+                if (ClinicalProgressionType.DEVELOPMENT.equals(subProgression.getClinicalProgressionType())) {
+                    this.subDevelopments.computeIfAbsent(development, key -> new TreeSet<>()).add(subProgression);
+                    continue;
+                }
                 if (!ClinicalProgressionType.ACUTE_MANIFESTATION.equals(subProgression.getClinicalProgressionType()) 
                     && !ClinicalProgressionType.CHRONIC_MANIFESTATION.equals(subProgression.getClinicalProgressionType())) {
-                    throw new MalformedOSDiModelException("The development " + development + " defines a sub-progression " + subProgression + " that is not a valid manifestation.");
+                    throw new MalformedOSDiModelException("The development " + development + " defines a sub-progression " + subProgression + " that is neither a manifestation nor a development.");
                 }
                 this.reverseManifestationsToDevelopment.putIfAbsent(development, new TreeSet<>());
                 this.reverseManifestationsToDevelopment.get(development).add(subProgression);
@@ -153,6 +162,30 @@ public class DiseaseWrapper extends BaseModelItemWrapper implements HealthCondit
      */
     public Set<ClinicalProgressionWrapper> getManifestationsLinkedToDevelopment(ClinicalProgressionWrapper development) {
         return this.reverseManifestationsToDevelopment.getOrDefault(development, new TreeSet<>());
+    }
+
+    /**
+     * Retrieves the sub-developments of a given development (OSDi-A22, P-73): the developments that only appear within it, its context.
+     * @param development The development for which to retrieve the sub-developments.
+     * @return A set of the sub-developments of the given development, or an empty set if it has none.
+     */
+    public Set<ClinicalProgressionWrapper> getSubDevelopments(ClinicalProgressionWrapper development) {
+        return this.subDevelopments.getOrDefault(development, new TreeSet<>());
+    }
+
+    /**
+     * Retrieves the parent developments of a given development (OSDi-A22, P-73): those whose context includes it as a sub-development.
+     * @param development The development for which to retrieve the parents.
+     * @return A set of the parent developments, which is empty if the context of the development is the disease.
+     */
+    public Set<ClinicalProgressionWrapper> getParentDevelopments(ClinicalProgressionWrapper development) {
+        final Set<ClinicalProgressionWrapper> parents = new TreeSet<>();
+        for (Map.Entry<ClinicalProgressionWrapper, Set<ClinicalProgressionWrapper>> entry : subDevelopments.entrySet()) {
+            if (entry.getValue().contains(development)) {
+                parents.add(entry.getKey());
+            }
+        }
+        return parents;
     }
     
 	/**

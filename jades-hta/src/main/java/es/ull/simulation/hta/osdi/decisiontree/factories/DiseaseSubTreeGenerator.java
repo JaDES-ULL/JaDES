@@ -126,14 +126,16 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
 
     /**
      * Resolves the common target of the interventions of the model (D1 in docs/archive/osdi-1.3-design.md) with {@link InterventionTargets#resolve}, and
-     * checks that decision trees support it. Stages and manifestations that depend on a development are not supported as targets in decision trees:
-     * a patient that presents a manifestation of a development also presents the development, but the manifestation may depend on several developments.
+     * checks that decision trees support it. Stages, manifestations that depend on a development and sub-developments are not supported as targets in
+     * decision trees: a patient that presents a manifestation of a development (or a sub-development) also presents the development (the parent), but
+     * the manifestation may depend on several developments (P-73).
      * A target with a temporal constraint (onset or end age) is not supported either, since every patient presents the target at time 0 (phase 15 of
      * docs/archive/osdi-1.3-design.md, N35), as in discrete event simulation models.
      * @return The clinical progression element that the interventions target, or an empty optional if they target the disease.
      * @throws MalformedOSDiModelException If an intervention has more than one target, its target does not belong to the disease of the model, or the
      * interventions have different targets.
-     * @throws UnsupportedOSDiFeatureException If the target is a stage, a manifestation that depends on a development, or defines a temporal constraint.
+     * @throws UnsupportedOSDiFeatureException If the target is a stage, a manifestation that depends on a development, a sub-development, or defines a
+     * temporal constraint.
      */
     private Optional<ClinicalProgressionWrapper> resolveInterventionTarget() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final Optional<ClinicalProgressionWrapper> resolved = InterventionTargets.resolve(parentTreeModel.getExperimentWrapper().getModelWrapper(), diseaseWrapper);
@@ -148,6 +150,10 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             if (diseaseWrapper.getManifestationsLinkedToDevelopment(development).contains(target)) {
                 throw new UnsupportedOSDiFeatureException("The interventions of the model target the manifestation " + target.getShortName() + ", which depends on the development " + development.getShortName()
                     + ". A manifestation that depends on a development is not supported as the target of the interventions in decision trees.");
+            }
+            if (diseaseWrapper.getSubDevelopments(development).contains(target)) {
+                throw new UnsupportedOSDiFeatureException("The interventions of the model target the development " + target.getShortName() + ", which is a sub-development of " + development.getShortName()
+                    + ". A sub-development is not supported as the target of the interventions in decision trees.");
             }
         }
         if (getAppearanceWindow(target).isPresent()) {
@@ -413,11 +419,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         if (targetProgression.isPresent()) {
             generateTargetSubTree(diseaseNode, defaultCoexistentManifestations);
         }
-        else if (!defaultCoexistentDevelopments.isEmpty()) {
-            generateCoexistentDevelopmentSubTree(diseaseNode, defaultCoexistentDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
-        }
-        else if (!altDevelopmentCombinationRules.isEmpty()) {
-            generateAlternativeDevelopmentSubTree(diseaseNode, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+        else if (!defaultCoexistentDevelopments.isEmpty() || !altDevelopmentCombinationRules.isEmpty()) {
+            continueDevelopmentSubTree(diseaseNode, defaultCoexistentDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
         }
         else if (!pendingManifestations.isEmpty()) {
             generateManifestationsSubTree(diseaseNode, defaultCoexistentManifestations, new TreeSet<>(pendingManifestations));
@@ -471,7 +474,25 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         diseaseNode.link(targetNode);
         if (ClinicalProgressionType.DEVELOPMENT.equals(target.getClinicalProgressionType())) {
             final Set<ClinicalProgressionWrapper> pendingManifestations = new TreeSet<>(diseaseWrapper.getManifestationsLinkedToDevelopment(target));
-            if (!pendingManifestations.isEmpty()) {
+            // The sub-developments of the target, at any depth, are decided within it (P-73)
+            final Set<ClinicalProgressionWrapper> descendants = getDescendantDevelopments(target);
+            final Set<ClinicalProgressionWrapper> pendingDevelopments = new TreeSet<>();
+            final ArrayList<ProgressionCombinationRuleWrapper> altRules = new ArrayList<>();
+            for (ClinicalProgressionWrapper development : descendants) {
+                final Optional<ProgressionCombinationRuleWrapper> rule = diseaseWrapper.getCombinationRuleForClinicalProgression(development);
+                if (rule.isPresent() && rule.get().getProgressions().size() > 1 && ProgressionCombinationRuleType.ALTERNATIVE.equals(rule.get().getCombinationType())) {
+                    if (!altRules.contains(rule.get())) {
+                        altRules.add(rule.get());
+                    }
+                }
+                else {
+                    pendingDevelopments.add(development);
+                }
+            }
+            if (!pendingDevelopments.isEmpty() || !altRules.isEmpty()) {
+                continueDevelopmentSubTree(targetNode, pendingDevelopments, altRules, defaultCoexistentManifestations, pendingManifestations);
+            }
+            else if (!pendingManifestations.isEmpty()) {
                 generateManifestationsSubTree(targetNode, defaultCoexistentManifestations, pendingManifestations);
             }
         }
@@ -866,14 +887,17 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
 
     /**
      * Checks that decision trees support the initial proportion of a clinical progression element (phase 7.4): the element must not be a
-     * sub-progression (its initial proportion would be conditional on its context), nor define an onset or end age (a prevalent case would
+     * sub-progression other than a sub-development (its initial proportion would be conditional on its context; that of a sub-development is a
+     * proportion within its parent, P-73), nor define an onset or end age (a prevalent case would
      * start at time 0, not at its onset age)
      * @param progression The clinical progression element, which has an initial proportion
      * @throws UnsupportedOSDiFeatureException If decision trees do not support the initial proportion of the element
      */
     private void checkInitialProportionSupported(ClinicalProgressionWrapper progression) throws UnsupportedOSDiFeatureException {
+        // The initial proportion of a sub-development is a proportion within its parent, which is decided before it (OSDi-A22, P-73)
         for (IRI candidate : getOSDiWrapper().getSubjectsForObjectProperty(OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
-            if (getOSDiWrapper().getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(progression.getIndividualIRI())) {
+            if (!ClinicalProgressionType.DEVELOPMENT.equals(progression.getClinicalProgressionType())
+                    && getOSDiWrapper().getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(progression.getIndividualIRI())) {
                 throw new UnsupportedOSDiFeatureException("The sub-progression " + progression.getShortName() + " of " + candidate.getShortForm()
                     + " has an initial proportion (hasInitialProportion), which is conditional on its context. It is not supported yet in decision trees.");
             }
@@ -1015,25 +1039,108 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     }
 
     /**
-     * Generates the tree parts for a set of coexistent clinical progressions. Coexistent clinical progressions are those that can occur simultaneously.
-     * When generating the tree, each clinical progression becomes a binary decision node, where one branch represents the occurrence of the clinical progression 
-     * and the other branch represents its absence.
+     * Returns the developments below a development, at any depth (its sub-developments, theirs, and so on; P-73).
+     * @param development A development
+     * @return The developments below the development
+     */
+    private Set<ClinicalProgressionWrapper> getDescendantDevelopments(ClinicalProgressionWrapper development) {
+        final Set<ClinicalProgressionWrapper> descendants = new TreeSet<>();
+        final ArrayList<ClinicalProgressionWrapper> pending = new ArrayList<>(diseaseWrapper.getSubDevelopments(development));
+        while (!pending.isEmpty()) {
+            final ClinicalProgressionWrapper next = pending.remove(pending.size() - 1);
+            if (descendants.add(next)) {
+                pending.addAll(diseaseWrapper.getSubDevelopments(next));
+            }
+        }
+        return descendants;
+    }
+
+    /**
+     * Returns the developments that must be decided before a rule of alternative developments in a branch: the context of its members (their
+     * parent developments, P-73) and the elements that the pathways towards them mention.
+     * @param rule A rule of alternative developments
+     * @return The developments that must be decided before the rule
+     */
+    private Set<IRI> getDependencies(ProgressionCombinationRuleWrapper rule) {
+        final Set<IRI> dependencies = new TreeSet<>();
+        for (ClinicalProgressionWrapper member : rule.getProgressions()) {
+            diseaseWrapper.getParentDevelopments(member).forEach(parent -> dependencies.add(parent.getIndividualIRI()));
+        }
+        rule.getProgressions().forEach(member -> dependencies.remove(member.getIndividualIRI()));
+        return dependencies;
+    }
+
+    /**
+     * Continues the generation of the sub-tree of the developments that remain to be decided in a branch, and then that of the manifestations. The
+     * next development to decide is the first coexistent one whose conditions do not depend on a pending development; otherwise, the first rule of
+     * alternative developments whose context does not depend on a pending development. A sub-development is decided after its parent, its
+     * context (OSDi-A22, P-73), whether the parent is a coexistent development or a member of a rule of alternatives.
+     * @param node The node from which the sub-tree hangs.
+     * @param pendingDevelopments The coexistent developments that remain to be decided in this branch.
+     * @param altDevelopmentCombinationRules The rules of alternative developments that remain to be decided in this branch.
+     * @param defaultCoexistentManifestations The manifestations that are not affected by any alternative combination rule.
+     * @param pendingManifestations The manifestations that remain to be processed in this branch.
+     * @throws MalformedSimulationModelException If the simulation model is malformed.
+     * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered.
+     * @throws MalformedOSDiModelException If the OSDi model is malformed.
+     */
+    private void continueDevelopmentSubTree(BranchDestinationNode node, Set<ClinicalProgressionWrapper> pendingDevelopments, ArrayList<ProgressionCombinationRuleWrapper> altDevelopmentCombinationRules,
+            Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
+        final Set<IRI> pendingIRIs = new TreeSet<>();
+        pendingDevelopments.forEach(development -> pendingIRIs.add(development.getIndividualIRI()));
+        altDevelopmentCombinationRules.forEach(rule -> rule.getProgressions().forEach(member -> pendingIRIs.add(member.getIndividualIRI())));
+        if (!pendingDevelopments.isEmpty()) {
+            for (ClinicalProgressionWrapper development : pendingDevelopments) {
+                final Set<IRI> dependencies = CanonicalProgressionRisk.of(getOSDiWrapper(), development.getIndividualIRI()).dependencies();
+                dependencies.retainAll(pendingIRIs);
+                if (dependencies.isEmpty()) {
+                    generateCoexistentDevelopmentSubTree(node, development, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+                    return;
+                }
+            }
+        }
+        for (ProgressionCombinationRuleWrapper rule : altDevelopmentCombinationRules) {
+            final Set<IRI> dependencies = getDependencies(rule);
+            dependencies.retainAll(pendingIRIs);
+            if (dependencies.isEmpty()) {
+                generateAlternativeDevelopmentSubTree(node, rule, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+                return;
+            }
+        }
+        if (!pendingDevelopments.isEmpty()) {
+            // The conditions of the pending developments depend on one another: the first one that only requires the absence of the others, if any
+            generateCoexistentDevelopmentSubTree(node, nextToDecide(pendingDevelopments), pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+        }
+        else if (!altDevelopmentCombinationRules.isEmpty()) {
+            throw new UnsupportedOSDiFeatureException("The contexts of the rules of alternative developments " + altDevelopmentCombinationRules + " depend on one another, so a decision tree cannot decide them in order.");
+        }
+        // generateManifestationsSubTree does not accept an empty set
+        else if (!pendingManifestations.isEmpty()) {
+            generateManifestationsSubTree(node, defaultCoexistentManifestations, pendingManifestations);
+        }
+    }
+
+    /**
+     * Generates the tree parts for a coexistent development, which can occur together with others: if it appears in the branch with some
+     * probability, a branch represents its occurrence and the other one its absence; the rest of the developments hang from both.
      *
      * @param rootNode The root node of the set tree.
-     * @param pendingDevelopments A set of ClinicalProgressionWrapper objects representing the clinical progressions that need to be processed.
+     * @param development The development to decide.
+     * @param pendingDevelopments The coexistent developments that remain to be decided in this branch, including the development.
+     * @param altDevelopmentCombinationRules The rules of alternative developments that remain to be decided in this branch.
+     * @param defaultCoexistentManifestations The manifestations that are not affected by any alternative combination rule.
      * @param pendingManifestations A set of ClinicalManifestationWrapper objects representing the clinical manifestations that need to be processed.
      * @throws MalformedSimulationModelException If the simulation model is malformed.
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered.
      * @throws MalformedOSDiModelException If the OSDi model is malformed.
      */
-    public void generateCoexistentDevelopmentSubTree(BranchDestinationNode rootNode, Set<ClinicalProgressionWrapper> pendingDevelopments, ArrayList<ProgressionCombinationRuleWrapper> altDevelopmentCombinationRules, Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
-        // Pick the first development whose conditions only depend on developments already decided
-        final ClinicalProgressionWrapper development = nextToDecide(pendingDevelopments);
-        pendingDevelopments.remove(development);
+    private void generateCoexistentDevelopmentSubTree(BranchDestinationNode rootNode, ClinicalProgressionWrapper development, Set<ClinicalProgressionWrapper> pendingDevelopments, ArrayList<ProgressionCombinationRuleWrapper> altDevelopmentCombinationRules, Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
+        final Set<ClinicalProgressionWrapper> rest = new TreeSet<>(pendingDevelopments);
+        rest.remove(development);
         final CanonicalProgressionRisk.BranchRisk branchRisk = getBranchRisk(development, rootNode);
         if (CanonicalProgressionRisk.Kind.NEVER.equals(branchRisk.kind())) {
-            // No pathway towards the development applies in this branch: it does not appear
-            continueCoexistentDevelopmentSubTree(rootNode, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+            // No pathway towards the development applies in this branch (e.g., its parent is absent): it does not appear
+            continueDevelopmentSubTree(rootNode, rest, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
             return;
         }
         final BranchDestinationNode progressionNode = generateNode(development);
@@ -1046,45 +1153,41 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             // It is linked as the only (default) branch, and the rest of the sub-tree hangs from it
             log.info("Development " + development.getShortName() + " does not define a risk parameter and it does not belong to a group of alternatives. It is assumed to be always active.");
             rootNode.link(progressionNode);
-            continueCoexistentDevelopmentSubTree(progressionNode, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, newPendingManifestations);
+            continueDevelopmentSubTree(progressionNode, rest, altDevelopmentCombinationRules, defaultCoexistentManifestations, newPendingManifestations);
             return;
         }
         rootNode.link(progressionNode, riskParam);
         // Adds the no progression branch as default branch
         final BranchDestinationNode noProgressionNode = new BranchDestinationNode(parentTreeModel, "No " + development.getShortName());
         rootNode.link(noProgressionNode);
-        continueCoexistentDevelopmentSubTree(progressionNode, new TreeSet<>(pendingDevelopments), altDevelopmentCombinationRules, defaultCoexistentManifestations, newPendingManifestations);
-        continueCoexistentDevelopmentSubTree(noProgressionNode, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, new TreeSet<>(pendingManifestations));
+        continueDevelopmentSubTree(progressionNode, new TreeSet<>(rest), new ArrayList<>(altDevelopmentCombinationRules), defaultCoexistentManifestations, newPendingManifestations);
+        continueDevelopmentSubTree(noProgressionNode, rest, new ArrayList<>(altDevelopmentCombinationRules), defaultCoexistentManifestations, new TreeSet<>(pendingManifestations));
     }
 
     /**
-     * Continues the generation of the sub-tree that hangs from a coexistent development: first, the rest of coexistent developments; then,
-     * the groups of alternative developments; and finally, the pending manifestations.
-     * @param node The node from which the sub-tree hangs.
-     * @param pendingDevelopments The coexistent developments that remain to be processed in this branch.
-     * @param altDevelopmentCombinationRules The groups of alternative developments.
+     * Generates the tree parts for a rule of alternative developments: a branch for each member, with its proportion within the rule, and the
+     * rest of the developments below each one. A rule among sub-developments only applies within their parent, its context (OSDi-A22, P-73): in a
+     * branch without the parent, none of its members appears.
+     * @param rootNode The node from which the branches hang.
+     * @param alternativeDevelopments The rule of alternative developments to decide.
+     * @param pendingDevelopments The coexistent developments that remain to be decided in this branch.
+     * @param altDevelopmentCombinationRules The rules of alternative developments that remain to be decided in this branch, including the rule.
      * @param defaultCoexistentManifestations The manifestations that are not affected by any alternative combination rule.
      * @param pendingManifestations The manifestations that remain to be processed in this branch.
      * @throws MalformedSimulationModelException If the simulation model is malformed.
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered.
      * @throws MalformedOSDiModelException If the OSDi model is malformed.
      */
-    private void continueCoexistentDevelopmentSubTree(BranchDestinationNode node, Set<ClinicalProgressionWrapper> pendingDevelopments, ArrayList<ProgressionCombinationRuleWrapper> altDevelopmentCombinationRules, Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
-        if (!pendingDevelopments.isEmpty()) {
-            generateCoexistentDevelopmentSubTree(node, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
+    private void generateAlternativeDevelopmentSubTree(BranchDestinationNode rootNode, ProgressionCombinationRuleWrapper alternativeDevelopments, Set<ClinicalProgressionWrapper> pendingDevelopments,
+            ArrayList<ProgressionCombinationRuleWrapper> altDevelopmentCombinationRules, Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
+        final ArrayList<ProgressionCombinationRuleWrapper> restRules = new ArrayList<>(altDevelopmentCombinationRules);
+        restRules.remove(alternativeDevelopments);
+        // The context of the rule: the parents of its members, one of which must be present
+        final Set<IRI> context = getDependencies(alternativeDevelopments);
+        if (!context.isEmpty() && context.stream().noneMatch(getPresentElements(rootNode)::contains)) {
+            continueDevelopmentSubTree(rootNode, pendingDevelopments, restRules, defaultCoexistentManifestations, pendingManifestations);
+            return;
         }
-        else if (!altDevelopmentCombinationRules.isEmpty()) {
-            generateAlternativeDevelopmentSubTree(node, new ArrayList<>(altDevelopmentCombinationRules), defaultCoexistentManifestations, pendingManifestations);
-        }
-        // generateManifestationsSubTree does not accept an empty set
-        else if (!pendingManifestations.isEmpty()) {
-            generateManifestationsSubTree(node, defaultCoexistentManifestations, pendingManifestations);
-        }
-    }
-    
-    public void generateAlternativeDevelopmentSubTree(BranchDestinationNode rootNode, ArrayList<ProgressionCombinationRuleWrapper> pendingAlternativeDevelopmentSets, Set<ClinicalProgressionWrapper> defaultCoexistentManifestations, Set<ClinicalProgressionWrapper> pendingManifestations) throws MalformedSimulationModelException, UnsupportedOSDiFeatureException, MalformedOSDiModelException {
-        final ProgressionCombinationRuleWrapper alternativeDevelopments = pendingAlternativeDevelopmentSets.iterator().next();
-        pendingAlternativeDevelopmentSets.remove(alternativeDevelopments);
         final boolean hasNullProgression = alternativeDevelopments.hasNullProgression().orElse(false);
         boolean hasDefaultDevelopment = false;
         // For each disease progression in the set, create a branch in the tree
@@ -1107,23 +1210,13 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                 rootNode.link(destinationNode);
             }
             final Set<ClinicalProgressionWrapper> newPendingManifestations = updatePendingManifestations(pendingManifestations, development);
-            if (!pendingAlternativeDevelopmentSets.isEmpty()) {
-                generateAlternativeDevelopmentSubTree(destinationNode, new ArrayList<>(pendingAlternativeDevelopmentSets), defaultCoexistentManifestations, newPendingManifestations);
-            }
-            else if (!newPendingManifestations.isEmpty()) {
-                generateManifestationsSubTree(destinationNode, defaultCoexistentManifestations, newPendingManifestations);
-            }
+            continueDevelopmentSubTree(destinationNode, new TreeSet<>(pendingDevelopments), new ArrayList<>(restRules), defaultCoexistentManifestations, newPendingManifestations);
         }
         if (hasNullProgression) {
             // Adds the no progression branch as default branch
             final BranchDestinationNode noProgressionNode = new BranchDestinationNode(parentTreeModel, "None from " + alternativeDevelopments.getShortName());
             rootNode.link(noProgressionNode);
-            if (!pendingAlternativeDevelopmentSets.isEmpty()) {
-                generateAlternativeDevelopmentSubTree(noProgressionNode, new ArrayList<>(pendingAlternativeDevelopmentSets), defaultCoexistentManifestations, pendingManifestations);
-            }
-            else if (!pendingManifestations.isEmpty()) {
-                generateManifestationsSubTree(noProgressionNode, defaultCoexistentManifestations, pendingManifestations);
-            }
+            continueDevelopmentSubTree(noProgressionNode, new TreeSet<>(pendingDevelopments), new ArrayList<>(restRules), defaultCoexistentManifestations, new TreeSet<>(pendingManifestations));
         }
     }
 

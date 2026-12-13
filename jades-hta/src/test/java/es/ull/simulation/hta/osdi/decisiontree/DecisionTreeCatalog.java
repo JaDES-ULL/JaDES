@@ -260,6 +260,38 @@ public final class DecisionTreeCatalog {
         cases.add(tc(DEVELOPMENTS, "TT_S24_Experiment", "Always active development (no risk) plus alternative developments, one of them without risk",
                 leaves("TT_S24_", leaf(0.5, "DevA", "DevB"), leaf(0.5, "DevA", "DevC")),
                 outcomes(101750.0, 55.0, 39.325), outcomes(96250.0, 55.0, 39.325)));
+        // Sub-developments (P-73): the risk of a sub-development is the proportion of its parent, its context, that presents it (OSDi-A22). No
+        // discount; 65 life years; base cost 1000 per year (+ 100 in the assessed arm). Annual cost of the developments:
+        // S26: 0.3 * 1000 (Severe) + 0.7 * 100 (Mild) + 0.18 * 500 (SevereA) + 0.12 * 200 (SevereB) + 0.09 * 300 (ManX) = 511; QALYs: 55.25 - 0.18 * 0.1 * 65
+        cases.add(tc(DEVELOPMENTS, "TT_S26_Experiment", "Sub-developments: alternative developments within an alternative development, with a manifestation",
+                leaves("TT_S26_", leaf(0.09, "Severe", "SevereA", "ManX"), leaf(0.09, "Severe", "SevereA"), leaf(0.12, "Severe", "SevereB"), leaf(0.7, "Mild")),
+                outcomes(104715.0, 65.0, 54.08), outcomes(98215.0, 65.0, 54.08)));
+        // S27: 0.4 * 1000 (DevA) + 0.4 * 500 (DevA1, always with DevA) + 0.2 * 200 (DevA2) = 640
+        cases.add(tc(DEVELOPMENTS, "TT_S27_Experiment", "Sub-developments: one without risk, always present with its parent, and another one with risk",
+                leaves("TT_S27_", leaf(0.2, "DevA", "DevA1", "DevA2"), leaf(0.2, "DevA", "DevA1"), leaf(0.6)),
+                outcomes(113100.0, 65.0, 55.25), outcomes(106600.0, 65.0, 55.25)));
+        // S28: DevC appears once with DevA or DevB: (1 - 0.6 * 0.5) * 0.5 = 0.35. 0.4 * 1000 + 0.5 * 500 + 0.35 * 200 = 720
+        cases.add(tc(DEVELOPMENTS, "TT_S28_Experiment", "Sub-developments: a sub-development of two coexistent developments appears once with any of them",
+                leaves("TT_S28_", leaf(0.1, "DevA", "DevB", "DevC"), leaf(0.1, "DevA", "DevB"), leaf(0.1, "DevA", "DevC"), leaf(0.1, "DevA"),
+                    leaf(0.15, "DevB", "DevC"), leaf(0.15, "DevB"), leaf(0.3)),
+                outcomes(118300.0, 65.0, 55.25), outcomes(111800.0, 65.0, 55.25)));
+        // S29: 0.5 * 1000 + 0.25 * 500 + 0.125 * 200 = 650
+        cases.add(tc(DEVELOPMENTS, "TT_S29_Experiment", "Sub-developments: three levels",
+                leaves("TT_S29_", leaf(0.125, "DevA", "DevA1", "DevA1x"), leaf(0.125, "DevA", "DevA1"), leaf(0.25, "DevA"), leaf(0.5)),
+                outcomes(113750.0, 65.0, 55.25), outcomes(107250.0, 65.0, 55.25)));
+        // S30: 0.4 * 1000 (DevA) + 0.6 * 500 (DevB) + 0.2 * 200 (DevA1) = 740
+        cases.add(tc(DEVELOPMENTS, "TT_S30_Experiment", "Sub-developments: a coexistent sub-development of a member of an alternative rule",
+                leaves("TT_S30_", leaf(0.2, "DevA", "DevA1"), leaf(0.2, "DevA"), leaf(0.6, "DevB")),
+                outcomes(119600.0, 65.0, 55.25), outcomes(113100.0, 65.0, 55.25)));
+        // S31: the initial proportion of DevA1 (0.4) is a proportion within DevA (0.5). 0.5 * 1000 + 0.2 * 500 = 600
+        cases.add(tc(DEVELOPMENTS, "TT_S31_Experiment", "Sub-developments: the initial proportion of a sub-development is a proportion within its parent",
+                leaves("TT_S31_", leaf(0.2, "DevA", "DevA1"), leaf(0.3, "DevA"), leaf(0.5)),
+                outcomes(110500.0, 65.0, 55.25), outcomes(104000.0, 65.0, 55.25)));
+        // S32: the interventions target DevA, so the tree starts with the patients that present it, and its sub-development DevA1 (0.5) is decided within
+        // it; the independent DevB is excluded. (1000 + 1000 + 0.5 * 500) * 65 = 146250
+        cases.add(tc(DEVELOPMENTS, "TT_S32_Experiment", "Sub-developments: the interventions target a development, whose sub-developments are decided within it",
+                leaves("TT_S32_", leaf(0.5, "DevA", "DevA1"), leaf(0.5, "DevA")),
+                outcomes(152750.0, 65.0, 55.25), outcomes(146250.0, 65.0, 55.25)));
 
         // ---- Structure: manifestations and their relationship with developments ----
         // Manifestations not linked to any development and not affected by any rule are independent.
@@ -993,6 +1025,8 @@ public final class DecisionTreeCatalog {
             // A patient that presents a manifestation of a development also presents the development, but the manifestation may depend on several developments.
             new MalformedCase(MALFORMED, "TT_N16_Experiment", "Interventions whose target is a manifestation that depends on a development (not supported in decision trees)", UnsupportedOSDiFeatureException.class,
                 "The interventions of the model target the manifestation TT_N16_ManY, which depends on the development TT_N16_DevA"),
+            new MalformedCase(DEVELOPMENTS, "TT_S33_Experiment", "Interventions whose target is a sub-development (not supported, P-73)", UnsupportedOSDiFeatureException.class,
+                "The interventions of the model target the development TT_S33_DevA1, which is a sub-development of TT_S33_DevA"),
             // At most one strategy replacement per health condition and arm (D2).
             new MalformedCase(MALFORMED, "TT_N17_Experiment", "Two strategy replacements of the same health condition in the same arm", MalformedOSDiModelException.class,
                 "defines two strategy replacements (TT_N17_Replacement1 and TT_N17_Replacement2) of the same health condition"),
