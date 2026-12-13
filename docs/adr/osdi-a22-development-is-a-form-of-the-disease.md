@@ -19,6 +19,7 @@ A development is a simplification of how a disease progresses, used to group dif
    - the members of a rule of alternatives are chosen when entering the context, according to their proportions within the rule (OSDi-A17);
    - its sub-progressions only happen while it is present, i.e., in its context (OSDi-A8);
    - its initial proportion is the distribution of the prevalent cases among the forms (OSDi-A20).
+   - developments that are not alternatives (not affected by any rule, or members of a coexistent combination rule) are independent: they are different dimensions of the presentation of the disease (e.g., the genotype and the severity), and an individual presents several of them with the product of their proportions. A dependence between them is declared with pathways: a pathway towards B that requires A (or its absence) gives the proportion of B among the individuals with (or without) A. In the tree, each one is a chance node of its own (S04, S05); in the DES, each one is drawn with a random number of its own (D25).
 3. **Incoherent in a development (`Malformed`, rule V16 of the validator, for every generator):**
    - a temporal risk: a rate, a frequency, a time to event, or a probability with a reference period;
    - an onset or end age, or a duration (`hasDuration`);
