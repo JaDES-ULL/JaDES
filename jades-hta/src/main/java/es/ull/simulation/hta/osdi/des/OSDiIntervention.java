@@ -8,6 +8,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 import es.ull.simulation.hta.interventions.Intervention;
+import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.des.factories.CostParametersHandler;
 import es.ull.simulation.hta.osdi.des.factories.EffectFactory;
@@ -21,6 +22,7 @@ import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SpecificInformationForUtility;
+import es.ull.simulation.hta.params.Discount;
 import es.ull.simulation.hta.params.ParameterTemplate;
 import es.ull.simulation.hta.params.ParameterGroup;
 import es.ull.simulation.hta.params.StandardParameter;
@@ -34,7 +36,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * docs/archive/osdi-1.3-design.md): its effects modify the parameters of the patients of its arm from the start. Its annual payoffs apply from time 0, and its
  * one-time payoffs once, at time 0. If the interventions target an acute manifestation, the one-time payoffs of the intervention apply with each
  * episode of the target instead (including the episode at time 0), since each episode is treated, and its annual payoffs are ignored with a warning,
- * as in decision trees. Only the first one-time and annual cost and utility are used.
+ * as in decision trees. Several costs or utilities of the same type are added, as in decision trees (P-18).
  */
 public class OSDiIntervention extends Intervention {
 	private final static OSDiLogger log = OSDiLogger.getLogger(OSDiIntervention.class);
@@ -44,6 +46,8 @@ public class OSDiIntervention extends Intervention {
 	private final InterventionWrapper interventionWrapper;
 	private final CostParametersHandler costParametersHandler;
 	private final UtilityParametersHandler utilityHandler;
+	/** The costs and utilities of the intervention beyond the first one of each type, which are added to it (P-18) */
+	private final DESStrategyPayoffs.Payoffs ownPayoffs;
 
 	public OSDiIntervention(OSDiDESModel model, InterventionWrapper interventionWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		super(model, interventionWrapper.getShortName(), interventionWrapper.getDescription().orElse(interventionWrapper.getShortName()));
@@ -81,33 +85,49 @@ public class OSDiIntervention extends Intervention {
 				+ "), which are ignored: the intervention treats each episode, so only its one-time costs and utilities apply, with each episode.");
 		}
 		if (!oneTimeCostParams.isEmpty()) {
-			if (oneTimeCostParams.size() > 1) {
-				log.warn("More than one one-time cost parameters defined for intervention "+ name() +". The following parameters were found: " + oneTimeCostParams + ". Only the first will be used.");
-			}
 			paramMapping.put(StandardParameter.ONSET_COST, oneTimeCostParams.iterator().next());
 		}
 		if (!ignoreAnnual && !annualCostParams.isEmpty()) {
-			if (annualCostParams.size() > 1) {
-				log.warn("More than one annual cost parameters defined for intervention "+ name() +". The following parameters were found: " + annualCostParams + ". Only the first will be used.");
-			}
 			paramMapping.put(StandardParameter.ANNUAL_COST, annualCostParams.iterator().next());
 		}
 		if (!oneTimeUtilityParams.isEmpty()) {
-			if (oneTimeUtilityParams.size() > 1) {
-				log.warn("More than one one-time utility parameters defined for intervention "+ name() +". The following parameters were found: " + oneTimeUtilityParams + ". Only the first will be used.");
-			}
 			ParameterWrapper utilityParam = oneTimeUtilityParams.iterator().next();
 			boolean isDisutility = ((SpecificInformationForUtility) utilityParam.getSpecificInformation()).isDisutility();
 			paramMapping.put(isDisutility ? StandardParameter.ONSET_DISUTILITY : StandardParameter.ONSET_UTILITY, utilityParam);
 		}
 		if (!ignoreAnnual && !annualUtilityParams.isEmpty()) {
-			if (annualUtilityParams.size() > 1) {
-				log.warn("More than one annual utility parameters defined for intervention "+ name() +". The following parameters were found: " + annualUtilityParams + ". Only the first will be used.");
-			}
 			ParameterWrapper utilityParam = annualUtilityParams.iterator().next();
 			boolean isDisutility = ((SpecificInformationForUtility) utilityParam.getSpecificInformation()).isDisutility();
 			paramMapping.put(isDisutility ? StandardParameter.ANNUAL_DISUTILITY : StandardParameter.ANNUAL_UTILITY, utilityParam);
 		}
+		// The first cost and utility of each type are the standard parameters of the core, and the rest are added to them (P-18)
+		this.ownPayoffs = DESStrategyPayoffs.Payoffs.beyondTheFirst(oneTimeCostParams, ignoreAnnual ? Set.of() : annualCostParams, oneTimeUtilityParams,
+			ignoreAnnual ? Set.of() : annualUtilityParams);
+	}
+
+	@Override
+	public double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+		return super.getCostWithinPeriod(pat, initYear, endYear, discountRate) + ownPayoffs.getCostWithinPeriod(pat, initYear, endYear, discountRate);
+	}
+
+	@Override
+	public double[] getAnnualizedCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+		return ownPayoffs.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate, super.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate));
+	}
+
+	@Override
+	public double getStartingCost(Patient pat, double time, Discount discountRate) {
+		return super.getStartingCost(pat, time, discountRate) + ownPayoffs.getStartingCost(pat, time, discountRate);
+	}
+
+	@Override
+	public double getAnnualDisutility(Patient pat) {
+		return super.getAnnualDisutility(pat) + ownPayoffs.getAnnualDisutility(pat);
+	}
+
+	@Override
+	public double getStartingDisutility(Patient pat) {
+		return super.getStartingDisutility(pat) + ownPayoffs.getStartingDisutility(pat);
 	}
 
 	public OSDiDESModel getModel() {

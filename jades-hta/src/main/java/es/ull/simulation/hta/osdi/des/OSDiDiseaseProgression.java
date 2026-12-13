@@ -36,6 +36,8 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	private final CostParametersHandler	costParametersHandler;
 	private final UtilityParametersHandler utilityHandler;
 	private final ClinicalProgressionWrapper progressionWrapper;
+	/** The costs and utilities of the progression beyond the first one of each type, which are added to it (P-18) */
+	private final DESStrategyPayoffs.Payoffs ownPayoffs;
 	
 	public OSDiDiseaseProgression(OSDiDESModel model, ClinicalProgressionWrapper progressionWrapper, Disease disease, PopulationWrapper populationWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		super(model, progressionWrapper.getShortName(), progressionWrapper.getDescription().orElse(""), disease, getTypeFromWrapper(progressionWrapper));
@@ -48,21 +50,15 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 		final Set<ParameterWrapper> annualCostParams = costParametersHandler.getCostParametersByApplication(false);
 		final Set<ParameterWrapper> oneTimeUtilityParams = utilityHandler.getUtilityParametersByApplication(true);
 		final Set<ParameterWrapper> annualUtilityParams = utilityHandler.getUtilityParametersByApplication(false);
-		// Checking coherence of number of costs and the type of manifestation		
+		// The first cost and utility of each type are the standard parameters of the core, and the rest are added to them (P-18), as in decision trees
 		if (DiseaseProgression.Type.ACUTE_MANIFESTATION.equals(getType())) {
 			if (!oneTimeCostParams.isEmpty()) {
-				if (oneTimeCostParams.size() > 1) {
-					log.warn("More than one one-time cost parameters defined for acute manifestation "+ name() +". The following parameters were found: " + oneTimeCostParams + ". Only the first will be used.");
-				}
 				paramMapping.put(StandardParameter.ONSET_COST, oneTimeCostParams.iterator().next());
 			}
 			if (!annualCostParams.isEmpty()) {
 				log.warn("Annual cost parameters defined for acute manifestation "+ name() +". The following parameters were found: " + annualCostParams + ". These parameters will be ignored.");
 			}
 			if (!oneTimeUtilityParams.isEmpty()) {
-				if (oneTimeUtilityParams.size() > 1) {
-					log.warn("More than one one-time utility parameters defined for acute manifestation "+ name() +". The following parameters were found: " + oneTimeUtilityParams + ". Only the first will be used.");
-				}
 				ParameterWrapper utilityParam = oneTimeUtilityParams.iterator().next();
 				boolean isDisutility = ((SpecificInformationForUtility) utilityParam.getSpecificInformation()).isDisutility();
 				paramMapping.put(isDisutility ? StandardParameter.ONSET_DISUTILITY : StandardParameter.ONSET_UTILITY, utilityParam);
@@ -70,36 +66,26 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 			if (!annualUtilityParams.isEmpty()) {
 				log.warn("Annual utility parameters defined for acute manifestation "+ name() +". The following parameters were found: " + annualUtilityParams + ". These parameters will be ignored.");
 			}
+			this.ownPayoffs = DESStrategyPayoffs.Payoffs.beyondTheFirst(oneTimeCostParams, Set.of(), oneTimeUtilityParams, Set.of());
 		}
 		else {
 			if (!oneTimeCostParams.isEmpty()) {
-				if (oneTimeCostParams.size() > 1) {
-					log.warn("More than one one-time cost parameters defined for disease progression "+ name() +". The following parameters were found: " + oneTimeCostParams + ". Only the first will be used.");
-				}
 				paramMapping.put(StandardParameter.ONSET_COST, oneTimeCostParams.iterator().next());
 			}
 			if (!annualCostParams.isEmpty()) {
-				if (annualCostParams.size() > 1) {
-					log.warn("More than one annual cost parameters defined for disease progression "+ name() +". The following parameters were found: " + annualCostParams + ". Only the first will be used.");
-				}
 				paramMapping.put(StandardParameter.ANNUAL_COST, annualCostParams.iterator().next());
 			}
 			if (!oneTimeUtilityParams.isEmpty()) {
-				if (oneTimeUtilityParams.size() > 1) {
-					log.warn("More than one one-time utility parameters defined for disease progression "+ name() +". The following parameters were found: " + oneTimeUtilityParams + ". Only the first will be used.");
-				}
 				ParameterWrapper utilityParam = oneTimeUtilityParams.iterator().next();
 				boolean isDisutility = ((SpecificInformationForUtility) utilityParam.getSpecificInformation()).isDisutility();
 				paramMapping.put(isDisutility ? StandardParameter.ONSET_DISUTILITY : StandardParameter.ONSET_UTILITY, utilityParam);
 			}
 			if (!annualUtilityParams.isEmpty()) {
-				if (annualUtilityParams.size() > 1) {
-					log.warn("More than one annual utility parameters defined for disease progression "+ name() +". The following parameters were found: " + annualUtilityParams + ". Only the first will be used.");
-				}
 				ParameterWrapper utilityParam = annualUtilityParams.iterator().next();
 				boolean isDisutility = ((SpecificInformationForUtility) utilityParam.getSpecificInformation()).isDisutility();
 				paramMapping.put(isDisutility ? StandardParameter.ANNUAL_DISUTILITY : StandardParameter.ANNUAL_UTILITY, utilityParam);
 			}
+			this.ownPayoffs = DESStrategyPayoffs.Payoffs.beyondTheFirst(oneTimeCostParams, annualCostParams, oneTimeUtilityParams, annualUtilityParams);
 		}
 		// TODO(P-20): process the general effects of the progression; TODO(P-22): read its probability of diagnosis (clinical detection)
 		//createUsedParameter(OSDiObjectProperty.HAS_PROBABILITY_OF_DIAGNOSIS, StandardParameter.DISEASE_PROGRESSION_PROBABILITY_OF_DIAGNOSIS);
@@ -230,40 +216,45 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	}
 
 	/**
-	 * Adds the annual costs of the strategies of the progression in the arm of the patient, while the patient has the progression (D2)
+	 * Adds the annual costs beyond the first one (P-18) and those of the strategies of the progression in the arm of the patient, while the patient
+	 * has the progression (D2)
 	 */
 	@Override
 	public double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
-		return super.getCostWithinPeriod(pat, initYear, endYear, discountRate) + getStrategyPayoffs(pat).getCostWithinPeriod(pat, initYear, endYear, discountRate);
+		return super.getCostWithinPeriod(pat, initYear, endYear, discountRate) + ownPayoffs.getCostWithinPeriod(pat, initYear, endYear, discountRate)
+			+ getStrategyPayoffs(pat).getCostWithinPeriod(pat, initYear, endYear, discountRate);
 	}
 
 	@Override
 	public double[] getAnnualizedCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
-		return getStrategyPayoffs(pat).getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate, super.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate));
+		return getStrategyPayoffs(pat).getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate,
+			ownPayoffs.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate, super.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate)));
 	}
 
 	/**
-	 * Adds the one-time costs of the strategies of the progression in the arm of the patient, at its onset or with each episode (D2)
+	 * Adds the one-time costs beyond the first one (P-18) and those of the strategies of the progression in the arm of the patient, at its onset or
+	 * with each episode (D2)
 	 */
 	@Override
 	public double getStartingCost(Patient pat, double time, Discount discountRate) {
-		return super.getStartingCost(pat, time, discountRate) + getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
+		return super.getStartingCost(pat, time, discountRate) + ownPayoffs.getStartingCost(pat, time, discountRate) + getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
 	}
 
 	/**
-	 * Adds the annual disutilities of the strategies of the progression in the arm of the patient (D2)
+	 * Adds the annual disutilities beyond the first one (P-18) and those of the strategies of the progression in the arm of the patient (D2)
 	 */
 	@Override
 	public double getAnnualDisutility(Patient pat) {
-		return super.getAnnualDisutility(pat) + getStrategyPayoffs(pat).getAnnualDisutility(pat);
+		return super.getAnnualDisutility(pat) + ownPayoffs.getAnnualDisutility(pat) + getStrategyPayoffs(pat).getAnnualDisutility(pat);
 	}
 
 	/**
-	 * Adds the one-time disutilities of the strategies of the progression in the arm of the patient, at its onset or with each episode (D2)
+	 * Adds the one-time disutilities beyond the first one (P-18) and those of the strategies of the progression in the arm of the patient, at its
+	 * onset or with each episode (D2)
 	 */
 	@Override
 	public double getStartingDisutility(Patient pat) {
-		return super.getStartingDisutility(pat) + getStrategyPayoffs(pat).getStartingDisutility(pat);
+		return super.getStartingDisutility(pat) + ownPayoffs.getStartingDisutility(pat) + getStrategyPayoffs(pat).getStartingDisutility(pat);
 	}
 	
 }

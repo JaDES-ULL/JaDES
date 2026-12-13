@@ -26,6 +26,8 @@ public class OSDiDisease extends Disease {
 	final private DiseaseWrapper diseaseWrapper;
 	final private CostParametersHandler	costParametersHandler;
 	final private UtilityParametersHandler utilityHandler;
+	/** The annual costs and utilities and the diagnosis costs of the disease beyond the first one of each type, which are added to it (P-18) */
+	final private DESStrategyPayoffs.Payoffs ownPayoffs;
 
 	public OSDiDisease(OSDiDESModel model, DiseaseWrapper diseaseWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		super(model, diseaseWrapper.getShortName(), diseaseWrapper.getDescription().orElse(""));
@@ -35,23 +37,24 @@ public class OSDiDisease extends Disease {
 		this.costParametersHandler = new CostParametersHandler(diseaseWrapper.getCosts());
 		this.utilityHandler = new UtilityParametersHandler(diseaseWrapper.getUtilities());
 
-		// Create parameters
-        // TODO(P-18): only the first annual cost found is used; several costs of the same type should be added
-        Set<ParameterWrapper> costParams = costParametersHandler.getCostParametersByApplication(false);
-		if (!costParams.isEmpty()) {
-            paramMapping.put(StandardParameter.ANNUAL_COST, costParams.iterator().next());
-        }
-		costParams = costParametersHandler.getCostParametersByCategoryAndApplication(ResourceUsageSKOSCategory.DIAGNOSIS, true);
-		if (!costParams.isEmpty()) {
-			paramMapping.put(StandardParameter.DISEASE_DIAGNOSIS_COST, costParams.iterator().next());
+		// Create parameters: the first cost and utility of each type are the standard parameters of the core, and the rest are added to them (P-18)
+		final Set<ParameterWrapper> annualCostParams = costParametersHandler.getCostParametersByApplication(false);
+		if (!annualCostParams.isEmpty()) {
+			paramMapping.put(StandardParameter.ANNUAL_COST, annualCostParams.iterator().next());
+		}
+		final Set<ParameterWrapper> diagnosisCostParams = costParametersHandler.getCostParametersByCategoryAndApplication(ResourceUsageSKOSCategory.DIAGNOSIS, true);
+		if (!diagnosisCostParams.isEmpty()) {
+			paramMapping.put(StandardParameter.DISEASE_DIAGNOSIS_COST, diagnosisCostParams.iterator().next());
 		}
 
-		Set<ParameterWrapper> utilityParams = utilityHandler.getUtilityParametersByApplication(false);
+		final Set<ParameterWrapper> utilityParams = utilityHandler.getUtilityParametersByApplication(false);
 		if (!utilityParams.isEmpty()) {
 			ParameterWrapper utilityParam = utilityParams.iterator().next();
 			boolean isDisutility = ((SpecificInformationForUtility) utilityParam.getSpecificInformation()).isDisutility();
 			paramMapping.put(isDisutility ? StandardParameter.ANNUAL_DISUTILITY : StandardParameter.ANNUAL_UTILITY, utilityParam);
 		}
+		// The diagnosis costs are the one-time costs of the disease, applied when the patient is diagnosed
+		this.ownPayoffs = DESStrategyPayoffs.Payoffs.beyondTheFirst(diagnosisCostParams, annualCostParams, Set.of(), utilityParams);
 	}
 
 	/**
@@ -87,16 +90,26 @@ public class OSDiDisease extends Disease {
 	}
 
 	/**
-	 * Adds the annual costs of the strategies of the disease in the arm of the patient, from time 0 (D2)
+	 * Adds the annual costs beyond the first one (P-18) and those of the strategies of the disease in the arm of the patient, from time 0 (D2)
 	 */
 	@Override
 	public double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
-		return super.getCostWithinPeriod(pat, initYear, endYear, discountRate) + getStrategyPayoffs(pat).getCostWithinPeriod(pat, initYear, endYear, discountRate);
+		return super.getCostWithinPeriod(pat, initYear, endYear, discountRate) + ownPayoffs.getCostWithinPeriod(pat, initYear, endYear, discountRate)
+			+ getStrategyPayoffs(pat).getCostWithinPeriod(pat, initYear, endYear, discountRate);
 	}
 
 	@Override
 	public double[] getAnnualizedCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
-		return getStrategyPayoffs(pat).getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate, super.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate));
+		return getStrategyPayoffs(pat).getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate,
+			ownPayoffs.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate, super.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate)));
+	}
+
+	/**
+	 * Adds the diagnosis costs beyond the first one (P-18), applied when the patient is diagnosed
+	 */
+	@Override
+	public double getStartingCost(Patient pat, double time, Discount discountRate) {
+		return super.getStartingCost(pat, time, discountRate) + ownPayoffs.getStartingCost(pat, time, discountRate);
 	}
 
 	/**
@@ -108,11 +121,11 @@ public class OSDiDisease extends Disease {
 	}
 
 	/**
-	 * Adds the annual disutilities of the strategies of the disease in the arm of the patient (D2)
+	 * Adds the annual disutilities beyond the first one (P-18) and those of the strategies of the disease in the arm of the patient (D2)
 	 */
 	@Override
 	public double getAnnualDisutility(Patient pat) {
-		return super.getAnnualDisutility(pat) + getStrategyPayoffs(pat).getAnnualDisutility(pat);
+		return super.getAnnualDisutility(pat) + ownPayoffs.getAnnualDisutility(pat) + getStrategyPayoffs(pat).getAnnualDisutility(pat);
 	}
 
 	/**

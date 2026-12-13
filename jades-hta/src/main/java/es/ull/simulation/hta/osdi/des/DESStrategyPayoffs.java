@@ -66,6 +66,25 @@ public final class DESStrategyPayoffs {
 		public static final Payoffs NONE = new Payoffs(List.of(), List.of(), List.of(), List.of());
 
 		/**
+		 * Returns the payoffs of a health condition or intervention beyond the first one of each type, which the core of the DES uses through its
+		 * standard parameters (e.g., StandardParameter.ANNUAL_COST): several costs or utilities of the same type are added, as in decision trees (P-18)
+		 * @param oneTimeCosts The one-time costs, the first of which is not included
+		 * @param annualCosts The annual costs, the first of which is not included
+		 * @param oneTimeUtilities The one-time utilities, the first of which is not included
+		 * @param annualUtilities The annual utilities, the first of which is not included
+		 * @return The payoffs beyond the first one of each type
+		 */
+		public static Payoffs beyondTheFirst(java.util.Collection<ParameterWrapper> oneTimeCosts, java.util.Collection<ParameterWrapper> annualCosts,
+			java.util.Collection<ParameterWrapper> oneTimeUtilities, java.util.Collection<ParameterWrapper> annualUtilities) {
+			final Payoffs payoffs = new Payoffs(skipFirst(oneTimeCosts), skipFirst(annualCosts), skipFirst(oneTimeUtilities), skipFirst(annualUtilities));
+			return (payoffs.oneTimeCosts().isEmpty() && payoffs.annualCosts().isEmpty() && payoffs.oneTimeUtilities().isEmpty() && payoffs.annualUtilities().isEmpty()) ? NONE : payoffs;
+		}
+
+		private static List<ParameterWrapper> skipFirst(java.util.Collection<ParameterWrapper> params) {
+			return params.stream().skip(1).toList();
+		}
+
+		/**
 		 * Returns the annual cost of the strategies during a period, discounted
 		 */
 		public double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
