@@ -17,6 +17,7 @@ Sources:
 | Id | Item | Source | Blocked by |
 |---|---|---|---|
 | P-11 | Some progressions are shared between diseases in `OSDi_test.ttl` (e.g., `TEST_CoexistentDevelopment1`). Harmless today; separate them if OSDi ever restricts `hasProgressionElement`. | 1.3 design, phase 17 | An OSDi change |
+| P-74 | After a death transition (`Patient.ExitEvent`), `Patient.getTimeToDeath()` returns `Long.MAX_VALUE`: cancelling the scheduled death event sets `deathEvent` to null, so the patient keeps no time of death. Costs and QALYs are right; `TestDESInterventionDeaths` derives the years lived from the QALYs. Keep the time of the death caused by the transition. | P-19 | — |
 
 ## Validation examples
 
@@ -56,6 +57,7 @@ Milestone of this area: the biotinidase example in the DES.
 | P-30 | Combination of payoffs: `MAX` by intervals instead of on lifetime totals; absolute utilities and disutilities treated differently, a multiplicative method, and the reference base utility of each source in OSDi ([OSDi-S1](adr/osdi-s01-payoff-combination.md), [OSDi-S2](adr/osdi-s02-absolute-utilities.md)). | former `known-limitations.md`; code | — |
 | P-31 | Guidelines: alternative composite guidelines (N41), composite guidelines with their own scheduling (N19), nested ones, `hasConditionExpression` in guidelines and strategies, a strategy or technology with several guidelines, and guidelines in strategies with outcomes. | [decision-tree.md](generators/decision-tree.md); code | — |
 | P-32 | Newborn screening: imperfect confirmation (diagnosis strategies with explicit outcomes, N30); adverse events of detection strategies; rules of alternative strategies in the chains of detection strategies and in the disease or its developments when diagnosed clinically; several clinical diagnosis strategies in a path (B09); outcomes and adverse events of the strategies applied from the clinical diagnosis. | [decision-tree.md](generators/decision-tree.md); code | — |
+| P-75 | Newborn screening: the builders of the arms (`NBSNoScreeningInterventionBuilder`, `NBSScreeningInterventionBuilder`) add the `InstantDeathEffect` of an intervention to its node, which kills the whole arm. Apply it when the intervention is applied, as `SimpleInterventionGenerator` does (`ProgressionDeathExpander.expandAtStart`, P-19). | P-19 | — |
 | P-33 | Time-to-event risks of adverse events (N32). | [decision-tree.md](generators/decision-tree.md); code | — |
 | P-34 | Cost update outside the Spanish CPI from 2002 to 2026, and in other currencies. | 1.3 design | — |
 | P-35 | Budget impact analysis. | 1.3 design | — |
