@@ -1,7 +1,5 @@
 package es.ull.simulation.hta.osdi.decisiontree.factories;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Set;
 
 import es.ull.simulation.hta.MalformedSimulationModelException;
@@ -10,8 +8,6 @@ import es.ull.simulation.hta.osdi.decisiontree.Model;
 import es.ull.simulation.hta.osdi.decisiontree.SingleDiseaseModel;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
-import es.ull.simulation.hta.osdi.ontology.EffectType;
-import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ResourceUsageSKOSCategory;
 import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
@@ -65,13 +61,8 @@ public class SimpleInterventionGenerator extends InterventionGenerator {
         interventionNode.addCostParameters(interventionPayoffs.getCostParameters());
         interventionNode.addDisutilityParameters(interventionPayoffs.getDisutilityParameters());
         // The instant deaths of the intervention happen when it is applied, not in the whole arm (P-19)
-        final List<EffectWrapper> instantDeaths = new ArrayList<>();
-        final List<EffectWrapper> otherEffects = new ArrayList<>();
-        for (EffectWrapper effect : interventionPayoffs.getEffects()) {
-            (EffectType.INSTANT_DEATH_EFFECT.equals(effect.getEffectType()) ? instantDeaths : otherEffects).add(effect);
-        }
-        interventionNode.addEffects(otherEffects);
-        ProgressionDeathExpander.expandAtStart(getParentTreeModel(), interventionNode, getInterventionWrapper().getShortName(), instantDeaths);
+        interventionNode.addEffects(split(interventionPayoffs.getEffects(), false));
+        expandInstantDeaths(interventionNode);
         return interventionNode;
     }
 }

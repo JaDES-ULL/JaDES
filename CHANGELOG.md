@@ -73,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The DES used only the first cost or utility of each type of the disease, a progression or an intervention; they are added, as in the decision trees (P-18)
 - An `InstantDeathEffect` of an intervention killed the whole assessed arm in decision trees and was ignored in the DES; it now kills its patients with its probability when it is applied, at time 0 or with each episode of an acute target, with its one-time payoffs (P-19)
 - DES: after a death transition, the patient kept no time of death (`Patient.getTimeToDeath()` returned `Long.MAX_VALUE`, since cancelling the scheduled death left it empty); it now returns the time when the patient died (P-74)
+- Newborn screening: an `InstantDeathEffect` of an intervention killed every patient where its effects apply (the whole arm without screening, the true positives with screening); it now kills them with its probability at the start, with the payoffs of that moment (P-75)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

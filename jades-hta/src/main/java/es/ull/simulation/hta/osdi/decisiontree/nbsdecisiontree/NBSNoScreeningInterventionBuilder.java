@@ -39,7 +39,8 @@ public class NBSNoScreeningInterventionBuilder extends InterventionGenerator {
         final BranchDestinationNode noScreeningPopulationNode = new BranchDestinationNode(parentTreeModel, name);
         noScreeningPopulationNode.updateCosts(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
         noScreeningPopulationNode.updateUtility(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
-        noScreeningPopulationNode.updateEffects(getInterventionWrapper());
+        // The instant deaths of the intervention are expanded once the arm is complete (P-75)
+        addEffectsExceptInstantDeaths(noScreeningPopulationNode);
         // The patients with the disease are diagnosed at the start with the diagnosis strategy of the arm, if any (see NBSDetectionArm); otherwise,
         // they are only diagnosed clinically, at the first manifestation that diagnoses the disease (phase 9)
         final NBSDetectionArm arm = parentTreeModel.getDetectionArm(getInterventionWrapper());
@@ -55,6 +56,7 @@ public class NBSNoScreeningInterventionBuilder extends InterventionGenerator {
         noScreeningPopulationNode.link(diseaseNode, birthPrevalenceParam);
         // Adds a default branch for those not affected by the disease
         noScreeningPopulationNode.link(new BranchDestinationNode(parentTreeModel, "Does not have disease"));
+        expandInstantDeaths(noScreeningPopulationNode);
         return noScreeningPopulationNode;
     }
 }

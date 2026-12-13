@@ -137,7 +137,20 @@ public class TestHTAExcelGeneration {
             // B08: a development (always) with a treatment of 100 per year and a technology of 50 applied every year (guideline), from the diagnosis. ManA
             // (0.5, without onset age) diagnoses the disease (300): 0.5 * (300 + 150 * 80) = 6150. No screening: 0.01 * (80000 + 6150) = 861.5.
             // Screening: 10 + 0.009 * (500 + 12000) + 0.0495 * 500 + 0.001 * 6150 + 800 = 953.4
-            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B08_Experiment", "testB08.xlsm", NBSModel.class, nbsArms(953.4, 861.5))
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B08_Experiment", "testB08.xlsm", NBSModel.class, nbsArms(953.4, 861.5)),
+            // B10 (P-75): B01 with an instant death caused by each intervention, when it is applied, at the start. The effects of the screening
+            // intervention apply to the true positives (0.009): 0.1 of them die and only pay the confirmation (500). Screening: 839.75 - 0.0009 * 80000
+            // = 767.75; life years: 80 - 0.0009 * 80 = 79.928; QALYs: 68 - 0.0009 * 68 = 67.9388. The effects of the intervention without screening
+            // apply to everyone: 0.2 die, and those with the disease only pay its diagnosis at the start (500). No screening: 0.8 * 805 + 0.2 * 0.01 * 500
+            // = 645; life years: 64; QALYs: 54.4
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B10_Experiment", "testB10.xlsm", NBSModel.class, new ToCheckExcel[] {
+                new ToCheckExcel("Process", 10, 6, 767.75),
+                new ToCheckExcel("Process", 10, 7, 79.928),
+                new ToCheckExcel("Process", 10, 8, 67.9388),
+                new ToCheckExcel("Process", 10, 9, 645.0),
+                new ToCheckExcel("Process", 10, 10, 64.0),
+                new ToCheckExcel("Process", 10, 11, 54.4)
+            })
         );
     }
 

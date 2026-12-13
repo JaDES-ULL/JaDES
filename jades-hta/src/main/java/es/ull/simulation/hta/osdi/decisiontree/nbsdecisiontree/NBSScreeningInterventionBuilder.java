@@ -361,14 +361,16 @@ public class NBSScreeningInterventionBuilder extends InterventionGenerator {
 
     /**
      * Creates the node of a result confirmed by a (perfect) diagnosis: a true positive, with the sub-tree of the disease and the effects of the
-     * intervention, for the individuals with the disease; a false positive for those without it. Both pay the confirmation costs.
+     * intervention (its instant deaths, at the start, below every leaf of the sub-tree), for the individuals with the disease; a false positive for those without it. Both pay the confirmation costs.
      */
     private BranchDestinationNode createConfirmationNode(boolean diseased, Optional<StrategyWrapper> confirmation, String suffix) throws MalformedOSDiModelException, MalformedSimulationModelException, UnsupportedOSDiFeatureException {
         final BranchDestinationNode node;
         if (diseased) {
             node = ((NBSModel) getParentTreeModel()).getDiseaseGenerator().generate("True positive " + disease.getShortName() + suffix, arm.getReplacements());
-            // TODO(P-52): until a better method is found, effects are only updated in sub-branches selectively
-            node.updateEffects(getInterventionWrapper());
+            // TODO(P-52): until a better method is found, effects are only updated in sub-branches selectively. The instant deaths of the
+            // intervention happen at the start, below every leaf of the true positives (P-75)
+            addEffectsExceptInstantDeaths(node);
+            expandInstantDeaths(node);
         }
         else {
             node = new BranchDestinationNode(getParentTreeModel(), "False positive" + suffix);
