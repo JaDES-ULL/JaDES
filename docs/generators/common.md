@@ -10,6 +10,10 @@ Before generating a model, the tree checks whether it is adequate for the knowle
 
 This document collects the assumptions that are neither knowledge nor specific to a single generator. The decided semantics of OSDi is in the [ADRs](../adr/README.md).
 
+## Developments
+
+A development is a form of presentation of the disease, without temporal component ([OSDi-A22](../adr/osdi-a22-development-is-a-form-of-the-disease.md)): the individual presents it, or not, from the entry into its context (the disease, or its parent development) and for the rest of the simulation. Its risk is the proportion of the individuals of its context that present it (`DI_Proportion`, or `DI_Probability` without period and `DI_LifetimeProbability`, read as the same proportion). Temporal features in a development (temporal risks, onset and end ages, durations, pathways with origin or triggered, or that depend on manifestations, being ended or superseded, steps of a sequence) are `Malformed` (rule V16 of the validator).
+
 ## Population defaults
 
 When the population does not declare a value, JaDES warns and assumes one ([OSDi-D10](../adr/osdi-d10-population-defaults.md)). These are not knowledge: they are assumptions of JaDES.

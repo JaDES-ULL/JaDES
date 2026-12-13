@@ -84,6 +84,7 @@ Only the short forms whose expansion involved a decision have an ADR; the rest a
 | [OSDi-A17](osdi-a17-alternatives.md) | Alternatives between progression elements | Accepted | 2026-11-30 |
 | [OSDi-A20](osdi-a20-initial-proportion.md) | Initial proportion of an element | Accepted | 2026-11-30 |
 | [OSDi-A21](osdi-a21-acute-risk-and-frequency.md) | Acute manifestation with a risk and a frequency | Accepted | 2026-11-30 |
+| [OSDi-A22](osdi-a22-development-is-a-form-of-the-disease.md) | A development is a form of presentation of the disease | Accepted | 2026-12-13 |
 
 #### Decided semantics without an id
 
