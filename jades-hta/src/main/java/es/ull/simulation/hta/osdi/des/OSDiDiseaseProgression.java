@@ -156,9 +156,7 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 		ClinicalProgressionType progressionType = progressionWrapper.getClinicalProgressionType();
 		switch (progressionType) {
 			case DEVELOPMENT:
-				return null;
-				// TODO(P-17): merge development into diseaseprogression.type
-				//return DiseaseProgression.Type.DEVELOPMENT;
+				return DiseaseProgression.Type.DEVELOPMENT;
 			case STAGE:
 				return DiseaseProgression.Type.STAGE;
 			case ACUTE_MANIFESTATION:

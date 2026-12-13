@@ -55,5 +55,5 @@ A development is a simplification of how a disease progresses, used to group dif
 
 ## References
 
-- P-17 in [pending.md](../pending.md)
+- P-17 (done: its commits cite the id) and P-73 (sub-developments) in [pending.md](../pending.md)
 - [OSDi-A7](osdi-a07-always-present-appears-once.md), [OSDi-A8](osdi-a08-sub-progressions.md), [OSDi-A17](osdi-a17-alternatives.md), [OSDi-A20](osdi-a20-initial-proportion.md), [OSDi-C10](osdi-c10-alternatives-and-supersedes.md)

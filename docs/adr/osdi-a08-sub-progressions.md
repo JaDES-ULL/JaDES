@@ -29,7 +29,7 @@ None of its own: it uses `endsClinicalProgression` and `overridesPathway` (OSDi-
 - Several parents multiply the derived pathways.
 
 **Neutral:**
-- In the DES, requiring a development is rejected, since the DES does not simulate developments yet.
+- In the DES, a pathway may require a development since it simulates them ([OSDi-A22](osdi-a22-development-is-a-form-of-the-disease.md)).
 
 ## Alternatives considered
 

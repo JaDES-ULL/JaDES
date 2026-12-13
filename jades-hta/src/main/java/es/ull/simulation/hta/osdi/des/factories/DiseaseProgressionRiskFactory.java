@@ -50,7 +50,7 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 	 * @param progression The progression
 	 * @return The pathways towards the progression
 	 * @throws MalformedOSDiModelException If a pathway is malformed
-	 * @throws UnsupportedOSDiFeatureException If a pathway requires a development, which the DES does not simulate yet
+	 * @throws UnsupportedOSDiFeatureException If a pathway is not supported
 	 */
 	public static ArrayList<DiseaseProgressionPathway> getPathwayInstances(OSDiDESModel model, OSDiDiseaseProgression progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		final OSDiWrapper wrap = model.getOwlWrapper();
@@ -90,6 +90,22 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			final Set<DiseaseProgression> histories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF), pathway);
 			final Set<DiseaseProgression> absences = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF), pathway);
 			final Set<DiseaseProgression> noHistories = getProgressions(wrap, disease, wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), pathway);
+			// A development appears when the patient enters its context, with its risk as the proportion of the context that presents it (OSDi-A22).
+			// The conceptual validator rejects its temporal features (V16)
+			if (DiseaseProgression.Type.DEVELOPMENT.equals(progression.getType()) && !risks.isEmpty()) {
+				if (risks.size() != 1 || !wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
+					throw new UnsupportedOSDiFeatureException("The pathway " + pathway.getShortForm() + " towards the development " + progression.name()
+						+ " must have a single risk without modifiers in discrete event simulation models.");
+				}
+				final ParameterWrapper proportion = getParameter(model, risks.iterator().next(), pathway);
+				final CanonicalPathwayCondition own = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
+				final OSDiManifestationPathway path = new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
+					progression, OSDiHazardCalculator.instant(progression), new es.ull.simulation.hta.osdi.des.DevelopmentCondition(pathway.getShortForm(), progression,
+						proportion.getShortName(), own), new ArrayList<>(java.util.List.of(proportion)));
+				created.put(pathway, path);
+				conditions.put(pathway, own);
+				continue;
+			}
 			// A pathway triggered by an event happens at the moment of the event with its probability per event (C5, phase 8.5)
 			if (!triggers.isEmpty()) {
 				if (risks.size() != 1 || !wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
@@ -175,7 +191,6 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 		ended.addAll(wrap.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
 		for (IRI element : ended) {
 			final DiseaseProgression progression = disease.getDiseaseProgression(element.getShortForm());
-			// The developments are not simulated by the DES yet
 			if (progression != null) {
 				path.addEndedProgression(progression);
 			}
@@ -189,7 +204,7 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 	 * @param model The model
 	 * @param disease The disease
 	 * @throws MalformedOSDiModelException If a rule is malformed
-	 * @throws UnsupportedOSDiFeatureException If a member is not a progression of the disease, e.g., a development
+	 * @throws UnsupportedOSDiFeatureException If a member is not a progression of the disease
 	 */
 	public static void createAlternativeInstances(OSDiDESModel model, Disease disease) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		final OSDiWrapper wrap = model.getOwlWrapper();
@@ -352,13 +367,12 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 
 	/**
 	 * Returns the progression of the model that corresponds to an element of a condition of a pathway
-	 * @throws UnsupportedOSDiFeatureException If the element is a development, which the DES does not simulate yet, or it is not a progression of the disease
+	 * @throws UnsupportedOSDiFeatureException If the element is not a progression of the disease
 	 */
 	private static DiseaseProgression getProgression(OSDiWrapper wrap, Disease disease, IRI element, IRI pathway) throws UnsupportedOSDiFeatureException {
 		final DiseaseProgression progression = disease.getDiseaseProgression(element.getShortForm());
 		if (progression == null) {
-			throw new UnsupportedOSDiFeatureException("The pathway " + pathway.getShortForm() + " depends on " + element.getShortForm()
-				+ (wrap.isInstanceOf(element, OSDiClass.DEVELOPMENT) ? ", a development, which discrete event simulation models do not simulate yet." : ", which is not a progression of the disease."));
+			throw new UnsupportedOSDiFeatureException("The pathway " + pathway.getShortForm() + " depends on " + element.getShortForm() + ", which is not a progression of the disease.");
 		}
 		return progression;
 	}

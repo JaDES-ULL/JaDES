@@ -32,8 +32,8 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D11: the chronic manifestation ManX (annual probability 0.2) has a treatment strategy (100 once, 20 per year).</li>
  * <li>D14: a treatment strategy with outcomes (failsIf). D15: a treatment strategy with a guideline.</li>
  * <li>D17: as D09, and the treatment of the comparator uses a drug (200 per year, 50 once), whose costs are added to those of the strategy.</li>
- * <li>D18: as D09, and the disease has a development DevA with a treatment (1000 per year), whose strategy the assessed intervention replaces
- * instead of that of the disease: the DES does not simulate developments, so their strategies and the replacement are ignored with a warning.</li>
+ * <li>D18: as D09, and the disease has a development DevA without risk, so always present (OSDi-A22), with a treatment (1000 per year), which the
+ * assessed intervention replaces instead of the treatment of the disease.</li>
  * </ul>
  * The detection strategies (D12, D13) are checked in {@link TestDESDetection}.
  */
@@ -138,11 +138,10 @@ public class TestDESStrategies {
     }
 
     @Test
-    @DisplayName("D18. A strategy replacement on a development is ignored with a warning, as the strategies of the development")
-    public void ignoresStrategyReplacementOnDevelopment() {
-        // Both arms: 100 + (50 + 300) * years lived, without the treatment of DevA
-        assertTrue(d18.containsWarning("replaces the strategies of the development TD_D18_DevA"), "Warning not found: " + d18.messages());
-        assertCosts(d18, 100.0, 350.0, 100.0, 350.0);
+    @DisplayName("D18. The strategies of a development add their payoffs while the patient presents it, and the intervention replaces them")
+    public void replacesStrategiesOfDevelopment() {
+        // Comparator: 100 + (50 + 300 + 1000) * years lived; assessed: the treatment of DevA is replaced, 100 + 400 + (50 + 300 + 800) * years lived
+        assertCosts(d18, 100.0, 1350.0, 500.0, 1150.0);
     }
 
     /**

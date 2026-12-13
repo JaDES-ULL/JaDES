@@ -24,12 +24,14 @@ import es.ull.simulation.hta.params.StandardParameter;
  */
 public class DiseaseProgression extends HTAModelComponent implements Comparable<DiseaseProgression>, CostProducer, UtilityProducer, PrettyPrintable {
 	/**
-	 * The type of the disease progression. Currently distinguishes among chronic, acute manifestations and stages
+	 * The type of the disease progression. Currently distinguishes among chronic, acute manifestations, stages and developments
 	 */
 	public enum Type {
 		ACUTE_MANIFESTATION,
 		CHRONIC_MANIFESTATION,
 		STAGE,
+		/** A form of presentation of the disease, which the patient presents from the entry into its context and that nothing ends (OSDi-A22) */
+		DEVELOPMENT,
 		DEATH
 	}
 	/** Type of manifestation */

@@ -1040,7 +1040,7 @@ osdi:TD_D07_ManC_Frequency rdf:type owl:NamedIndividual ,
 osdi:TD_D08_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TD_D08_Model ;
-    osdi:hasDescription "D08. Interventions whose target is a development: not supported in discrete event simulation models." ;
+    osdi:hasDescription "D08. Interventions whose target is a development: every patient presents it at time 0." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -2645,7 +2645,7 @@ osdi:TD_D17_Drug_OneTimeCost rdf:type owl:NamedIndividual ,
 osdi:TD_D18_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TD_D18_Model ;
-    osdi:hasDescription "D18. Strategy replacement on a development: the DES does not simulate developments, so the replacement is ignored with a warning." ;
+    osdi:hasDescription "D18. Strategy replacement on a development: DevA, without risk, is always present, and the assessed intervention replaces its treatment." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -2678,7 +2678,7 @@ osdi:TD_D18_Model rdf:type owl:NamedIndividual ,
         osdi:TD_D18_Treatment2_AnnualCost ,
         osdi:TD_D18_Treatment2_AnnualDisutility ,
         osdi:TD_D18_Treatment2_OneTimeCost ;
-    osdi:hasDescription "D18. Strategy replacement on a development: the DES does not simulate developments, so the replacement is ignored with a warning." .
+    osdi:hasDescription "D18. Strategy replacement on a development: DevA, without risk, is always present, and the assessed intervention replaces its treatment." .
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D18_Population
 osdi:TD_D18_Population rdf:type owl:NamedIndividual ,
@@ -3584,3 +3584,214 @@ osdi:TD_D23_BaseAge rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:TD_D23_Model ;
     osdi:hasDescription "Base age from which the age of the population is calculated" ;
     osdi:hasExpectedValue "25.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_Experiment
+osdi:TD_D24_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D24_Model ;
+    osdi:hasDescription "D24. Developments as forms of presentation of the disease: DevA (proportion 0.4), DevB without risk (always present), DevC and DevD as alternatives (0.3 and the rest), and ManX, which requires DevA." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_Model
+osdi:TD_D24_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D24_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D24_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D24_Alternatives ,
+        osdi:TD_D24_DevA ,
+        osdi:TD_D24_DevA_AnnualCost ,
+        osdi:TD_D24_DevA_Proportion ,
+        osdi:TD_D24_DevB ,
+        osdi:TD_D24_DevB_OneTimeCost ,
+        osdi:TD_D24_DevC ,
+        osdi:TD_D24_DevC_AnnualCost ,
+        osdi:TD_D24_DevC_Proportion ,
+        osdi:TD_D24_DevD ,
+        osdi:TD_D24_Disease ,
+        osdi:TD_D24_InterventionNone ,
+        osdi:TD_D24_InterventionTreat ,
+        osdi:TD_D24_ManX ,
+        osdi:TD_D24_ManX_Pathway ,
+        osdi:TD_D24_ManX_Rate ,
+        osdi:TD_D24_Population ,
+        osdi:TD_D24_PopulationAge ,
+        osdi:TD_D24_PopulationBaseUtility ,
+        osdi:TD_D24_PopulationSex ;
+    osdi:hasDescription "D24. Developments as forms of presentation of the disease: DevA (proportion 0.4), DevB without risk (always present), DevC and DevD as alternatives (0.3 and the rest), and ManX, which requires DevA." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_Population
+osdi:TD_D24_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D24_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D24_PopulationSex ;
+    osdi:hasUtility osdi:TD_D24_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_PopulationAge
+osdi:TD_D24_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_PopulationSex
+osdi:TD_D24_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_PopulationBaseUtility
+osdi:TD_D24_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_Disease
+osdi:TD_D24_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:TD_D24_DevA , osdi:TD_D24_DevB , osdi:TD_D24_DevC , osdi:TD_D24_DevD , osdi:TD_D24_ManX , osdi:TD_D24_Alternatives ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_InterventionNone
+osdi:TD_D24_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D24_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_InterventionTreat
+osdi:TD_D24_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D24_Disease ;
+    osdi:hasDescription "Assessed: do nothing either, so that both arms can be compared" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevA
+osdi:TD_D24_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TD_D24_DevA_Proportion ;
+    osdi:hasCost osdi:TD_D24_DevA_AnnualCost ;
+    osdi:hasDescription "Development A, presented by 40% of the patients" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevA_Proportion
+osdi:TD_D24_DevA_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients that present DevA" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevA_AnnualCost
+osdi:TD_D24_DevA_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevA" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevB
+osdi:TD_D24_DevB rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasCost osdi:TD_D24_DevB_OneTimeCost ;
+    osdi:hasDescription "Development B, without risk (always present)" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevB_OneTimeCost
+osdi:TD_D24_DevB_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of DevB" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevC
+osdi:TD_D24_DevC rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasProportionWithinGroup osdi:TD_D24_DevC_Proportion ;
+    osdi:hasCost osdi:TD_D24_DevC_AnnualCost ;
+    osdi:hasDescription "Development C, an alternative to DevD" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevC_Proportion
+osdi:TD_D24_DevC_Proportion rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of DevC within the alternatives" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevC_AnnualCost
+osdi:TD_D24_DevC_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of DevC" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_DevD
+osdi:TD_D24_DevD rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasDescription "Development D, an alternative to DevC, which takes the rest" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_Alternatives
+osdi:TD_D24_Alternatives rdf:type owl:NamedIndividual ,
+        osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TD_D24_DevC , osdi:TD_D24_DevD ;
+    osdi:hasDescription "DevC or DevD" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_ManX
+osdi:TD_D24_ManX rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D24_ManX_Pathway ;
+    osdi:hasDescription "Manifestation X, only in the patients with DevA" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_ManX_Pathway
+osdi:TD_D24_ManX_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:requires osdi:TD_D24_DevA ;
+    osdi:hasTransitionRisk osdi:TD_D24_ManX_Rate ;
+    osdi:hasDescription "Pathway towards ManX, which requires DevA" ;
+    osdi:includedByModel osdi:TD_D24_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D24_ManX_Rate
+osdi:TD_D24_ManX_Rate rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Annual rate of ManX" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D24_Model .

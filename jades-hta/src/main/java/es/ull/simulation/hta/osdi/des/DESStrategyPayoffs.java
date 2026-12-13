@@ -41,14 +41,14 @@ import es.ull.simulation.hta.params.Discount;
  * their health condition: the own costs of the strategy and those of the health technologies it uses, and its utilities.</li>
  * </ul>
  * The payoffs follow the schedule of their health condition: for the disease, annual payoffs from time 0 and one-time payoffs at time 0; for a chronic
- * manifestation or stage, annual payoffs while the patient has it and one-time payoffs at its onset (at time 0 if it is the target of the interventions);
+ * manifestation, stage or development, annual payoffs while the patient has it and one-time payoffs at its onset (at time 0 if it is the target of the
+ * interventions; a development appears when the patient enters its context, OSDi-A22);
  * for an acute manifestation, one-time payoffs with each episode, and annual payoffs are ignored with a warning. Every cost and utility is used, not
  * only the first one. A utility that is not a disutility is converted into the disutility "base utility - utility", as the rest of utilities.
  * <p>
  * The DES does not simulate the outcomes of the strategies, so a treatment or follow-up strategy with outcomes (StrategyOutcome or failsIf) or adverse
  * events is not supported. Guidelines (of the strategy or of its health technologies) are not supported either, since their payoffs need their own
- * windows of time. The detection strategies are used by the detection interventions (see {@link OSDiDetectionIntervention}). The replacements of the
- * strategies of a development are ignored with a warning, since the DES does not simulate developments.
+ * windows of time. The detection strategies are used by the detection interventions (see {@link OSDiDetectionIntervention}).
  * </p>
  */
 public final class DESStrategyPayoffs {
@@ -170,21 +170,12 @@ public final class DESStrategyPayoffs {
 		healthConditions.add(diseaseWrapper);
 		healthConditions.addAll(diseaseWrapper.getManifestations());
 		healthConditions.addAll(diseaseWrapper.getStages());
-		final Set<IRI> developments = new TreeSet<>();
-		for (ClinicalProgressionWrapper development : diseaseWrapper.getDevelopments()) {
-			developments.add(development.getIndividualIRI());
-		}
+		healthConditions.addAll(diseaseWrapper.getDevelopments());
 		final Set<String> warned = new TreeSet<>();
 		final Map<Intervention, Map<IRI, Payoffs>> payoffsByArm = new HashMap<>();
 		for (Intervention intervention : model.getRegisteredInterventions()) {
 			final OSDiIntervention osdiIntervention = (OSDiIntervention) intervention;
 			final Map<IRI, Set<StrategyWrapper>> replacements = StrategyReplacements.of(osdiIntervention.getInterventionWrapper());
-			for (IRI replaced : replacements.keySet()) {
-				if (developments.contains(replaced)) {
-					log.warn("The intervention " + intervention.name() + " replaces the strategies of the development " + replaced.getShortForm()
-						+ ", which are ignored, since the DES does not simulate developments.");
-				}
-			}
 			final Map<IRI, Payoffs> arm = new HashMap<>();
 			for (HealthConditionWrapper healthCondition : healthConditions) {
 				final Set<StrategyWrapper> strategies = StrategyReplacements.replaceByType(healthCondition.getStrategies(), replacements.get(healthCondition.getIndividualIRI()));

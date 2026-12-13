@@ -27,7 +27,7 @@ import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
  * intervention is applied, and the population describes the patients at that moment. Hence, if the interventions target a clinical progression
  * element T instead of the disease, every patient presents T at time 0 and the intervention is active during the whole simulation:
  * <ul>
- * <li>If T is a chronic manifestation, every patient starts with T (see {@link OSDiDiseaseProgression}). The onset of T is not simulated, its risk
+ * <li>If T is a chronic manifestation or a development, every patient starts with T (see {@link OSDiDiseaseProgression}). The onset of T is not simulated, its risk
  * is ignored, and the progressions from T are planned from time 0, as if T had just appeared. Its one-time payoffs apply at time 0, as in decision
  * trees, and its annual payoffs from time 0.</li>
  * <li>If T is an acute manifestation, every patient suffers an episode at time 0, and the next ones come from the frequency of T (hasFrequency) or,
@@ -38,8 +38,8 @@ import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
  * </ul>
  * The population cannot contradict the target: an explicit initial proportion of T different from 1, a prevalence of the disease lower than 1, an
  * incidence of the disease, or a progression with an initial proportion that supersedes T are malformed. If the population does not declare the
- * initial proportion of T, it is assumed to be 1 with a warning. Developments, stages, manifestations that depend on a development and targets with
- * a temporal constraint (onset or end age) are not supported.
+ * initial proportion of T, it is assumed to be 1 with a warning. Stages, manifestations that depend on a development and targets with a temporal
+ * constraint (onset or end age) are not supported.
  */
 public final class DESInterventionTarget {
 	private final static OSDiLogger log = OSDiLogger.getLogger(DESInterventionTarget.class);
@@ -72,10 +72,6 @@ public final class DESInterventionTarget {
 
 	private static void checkSupported(DiseaseWrapper diseaseWrapper, ClinicalProgressionWrapper target) throws UnsupportedOSDiFeatureException {
 		final ClinicalProgressionType type = target.getClinicalProgressionType();
-		if (ClinicalProgressionType.DEVELOPMENT.equals(type)) {
-			throw new UnsupportedOSDiFeatureException("The interventions of the model target the development " + target.getShortName()
-				+ ". Developments are not simulated in discrete event simulation models.");
-		}
 		if (ClinicalProgressionType.STAGE.equals(type)) {
 			throw new UnsupportedOSDiFeatureException("The interventions of the model target the stage " + target.getShortName()
 				+ ". Stages are not supported as the target of the interventions in discrete event simulation models.");

@@ -43,15 +43,10 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 		final OSDiDisease disease = new OSDiDisease(model, diseaseWrapper);
 		// The combination rules are read in their canonical form since phase 8: sequential rules are pathways (8.3), and the members of alternative
 		// rules are chosen when the patient enters their context (8.4). Coexistent rules impose nothing
-		// Build developments
+		// Build developments: forms of presentation of the disease, which the patient presents from the entry into their context (OSDi-A22)
 		final Set<ClinicalProgressionWrapper> developments = diseaseWrapper.getDevelopments();
 		for (ClinicalProgressionWrapper developmentWrapper : developments) {
-			DevelopmentFactory.getDevelopmentInstance(model, developmentWrapper, disease);
-			// TODO(P-17): developments are not simulated yet in the DES, so their payoffs and effects are not applied
-			if (!developmentWrapper.getCosts().isEmpty() || !developmentWrapper.getStrategies().isEmpty()
-				|| !developmentWrapper.getUtilities().isEmpty() || !developmentWrapper.getEffects().isEmpty()) {
-				log.warn("The costs, utilities and effects of the development " + developmentWrapper.getShortName() + " are ignored by the DES.");
-			}
+			DiseaseProgressionFactory.getDiseaseProgressionInstance(model, developmentWrapper, disease, populationWrapper);
 		}
 		// Build manifestations
 		final Set<ClinicalProgressionWrapper> progressions = diseaseWrapper.getManifestations();
@@ -64,9 +59,10 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 			DiseaseProgressionFactory.getDiseaseProgressionInstance(model, stageWrapper, disease, populationWrapper);
 		}
 
-		// Build progression pathways after creating all the manifestations and stages (before phase 8.4, the stages had no pathways)
+		// Build progression pathways after creating all the developments, manifestations and stages (before phase 8.4, the stages had no pathways)
 		final Set<ClinicalProgressionWrapper> progressionsAndStages = new java.util.TreeSet<>(progressions);
 		progressionsAndStages.addAll(stages);
+		progressionsAndStages.addAll(developments);
 		// The members of the alternative combination rules appear through the choice of the rule (see createAlternativeInstances)
 		final Set<org.semanticweb.owlapi.model.IRI> alternativeMembers = new java.util.TreeSet<>();
 		for (org.semanticweb.owlapi.model.IRI item : model.getOwlWrapper().getValues(model.getModelWrapper().getIndividualIRI(), es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.INCLUDES_MODEL_ITEM)) {
@@ -86,7 +82,8 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 				final boolean hasInitialProportion = model.isTarget(progressionWrapper) || (!ClinicalProgressionType.ACUTE_MANIFESTATION.equals(progressionWrapper.getClinicalProgressionType())
 					&& populationWrapper.getInitialProportions().containsKey(progressionWrapper));
 				if (pathways.isEmpty() && !hasInitialProportion && !alternativeMembers.contains(progressionWrapper.getIndividualIRI())) {
-					log.warn("The manifestation " + progressionWrapper.getShortName() + " has neither risk characterization nor initial proportion, so it will never occur in the DES.");
+					log.warn("The " + (ClinicalProgressionType.DEVELOPMENT.equals(progressionWrapper.getClinicalProgressionType()) ? "development " : "manifestation ")
+						+ progressionWrapper.getShortName() + " has neither risk characterization nor initial proportion, so it will never occur in the DES.");
 				}
 			}
 			// The exclusions of supersedesClinicalProgression are expressed by the canonical pathways since phase 8.3: the pathways towards the

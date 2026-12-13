@@ -15,7 +15,7 @@ Background mortality with fixed Spanish tables when the population does not decl
 ## State of the patient and combination
 
 - **Active elements:** the combination methods of the `Experiment` ([OSDi-S1](../adr/osdi-s01-payoff-combination.md)) apply to the state of the patient between two consecutive events, so `MAX` is applied period by period.
-- **Developments:** not simulated (no risk, no payoffs, no state); their costs, utilities and effects are ignored with a warning.
+- **Developments ([OSDi-A22](../adr/osdi-a22-development-is-a-form-of-the-disease.md)):** a progression of type `DEVELOPMENT` in the state of the patient, which appears once, when the patient enters its context, and that nothing ends. Its risk is the proportion of the context that presents it, drawn once with a common random number of the patient for the pathway, so it is the same in every arm (`DevelopmentCondition`); without risk, it is always present (A7); in a rule of alternatives, it is chosen as any other member (A17). Its payoffs, strategies and effects on the mortality apply while the patient presents it (D24, D18). A risk with modifiers: `Unsupported`. A development whose sub-progression is another development is rejected by the wrapper (P-73).
 - **Combination rules:** read through the canonical form: alternatives, chosen when entering the context (phase 8.4, [OSDi-A17](../adr/osdi-a17-alternatives.md)); sequences, as pathways with origin and exits ([OSDi-A11](../adr/osdi-a11-sequences.md), A12, A13; phase 8.3).
 - **`supersedesClinicalProgression`:** read through the canonical form (A9, phase 8.3): the pathways towards E end what E supersedes and, if the pair is not symmetric, the pathways towards the superseded element require the absence of E. A symmetric pair does not block ([OSDi-C7](../adr/osdi-c07-origin-and-supersedes.md)).
 - **Element without risk:** always present in its context (a pathway with duration 0, [OSDi-A7](../adr/osdi-a07-always-present-appears-once.md), phase 8.4), unless it is a member of a rule of alternatives. If no pathway leads to it, it never happens (with a warning).
@@ -38,7 +38,7 @@ Background mortality with fixed Spanish tables when the population does not decl
   - every required intervention (AND, [OSDi-C1](../adr/osdi-c01-requires-conjunction.md));
   - that no overriding pathway applies (`overridesPathway`; [OSDi-C3](../adr/osdi-c03-risk-parameter-otherwise.md): the risk parameter of an element only applies if none of its pathways does).
   
-  Requiring a development: `Unsupported` (the DES does not simulate developments).
+  A pathway may require a development, as any other element (D24).
 - **Triggered pathways and death as a transition (phase 8.5):** a triggered pathway (`isTriggeredBy`, or a `requires` of an acute manifestation, A5) is evaluated at the moment of each episode (or onset) of the triggering element: if its other conditions hold, it happens at that moment with its probability per event, decided with a common random number per pathway and episode (`TriggeredCondition`, [OSDi-C5](../adr/osdi-c05-requires-present-now.md); H22, H23). A death transition with a risk competes with death (H24); a triggered one (an `InstantDeathEffect`, A6) kills at the moment of the event with its probability (H25). Both are exits of the core without origin that cause death. A triggered pathway with modifiers, or triggered by the disease: `Unsupported`.
 - **Duration 0, alternatives and initial proportion (phase 8.4):**
   - A pathway with duration 0 (an element without risk, A7) has an infinite hazard: it happens as soon as it applies, or when reaching the onset age, once (H18).
@@ -65,10 +65,10 @@ Background mortality with fixed Spanish tables when the population does not decl
 ## Target of the interventions (D1, `DESInterventionTarget`)
 
 - The population describes the patients at time 0, when the intervention is applied, and the intervention is active during the whole simulation. Target in the disease: nothing changes.
-- Chronic T: every patient starts with T (initial proportion 1, assumed with a warning if the population does not declare it); its onset is not simulated and its risk is ignored; its one-time payoffs at time 0, and its annual payoffs from time 0; its progressions are planned from time 0, as if T had just appeared (D04).
+- Chronic T (a chronic manifestation or a development, D08): every patient starts with T (initial proportion 1, assumed with a warning if the population does not declare it); its onset is not simulated and its risk is ignored; its one-time payoffs at time 0, and its annual payoffs from time 0; its progressions are planned from time 0, as if T had just appeared (D04).
 - Acute T: every patient has an episode at time 0 (`TargetEpisodePathways`), and the next ones come from its frequency (exponential rate, D07) or, if it has none, from its risk (D06; with both, the risk is ignored with a warning). The effects on the risk act from the start. The one-time payoffs of the intervention apply with each episode, including the one at time 0 (`OSDiIntervention.appliesOneTimePayoffsOn`), and its annual payoffs are ignored with a warning.
 - The other progressions at time 0 are only those declared with `hasInitialProportion`; JaDES does not deduce the progressions that precede T, and warns if every pathway to T requires a progression without a declared initial proportion.
-- `Malformed`: an explicit initial proportion of T other than 1 (D05), a prevalence lower than 1, an incidence, or an initial progression that excludes T. `Unsupported`: a development (D08), a stage, a manifestation of a development, or T with an onset or end age.
+- `Malformed`: an explicit initial proportion of T other than 1 (D05), a prevalence lower than 1, an incidence, or an initial progression that excludes T. `Unsupported`: a stage, a manifestation of a development, or T with an onset or end age.
 - If the interventions target the disease or a chronic manifestation, the one-time payoffs of a therapeutic intervention apply once, at time 0 (D03).
 
 ## Strategies, detection and payoffs of the interventions
@@ -88,4 +88,4 @@ The differences found in phase 0 were fixed in phase 8; what remains are the dec
 - C8: a risk without temporal reference is taken as an annual probability; it must be declared as an approximation (W3).
 - An `InstantDeathEffect` caused by an intervention is ignored with a warning (the tree applies it): the core has no mechanism yet for an immediate death when the intervention is applied.
 - Death is only brought forward when the state of the patient changes (see "Effects of the progressions on mortality").
-- The general effects of the progressions and of the disease on parameters are ignored; developments are not simulated.
+- The general effects of the progressions and of the disease on parameters are ignored.

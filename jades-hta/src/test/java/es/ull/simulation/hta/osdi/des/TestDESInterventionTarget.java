@@ -14,7 +14,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.osdi.des.DESTestSupport.Run;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
-import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
@@ -31,7 +30,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D06: the target is the acute manifestation ManC (cost of 2000 per episode, annual probability 0.5). The assessed intervention costs 300 per
  * episode, has an annual cost of 100 (ignored with a warning) and a hazard ratio of 0.5 on the risk of ManC.</li>
  * <li>D07: the target is the acute manifestation ManC (cost of 2000 per episode) with a frequency of 2 episodes per year and no risk.</li>
- * <li>D08: the target is a development: not supported.</li>
+ * <li>D08: the target is the development DevA (probability 0.5, ignored).</li>
  * </ul>
  */
 @OSDiTest
@@ -165,9 +164,19 @@ public class TestDESInterventionTarget {
     }
 
     @Test
-    @DisplayName("D08. A development as the target of the interventions is not supported in discrete event simulation models")
-    public void rejectsDevelopmentAsTarget() throws Exception {
-        DESTestSupport.assertRejected("D08", UnsupportedOSDiFeatureException.class, "target the development TD_D08_DevA");
+    @DisplayName("D08. If the target is a development, every patient presents it at time 0, as a chronic target, and its risk is ignored")
+    public void everyPatientStartsWithDevelopmentTarget() throws Exception {
+        final Run d08 = DESTestSupport.run("D08");
+        final DiseaseProgression devA = d08.model().getDiseaseProgression("TD_D08_DevA");
+        assertNotNull(devA);
+        assertEquals(DiseaseProgression.Type.DEVELOPMENT, devA.getType());
+        assertAll("Every patient presents DevA from time 0",
+            () -> {
+                for (Patient pat : d08.comparatorPatients()) {
+                    assertEquals(1, pat.getNDiseaseProgressions(devA), "Onsets of DevA of patient " + pat.getIdentifier());
+                    assertEquals(0L, pat.getTimeToDiseaseProgression(devA), "Onset of DevA of patient " + pat.getIdentifier());
+                }
+            });
     }
 
     @Test
