@@ -4009,12 +4009,12 @@ osdi:TT_P26_Model rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P26_Normal
 osdi:TT_P26_Normal rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:includedByModel osdi:TT_P26_Model .
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P26_Severe
 osdi:TT_P26_Severe rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:hasCost osdi:TT_P26_Severe_Cost ;
     osdi:hasEffect osdi:TT_P26_Severe_LER ;
     osdi:hasRiskCharacterization osdi:TT_P26_Severe_Risk ;
@@ -8019,13 +8019,13 @@ osdi:TT_P53_Model rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P53_Normal
 osdi:TT_P53_Normal rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:includedByModel osdi:TT_P53_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P53_Severe
 osdi:TT_P53_Severe rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:hasCost osdi:TT_P53_Severe_Cost ;
     osdi:hasEffect osdi:TT_P53_Severe_LER ;
     osdi:hasRiskCharacterization osdi:TT_P53_Severe_Risk ;
@@ -9097,7 +9097,7 @@ osdi:TT_P61_L2_Cost rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_P61_DevA
 osdi:TT_P61_DevA rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:hasCost osdi:TT_P61_DevA_Cost ;
     osdi:hasEffect osdi:TT_P61_DevA_LER ;
     osdi:hasOnsetAge osdi:TT_P61_DevA_OnsetAge ;

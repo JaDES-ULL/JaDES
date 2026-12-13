@@ -27,7 +27,7 @@ osdi:TV_OK_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasExpectedValue "0.1"^^xsd:double ;
     osdi:hasReferencePeriod osdi:TV_OK_Period .
 
-osdi:TV_OK_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_OK_A rdf:type owl:NamedIndividual , osdi:Stage ;
     osdi:hasRiskCharacterization osdi:TV_OK_A_Risk ;
     osdi:hasSubProgression osdi:TV_OK_M .
 
@@ -65,14 +65,14 @@ osdi:TV_OK_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_OK_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_OK_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_OK_S1_Risk .
 
 osdi:TV_OK_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Rate ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TV_OK_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_OK_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_OK_S2_Rate .
 
 osdi:TV_OK_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
@@ -180,11 +180,11 @@ osdi:TV_V2_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_V2_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V2_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V2_A_Risk ;
     osdi:supersedesClinicalProgression osdi:TV_V2_B .
 
-osdi:TV_V2_B rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_V2_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
 osdi:TV_V2_Alt rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
     osdi:affectsProgressionElement osdi:TV_V2_A , osdi:TV_V2_B .
@@ -240,13 +240,13 @@ osdi:TV_V4a_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_V4a_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V4a_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V4a_S1_Risk ;
     osdi:hasDuration osdi:TV_V4a_S1_Duration .
 
-osdi:TV_V4a_S2 rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_V4a_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
-osdi:TV_V4a_S3 rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_V4a_S3 rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
 osdi:TV_V4a_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
     osdi:affectsProgressionElement osdi:TV_V4a_S1 , osdi:TV_V4a_S2 , osdi:TV_V4a_S3 ;
@@ -277,11 +277,11 @@ osdi:TV_V4b_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_V4b_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V4b_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V4b_S1_Risk ;
     osdi:hasDuration osdi:TV_V4b_S1_Duration .
 
-osdi:TV_V4b_S2 rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_V4b_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
 osdi:TV_V4b_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
     osdi:affectsProgressionElement osdi:TV_V4b_S1 , osdi:TV_V4b_S2 .
@@ -310,12 +310,12 @@ osdi:TV_V4c_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_V4c_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V4c_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V4c_S1_Risk ;
     osdi:hasDuration osdi:TV_V4c_S1_Duration ;
     osdi:supersedesClinicalProgression osdi:TV_V4c_S2 .
 
-osdi:TV_V4c_S2 rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_V4c_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
 osdi:TV_V4c_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
     osdi:affectsProgressionElement osdi:TV_V4c_S1 , osdi:TV_V4c_S2 ;
@@ -341,7 +341,7 @@ osdi:TV_V6_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_V6_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V6_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V6_S1_Risk .
 
 osdi:TV_V6_S2_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
@@ -352,7 +352,7 @@ osdi:TV_V6_S2_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOrigin osdi:TV_V6_S1 ;
     osdi:hasTransitionRisk osdi:TV_V6_S2_Rate .
 
-osdi:TV_V6_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V6_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V6_S2_Pathway .
 
 osdi:TV_V6_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
@@ -456,7 +456,7 @@ osdi:TV_V7c_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasTransitionRisk osdi:TV_V7c_B_Rate ;
     osdi:hasRiskModifier osdi:TV_V7c_B_Modifier .
 
-osdi:TV_V7c_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V7c_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V7c_B_Pathway .
 
 osdi:TV_V7c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -536,7 +536,7 @@ osdi:TV_W1_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requires osdi:TV_W1_Intervention ;
     osdi:hasTransitionRisk osdi:TV_W1_A_TreatedRate .
 
-osdi:TV_W1_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W1_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W1_A_Risk , osdi:TV_W1_A_Pathway .
 
 osdi:TV_W1_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -565,7 +565,7 @@ osdi:TV_W3_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Incidence ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TV_W3_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W3_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W3_B_Risk .
 
 osdi:TV_W3_C_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
@@ -600,7 +600,7 @@ osdi:TV_W4_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requires osdi:TV_W4_OtherIntervention ;
     osdi:hasTransitionRisk osdi:TV_W4_A_Rate .
 
-osdi:TV_W4_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W4_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W4_A_Pathway .
 
 osdi:TV_W4_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
@@ -611,7 +611,7 @@ osdi:TV_W4_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOrigin osdi:TV_W4_A ;
     osdi:hasTransitionRisk osdi:TV_W4_B_Rate .
 
-osdi:TV_W4_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W4_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W4_B_Pathway .
 
 osdi:TV_W4_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -640,7 +640,7 @@ osdi:TV_W5_A_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
 osdi:TV_W5_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasTransitionRisk osdi:TV_W5_A_Rate .
 
-osdi:TV_W5_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W5_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W5_A_Risk , osdi:TV_W5_A_Pathway .
 
 osdi:TV_W5_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -904,7 +904,7 @@ osdi:TV_V7f_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasTransitionRisk osdi:TV_V7f_B_Rate ;
     osdi:hasDuration osdi:TV_V7f_B_Duration .
 
-osdi:TV_V7f_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V7f_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V7f_B_Pathway .
 
 osdi:TV_V7f_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -960,7 +960,7 @@ osdi:TV_V8_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requiresAbsenceOf osdi:TV_V8_A ;
     osdi:hasTransitionRisk osdi:TV_V8_B_Rate .
 
-osdi:TV_V8_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V8_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V8_B_Pathway .
 
 osdi:TV_V8_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -1512,7 +1512,7 @@ osdi:TV_W9_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_W9_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W9_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W9_B_Risk ;
     osdi:hasInitialProportion osdi:TV_W9_B_Initial .
 
@@ -1520,7 +1520,7 @@ osdi:TV_W9_A_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_W9_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W9_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W9_A_Risk ;
     osdi:hasInitialProportion osdi:TV_W9_A_Initial ;
     osdi:supersedesClinicalProgression osdi:TV_W9_B .
@@ -1548,11 +1548,11 @@ osdi:TV_OK6_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_OK6_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_OK6_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_OK6_S1_Risk ;
     osdi:hasDuration osdi:TV_OK6_S1_Duration .
 
-osdi:TV_OK6_S2 rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_OK6_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
 osdi:TV_OK6_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
     osdi:affectsProgressionElement osdi:TV_OK6_S1 , osdi:TV_OK6_S2 ;
@@ -1578,10 +1578,10 @@ osdi:TV_W4b_S1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TV_W4b_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_W4b_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_W4b_S1_Risk .
 
-osdi:TV_W4b_S2 rdf:type owl:NamedIndividual , osdi:Development .
+osdi:TV_W4b_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
 
 osdi:TV_W4b_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
     osdi:affectsProgressionElement osdi:TV_W4b_S1 , osdi:TV_W4b_S2 ;
@@ -1759,7 +1759,7 @@ osdi:TV_V15_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasTransitionRisk osdi:TV_V15_B_Rate ;
     osdi:hasOnsetAge osdi:TV_V15_B_Pathway_OnsetAge .
 
-osdi:TV_V15_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V15_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V15_B_Pathway ;
     osdi:hasOnsetAge osdi:TV_V15_B_OnsetAge .
 
@@ -1795,7 +1795,7 @@ osdi:TV_V8b_B_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requiresNoHistoryOf osdi:TV_V8b_A ;
     osdi:hasTransitionRisk osdi:TV_V8b_B_Rate .
 
-osdi:TV_V8b_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V8b_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V8b_B_Pathway .
 
 osdi:TV_V8b_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -1895,7 +1895,7 @@ osdi:TV_V15s_C_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
 osdi:TV_V15s_C_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasTransitionRisk osdi:TV_V15s_C_Rate .
 
-osdi:TV_V15s_C rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TV_V15s_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TV_V15s_C_Pathway ;
     osdi:hasOnsetAge osdi:TV_V15s_C_OnsetAge .
 

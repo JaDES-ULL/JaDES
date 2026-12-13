@@ -120,7 +120,7 @@ osdi:TF_F2a_E_Pathway1 rdf:type owl:NamedIndividual , osdi:Pathway ;
 osdi:TF_F2a_E_Pathway2 rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasTransitionRisk osdi:TF_F2a_E_Rate2 .
 
-osdi:TF_F2a_E rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F2a_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F2a_E_Pathway1 , osdi:TF_F2a_E_Pathway2 .
 
 osdi:TF_F2a_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -145,10 +145,10 @@ osdi:TF_F2b_B_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_LifetimeProbability ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
 
-osdi:TF_F2b_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F2b_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F2b_A_Risk .
 
-osdi:TF_F2b_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F2b_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F2b_B_Risk ;
     osdi:supersedesClinicalProgression osdi:TF_F2b_A .
 
@@ -183,10 +183,10 @@ osdi:TF_F2c_C_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOrigin osdi:TF_F2c_A ;
     osdi:hasTransitionRisk osdi:TF_F2c_C_Rate .
 
-osdi:TF_F2c_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F2c_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F2c_B_FromA .
 
-osdi:TF_F2c_C rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F2c_C rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F2c_C_FromA .
 
 osdi:TF_F2c_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -213,14 +213,14 @@ osdi:TF_F3_B_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Rate ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TF_F3_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F3_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F3_A_Risk .
 
 osdi:TF_F3_B_FromA rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOrigin osdi:TF_F3_A ;
     osdi:hasTransitionRisk osdi:TF_F3_B_Rate .
 
-osdi:TF_F3_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F3_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F3_B_FromA ;
     osdi:supersedesClinicalProgression osdi:TF_F3_A .
 
@@ -258,10 +258,10 @@ osdi:TF_F4_A_FromB rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:hasOrigin osdi:TF_F4_B ;
     osdi:hasTransitionRisk osdi:TF_F4_A_Rate .
 
-osdi:TF_F4_A rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F4_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F4_A_Risk , osdi:TF_F4_A_FromB .
 
-osdi:TF_F4_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F4_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F4_B_FromA .
 
 osdi:TF_F4_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -337,7 +337,7 @@ osdi:TF_F6_B_AfterA rdf:type owl:NamedIndividual , osdi:Pathway ;
     osdi:requiresHistoryOf osdi:TF_F6_A ;
     osdi:hasTransitionRisk osdi:TF_F6_B_Rate .
 
-osdi:TF_F6_B rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F6_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F6_B_AfterA .
 
 osdi:TF_F6_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -362,7 +362,7 @@ osdi:TF_F7_E_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter
     osdi:hasDataItemType osdi:DI_Other ;
     osdi:hasExpectedValue "40.0"^^xsd:double .
 
-osdi:TF_F7_E rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F7_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F7_E_Risk ;
     osdi:hasOnsetAge osdi:TF_F7_E_OnsetAge .
 
@@ -382,7 +382,7 @@ osdi:TF_F8_E_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter
     osdi:hasDataItemType osdi:DI_Other ;
     osdi:hasExpectedValue "5.0"^^xsd:double .
 
-osdi:TF_F8_E rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F8_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasDuration osdi:TF_F8_E_Duration .
 
 osdi:TF_F8_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
@@ -404,7 +404,7 @@ osdi:TF_F8b_E_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParamete
     osdi:hasDataItemType osdi:DI_Other ;
     osdi:hasExpectedValue "5.0"^^xsd:double .
 
-osdi:TF_F8b_E rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_F8b_E rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_F8b_E_Risk ;
     osdi:hasDuration osdi:TF_F8b_E_Duration .
 
@@ -621,13 +621,13 @@ osdi:TF_SeqA_S3_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter 
     osdi:hasDataItemType osdi:DI_Rate ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TF_SeqA_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_SeqA_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_SeqA_S1_Risk .
 
-osdi:TF_SeqA_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_SeqA_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_SeqA_S2_Rate .
 
-osdi:TF_SeqA_S3 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_SeqA_S3 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_SeqA_S3_Rate .
 
 osdi:TF_SeqA_Seq rdf:type owl:NamedIndividual , osdi:SequentialCombinationRule ;
@@ -666,17 +666,17 @@ osdi:TF_SeqB_S3_Rate rdf:type owl:NamedIndividual , osdi:DeterministicParameter 
     osdi:hasDataItemType osdi:DI_Rate ;
     osdi:hasExpectedValue "0.1"^^xsd:double .
 
-osdi:TF_SeqB_S1 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_SeqB_S1 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_SeqB_S1_Risk .
 
-osdi:TF_SeqB_S2 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_SeqB_S2 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_SeqB_S2_Rate .
 
 osdi:TF_SeqB_S3_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Other ;
     osdi:hasExpectedValue "4.0"^^xsd:double .
 
-osdi:TF_SeqB_S3 rdf:type owl:NamedIndividual , osdi:Development ;
+osdi:TF_SeqB_S3 rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TF_SeqB_S3_Rate ;
     osdi:hasDuration osdi:TF_SeqB_S3_Duration .
 

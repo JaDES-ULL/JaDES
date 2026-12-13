@@ -1883,13 +1883,13 @@ osdi:TT_N12_Model rdf:type owl:NamedIndividual ,
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N12_Normal
 osdi:TT_N12_Normal rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:includedByModel osdi:TT_N12_Model .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TT_N12_Severe
 osdi:TT_N12_Severe rdf:type owl:NamedIndividual ,
-        osdi:Development ;
+        osdi:ChronicManifestation ;
     osdi:hasCost osdi:TT_N12_Severe_Cost ;
     osdi:hasEffect osdi:TT_N12_Severe_LER ;
     osdi:hasRiskCharacterization osdi:TT_N12_Severe_Risk ;
