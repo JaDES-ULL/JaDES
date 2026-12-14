@@ -32,7 +32,8 @@ public class CostListener extends OutcomeListener {
 	@Override
 	public double getPeriodValue(Patient pat, double initT, double endT) {
 		return pat.getIntervention().getCostWithinPeriod(pat, initT, endT, discountRate) +
-			pat.getDisease().getCostWithinPeriod(pat, initT, endT, discountRate);
+			pat.getDisease().getCostWithinPeriod(pat, initT, endT, discountRate) +
+			pat.getProcess().getCostWithinPeriod(pat, initT, endT, discountRate);
 	}
 
 	@Override
@@ -58,12 +59,20 @@ public class CostListener extends OutcomeListener {
 				// ...plus the one-time cost that the disease applies at the start (e.g., that of its strategies)
 				value += pat.getDisease().getStartOfSimulationCost(pat, ts, discountRate);
 				break;
+			case PAYOFF:
+				value = pInfo.getPayoff().getCost(pat, discountRate);
+				break;
 			case DEATH:
 				break;
 			default:
 				break;			
 		}
 		return value;
+	}
+
+	@Override
+	public double getPendingValue(Patient pat, es.ull.simulation.hta.outcomes.OneTimePayoff payoff) {
+		return payoff.getCost(pat, discountRate);
 	}
 
 }

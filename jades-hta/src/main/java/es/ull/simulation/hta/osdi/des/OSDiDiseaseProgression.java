@@ -270,11 +270,30 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	}
 
 	/**
+	 * Returns true if the one-time payoffs of this progression in the arm of the patient are deferred until the course of its strategies settles
+	 * (decision A of P-21, see {@link OSDiPatientProcess})
+	 */
+	private boolean defersOneTimePayoffs(Patient pat) {
+		return getModel().getStrategyPayoffs().defersOneTimePayoffs(pat.getIntervention(), progressionWrapper.getIndividualIRI());
+	}
+
+	/**
 	 * Adds the one-time costs beyond the first one (P-18) and those of the strategies of the progression in the arm of the patient, at its onset or
-	 * with each episode (D2)
+	 * with each episode (D2). They are deferred if the progression has a course of strategies in the arm (P-21, see {@link #getOnsetCost(Patient, double, Discount)})
 	 */
 	@Override
 	public double getStartingCost(Patient pat, double time, Discount discountRate) {
+		return defersOneTimePayoffs(pat) ? 0.0 : getOnsetCost(pat, time, discountRate);
+	}
+
+	/**
+	 * Returns the one-time costs of this progression at its onset or with each episode, whether deferred or not (see {@link #getStartingCost(Patient, double, Discount)})
+	 * @param pat A patient
+	 * @param time The moment of the onset, in years
+	 * @param discountRate The discount rate
+	 * @return the one-time costs of this progression at its onset, discounted
+	 */
+	public double getOnsetCost(Patient pat, double time, Discount discountRate) {
 		return super.getStartingCost(pat, time, discountRate) + ownPayoffs.getStartingCost(pat, time, discountRate) + getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
 	}
 
@@ -292,6 +311,15 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	 */
 	@Override
 	public double getStartingDisutility(Patient pat) {
+		return defersOneTimePayoffs(pat) ? 0.0 : getOnsetDisutility(pat);
+	}
+
+	/**
+	 * Returns the one-time disutility of this progression at its onset or with each episode, whether deferred or not (see {@link #getStartingDisutility(Patient)})
+	 * @param pat A patient
+	 * @return the one-time disutility of this progression at its onset
+	 */
+	public double getOnsetDisutility(Patient pat) {
 		return super.getStartingDisutility(pat) + ownPayoffs.getStartingDisutility(pat) + getStrategyPayoffs(pat).getStartingDisutility(pat);
 	}
 	

@@ -1,7 +1,7 @@
 # OSDi-D6: Efficacy, times to event and resolution
 
 - **Date:** 2026-11-15 (revised on 2026-11-17)
-- **Status:** Accepted
+- **Status:** Accepted; amended by [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) (in a DES, resolving removes the health condition from the state)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.3
 

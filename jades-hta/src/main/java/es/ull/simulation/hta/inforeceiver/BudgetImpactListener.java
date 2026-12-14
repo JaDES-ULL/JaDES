@@ -53,7 +53,12 @@ public class BudgetImpactListener extends BasicHTAListener {
 							if (endYear > initYear) {
 								update(pat.getnIntervention(), pat.getDisease().getAnnualizedCostWithinPeriod(pat, initYear, endYear, Discount.ZERO_DISCOUNT), initYear);
 								update(pat.getnIntervention(), pat.getIntervention().getAnnualizedCostWithinPeriod(pat, initYear, endYear, Discount.ZERO_DISCOUNT), initYear);
-							}						
+								update(pat.getnIntervention(), pat.getProcess().getCostWithinPeriod(pat, initYear, endYear, Discount.ZERO_DISCOUNT), initYear);
+							}
+							// The one-time payoffs that the process of the patient has not valued yet
+							for (es.ull.simulation.hta.outcomes.OneTimePayoff payoff : pat.getProcess().getPendingPayoffs(pat)) {
+								update(pat.getnIntervention(), payoff.getCost(pat, Discount.ZERO_DISCOUNT), Math.min(endYear, timeHorizon));
+							}
 						}
 					}
 				}
@@ -70,6 +75,7 @@ public class BudgetImpactListener extends BasicHTAListener {
 							if (timeHorizon > initYear) {
 								update(pat.getnIntervention(), pat.getDisease().getAnnualizedCostWithinPeriod(pat, initYear, timeHorizon, Discount.ZERO_DISCOUNT), initYear);
 								update(pat.getnIntervention(), pat.getIntervention().getAnnualizedCostWithinPeriod(pat, initYear, timeHorizon, Discount.ZERO_DISCOUNT), initYear);
+								update(pat.getnIntervention(), pat.getProcess().getCostWithinPeriod(pat, initYear, timeHorizon, Discount.ZERO_DISCOUNT), initYear);
 							}
 						}
 					}
@@ -98,6 +104,10 @@ public class BudgetImpactListener extends BasicHTAListener {
 						// ...plus the one-time cost that the disease applies at the start (e.g., that of its strategies)
 						update(pat.getnIntervention(), pat.getDisease().getStartOfSimulationCost(pat, endYear, Discount.ZERO_DISCOUNT), endYear);
 						break;
+					case PAYOFF:
+						// The one-time payoffs valued by the process of the patient (not discounted), in the year when they are valued
+						update(pat.getnIntervention(), pInfo.getPayoff().getCost(pat, Discount.ZERO_DISCOUNT), endYear);
+						break;
 					case DEATH:
 						break;
 					default:
@@ -109,6 +119,7 @@ public class BudgetImpactListener extends BasicHTAListener {
 						if (endYear > initYear) {
 							update(pat.getnIntervention(), pat.getDisease().getAnnualizedCostWithinPeriod(pat, initYear, timeHorizon, Discount.ZERO_DISCOUNT), initYear);
 							update(pat.getnIntervention(), pat.getIntervention().getAnnualizedCostWithinPeriod(pat, initYear, timeHorizon, Discount.ZERO_DISCOUNT), initYear);
+							update(pat.getnIntervention(), pat.getProcess().getCostWithinPeriod(pat, initYear, endYear, Discount.ZERO_DISCOUNT), initYear);
 						}
 					}
 					// Update lastYears

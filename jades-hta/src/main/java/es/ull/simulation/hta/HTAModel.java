@@ -417,6 +417,15 @@ public class HTAModel {
 	}
 
 	/**
+	 * Creates the process that this model attaches to a patient when it starts the simulation (see {@link PatientProcess}). By default, none.
+	 * @param pat The patient
+	 * @return the process of the patient
+	 */
+	public PatientProcess createPatientProcess(Patient pat) {
+		return PatientProcess.NONE;
+	}
+
+	/**
 	 * Adds a conditional modifier of a parameter, which applies to the patients that meet its condition, whatever their intervention (e.g.,
 	 * the effect of a progression while it is in the state of the patient). The conditional modifiers of a parameter are combined with the
 	 * modifier of the intervention of the patient in the order of their operations (see

@@ -1,7 +1,7 @@
 # OSDi-D4: Outcomes of a strategy
 
 - **Date:** 2026-11-15
-- **Status:** Accepted; amended by OSDi 1.4 (OSDi-S7: the next strategy may be a rule of alternatives, not a group)
+- **Status:** Accepted; amended by OSDi 1.4 (OSDi-S7: the next strategy may be a rule of alternatives, not a group) and by [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) (the DES simulates the outcomes)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.3
 

@@ -25,6 +25,7 @@ public class PatientInfo extends SimulationInfo {
 			END_MANIF ("MANIFESTATION ENDS"),
 			DIAGNOSIS ("PATIENT DIAGNOSED"),
 			SCREEN ("PATIENT SCREENED"),
+			PAYOFF ("ONE-TIME PAYOFF"),
 			DEATH ("PATIENT DIES");
 			
 			private final String description;
@@ -45,6 +46,8 @@ public class PatientInfo extends SimulationInfo {
 	final private Type type;
 	/** Description of the acute or chronic manifestation */
 	final private Named cause;
+	/** The one-time payoffs valued by the process of the patient, for a piece of information of type {@link Type#PAYOFF}; null otherwise */
+	final private es.ull.simulation.hta.outcomes.OneTimePayoff payoff;
 
 	/**
 	 * Standard constructor that uses all the parameters
@@ -59,6 +62,30 @@ public class PatientInfo extends SimulationInfo {
 		this.patient = patient;
 		this.type = type;
 		this.cause = cause;
+		this.payoff = null;
+	}
+
+	/**
+	 * Piece of information related to one-time payoffs valued by the process of the patient (see {@link es.ull.simulation.hta.PatientProcess})
+	 * @param simul Simulation that emits this piece of information 
+	 * @param patient A patient
+	 * @param payoff The one-time payoffs
+	 * @param ts Simulation time when this piece of information occurs
+	 */
+	public PatientInfo(Simulation simul, Patient patient, es.ull.simulation.hta.outcomes.OneTimePayoff payoff, long ts) {
+		super(simul, ts);
+		this.patient = patient;
+		this.type = Type.PAYOFF;
+		this.cause = null;
+		this.payoff = payoff;
+	}
+
+	/**
+	 * Returns the one-time payoffs of a piece of information of type {@link Type#PAYOFF}
+	 * @return the one-time payoffs, or null for other types
+	 */
+	public es.ull.simulation.hta.outcomes.OneTimePayoff getPayoff() {
+		return payoff;
 	}
 
 	/**

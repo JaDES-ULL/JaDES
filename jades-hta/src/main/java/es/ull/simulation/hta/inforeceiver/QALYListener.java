@@ -40,6 +40,9 @@ public class QALYListener extends OutcomeListener {
 	public double getOneTimeValue(Patient pat, PatientInfo pInfo, double ts) {
 		double value = 0.0;
 		switch(pInfo.getType()) {
+			case PAYOFF:
+				// Already discounted to the moment when each payoff applies
+				return pInfo.getPayoff().getQALYs(pat, discountRate);
 			case DIAGNOSIS:
 				value = -pat.getDisease().getStartingDisutility(pat);
 				break;
@@ -66,5 +69,10 @@ public class QALYListener extends OutcomeListener {
 				break;			
 		}
 		return discountRate.applyPunctualDiscount(value, ts);
+	}
+
+	@Override
+	public double getPendingValue(Patient pat, es.ull.simulation.hta.outcomes.OneTimePayoff payoff) {
+		return payoff.getQALYs(pat, discountRate);
 	}
 }

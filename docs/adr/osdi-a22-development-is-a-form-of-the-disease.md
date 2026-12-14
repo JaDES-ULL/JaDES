@@ -1,7 +1,7 @@
 # OSDi-A22: A development is a form of presentation of the disease
 
 - **Date:** 2026-12-13
-- **Status:** Accepted
+- **Status:** Accepted; amended by [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) (a strategy may resolve a development)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.4
 

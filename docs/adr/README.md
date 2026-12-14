@@ -5,7 +5,7 @@ Each file records one decision: its context, what was decided, the alternatives 
 ## Naming
 
 - **Architecture and process:** `adr-NNN-<slug>.md`, numbered sequentially (ADR-001, ADR-002…).
-- **Semantics of OSDi:** `osdi-<id>-<slug>.md`, keeping the ids already used in the code, the tests and the archived plans: `D1`–`D11` (OSDi 1.3), `C1`–`C12` (OSDi 1.4), `A<n>` (canonical forms, phase 5 of the 1.4 plan) and `S<n>` (decided semantics that had no id). In the text, write them as `OSDi-D1`, `OSDi-C3`…, so that they are not confused with the test cases of the same letter (e.g., the DES cases D01–D16).
+- **Semantics of OSDi:** `osdi-<id>-<slug>.md`, keeping the ids already used in the code, the tests and the archived plans: `D1`–`D12` (OSDi 1.3 vocabulary), `C1`–`C12` (OSDi 1.4), `A<n>` (canonical forms, phase 5 of the 1.4 plan) and `S<n>` (decided semantics that had no id). In the text, write them as `OSDi-D1`, `OSDi-C3`…, so that they are not confused with the test cases of the same letter (e.g., the DES cases D01–D16).
 
 ## Index
 
@@ -45,14 +45,15 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [OSDi-D1](osdi-d01-intervention-target.md) | Target of an intervention | Accepted | 2026-11-15 |
 | [OSDi-D2](osdi-d02-strategy-replacement.md) | The strategies of an intervention are replacement effects | Accepted (amended by OSDi-S7) | 2026-11-15 |
 | [OSDi-D3](osdi-d03-effect-magnitude.md) | Semantics of the magnitude of an effect | Accepted | 2026-11-13 |
-| [OSDi-D4](osdi-d04-strategy-outcomes.md) | Outcomes of a strategy | Accepted (amended by OSDi-S7) | 2026-11-15 |
-| [OSDi-D5](osdi-d05-fails-if-health-condition.md) | A strategy may fail when a health condition appears | Accepted | 2026-11-19 |
-| [OSDi-D6](osdi-d06-efficacy-time-to-event.md) | Efficacy, times to event and resolution | Accepted | 2026-11-15 |
+| [OSDi-D4](osdi-d04-strategy-outcomes.md) | Outcomes of a strategy | Accepted (amended by OSDi-S7 and OSDi-D12) | 2026-11-15 |
+| [OSDi-D5](osdi-d05-fails-if-health-condition.md) | A strategy may fail when a health condition appears | Accepted (amended by OSDi-D12) | 2026-11-19 |
+| [OSDi-D6](osdi-d06-efficacy-time-to-event.md) | Efficacy, times to event and resolution | Accepted (amended by OSDi-D12) | 2026-11-15 |
 | [OSDi-D7](osdi-d07-one-time-utilities.md) | One-time utilities are QALY losses | Accepted | 2026-11-15 |
 | [OSDi-D8](osdi-d08-adverse-events.md) | Adverse events | Accepted | 2026-11-16 |
 | [OSDi-D9](osdi-d09-relapses-and-recurrences.md) | Relapses and recurrences, without new vocabulary | Accepted | 2026-11-17 |
 | [OSDi-D10](osdi-d10-population-defaults.md) | Population without age, sex, life expectancy or base utility | Accepted | 2026-11-19 |
 | [OSDi-D11](osdi-d11-detection-properties.md) | Detection properties belong to detection strategies | Accepted | 2026-11-15 |
+| [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) | Resolution of a health condition, and the courses of strategies in the DES | Accepted | 2026-12-14 |
 
 #### OSDi 1.4
 
@@ -84,7 +85,7 @@ Only the short forms whose expansion involved a decision have an ADR; the rest a
 | [OSDi-A17](osdi-a17-alternatives.md) | Alternatives between progression elements | Accepted | 2026-11-30 |
 | [OSDi-A20](osdi-a20-initial-proportion.md) | Initial proportion of an element | Accepted | 2026-11-30 |
 | [OSDi-A21](osdi-a21-acute-risk-and-frequency.md) | Acute manifestation with a risk and a frequency | Accepted | 2026-11-30 |
-| [OSDi-A22](osdi-a22-development-is-a-form-of-the-disease.md) | A development is a form of presentation of the disease | Accepted | 2026-12-13 |
+| [OSDi-A22](osdi-a22-development-is-a-form-of-the-disease.md) | A development is a form of presentation of the disease | Accepted (amended by OSDi-D12) | 2026-12-13 |
 
 #### Decided semantics without an id
 

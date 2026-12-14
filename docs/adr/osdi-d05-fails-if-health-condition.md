@@ -1,7 +1,7 @@
 # OSDi-D5: A strategy may fail when a health condition appears
 
 - **Date:** 2026-11-19 (the range of `failsIf` changed on 2026-11-15)
-- **Status:** Accepted
+- **Status:** Accepted; amended by [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) (the DES simulates `failsIf`)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.3
 

@@ -1,0 +1,683 @@
+package es.ull.simulation.hta.osdi.des;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import org.semanticweb.owlapi.model.IRI;
+
+import es.ull.simulation.hta.Patient;
+import es.ull.simulation.hta.PatientProcess;
+import es.ull.simulation.hta.interventions.Intervention;
+import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
+import es.ull.simulation.hta.osdi.ontology.NextStrategy;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
+import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
+import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
+import es.ull.simulation.hta.osdi.ontology.StrategyWrapper.Outcome;
+import es.ull.simulation.hta.outcomes.OneTimePayoff;
+import es.ull.simulation.hta.params.Discount;
+import es.ull.simulation.hta.progression.DiseaseProgression;
+import es.ull.simulation.model.DiscreteEvent;
+import es.ull.simulation.model.TimeUnit;
+
+/**
+ * The courses of the strategies that a patient follows in a discrete event simulation model (P-21, see {@link DESStrategyPayoffs.Course}). Each episode
+ * of a health condition with a course in the arm of the patient starts it: the disease at the start of the simulation; a chronic manifestation, stage or
+ * development at its onset; an acute manifestation with each episode.
+ * <ul>
+ * <li>The strategies with outcomes of the health condition start with the episode, and the patient chooses one of the strategies of each of its rules of
+ * alternative strategies, with their proportions (none, with the null option).</li>
+ * <li>One of the outcomes of a strategy happens at its evaluation time since the start of the strategy (at its start, if it has none): each outcome has
+ * the probability of its risk (a time to event T is the probability 1 - e^(-τ/T), where τ is the evaluation time or, without it, the time horizon), and
+ * the outcome without risk takes the rest. A strategy that fails if a health condition appears (failsIf) fails when the health condition appears while
+ * the strategy is applied; otherwise, it succeeds while the episode lasts.</li>
+ * <li>The strategy, or one of the alternative strategies, that follows the outcome starts when it happens. Cycles are allowed.</li>
+ * <li>The annual payoffs of a strategy with outcomes apply from its start until its outcome, if the outcome is followed by another strategy or resolves
+ * the health condition, and while the health condition lasts otherwise. Those of a strategy without outcomes apply from its start while the health
+ * condition lasts. The annual payoffs of the strategies of an acute manifestation are ignored.</li>
+ * <li>If the outcome resolves the health condition, the health condition leaves the state of the patient, and so does whatever has it as its context,
+ * unless another context is still present, in cascade (see {@link OSDiDESModel#getContexts(DiseaseProgression)}). A manifestation or stage may appear
+ * again through its pathways; a development does not, since it is drawn once on entering its context. Resolving the disease cures the patient
+ * (see {@link Patient#cure()}). The course of the resolved health condition goes on.</li>
+ * <li>The episode of a health condition that ends otherwise (naturally, or because its context was resolved) stops its course.</li>
+ * </ul>
+ * The effects of the outcomes on parameters apply while the episode where they happened lasts. The one-time payoffs of a health condition with a
+ * course (its own and those of its strategies and outcomes) are deferred until its course settles, i.e., when no outcome is pending, the episode ends,
+ * the patient dies or the simulation ends, so that they are valued with the effects of the outcomes of the episode (decision A of P-21). They are
+ * accounted and discounted at the moment when each of them applies.
+ */
+public final class OSDiPatientProcess implements PatientProcess {
+	/** The maximum number of steps of the courses of an episode at the same moment, to stop the cycles that would never advance the time */
+	private static final int MAX_STEPS_AT_THE_SAME_TIME = 10000;
+	private final OSDiDESModel model;
+	private final DESStrategyPayoffs payoffs;
+	private final Patient pat;
+	private final Intervention arm;
+	/** The episodes that have not finished */
+	private final List<Episode> episodes = new ArrayList<>();
+	/** The number of episodes of each health condition, to identify the random numbers of each one */
+	private final Map<IRI, Integer> nEpisodes = new HashMap<>();
+
+	/**
+	 * Creates the process of a patient
+	 * @param model The model
+	 * @param pat The patient
+	 */
+	public OSDiPatientProcess(OSDiDESModel model, Patient pat) {
+		this.model = model;
+		this.payoffs = model.getStrategyPayoffs();
+		this.pat = pat;
+		this.arm = pat.getIntervention();
+	}
+
+	/**
+	 * A one-time payoff that applies at a moment
+	 */
+	private interface Deferred {
+		double getCost(Discount discountRate);
+
+		double getDisutility();
+
+		double getTime();
+	}
+
+	/**
+	 * The one-time payoffs of a set of strategy payoffs at a moment
+	 */
+	private record DeferredPayoffs(Patient pat, DESStrategyPayoffs.Payoffs source, double time) implements Deferred {
+		@Override
+		public double getCost(Discount discountRate) {
+			return source.getStartingCost(pat, time, discountRate);
+		}
+
+		@Override
+		public double getDisutility() {
+			return source.getStartingDisutility(pat);
+		}
+
+		@Override
+		public double getTime() {
+			return time;
+		}
+	}
+
+	/**
+	 * The one-time payoffs of the onset of a progression
+	 */
+	private record DeferredOnset(Patient pat, OSDiDiseaseProgression progression, double time) implements Deferred {
+		@Override
+		public double getCost(Discount discountRate) {
+			return progression.getOnsetCost(pat, time, discountRate);
+		}
+
+		@Override
+		public double getDisutility() {
+			return progression.getOnsetDisutility(pat);
+		}
+
+		@Override
+		public double getTime() {
+			return time;
+		}
+	}
+
+	/**
+	 * The one-time payoffs of an episode, valued when its course settles
+	 */
+	private record EpisodePayoff(List<Deferred> deferred) implements OneTimePayoff {
+		@Override
+		public double getCost(Patient pat, Discount discountRate) {
+			double cost = 0.0;
+			for (Deferred item : deferred) {
+				cost += item.getCost(discountRate);
+			}
+			return cost;
+		}
+
+		@Override
+		public double getQALYs(Patient pat, Discount discountRate) {
+			double qalys = 0.0;
+			for (Deferred item : deferred) {
+				qalys -= discountRate.applyPunctualDiscount(item.getDisutility(), item.getTime());
+			}
+			return qalys;
+		}
+	}
+
+	/**
+	 * The annual payoffs of a strategy, from a moment until another one or, if open, until now
+	 */
+	private static final class Annual {
+		private final DESStrategyPayoffs.Payoffs source;
+		private final double from;
+		private double to = Double.NaN;
+
+		private Annual(DESStrategyPayoffs.Payoffs source, double from) {
+			this.source = source;
+			this.from = from;
+		}
+
+		private boolean isOpen() {
+			return Double.isNaN(to);
+		}
+
+		private void close(double time) {
+			if (isOpen()) {
+				to = time;
+			}
+		}
+
+		private double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+			final double start = Math.max(initYear, from);
+			final double end = isOpen() ? endYear : Math.min(endYear, to);
+			return (end > start) ? source.getCostWithinPeriod(pat, start, end, discountRate) : 0.0;
+		}
+	}
+
+	/**
+	 * An episode of a health condition with a course
+	 */
+	private final class Episode {
+		private final HealthConditionWrapper healthCondition;
+		/** The progression of the episode; null for the disease */
+		private final OSDiDiseaseProgression progression;
+		private final boolean acute;
+		private final int index;
+		/** True while the health condition is in the state of the patient (always false for an acute manifestation) */
+		private boolean present;
+		private final List<Deferred> deferred = new ArrayList<>();
+		/** The explicit outcomes that happened in the episode */
+		private final Set<IRI> outcomes = new HashSet<>();
+		/** The annual payoffs of the strategies of the episode */
+		private final List<Annual> annual = new ArrayList<>();
+		/** The strategies whose outcome is pending */
+		private final List<Run> runs = new ArrayList<>();
+		private long lastStepTs = -1;
+		private int stepsAtTheSameTime = 0;
+
+		private Episode(HealthConditionWrapper healthCondition, OSDiDiseaseProgression progression) {
+			this.healthCondition = healthCondition;
+			this.progression = progression;
+			this.acute = DESStrategyPayoffs.isAcute(healthCondition);
+			this.index = nEpisodes.merge(healthCondition.getIndividualIRI(), 1, Integer::sum);
+			this.present = !acute;
+		}
+
+		private String key(String path) {
+			return "COURSE_" + healthCondition.getShortName() + "_" + index + "_" + path;
+		}
+
+		/**
+		 * Counts a step of the course, and stops the cycles that never advance the time
+		 */
+		private void step() {
+			final long ts = pat.getTs();
+			if (ts == lastStepTs) {
+				if (++stepsAtTheSameTime > MAX_STEPS_AT_THE_SAME_TIME) {
+					throw new IllegalStateException("The course of the strategies of " + healthCondition.getShortName() + " applied more than " + MAX_STEPS_AT_THE_SAME_TIME
+						+ " strategies at the same moment. Its chain of strategies has a cycle whose outcomes have no evaluation time, so the time never advances.");
+				}
+			}
+			else {
+				lastStepTs = ts;
+				stepsAtTheSameTime = 0;
+			}
+		}
+	}
+
+	/**
+	 * A strategy with outcomes of an episode, whose outcome is pending
+	 */
+	private final class Run {
+		private final Episode episode;
+		private final StrategyWrapper strategy;
+		/** The position of the strategy in the course, which identifies its random numbers, the same in every arm (common random numbers) */
+		private final String path;
+		/** The annual payoffs of the strategy; null if it has none */
+		private final Annual annual;
+		/** The progression whose appearance makes the strategy fail (failsIf), if it is waiting for it */
+		private DiseaseProgression failureCondition = null;
+		private Outcome failure = null;
+		private DiscreteEvent event = null;
+
+		private Run(Episode episode, StrategyWrapper strategy, String path, Annual annual) {
+			this.episode = episode;
+			this.strategy = strategy;
+			this.path = path;
+			this.annual = annual;
+		}
+
+		private void cancel() {
+			if (event != null) {
+				event.cancel();
+			}
+		}
+	}
+
+	/**
+	 * The event of an outcome of a strategy
+	 */
+	private final class OutcomeEvent extends DiscreteEvent {
+		private final Run run;
+		private final Outcome outcome;
+
+		private OutcomeEvent(long ts, Run run, Outcome outcome) {
+			super(ts);
+			this.run = run;
+			this.outcome = outcome;
+		}
+
+		@Override
+		public void event() {
+			if (!pat.isDead()) {
+				outcomeHappened(run, outcome);
+			}
+		}
+	}
+
+	/**
+	 * The event that starts a course after the onset of a health condition, so that the course does not run within the events of the patient
+	 */
+	private final class StartEvent extends DiscreteEvent {
+		private final Episode episode;
+
+		private StartEvent(long ts, Episode episode) {
+			super(ts);
+			this.episode = episode;
+		}
+
+		@Override
+		public void event() {
+			if (!pat.isDead() && episodes.contains(episode)) {
+				startCourse(episode);
+			}
+		}
+	}
+
+	private double now() {
+		return model.simulationTimeToYears(TimeUnit.DAY.convert(pat.getTs(), pat.getSimulation().getTimeUnit()));
+	}
+
+	private double getValue(ParameterWrapper param) {
+		return model.getParameterValue(param.getShortName(), pat);
+	}
+
+	@Override
+	public void patientStarted(Patient pat) {
+		if (!pat.getDisease().equals(model.HEALTHY)) {
+			final OSDiDisease disease = (OSDiDisease) pat.getDisease();
+			if (payoffs.defersOneTimePayoffs(arm, disease.getDiseaseWrapper().getIndividualIRI())) {
+				final Episode episode = new Episode(disease.getDiseaseWrapper(), null);
+				episode.deferred.add(new DeferredPayoffs(pat, payoffs.get(arm, disease.getDiseaseWrapper().getIndividualIRI()), now()));
+				open(episode);
+			}
+		}
+		// The progressions that the patient presents at the start were notified before the process was created
+		for (DiseaseProgression progression : new ArrayList<>(pat.getState())) {
+			progressionStarted(pat, progression);
+		}
+	}
+
+	@Override
+	public void progressionStarted(Patient pat, DiseaseProgression progression) {
+		// The strategies that fail if this progression appears
+		for (Episode episode : new ArrayList<>(episodes)) {
+			for (Run run : episode.runs) {
+				if (progression.equals(run.failureCondition)) {
+					run.failureCondition = null;
+					run.event = new OutcomeEvent(pat.getTs(), run, run.failure);
+					pat.scheduleProcessEvent(run.event);
+				}
+			}
+		}
+		if (progression instanceof OSDiDiseaseProgression osdiProgression
+				&& payoffs.defersOneTimePayoffs(arm, osdiProgression.getProgressionWrapper().getIndividualIRI())) {
+			final Episode episode = new Episode(osdiProgression.getProgressionWrapper(), osdiProgression);
+			episode.deferred.add(new DeferredOnset(pat, osdiProgression, now()));
+			open(episode);
+		}
+	}
+
+	@Override
+	public void progressionEnded(Patient pat, DiseaseProgression progression) {
+		for (Episode episode : new ArrayList<>(episodes)) {
+			if (episode.present && progression.equals(episode.progression)) {
+				finish(episode);
+			}
+		}
+	}
+
+	@Override
+	public void beforeDeath(Patient pat) {
+		for (Episode episode : new ArrayList<>(episodes)) {
+			finish(episode);
+		}
+	}
+
+	@Override
+	public Collection<OneTimePayoff> getPendingPayoffs(Patient pat) {
+		final List<OneTimePayoff> pending = new ArrayList<>();
+		for (Episode episode : episodes) {
+			if (!episode.deferred.isEmpty()) {
+				pending.add(new EpisodePayoff(List.copyOf(episode.deferred)));
+			}
+		}
+		return pending;
+	}
+
+	@Override
+	public double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+		double cost = 0.0;
+		for (Episode episode : episodes) {
+			for (Annual annual : episode.annual) {
+				cost += annual.getCostWithinPeriod(pat, initYear, endYear, discountRate);
+			}
+		}
+		return cost;
+	}
+
+	@Override
+	public double getAnnualDisutility(Patient pat) {
+		double disutility = 0.0;
+		for (Episode episode : episodes) {
+			for (Annual annual : episode.annual) {
+				if (annual.isOpen()) {
+					disutility += annual.source.getAnnualDisutility(pat);
+				}
+			}
+		}
+		return disutility;
+	}
+
+	/**
+	 * Returns true if one of the outcomes happened in an episode that has not finished, so its effects apply
+	 * @param outcomes The IRIs of the outcomes
+	 * @return true if one of the outcomes happened in an episode that has not finished
+	 */
+	public boolean hasOutcome(Set<IRI> outcomes) {
+		for (Episode episode : episodes) {
+			for (IRI outcome : episode.outcomes) {
+				if (outcomes.contains(outcome)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Opens an episode: its course starts with an event at the current moment
+	 */
+	private void open(Episode episode) {
+		episodes.add(episode);
+		pat.scheduleProcessEvent(new StartEvent(pat.getTs(), episode));
+	}
+
+	/**
+	 * Starts the course of an episode: its strategies with outcomes, and the strategies chosen from its rules of alternative strategies
+	 */
+	private void startCourse(Episode episode) {
+		final DESStrategyPayoffs.Course course = payoffs.getCourse(arm, episode.healthCondition.getIndividualIRI());
+		int i = 0;
+		for (StrategyWrapper strategy : course.strategies()) {
+			start(episode, strategy, Integer.toString(i++));
+		}
+		for (NextStrategy choice : course.choices()) {
+			final String path = Integer.toString(i++);
+			final Optional<StrategyWrapper> chosen = choose(choice, episode.key(path + "_CHOICE"));
+			if (chosen.isPresent()) {
+				start(episode, chosen.get(), path);
+			}
+		}
+		checkSettled(episode);
+	}
+
+	/**
+	 * Chooses one of the alternative strategies of a rule, with their proportions (or none, with the null option)
+	 */
+	private Optional<StrategyWrapper> choose(NextStrategy next, String key) {
+		if (!next.isPresent()) {
+			return Optional.empty();
+		}
+		if (!next.isRule()) {
+			return next.single();
+		}
+		final double rnd = pat.getRandomNumber(key);
+		double accumulated = 0.0;
+		Optional<StrategyWrapper> rest = Optional.empty();
+		for (NextStrategy.Alternative alternative : next.alternatives()) {
+			if (alternative.proportion().isPresent()) {
+				accumulated += getValue(alternative.proportion().get());
+				if (rnd < accumulated) {
+					return Optional.of(alternative.strategy());
+				}
+			}
+			else {
+				rest = Optional.of(alternative.strategy());
+			}
+		}
+		// The strategy without proportion, or the null option, takes the rest
+		return rest;
+	}
+
+	/**
+	 * Starts a strategy in an episode: its one-time payoffs apply now, and its annual payoffs from now. If it has outcomes, one of them is drawn
+	 * and scheduled, unless it fails if a health condition appears
+	 */
+	private void start(Episode episode, StrategyWrapper strategy, String path) {
+		episode.step();
+		final double now = now();
+		final DESStrategyPayoffs.Payoffs strategyPayoffs = payoffs.getStrategyPayoffs(strategy, episode.acute);
+		if (strategyPayoffs.hasOneTimePayoffs()) {
+			episode.deferred.add(new DeferredPayoffs(pat, strategyPayoffs, now));
+		}
+		Annual annual = null;
+		if (strategyPayoffs.hasAnnualPayoffs()) {
+			pat.updatePayoffs();
+			annual = new Annual(strategyPayoffs, now);
+			episode.annual.add(annual);
+		}
+		final List<Outcome> outcomes = payoffs.getOutcomes(strategy);
+		if (outcomes.isEmpty()) {
+			return;
+		}
+		final Run run = new Run(episode, strategy, path, annual);
+		final Optional<Outcome> conditionedFailure = outcomes.stream().filter(o -> o.failureCondition().isPresent()).findFirst();
+		if (conditionedFailure.isPresent()) {
+			run.failure = conditionedFailure.get();
+			final DiseaseProgression condition = model.getDiseaseProgression(conditionedFailure.get().failureCondition().get().getShortName());
+			if (pat.getState().contains(condition)) {
+				run.event = new OutcomeEvent(pat.getTs(), run, run.failure);
+				pat.scheduleProcessEvent(run.event);
+			}
+			else {
+				run.failureCondition = condition;
+			}
+			episode.runs.add(run);
+			return;
+		}
+		final Optional<Outcome> outcome = draw(outcomes, episode.key(path + "_OUTCOME"));
+		// Without an outcome without risk, the strategy may have no outcome, and it is applied while the episode lasts
+		if (outcome.isEmpty()) {
+			return;
+		}
+		final double evaluationTime = outcome.get().evaluationTime().map(this::getValue).orElse(0.0);
+		run.event = new OutcomeEvent(pat.getTs() + pat.getSimulation().getTimeUnit().convert(evaluationTime, TimeUnit.YEAR), run, outcome.get());
+		episode.runs.add(run);
+		pat.scheduleProcessEvent(run.event);
+	}
+
+	/**
+	 * Draws the outcome of a strategy: each outcome with the probability of its risk, and the outcome without risk with the rest
+	 */
+	private Optional<Outcome> draw(List<Outcome> outcomes, String key) {
+		final double rnd = pat.getRandomNumber(key);
+		double accumulated = 0.0;
+		Optional<Outcome> rest = Optional.empty();
+		for (Outcome outcome : outcomes) {
+			if (outcome.risk().isPresent()) {
+				accumulated += getProbability(outcome);
+				if (rnd < accumulated) {
+					return Optional.of(outcome);
+				}
+			}
+			else {
+				rest = Optional.of(outcome);
+			}
+		}
+		return rest;
+	}
+
+	/**
+	 * Returns the probability of an outcome. A time to event T is the probability 1 - e^(-τ/T), where τ is the evaluation time of the outcome or,
+	 * without it, the time horizon of the experiment.
+	 */
+	private double getProbability(Outcome outcome) {
+		final ParameterWrapper risk = outcome.risk().get();
+		final double value = getValue(risk);
+		if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(risk.getDataItemType())) {
+			final double period = outcome.evaluationTime().isPresent() ? getValue(outcome.evaluationTime().get()) : payoffs.getTimeHorizon().getAsDouble();
+			return 1.0 - Math.exp(-period / value);
+		}
+		return value;
+	}
+
+	/**
+	 * The outcome of a strategy happens: its one-time payoffs apply now, and its effects from now; the annual payoffs of the strategy stop if the
+	 * outcome is followed by another strategy or resolves the health condition; the health condition is resolved, if so; and the next strategy starts
+	 */
+	private void outcomeHappened(Run run, Outcome outcome) {
+		final Episode episode = run.episode;
+		if (!episodes.contains(episode) || !episode.runs.remove(run)) {
+			return;
+		}
+		final double now = now();
+		// The listeners account for the period until now before the payoffs change
+		pat.updatePayoffs();
+		if (run.annual != null && (outcome.next().isPresent() || outcome.resolves())) {
+			run.annual.close(now);
+		}
+		if (outcome.wrapper().isPresent()) {
+			episode.outcomes.add(outcome.wrapper().get().getIndividualIRI());
+			final DESStrategyPayoffs.Payoffs outcomePayoffs = payoffs.getOutcomePayoffs(outcome);
+			if (outcomePayoffs.hasOneTimePayoffs()) {
+				episode.deferred.add(new DeferredPayoffs(pat, outcomePayoffs, now));
+			}
+		}
+		if (outcome.resolves()) {
+			resolve(episode);
+		}
+		final Optional<StrategyWrapper> next = choose(outcome.next(), episode.key(run.path + "_NEXT"));
+		if (next.isPresent()) {
+			start(episode, next.get(), run.path + ".next");
+		}
+		checkSettled(episode);
+	}
+
+	/**
+	 * Resolves the health condition of an episode: it leaves the state of the patient, and so does whatever has it as its context, unless another
+	 * context is still present, in cascade. Resolving the disease cures the patient. The episodes of the progressions that leave the state finish,
+	 * but the course of the resolved health condition goes on.
+	 */
+	private void resolve(Episode episode) {
+		final double now = now();
+		episode.present = false;
+		// The annual payoffs of the strategies that apply while the health condition lasts stop
+		for (Annual annual : episode.annual) {
+			annual.close(now);
+		}
+		if (episode.progression == null) {
+			for (Episode other : new ArrayList<>(episodes)) {
+				if (other != episode) {
+					finish(other);
+				}
+			}
+			pat.cure();
+			return;
+		}
+		final Set<DiseaseProgression> ended = getContextClosure(episode.progression);
+		for (Episode other : new ArrayList<>(episodes)) {
+			if (other != episode && other.present && ended.contains(other.progression)) {
+				finish(other);
+			}
+		}
+		pat.endProgressions(ended);
+	}
+
+	/**
+	 * Returns the progressions that leave the state of the patient when a progression is resolved: the progression itself, and whatever has it as its
+	 * context, unless another context is still present, in cascade
+	 */
+	private Set<DiseaseProgression> getContextClosure(DiseaseProgression resolved) {
+		final Set<DiseaseProgression> ended = new LinkedHashSet<>();
+		ended.add(resolved);
+		boolean changed = true;
+		while (changed) {
+			changed = false;
+			for (DiseaseProgression progression : pat.getState()) {
+				if (ended.contains(progression)) {
+					continue;
+				}
+				final Set<DiseaseProgression> contexts = model.getContexts(progression);
+				if (!contexts.isEmpty() && contexts.stream().anyMatch(ended::contains)
+						&& contexts.stream().noneMatch(context -> !ended.contains(context) && pat.getState().contains(context))) {
+					ended.add(progression);
+					changed = true;
+				}
+			}
+		}
+		return ended;
+	}
+
+	/**
+	 * Settles the course of an episode if no outcome is pending; then, the episode finishes if the health condition is no longer present
+	 */
+	private void checkSettled(Episode episode) {
+		if (episode.runs.isEmpty()) {
+			settle(episode);
+			if (!episode.present) {
+				finish(episode);
+			}
+		}
+	}
+
+	/**
+	 * Values the one-time payoffs of an episode, with the effects of its outcomes
+	 */
+	private void settle(Episode episode) {
+		if (!episode.deferred.isEmpty()) {
+			final List<Deferred> deferred = List.copyOf(episode.deferred);
+			episode.deferred.clear();
+			pat.addPayoff(new EpisodePayoff(deferred));
+		}
+	}
+
+	/**
+	 * Finishes an episode: its pending outcomes are cancelled, its annual payoffs stop, its one-time payoffs are valued and the effects of its
+	 * outcomes stop
+	 */
+	private void finish(Episode episode) {
+		if (!episodes.contains(episode)) {
+			return;
+		}
+		final double now = now();
+		for (Run run : episode.runs) {
+			run.cancel();
+		}
+		episode.runs.clear();
+		pat.updatePayoffs();
+		for (Annual annual : episode.annual) {
+			annual.close(now);
+		}
+		episode.present = false;
+		settle(episode);
+		episodes.remove(episode);
+	}
+}

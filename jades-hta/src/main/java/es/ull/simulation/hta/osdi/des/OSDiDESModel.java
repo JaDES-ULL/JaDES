@@ -4,12 +4,18 @@
 package es.ull.simulation.hta.osdi.des;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import org.semanticweb.owlapi.model.OWLOntologyCreationException;
 import org.slf4j.Logger;
 
 import es.ull.simulation.hta.HTAModel;
 import es.ull.simulation.hta.MalformedSimulationModelException;
+import es.ull.simulation.hta.Patient;
+import es.ull.simulation.hta.PatientProcess;
 import es.ull.simulation.hta.osdi.des.factories.InterventionFactory;
 import es.ull.simulation.hta.osdi.des.factories.ParameterFactory;
 import es.ull.simulation.hta.osdi.OSDiExperimentConfigurationProvider;
@@ -23,6 +29,7 @@ import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
+import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.PopulationWrapper;
@@ -50,6 +57,8 @@ public class OSDiDESModel extends HTAModel {
 	private final DESStrategyPayoffs strategyPayoffs;
 	/** The general effects on parameters that depend on the state of the patient (P-20) */
 	private final DESStateEffects stateEffects;
+	/** The contexts of each progression: the progressions whose sub-progression it is, or the developments it is linked to (P-21) */
+	private final Map<DiseaseProgression, Set<DiseaseProgression>> contexts = new HashMap<>();
 	
 	/**
 	 * Constructor to initialize the OSDiDESModel with the specified HTA experiment, path to the ontology, model ID, and instance prefix.
@@ -83,6 +92,24 @@ public class OSDiDESModel extends HTAModel {
 		this.strategyPayoffs = DESStrategyPayoffs.build(this, diseaseWrapper);
 		// The effects of the disease and its progressions on parameters apply while the patient has the disease or presents the progression (P-20)
 		this.stateEffects = DESStateEffects.collect(diseaseWrapper, interventions);
+		// The contexts of the progressions, which leave the state with them when a strategy resolves them (P-21)
+		final Set<ClinicalProgressionWrapper> progressionWrappers = new TreeSet<>(diseaseWrapper.getManifestations());
+		progressionWrappers.addAll(diseaseWrapper.getStages());
+		progressionWrappers.addAll(diseaseWrapper.getDevelopments());
+		for (ClinicalProgressionWrapper context : progressionWrappers) {
+			final Set<String> children = new TreeSet<>();
+			wrap.getValues(context.getIndividualIRI(), OSDiObjectProperty.HAS_SUB_PROGRESSION).forEach(iri -> children.add(iri.getShortForm()));
+			if (ClinicalProgressionType.DEVELOPMENT.equals(context.getClinicalProgressionType())) {
+				diseaseWrapper.getManifestationsLinkedToDevelopment(context).forEach(manifestation -> children.add(manifestation.getShortName()));
+			}
+			final DiseaseProgression contextProgression = disease.getDiseaseProgression(context.getShortName());
+			for (String child : children) {
+				final DiseaseProgression childProgression = disease.getDiseaseProgression(child);
+				if (contextProgression != null && childProgression != null) {
+					contexts.computeIfAbsent(childProgression, k -> new TreeSet<>()).add(contextProgression);
+				}
+			}
+		}
 		// TODO(P-52): adapt the rest to use the wrapper
 
 		
@@ -118,6 +145,24 @@ public class OSDiDESModel extends HTAModel {
 	 * @param progressionWrapper A clinical progression element
 	 * @return true if the clinical progression element is the target of the interventions
 	 */
+	/**
+	 * Returns the contexts of a progression: the progressions whose sub-progression it is (hasSubProgression), or the developments it is linked to.
+	 * When a strategy resolves a progression, whatever has it as its context leaves the state with it, unless another context is still present (P-21).
+	 * @param progression A progression
+	 * @return The contexts of the progression; empty if its context is the disease
+	 */
+	public Set<DiseaseProgression> getContexts(DiseaseProgression progression) {
+		return contexts.getOrDefault(progression, Set.of());
+	}
+
+	/**
+	 * Each patient of an arm where some health condition has a course of strategies follows them (P-21, see {@link OSDiPatientProcess})
+	 */
+	@Override
+	public PatientProcess createPatientProcess(Patient pat) {
+		return strategyPayoffs.hasCourses(pat.getIntervention()) ? new OSDiPatientProcess(this, pat) : PatientProcess.NONE;
+	}
+
 	public boolean isTarget(ClinicalProgressionWrapper progressionWrapper) {
 		return target.isPresent() && target.get().equals(progressionWrapper);
 	}
@@ -147,6 +192,8 @@ public class OSDiDESModel extends HTAModel {
 
 		super.createParameters();
 		stateEffects.register(this);
+		// The effects of the outcomes of the strategies apply while the episode where they happened lasts (P-21)
+		DESStateEffects.registerOutcomeEffects(this, strategyPayoffs.getOutcomeEffects());
 		// Create all of those parameters not directly created from a disease, disease progression, etc.
 		for (ParameterWrapper param : modelWrapper.getParameters()) {
 			if (!getParameters().containsKey(param.getShortName())) {

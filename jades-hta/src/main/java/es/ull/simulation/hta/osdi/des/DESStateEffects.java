@@ -3,9 +3,12 @@ package es.ull.simulation.hta.osdi.des;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Predicate;
+
+import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.interventions.Intervention;
@@ -165,6 +168,27 @@ public final class DESStateEffects {
 	/**
 	 * Returns the condition of an effect: any of its causes holds for the patient
 	 */
+	/**
+	 * Registers the effects of the outcomes of the strategies on parameters, as conditional modifiers that apply while an episode where one of
+	 * their outcomes happened lasts (P-21, see {@link OSDiPatientProcess#hasOutcome(Set)})
+	 * @param model The model, whose parameters are being created
+	 * @param outcomeEffects The effects of the outcomes, with the outcomes that cause each of them
+	 */
+	public static void registerOutcomeEffects(OSDiDESModel model, Map<EffectWrapper, Set<IRI>> outcomeEffects) {
+		for (Map.Entry<EffectWrapper, Set<IRI>> entry : outcomeEffects.entrySet()) {
+			final EffectWrapper effect = entry.getKey();
+			final Set<IRI> outcomes = entry.getValue();
+			final Parameter param = ParameterFactory.getParameterInstance(model, effect.getEffectMagnitude(), ParameterGroup.MODIFIER);
+			model.addParameter(param);
+			final Predicate<Patient> condition = pat -> pat.getProcess() instanceof OSDiPatientProcess process && process.hasOutcome(outcomes);
+			for (IModelItemWrapper modifiedItem : effect.getModifiedItems()) {
+				final OperationParameterModifier modifier = new OperationParameterModifier(effect.getOperation(modifiedItem), model, param.name(), condition);
+				model.addConditionalParameterModifier(modifiedItem.getShortName(), modifier,
+					effect.modifiesProbability(modifiedItem) ? modifiedItem.getShortName() + " after the outcomes " + outcomes.stream().map(IRI::getShortForm).toList() : null);
+			}
+		}
+	}
+
 	private static Predicate<Patient> getCondition(OSDiDESModel model, EffectWrapper effect) {
 		Predicate<Patient> condition = pat -> false;
 		for (IModelItemWrapper cause : effect.getCauses()) {

@@ -101,6 +101,9 @@ public class BreakdownCostListener extends BasicHTAListener {
 				// ...plus the one-time cost that the disease applies at the start (e.g., that of its strategies)
 				diseaseCost[pat.getnIntervention()][pat.getDisease().ordinal()][(int) endYear] += pat.getDisease().getStartOfSimulationCost(pat, endYear, discount);
 				break;
+			case PAYOFF:
+				managementCost[pat.getnIntervention()][(int) endYear] += pInfo.getPayoff().getCost(pat, discount);
+				break;
 			case DEATH:
 				break;
 			default:
@@ -126,6 +129,8 @@ public class BreakdownCostListener extends BasicHTAListener {
 		if (endYear > initYear) {
 			update(interventionCost[pat.getnIntervention()], pat.getIntervention().getAnnualizedCostWithinPeriod(pat, initYear, endYear, discount), initYear);
 			update(managementCost[pat.getnIntervention()], pat.getDisease().getAnnualizedTreatmentAndFollowUpCosts(pat, initYear, endYear, discount), initYear);
+			// The annual costs of the process of the patient (e.g., the strategies that treat its health conditions), in the first interval of the period
+			managementCost[pat.getnIntervention()][(int) initYear] += pat.getProcess().getCostWithinPeriod(pat, initYear, endYear, discount);
 			// Assuming each patient may have at most one disease
 			if (!pat.isHealthy())
 				update(diseaseCost[pat.getnIntervention()][pat.getDisease().ordinal()], pat.getDisease().getAnnualizedCostWithinPeriod(pat, initYear, endYear, discount), initYear);

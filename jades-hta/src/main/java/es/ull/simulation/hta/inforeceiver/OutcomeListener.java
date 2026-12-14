@@ -67,6 +67,10 @@ public abstract class OutcomeListener extends BasicHTAListener {
 				for (int i = 0; i < nPatients; i++) {
 					final Patient pat = (Patient)simul.getGeneratedPatient(i);
 					if (!pat.isDead()) {
+						// The one-time payoffs that the process of the patient has not valued yet
+						for (es.ull.simulation.hta.outcomes.OneTimePayoff payoff : pat.getProcess().getPendingPayoffs(pat)) {
+							update(pat, getPendingValue(pat, payoff));
+						}
 						final double initT = pat.getSimulation().getModel().simulationTimeToYears(TimeUnit.DAY.convert(lastTs[pat.getnIntervention()][pat.getIdentifier()], simUnit)); 
 						final double endT = pat.getSimulation().getModel().simulationTimeToYears(TimeUnit.DAY.convert(ts, simUnit));
 						if (endT > initT) {
@@ -154,6 +158,17 @@ public abstract class OutcomeListener extends BasicHTAListener {
 	 * @return The value of the outcome at a given time for a specific event
 	 */
 	public abstract double getOneTimeValue(Patient pat, PatientInfo pInfo, double ts);
+
+	/**
+	 * Returns the value of the outcome of the one-time payoffs that the process of a patient has not valued when the simulation ends (see
+	 * {@link es.ull.simulation.hta.PatientProcess#getPendingPayoffs(Patient)}). By default, 0.
+	 * @param pat A patient
+	 * @param payoff The one-time payoffs
+	 * @return The value of the outcome of the payoffs
+	 */
+	public double getPendingValue(Patient pat, es.ull.simulation.hta.outcomes.OneTimePayoff payoff) {
+		return 0.0;
+	}
 
     /**
      * A class that represents the aggregated results of an outcome

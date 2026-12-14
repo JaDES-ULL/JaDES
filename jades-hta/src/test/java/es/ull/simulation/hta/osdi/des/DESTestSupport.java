@@ -126,7 +126,7 @@ final class DESTestSupport {
      * @param id The identifier of the simulation: 0 for the base case, and 1 to the number of runs of the probabilistic analysis for each run
      * @param messages The messages logged while building the model
      */
-    private static Run simulate(OSDiExperiment experiment, Intervention comparator, Intervention assessed, int id, List<String> messages) {
+    static Run simulate(OSDiExperiment experiment, Intervention comparator, Intervention assessed, int id, List<String> messages) {
         final OSDiDESModel model = (OSDiDESModel) experiment.getModel();
         final CostListener costListener = new CostListener(experiment, new CostCollector(experiment, true, "Costs", Discount.ZERO_DISCOUNT), Discount.ZERO_DISCOUNT);
         final QALYListener qalyListener = new QALYListener(experiment, new QALYCollector(experiment, true, "QALYs", Discount.ZERO_DISCOUNT), Discount.ZERO_DISCOUNT,

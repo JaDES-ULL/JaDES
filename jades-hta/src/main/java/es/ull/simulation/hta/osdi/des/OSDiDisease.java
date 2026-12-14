@@ -170,11 +170,19 @@ public class OSDiDisease extends Disease {
 	}
 
 	/**
-	 * The one-time costs of the strategies of the disease in the arm of the patient apply at time 0 (D2)
+	 * Returns true if the one-time payoffs of the strategies of this disease in the arm of the patient are deferred until the course of its strategies
+	 * settles (decision A of P-21, see {@link OSDiPatientProcess})
+	 */
+	private boolean defersOneTimePayoffs(Patient pat) {
+		return getModel().getStrategyPayoffs().defersOneTimePayoffs(pat.getIntervention(), diseaseWrapper.getIndividualIRI());
+	}
+
+	/**
+	 * The one-time costs of the strategies of the disease in the arm of the patient apply at time 0 (D2), unless they are deferred (P-21)
 	 */
 	@Override
 	public double getStartOfSimulationCost(Patient pat, double time, Discount discountRate) {
-		return getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
+		return defersOneTimePayoffs(pat) ? 0.0 : getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
 	}
 
 	/**
@@ -190,6 +198,6 @@ public class OSDiDisease extends Disease {
 	 */
 	@Override
 	public double getStartOfSimulationDisutility(Patient pat) {
-		return getStrategyPayoffs(pat).getStartingDisutility(pat);
+		return defersOneTimePayoffs(pat) ? 0.0 : getStrategyPayoffs(pat).getStartingDisutility(pat);
 	}
 }

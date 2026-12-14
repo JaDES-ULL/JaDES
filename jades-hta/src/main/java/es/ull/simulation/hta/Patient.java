@@ -12,6 +12,7 @@ import es.ull.simulation.hta.info.PatientInfo;
 import es.ull.simulation.hta.interventions.Intervention;
 import es.ull.simulation.hta.outcomes.ActiveItemsCombiner;
 import es.ull.simulation.hta.outcomes.DisutilityCombinationMethod;
+import es.ull.simulation.hta.outcomes.OneTimePayoff;
 import es.ull.simulation.hta.outcomes.PayoffKeys;
 import es.ull.simulation.hta.params.StandardParameter;
 import es.ull.simulation.hta.populations.Population;
@@ -68,8 +69,12 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	private final double initAge;	
 	/** Initial age of the patient (stored as simulation time units) */
 	private final long simulInitAge;
-	/** {@link Disease} of the patient or {@link Disease.HEALTHY} in case the patient is healthy */ 
-	private final Disease disease;
+	/** {@link Disease} of the patient or {@link Disease.HEALTHY} in case the patient is healthy (also after a cure, see {@link #cure()}) */ 
+	private Disease disease;
+	/** The {@link Disease} of the patient at the start, which its clones replicate even if the patient is cured */
+	private final Disease initialDisease;
+	/** The process that the model attaches to this patient (see {@link PatientProcess}) */
+	private PatientProcess process = PatientProcess.NONE;
 	
 	// Events
 	/** Events that this patient has suffered related to each disease progression */
@@ -110,6 +115,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		this.initAge = population.getInitAge(this);
 		this.simulInitAge = simul.getTimeUnit().convert(initAge, TimeUnit.YEAR);
 		this.disease = population.getDisease(this);
+		this.initialDisease = disease;
 		progressionEvents = new TreeMap<>();
 		nextProgressionEvents = new TreeMap<>();
 		commonRN = new PatientCommonRandomNumbers();
@@ -132,7 +138,8 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		this.sex = original.sex;
 		this.initAge = original.initAge;
 		this.simulInitAge = original.simulInitAge;
-		this.disease = original.disease;
+		this.disease = original.initialDisease;
+		this.initialDisease = original.initialDisease;
 		this.commonRN = original.commonRN;
 		progressionEvents = new TreeMap<>();
 		nextProgressionEvents = new TreeMap<>();
@@ -249,6 +256,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 			for (DiseaseProgression ended : exit.getEndedProgressions()) {
 				if (Patient.this.state.remove(ended)) {
 					simul.notifyInfo(new PatientInfo(simul, Patient.this, ended, this.getTs(), true));
+					process.progressionEnded(Patient.this, ended);
 				}
 			}
 			getDisease().exitHappened(Patient.this, exit);
@@ -282,6 +290,84 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	 */
 	public Disease getDisease() {
 		return disease;
+	}
+
+	/**
+	 * Returns the process that the model attached to this patient (see {@link HTAModel#createPatientProcess(Patient)})
+	 * @return the process of this patient
+	 */
+	public PatientProcess getProcess() {
+		return process;
+	}
+
+	/**
+	 * Ends some chronic progressions of this patient, e.g., because a strategy resolves them: they leave its state, and its progression is
+	 * recomputed, so they may appear again through their pathways. The process of the patient, which usually calls this method, is not informed.
+	 * @param progressions The progressions to end; those not in the state of the patient are ignored
+	 */
+	public void endProgressions(java.util.Collection<DiseaseProgression> progressions) {
+		final java.util.List<DiseaseProgression> ended = new java.util.ArrayList<>();
+		for (DiseaseProgression progression : progressions) {
+			if (state.contains(progression) && !ended.contains(progression)) {
+				ended.add(progression);
+			}
+		}
+		// The listeners are notified while the progressions are still in the state, so that they account for them until now
+		for (DiseaseProgression progression : ended) {
+			simul.notifyInfo(new PatientInfo(simul, this, progression, getTs(), true));
+		}
+		if (!ended.isEmpty()) {
+			state.removeAll(ended);
+			recomputeProgression();
+		}
+	}
+
+	/**
+	 * Cures the disease of this patient, e.g., because a strategy resolves it: every progression leaves its state, every scheduled progression
+	 * and transition is cancelled, and the patient becomes healthy ({@link HTAModel#HEALTHY}), so the disease stops applying its payoffs, effects,
+	 * risks and death transitions. The death already scheduled is not delayed (see {@link #readjustDeath(DiseaseProgression)}). The process of the
+	 * patient, which usually calls this method, is not informed.
+	 */
+	public void cure() {
+		for (DiseaseProgressionEvent event : nextProgressionEvents.values()) {
+			event.cancel();
+		}
+		nextProgressionEvents.clear();
+		for (ExitEvent exitEvent : nextExitEvents.values()) {
+			exitEvent.cancel();
+		}
+		nextExitEvents.clear();
+		scheduledPathways.clear();
+		// The listeners are notified while the progressions are still in the state, so that they account for them until now
+		for (DiseaseProgression progression : state) {
+			simul.notifyInfo(new PatientInfo(simul, this, progression, getTs(), true));
+		}
+		state.clear();
+		disease = getSimulation().getModel().HEALTHY;
+	}
+
+	/**
+	 * Adds one-time payoffs that the process of the patient values on its own (see {@link OneTimePayoff}), notifying them to the listeners now
+	 * @param payoff The payoffs
+	 */
+	public void addPayoff(OneTimePayoff payoff) {
+		simul.notifyInfo(new PatientInfo(simul, this, payoff, getTs()));
+	}
+
+	/**
+	 * Notifies the listeners that the annual payoffs of this patient are about to change (e.g., because its process stops the annual costs of a
+	 * strategy), so that they account for the period until now with the current ones. Nothing is added by itself.
+	 */
+	public void updatePayoffs() {
+		simul.notifyInfo(new PatientInfo(simul, this, OneTimePayoff.NONE, getTs()));
+	}
+
+	/**
+	 * Schedules an event of the process of this patient
+	 * @param event The event
+	 */
+	public void scheduleProcessEvent(DiscreteEvent event) {
+		simul.scheduleEvent(event);
 	}
 
 	/**
@@ -390,6 +476,7 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	 * Sets the patient as dead
 	 */
 	public void setDead(DiseaseProgression cause) {
+		process.beforeDeath(this);
 		// Cancel all events that cannot happen now but the one that causes the death
 		for (final DiseaseProgression progression : nextProgressionEvents.keySet()) {
 			if (!progression.equals(cause)) {
@@ -475,6 +562,8 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 			// Progressions sharing the same utility parameter are considered only once if the method requires so
 			du.add(PayoffKeys.getKey(model, progression, StandardParameter.ANNUAL_DISUTILITY, StandardParameter.ANNUAL_UTILITY), progression.getAnnualDisutility(this));
 		}
+		// ...plus the disutility of the process of the patient (e.g., that of the strategies that treat its health conditions)
+		du.add(null, process.getAnnualDisutility(this));
 		final double totalDu = method.combine(du.getValue(), intervention.getAnnualDisutility(this));
 		return population.getBaseUtility(this) - totalDu;
 	}
@@ -616,6 +705,9 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 		for (DiscreteEvent ev : intervention.getEvents(this)) {
 			simul.scheduleEvent(ev);
 		}
+		// The process of the patient starts once its initial state is assigned
+		process = getSimulation().getModel().createPatientProcess(this);
+		process.patientStarted(this);
 	}
 
 	/**
@@ -678,18 +770,23 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 					Patient.this.state.add(progression);
 					// Removes chronic progressions excluded by the new one
 					for (DiseaseProgression excluded : getDisease().getExcluded(progression)) {
-						if (Patient.this.state.remove(excluded))
+						if (Patient.this.state.remove(excluded)) {
 							simul.notifyInfo(new PatientInfo(simul, Patient.this, excluded, this.getTs(), true));
+							process.progressionEnded(Patient.this, excluded);
+						}
 					}
 				}
 				// Removes the progressions that the pathway that caused the event ends: its origin and others (scheduling by cumulative hazard)
 				final DiseaseProgressionPathway fired = scheduledPathways.remove(progression);
 				if (fired != null) {
 					for (DiseaseProgression ended : fired.getEndedProgressions()) {
-						if (!ended.equals(progression) && Patient.this.state.remove(ended))
+						if (!ended.equals(progression) && Patient.this.state.remove(ended)) {
 							simul.notifyInfo(new PatientInfo(simul, Patient.this, ended, this.getTs(), true));
+							process.progressionEnded(Patient.this, ended);
+						}
 					}
 				}
+				process.progressionStarted(Patient.this, progression);
 
 				// If not already diagnosed, checks whether this progression leads to a diagnosis
 				if (!isDiagnosed()) {
