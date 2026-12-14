@@ -79,6 +79,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DES: after a death transition, the patient kept no time of death (`Patient.getTimeToDeath()` returned `Long.MAX_VALUE`, since cancelling the scheduled death left it empty); it now returns the time when the patient died (P-74)
 - Newborn screening: an `InstantDeathEffect` of an intervention killed every patient where its effects apply (the whole arm without screening, the true positives with screening); it now kills them with its probability at the start, with the payoffs of that moment (P-75)
 - DES: a pathway that overrides another one (the copies of the pathways towards an element with several parents, OSDi-A8) was ignored when its condition was wrapped (a development or a triggered pathway), so the element could be drawn once per parent (P-73)
+- In the DES, an exit transition (e.g., the duration of an element) removed the ended progressions from the state before notifying the listeners, so their annual costs and disutilities since the previous notification were lost, usually the whole episode (P-78)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

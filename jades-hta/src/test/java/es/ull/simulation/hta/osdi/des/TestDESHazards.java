@@ -203,6 +203,22 @@ public class TestDESHazards {
 	}
 
 	@Test
+	@DisplayName("H15. The annual payoffs of an element apply until its exit transition (P-78)")
+	public void payoffsUntilTheExit() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H15");
+		final DiseaseProgression manE = run.model().getDiseaseProgression("TD_H15_ManE");
+		for (Patient pat : run.comparatorPatients()) {
+			final double years = DESTestSupport.yearsLived(run.model(), pat);
+			final int onsets = pat.getNDiseaseProgressions(manE);
+			// Every episode lasts 2 years, except the last one, which the death or the time horizon may cut
+			final double withManE = (onsets == 0) ? 0.0
+				: 2.0 * (onsets - 1) + Math.min(2.0, years - DESTestSupport.toYears(run.model(), pat, pat.getTimeToDiseaseProgression(manE)));
+			assertEquals(1000 * years + 100 * withManE, run.costs()[run.comparator().ordinal()][pat.getIdentifier()], 1e-6,
+				"Cost of patient " + pat.getIdentifier() + " (" + onsets + " onsets of ManE, " + years + " years)");
+		}
+	}
+
+	@Test
 	@DisplayName("H16. A sequence of three steps: the time to the last one is an Erlang(3, ln 2), and the patient is in a single step")
 	public void sequence() throws Exception {
 		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H16");

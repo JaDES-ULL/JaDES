@@ -1295,7 +1295,15 @@ osdi:TD_H15_ManE_Duration rdf:type owl:NamedIndividual , osdi:DeterministicParam
 
 osdi:TD_H15_ManE rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
     osdi:hasRiskCharacterization osdi:TD_H15_ManE_Rate ;
-    osdi:hasDuration osdi:TD_H15_ManE_Duration .
+    osdi:hasDuration osdi:TD_H15_ManE_Duration ;
+    osdi:hasCost osdi:TD_H15_ManE_Cost .
+
+osdi:TD_H15_ManE_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_H15_Model .
 
 osdi:TD_H15_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
     osdi:hasDataItemType osdi:DI_Other ;
@@ -1346,7 +1354,7 @@ osdi:TD_H15_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
 
 osdi:TD_H15_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
     osdi:usesModel osdi:TD_H15_Model ;
-    osdi:hasDescription "H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years." ;
+    osdi:hasDescription "H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years. ManE costs 100 per year while present (P-78)." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -1368,7 +1376,7 @@ osdi:TD_H15_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationMod
         osdi:TD_H15_PopulationAge ,
         osdi:TD_H15_PopulationBaseUtility ,
         osdi:TD_H15_PopulationSex ;
-    osdi:hasDescription "H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years." .
+    osdi:hasDescription "H15. ManE appears almost at once (a rate of 100 per year) and lasts 2 years; then it may appear again: 3 onsets in 5 years. ManE costs 100 per year while present (P-78)." .
 
 #  H16. A sequence S1, S2, S3, each step with an annual probability of 0.5 (from the previous one): the time to S3 is an Erlang(3, ln 2).
 

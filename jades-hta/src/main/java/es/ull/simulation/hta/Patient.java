@@ -253,11 +253,17 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 				setDead(null);
 				return;
 			}
-			for (DiseaseProgression ended : exit.getEndedProgressions()) {
-				if (Patient.this.state.remove(ended)) {
-					simul.notifyInfo(new PatientInfo(simul, Patient.this, ended, this.getTs(), true));
-					process.progressionEnded(Patient.this, ended);
+			// The listeners are notified while the progressions are still in the state, so that they account for them until now (P-78)
+			final java.util.List<DiseaseProgression> ended = new java.util.ArrayList<>();
+			for (DiseaseProgression progression : exit.getEndedProgressions()) {
+				if (Patient.this.state.contains(progression) && !ended.contains(progression)) {
+					ended.add(progression);
+					simul.notifyInfo(new PatientInfo(simul, Patient.this, progression, this.getTs(), true));
 				}
+			}
+			Patient.this.state.removeAll(ended);
+			for (DiseaseProgression progression : ended) {
+				process.progressionEnded(Patient.this, progression);
 			}
 			getDisease().exitHappened(Patient.this, exit);
 			recomputeProgression();
