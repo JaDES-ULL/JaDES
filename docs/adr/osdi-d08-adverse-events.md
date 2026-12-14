@@ -1,7 +1,7 @@
 # OSDi-D8: Adverse events
 
 - **Date:** 2026-11-16
-- **Status:** Accepted
+- **Status:** Accepted; amended by [OSDi-D13](osdi-d13-adverse-events-in-the-des.md) (the DES simulates the adverse events, and `isOccurrenceOf` sets how long their effects last)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.3
 

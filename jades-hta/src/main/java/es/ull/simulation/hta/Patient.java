@@ -361,6 +361,18 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	}
 
 	/**
+	 * Brings the death of this patient forward to a moment, e.g., because an adverse event of a strategy causes it; a later moment is ignored
+	 * @param ts The moment of the death
+	 */
+	public void bringDeathForward(long ts) {
+		if (deathEvent != null && ts < deathEvent.getTs()) {
+			deathEvent.cancel();
+			deathEvent = new DeathEvent(ts);
+			simul.scheduleEvent(deathEvent);
+		}
+	}
+
+	/**
 	 * Notifies the listeners that the annual payoffs of this patient are about to change (e.g., because its process stops the annual costs of a
 	 * strategy), so that they account for the period until now with the current ones. Nothing is added by itself.
 	 */

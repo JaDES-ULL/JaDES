@@ -18,6 +18,7 @@ import es.ull.simulation.hta.interventions.Intervention;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
+import es.ull.simulation.hta.osdi.ontology.AdverseEventWrapper;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionType;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
 import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
@@ -57,8 +58,8 @@ import es.ull.simulation.hta.params.Discount;
  * <p>
  * The strategies with outcomes (StrategyOutcome or failsIf) and the rules of alternative strategies of a health condition form its course in the arm
  * (P-21, see {@link Course}), which each patient follows (see {@link OSDiPatientProcess}); their payoffs are not included in the fixed payoffs of the
- * health condition. The adverse events of the strategies are not supported yet, nor are guidelines (of the strategy or of its health technologies),
- * since their payoffs need their own windows of time. The detection strategies are used by the detection interventions (see
+ * health condition. The strategies with adverse events are also part of the course, since each application draws its adverse events. Guidelines
+ * (of the strategy or of its health technologies) are not supported yet, since their payoffs need their own windows of time. The detection strategies are used by the detection interventions (see
  * {@link OSDiDetectionIntervention}).
  * </p>
  */
@@ -188,18 +189,44 @@ public final class DESStrategyPayoffs {
 	 * manifestation, stage or development at its onset; each episode of an acute manifestation) starts the course (see {@link OSDiPatientProcess}).
 	 * @param strategies The strategies with outcomes that the health condition applies together
 	 * @param choices The rules of alternative strategies of the health condition that the strategy replacements of the arm keep
+	 * @param adverseEventsOnly The strategies without outcomes but with adverse events that the health condition applies together: their payoffs are
+	 * those of the health condition, and the course only draws their adverse events
 	 */
-	public record Course(List<StrategyWrapper> strategies, List<NextStrategy> choices) {
+	public record Course(List<StrategyWrapper> strategies, List<NextStrategy> choices, List<StrategyWrapper> adverseEventsOnly) {
 		/** No course */
-		public static final Course NONE = new Course(List.of(), List.of());
+		public static final Course NONE = new Course(List.of(), List.of(), List.of());
 
 		/**
-		 * Returns true if the course has neither strategies with outcomes nor rules of alternative strategies
+		 * Returns true if the course has neither strategies with outcomes or adverse events nor rules of alternative strategies
 		 * @return true if the course is empty
 		 */
 		public boolean isEmpty() {
-			return strategies.isEmpty() && choices.isEmpty();
+			return strategies.isEmpty() && choices.isEmpty() && adverseEventsOnly.isEmpty();
 		}
+	}
+
+	/** How long the effects of an adverse event on parameters last, according to the element it is an occurrence of (isOccurrenceOf, OSDi-D13) */
+	public enum EffectDuration {
+		/** While the episode of the strategy that caused it lasts: an occurrence of an acute manifestation, or of nothing */
+		EPISODE,
+		/** For the rest of the life: an occurrence of a chronic element without duration */
+		LIFE,
+		/** For the duration of the chronic element it is an occurrence of */
+		DURATION
+	}
+
+	/**
+	 * An adverse event of a strategy of a course (OSDi-D8, OSDi-D13)
+	 * @param wrapper The adverse event
+	 * @param risk Its probability per application of the strategy
+	 * @param payoffs Its one-time payoffs (its annual payoffs are ignored, with a warning)
+	 * @param instantDeath The probability that it causes death (InstantDeathEffect), if any
+	 * @param effectDuration How long its effects on parameters last
+	 * @param duration The duration of its effects, if effectDuration is DURATION
+	 * @param strategies The strategies that treat it
+	 */
+	public record AdverseEvent(AdverseEventWrapper wrapper, ParameterWrapper risk, Payoffs payoffs, Optional<ParameterWrapper> instantDeath, EffectDuration effectDuration,
+		Optional<ParameterWrapper> duration, List<StrategyWrapper> strategies) {
 	}
 
 	/** The payoffs of the strategies of each health condition (by IRI) in each arm */
@@ -212,8 +239,10 @@ public final class DESStrategyPayoffs {
 	private final Map<IRI, List<Outcome>> outcomesByStrategy;
 	/** The one-time payoffs of each explicit outcome of the courses, by IRI */
 	private final Map<IRI, Payoffs> payoffsByOutcome;
-	/** The effects of the outcomes of the courses on parameters, with the outcomes that cause each of them */
-	private final Map<EffectWrapper, Set<IRI>> outcomeEffects;
+	/** The adverse events of each strategy of the courses, by IRI */
+	private final Map<IRI, List<AdverseEvent>> adverseEventsByStrategy;
+	/** The effects of the outcomes and adverse events of the courses on parameters, with the outcomes and adverse events that cause each of them */
+	private final Map<EffectWrapper, Set<IRI>> courseEffects;
 	/** The time horizon of the experiment, in years, if declared */
 	private final OptionalDouble timeHorizon;
 
@@ -223,7 +252,8 @@ public final class DESStrategyPayoffs {
 		this.payoffsByStrategy = builder.payoffsByStrategy;
 		this.outcomesByStrategy = builder.outcomesByStrategy;
 		this.payoffsByOutcome = builder.payoffsByOutcome;
-		this.outcomeEffects = builder.outcomeEffects;
+		this.adverseEventsByStrategy = builder.adverseEventsByStrategy;
+		this.courseEffects = builder.courseEffects;
 		this.timeHorizon = builder.timeHorizon;
 	}
 
@@ -291,11 +321,20 @@ public final class DESStrategyPayoffs {
 	}
 
 	/**
-	 * Returns the effects of the outcomes of the courses on parameters, with the outcomes that cause each of them
-	 * @return The effects of the outcomes, with their causes
+	 * Returns the adverse events of a strategy of a course
+	 * @param strategy The strategy
+	 * @return The adverse events of the strategy; empty if it has none
 	 */
-	public Map<EffectWrapper, Set<IRI>> getOutcomeEffects() {
-		return outcomeEffects;
+	public List<AdverseEvent> getAdverseEvents(StrategyWrapper strategy) {
+		return adverseEventsByStrategy.getOrDefault(strategy.getIndividualIRI(), List.of());
+	}
+
+	/**
+	 * Returns the effects of the outcomes and adverse events of the courses on parameters, with the outcomes and adverse events that cause each of them
+	 * @return The effects of the outcomes and adverse events, with their causes
+	 */
+	public Map<EffectWrapper, Set<IRI>> getCourseEffects() {
+		return courseEffects;
 	}
 
 	/**
@@ -345,12 +384,16 @@ public final class DESStrategyPayoffs {
 				final Set<StrategyWrapper> strategies = StrategyReplacements.replaceByType(healthCondition.getStrategiesTogether(), armReplacements);
 				final Set<StrategyWrapper> fixed = new TreeSet<>();
 				final List<StrategyWrapper> withOutcomes = new ArrayList<>();
+				final List<StrategyWrapper> adverseEventsOnly = new ArrayList<>();
 				for (StrategyWrapper strategy : strategies) {
 					if (!StrategyReplacements.isDetection(strategy) && strategy.hasOutcomes()) {
 						withOutcomes.add(strategy);
 					}
 					else {
 						fixed.add(strategy);
+						if (!StrategyReplacements.isDetection(strategy) && strategy.hasAdverseEvents()) {
+							adverseEventsOnly.add(strategy);
+						}
 					}
 				}
 				final Payoffs payoffs = collect(model.getModelWrapper(), healthCondition, fixed, builder.warned);
@@ -370,7 +413,7 @@ public final class DESStrategyPayoffs {
 						choices.add(choice);
 					}
 				}
-				final Course course = new Course(List.copyOf(withOutcomes), List.copyOf(choices));
+				final Course course = new Course(List.copyOf(withOutcomes), List.copyOf(choices), List.copyOf(adverseEventsOnly));
 				if (!course.isEmpty()) {
 					builder.addCourse(healthCondition, course);
 					armCourses.put(healthCondition.getIndividualIRI(), course);
@@ -393,7 +436,8 @@ public final class DESStrategyPayoffs {
 		private final Map<Boolean, Map<IRI, Payoffs>> payoffsByStrategy = Map.of(true, new HashMap<>(), false, new HashMap<>());
 		private final Map<IRI, List<Outcome>> outcomesByStrategy = new HashMap<>();
 		private final Map<IRI, Payoffs> payoffsByOutcome = new HashMap<>();
-		private final Map<EffectWrapper, Set<IRI>> outcomeEffects = new TreeMap<>();
+		private final Map<IRI, List<AdverseEvent>> adverseEventsByStrategy = new HashMap<>();
+		private final Map<EffectWrapper, Set<IRI>> courseEffects = new TreeMap<>();
 		private final OptionalDouble timeHorizon;
 
 		private Builder(ModelWrapper modelWrapper) {
@@ -412,14 +456,11 @@ public final class DESStrategyPayoffs {
 			for (NextStrategy choice : course.choices()) {
 				choice.alternatives().forEach(alternative -> pending.put(alternative.strategy().getIndividualIRI(), alternative.strategy()));
 			}
+			course.adverseEventsOnly().forEach(strategy -> pending.put(strategy.getIndividualIRI(), strategy));
 			while (!pending.isEmpty()) {
 				final StrategyWrapper strategy = pending.remove(pending.keySet().iterator().next());
 				if (payoffsByStrategy.get(acute).containsKey(strategy.getIndividualIRI())) {
 					continue;
-				}
-				// TODO(P-21): simulate the adverse events of the strategies in discrete event simulation models (phase 2)
-				if (strategy.hasAdverseEvents()) {
-					throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " defines adverse events (hasAdverseEvent), which are not simulated in discrete event simulation models.");
 				}
 				final List<ParameterWrapper> oneTimeCosts = new ArrayList<>();
 				final List<ParameterWrapper> annualCosts = new ArrayList<>();
@@ -435,6 +476,84 @@ public final class DESStrategyPayoffs {
 				for (Outcome outcome : outcomesByStrategy.get(strategy.getIndividualIRI())) {
 					outcome.next().alternatives().forEach(alternative -> pending.put(alternative.strategy().getIndividualIRI(), alternative.strategy()));
 				}
+				if (!adverseEventsByStrategy.containsKey(strategy.getIndividualIRI())) {
+					adverseEventsByStrategy.put(strategy.getIndividualIRI(), readAdverseEvents(strategy));
+				}
+				for (AdverseEvent adverseEvent : adverseEventsByStrategy.get(strategy.getIndividualIRI())) {
+					adverseEvent.strategies().forEach(treatment -> pending.put(treatment.getIndividualIRI(), treatment));
+				}
+			}
+		}
+
+		/**
+		 * Reads the adverse events of a strategy, and checks that they are supported (OSDi-D8, OSDi-D13)
+		 */
+		private List<AdverseEvent> readAdverseEvents(StrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+			final List<AdverseEvent> adverseEvents = new ArrayList<>();
+			for (AdverseEventWrapper wrapper : strategy.getAdverseEvents()) {
+				final ParameterWrapper risk = wrapper.getRisk();
+				// TODO(P-33): support times to event in the risks of the adverse events
+				if (OSDiDataItemType.DI_TIME_TO_EVENT.equals(risk.getDataItemType())) {
+					throw new UnsupportedOSDiFeatureException("The risk of the adverse event " + wrapper.getShortName() + " of the strategy " + strategy.getShortName()
+						+ " is a time to event, which is not supported: it must be a probability per application of the strategy.");
+				}
+				checkProbability(risk, "The risk of the adverse event " + wrapper.getShortName() + " of the strategy " + strategy.getShortName());
+				final List<ParameterWrapper> oneTimeCosts = new ArrayList<>();
+				final List<ParameterWrapper> ignored = new ArrayList<>();
+				for (ParameterWrapper cost : wrapper.getCosts()) {
+					(appliesOneTime(modelWrapper, cost) ? oneTimeCosts : ignored).add(cost);
+				}
+				final List<ParameterWrapper> oneTimeUtilities = new ArrayList<>();
+				for (ParameterWrapper utility : wrapper.getUtilities()) {
+					(appliesOneTime(modelWrapper, utility) ? oneTimeUtilities : ignored).add(utility);
+				}
+				if (!ignored.isEmpty() && warned.add("ANNUAL " + wrapper.getShortName())) {
+					log.warn("The adverse event " + wrapper.getShortName() + " defines annual costs or utilities (" + ignored + "), which are ignored: the payoffs of an adverse event apply once, when it happens.");
+				}
+				Optional<ParameterWrapper> instantDeath = Optional.empty();
+				for (EffectWrapper effect : wrapper.getEffects()) {
+					if (EffectType.GENERAL_EFFECT.equals(effect.getEffectType())) {
+						courseEffects.computeIfAbsent(effect, e -> new TreeSet<>()).add(wrapper.getIndividualIRI());
+					}
+					else if (EffectType.INSTANT_DEATH_EFFECT.equals(effect.getEffectType())) {
+						instantDeath = Optional.of(effect.getEffectMagnitude());
+					}
+					else {
+						// TODO(P-21): apply the effects of the adverse events on mortality in discrete event simulation models
+						throw new UnsupportedOSDiFeatureException("The adverse event " + wrapper.getShortName() + " has the effect " + effect.getShortName() + " (" + effect.getEffectType()
+							+ "). Only the effects of the adverse events on parameters and their instant deaths are supported in discrete event simulation models.");
+					}
+				}
+				// The effects last what the element the adverse event is an occurrence of specifies
+				EffectDuration effectDuration = EffectDuration.EPISODE;
+				Optional<ParameterWrapper> duration = Optional.empty();
+				if (wrapper.getOccurrenceOf().isPresent() && wrapper.getOccurrenceOf().get() instanceof ClinicalProgressionWrapper occurrence
+						&& !ClinicalProgressionType.ACUTE_MANIFESTATION.equals(occurrence.getClinicalProgressionType())) {
+					duration = modelWrapper.getWrapperForPropertyAs(occurrence.getIndividualIRI(), OSDiObjectProperty.HAS_DURATION, ParameterWrapper.class);
+					effectDuration = duration.isPresent() ? EffectDuration.DURATION : EffectDuration.LIFE;
+				}
+				adverseEvents.add(new AdverseEvent(wrapper, risk, new Payoffs(oneTimeCosts, List.of(), oneTimeUtilities, List.of()), instantDeath, effectDuration, duration,
+					List.copyOf(wrapper.getStrategies())));
+			}
+			return adverseEvents;
+		}
+
+		/**
+		 * Checks that a parameter is a probability
+		 */
+		private static void checkProbability(ParameterWrapper param, String name) throws UnsupportedOSDiFeatureException {
+			switch (param.getDataItemType()) {
+				case OSDiDataItemType.DI_PROBABILITY:
+				case OSDiDataItemType.DI_LIFETIME_PROBABILITY:
+				case OSDiDataItemType.DI_PROPORTION:
+				case OSDiDataItemType.DI_INCIDENCE:
+				case OSDiDataItemType.DI_PREVALENCE:
+				case OSDiDataItemType.DI_BIRTH_PREVALENCE:
+				case OSDiDataItemType.DI_SENSITIVITY:
+				case OSDiDataItemType.DI_SPECIFICITY:
+					return;
+				default:
+					throw new UnsupportedOSDiFeatureException(name + " has the data type " + param.getDataItemType() + ", which cannot be used as a probability.");
 			}
 		}
 
@@ -444,9 +563,9 @@ public final class DESStrategyPayoffs {
 		private void checkOutcomes(StrategyWrapper strategy, List<Outcome> outcomes) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 			final Optional<Outcome> conditionedFailure = outcomes.stream().filter(o -> o.failureCondition().isPresent()).findFirst();
 			if (conditionedFailure.isPresent()) {
-				if (!(conditionedFailure.get().failureCondition().get() instanceof ClinicalProgressionWrapper)) {
+				if (!(conditionedFailure.get().failureCondition().get() instanceof ClinicalProgressionWrapper) && !(conditionedFailure.get().failureCondition().get() instanceof AdverseEventWrapper)) {
 					throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " fails if " + conditionedFailure.get().failureCondition().get().getShortName()
-						+ " appears, but only the appearance of a manifestation, stage or development can make a strategy fail in discrete event simulation models.");
+						+ " appears, but only the appearance of a manifestation, stage, development or adverse event can make a strategy fail in discrete event simulation models.");
 				}
 				for (Outcome outcome : outcomes) {
 					// The success of a strategy that fails if a health condition appears has no time: it lasts while the failure does not happen
@@ -483,7 +602,7 @@ public final class DESStrategyPayoffs {
 				payoffsByOutcome.put(outcomeIRI, new Payoffs(oneTimeCosts, List.of(), oneTimeUtilities, List.of()));
 				for (EffectWrapper effect : outcome.wrapper().get().getEffects()) {
 					if (EffectType.GENERAL_EFFECT.equals(effect.getEffectType())) {
-						outcomeEffects.computeIfAbsent(effect, e -> new TreeSet<>()).add(outcomeIRI);
+						courseEffects.computeIfAbsent(effect, e -> new TreeSet<>()).add(outcomeIRI);
 					}
 					else {
 						// TODO(P-21): apply the effects of the outcomes on mortality in discrete event simulation models
@@ -544,9 +663,6 @@ public final class DESStrategyPayoffs {
 			// Detection strategies are used by the detection interventions
 			if (StrategyType.SCREENING_STRATEGY.equals(strategy.getStrategyType()) || StrategyType.DIAGNOSIS_STRATEGY.equals(strategy.getStrategyType())) {
 				continue;
-			}
-			if (strategy.hasAdverseEvents()) {
-				throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " defines adverse events (hasAdverseEvent), which are not simulated in discrete event simulation models.");
 			}
 			final Set<ResourceUsageSKOSCategory> categories = modelWrapper.getOSDiWrapper().getInferredSKOSCategories(strategy.getIndividualIRI());
 			if (!categories.contains(ResourceUsageSKOSCategory.TREATMENT) && !categories.contains(ResourceUsageSKOSCategory.FOLLOW_UP)) {

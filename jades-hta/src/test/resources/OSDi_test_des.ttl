@@ -6898,3 +6898,1351 @@ osdi:TD_D42_InterventionTreat rdf:type owl:NamedIndividual ,
     osdi:isInterventionOf osdi:TD_D42_AcuteA ;
     osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
     osdi:includedByModel osdi:TD_D42_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_Experiment
+osdi:TD_D43_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D43_Model ;
+    osdi:hasDescription "D43. The adverse events of a strategy without outcomes (P-21): TreatA (50 per year), a strategy of the disease, causes AE1 (probability 0.3, 200 and a loss of 0.05 once, and 10 per year, which is ignored with a warning) when it starts." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_Model
+osdi:TD_D43_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D43_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D43_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D43_AE1 ,
+        osdi:TD_D43_AE1_AnnualCost ,
+        osdi:TD_D43_AE1_Cost ,
+        osdi:TD_D43_AE1_Loss ,
+        osdi:TD_D43_AE1_Risk ,
+        osdi:TD_D43_Disease ,
+        osdi:TD_D43_InterventionNone ,
+        osdi:TD_D43_InterventionTreat ,
+        osdi:TD_D43_Population ,
+        osdi:TD_D43_PopulationAge ,
+        osdi:TD_D43_PopulationBaseUtility ,
+        osdi:TD_D43_PopulationSex ,
+        osdi:TD_D43_TreatA ,
+        osdi:TD_D43_TreatA_Cost ;
+    osdi:hasDescription "D43. The adverse events of a strategy without outcomes (P-21): TreatA (50 per year), a strategy of the disease, causes AE1 (probability 0.3, 200 and a loss of 0.05 once, and 10 per year, which is ignored with a warning) when it starts." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_Population
+osdi:TD_D43_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D43_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D43_PopulationSex ;
+    osdi:hasUtility osdi:TD_D43_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_PopulationAge
+osdi:TD_D43_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_PopulationSex
+osdi:TD_D43_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_PopulationBaseUtility
+osdi:TD_D43_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_Disease
+osdi:TD_D43_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D43_TreatA ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_TreatA
+osdi:TD_D43_TreatA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D43_TreatA_Cost ;
+    osdi:hasAdverseEvent osdi:TD_D43_AE1 ;
+    osdi:hasDescription "Treatment with an adverse event" ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_TreatA_Cost
+osdi:TD_D43_TreatA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of TreatA" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_AE1
+osdi:TD_D43_AE1 rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D43_AE1_Risk ;
+    osdi:hasCost osdi:TD_D43_AE1_Cost , osdi:TD_D43_AE1_AnnualCost ;
+    osdi:hasUtility osdi:TD_D43_AE1_Loss ;
+    osdi:hasDescription "Adverse event AE1" ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_AE1_Risk
+osdi:TD_D43_AE1_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of AE1 per application of TreatA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_AE1_Cost
+osdi:TD_D43_AE1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of AE1" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_AE1_AnnualCost
+osdi:TD_D43_AE1_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of AE1, which is ignored" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_AE1_Loss
+osdi:TD_D43_AE1_Loss rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:isDisutility "true"^^xsd:boolean ;
+    osdi:hasDescription "QALY loss of AE1" ;
+    osdi:hasExpectedValue "0.05"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_InterventionNone
+osdi:TD_D43_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D43_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D43_InterventionTreat
+osdi:TD_D43_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D43_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D43_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_Experiment
+osdi:TD_D44_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D44_Model ;
+    osdi:hasDescription "D44. The effects of an adverse event without isOccurrenceOf last while the episode of its strategy lasts (P-21): ManE (always present, lasts 1 year) is treated with TreatE, whose adverse event (probability 0.5) triples the annual cost of the disease (100) until ManE ends." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_Model
+osdi:TD_D44_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D44_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D44_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D44_AE ,
+        osdi:TD_D44_AE_Effect ,
+        osdi:TD_D44_AE_Factor ,
+        osdi:TD_D44_AE_Risk ,
+        osdi:TD_D44_Disease ,
+        osdi:TD_D44_DiseaseCost ,
+        osdi:TD_D44_InterventionNone ,
+        osdi:TD_D44_InterventionTreat ,
+        osdi:TD_D44_ManE ,
+        osdi:TD_D44_ManE_Duration ,
+        osdi:TD_D44_Population ,
+        osdi:TD_D44_PopulationAge ,
+        osdi:TD_D44_PopulationBaseUtility ,
+        osdi:TD_D44_PopulationSex ,
+        osdi:TD_D44_TreatE ;
+    osdi:hasDescription "D44. The effects of an adverse event without isOccurrenceOf last while the episode of its strategy lasts (P-21): ManE (always present, lasts 1 year) is treated with TreatE, whose adverse event (probability 0.5) triples the annual cost of the disease (100) until ManE ends." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_Population
+osdi:TD_D44_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D44_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D44_PopulationSex ;
+    osdi:hasUtility osdi:TD_D44_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_PopulationAge
+osdi:TD_D44_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_PopulationSex
+osdi:TD_D44_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_PopulationBaseUtility
+osdi:TD_D44_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_Disease
+osdi:TD_D44_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D44_DiseaseCost ;
+    osdi:hasProgressionElement osdi:TD_D44_ManE ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_DiseaseCost
+osdi:TD_D44_DiseaseCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_ManE
+osdi:TD_D44_ManE rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasDuration osdi:TD_D44_ManE_Duration ;
+    osdi:hasStrategy osdi:TD_D44_TreatE ;
+    osdi:hasDescription "Chronic manifestation E, without risk (always present), which lasts 1 year" ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_ManE_Duration
+osdi:TD_D44_ManE_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of ManE, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_TreatE
+osdi:TD_D44_TreatE rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasAdverseEvent osdi:TD_D44_AE ;
+    osdi:hasDescription "Treatment of ManE" ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_AE
+osdi:TD_D44_AE rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D44_AE_Risk ;
+    osdi:hasEffect osdi:TD_D44_AE_Effect ;
+    osdi:hasDescription "Adverse event of TreatE (acute)" ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_AE_Risk
+osdi:TD_D44_AE_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of the adverse event" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_AE_Effect
+osdi:TD_D44_AE_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D44_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D44_AE_Factor ;
+    osdi:hasDescription "The adverse event triples the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_AE_Factor
+osdi:TD_D44_AE_Factor rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor on the annual cost of the disease" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_InterventionNone
+osdi:TD_D44_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D44_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D44_InterventionTreat
+osdi:TD_D44_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D44_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D44_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_Experiment
+osdi:TD_D45_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D45_Model ;
+    osdi:hasDescription "D45. The effects of an adverse event that is an occurrence of a chronic manifestation without duration last for life (P-21): ManE (always present, lasts 1 year) is treated with TreatE, whose adverse event (probability 0.5), an occurrence of ManL, triples the annual cost of the disease (100) from then on." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_Model
+osdi:TD_D45_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D45_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D45_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D45_AE ,
+        osdi:TD_D45_AE_Effect ,
+        osdi:TD_D45_AE_Factor ,
+        osdi:TD_D45_AE_Risk ,
+        osdi:TD_D45_Disease ,
+        osdi:TD_D45_DiseaseCost ,
+        osdi:TD_D45_InterventionNone ,
+        osdi:TD_D45_InterventionTreat ,
+        osdi:TD_D45_ManE ,
+        osdi:TD_D45_ManE_Duration ,
+        osdi:TD_D45_ManL ,
+        osdi:TD_D45_ManL_Risk ,
+        osdi:TD_D45_Population ,
+        osdi:TD_D45_PopulationAge ,
+        osdi:TD_D45_PopulationBaseUtility ,
+        osdi:TD_D45_PopulationSex ,
+        osdi:TD_D45_TreatE ;
+    osdi:hasDescription "D45. The effects of an adverse event that is an occurrence of a chronic manifestation without duration last for life (P-21): ManE (always present, lasts 1 year) is treated with TreatE, whose adverse event (probability 0.5), an occurrence of ManL, triples the annual cost of the disease (100) from then on." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_Population
+osdi:TD_D45_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D45_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D45_PopulationSex ;
+    osdi:hasUtility osdi:TD_D45_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_PopulationAge
+osdi:TD_D45_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_PopulationSex
+osdi:TD_D45_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_PopulationBaseUtility
+osdi:TD_D45_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_Disease
+osdi:TD_D45_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D45_DiseaseCost ;
+    osdi:hasProgressionElement osdi:TD_D45_ManE , osdi:TD_D45_ManL ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_DiseaseCost
+osdi:TD_D45_DiseaseCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_ManE
+osdi:TD_D45_ManE rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasDuration osdi:TD_D45_ManE_Duration ;
+    osdi:hasStrategy osdi:TD_D45_TreatE ;
+    osdi:hasDescription "Chronic manifestation E, without risk (always present), which lasts 1 year" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_ManE_Duration
+osdi:TD_D45_ManE_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of ManE, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_TreatE
+osdi:TD_D45_TreatE rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasAdverseEvent osdi:TD_D45_AE ;
+    osdi:hasDescription "Treatment of ManE" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_AE
+osdi:TD_D45_AE rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D45_AE_Risk ;
+    osdi:hasEffect osdi:TD_D45_AE_Effect ;
+    osdi:isOccurrenceOf osdi:TD_D45_ManL ;
+    osdi:hasDescription "Adverse event of TreatE (chronic)" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_AE_Risk
+osdi:TD_D45_AE_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of the adverse event" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_AE_Effect
+osdi:TD_D45_AE_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D45_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D45_AE_Factor ;
+    osdi:hasDescription "The adverse event triples the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_AE_Factor
+osdi:TD_D45_AE_Factor rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor on the annual cost of the disease" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_ManL
+osdi:TD_D45_ManL rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D45_ManL_Risk ;
+    osdi:hasDescription "Chronic manifestation that the adverse event is an occurrence of" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_ManL_Risk
+osdi:TD_D45_ManL_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManL: it never appears by itself" ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_InterventionNone
+osdi:TD_D45_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D45_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D45_InterventionTreat
+osdi:TD_D45_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D45_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D45_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_Experiment
+osdi:TD_D46_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D46_Model ;
+    osdi:hasDescription "D46. The effects of an adverse event that is an occurrence of a chronic manifestation with duration last that duration (P-21): ManE (always present, lasts 1 year) is treated with TreatE, whose adverse event (probability 0.5), an occurrence of ManT (2 years), triples the annual cost of the disease (100) for 2 years." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_Model
+osdi:TD_D46_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D46_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D46_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D46_AE ,
+        osdi:TD_D46_AE_Effect ,
+        osdi:TD_D46_AE_Factor ,
+        osdi:TD_D46_AE_Risk ,
+        osdi:TD_D46_Disease ,
+        osdi:TD_D46_DiseaseCost ,
+        osdi:TD_D46_InterventionNone ,
+        osdi:TD_D46_InterventionTreat ,
+        osdi:TD_D46_ManE ,
+        osdi:TD_D46_ManE_Duration ,
+        osdi:TD_D46_ManT ,
+        osdi:TD_D46_ManT_Duration ,
+        osdi:TD_D46_ManT_Risk ,
+        osdi:TD_D46_Population ,
+        osdi:TD_D46_PopulationAge ,
+        osdi:TD_D46_PopulationBaseUtility ,
+        osdi:TD_D46_PopulationSex ,
+        osdi:TD_D46_TreatE ;
+    osdi:hasDescription "D46. The effects of an adverse event that is an occurrence of a chronic manifestation with duration last that duration (P-21): ManE (always present, lasts 1 year) is treated with TreatE, whose adverse event (probability 0.5), an occurrence of ManT (2 years), triples the annual cost of the disease (100) for 2 years." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_Population
+osdi:TD_D46_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D46_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D46_PopulationSex ;
+    osdi:hasUtility osdi:TD_D46_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_PopulationAge
+osdi:TD_D46_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_PopulationSex
+osdi:TD_D46_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_PopulationBaseUtility
+osdi:TD_D46_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_Disease
+osdi:TD_D46_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D46_DiseaseCost ;
+    osdi:hasProgressionElement osdi:TD_D46_ManE , osdi:TD_D46_ManT ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_DiseaseCost
+osdi:TD_D46_DiseaseCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_ManE
+osdi:TD_D46_ManE rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasDuration osdi:TD_D46_ManE_Duration ;
+    osdi:hasStrategy osdi:TD_D46_TreatE ;
+    osdi:hasDescription "Chronic manifestation E, without risk (always present), which lasts 1 year" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_ManE_Duration
+osdi:TD_D46_ManE_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of ManE, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_TreatE
+osdi:TD_D46_TreatE rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasAdverseEvent osdi:TD_D46_AE ;
+    osdi:hasDescription "Treatment of ManE" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_AE
+osdi:TD_D46_AE rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D46_AE_Risk ;
+    osdi:hasEffect osdi:TD_D46_AE_Effect ;
+    osdi:isOccurrenceOf osdi:TD_D46_ManT ;
+    osdi:hasDescription "Adverse event of TreatE (chronic with duration)" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_AE_Risk
+osdi:TD_D46_AE_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of the adverse event" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_AE_Effect
+osdi:TD_D46_AE_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D46_DiseaseCost ;
+    osdi:hasEffectMagnitude osdi:TD_D46_AE_Factor ;
+    osdi:hasDescription "The adverse event triples the annual cost of the disease" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_AE_Factor
+osdi:TD_D46_AE_Factor rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor on the annual cost of the disease" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_ManT
+osdi:TD_D46_ManT rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D46_ManT_Risk ;
+    osdi:hasDuration osdi:TD_D46_ManT_Duration ;
+    osdi:hasDescription "Chronic manifestation that the adverse event is an occurrence of" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_ManT_Risk
+osdi:TD_D46_ManT_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManT: it never appears by itself" ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_ManT_Duration
+osdi:TD_D46_ManT_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of ManT, in years" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_InterventionNone
+osdi:TD_D46_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D46_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D46_InterventionTreat
+osdi:TD_D46_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D46_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D46_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_Experiment
+osdi:TD_D47_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D47_Model ;
+    osdi:hasDescription "D47. An adverse event may cause the death at once (P-21): TreatA (10 per year), a strategy of the disease with a single outcome at 1 year (30 once), which keeps it, causes AEd (probability 0.4, 100 once) when it starts, which kills with a probability of 0.5." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_Model
+osdi:TD_D47_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D47_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D47_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D47_AEd ,
+        osdi:TD_D47_AEd_Cost ,
+        osdi:TD_D47_AEd_Death ,
+        osdi:TD_D47_AEd_DeathProbability ,
+        osdi:TD_D47_AEd_Risk ,
+        osdi:TD_D47_Disease ,
+        osdi:TD_D47_EvaluationTime ,
+        osdi:TD_D47_InterventionNone ,
+        osdi:TD_D47_InterventionTreat ,
+        osdi:TD_D47_Population ,
+        osdi:TD_D47_PopulationAge ,
+        osdi:TD_D47_PopulationBaseUtility ,
+        osdi:TD_D47_PopulationSex ,
+        osdi:TD_D47_TreatA ,
+        osdi:TD_D47_TreatA_Cost ,
+        osdi:TD_D47_TreatA_End ,
+        osdi:TD_D47_TreatA_EndCost ;
+    osdi:hasDescription "D47. An adverse event may cause the death at once (P-21): TreatA (10 per year), a strategy of the disease with a single outcome at 1 year (30 once), which keeps it, causes AEd (probability 0.4, 100 once) when it starts, which kills with a probability of 0.5." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_Population
+osdi:TD_D47_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D47_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D47_PopulationSex ;
+    osdi:hasUtility osdi:TD_D47_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_PopulationAge
+osdi:TD_D47_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_PopulationSex
+osdi:TD_D47_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_PopulationBaseUtility
+osdi:TD_D47_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_Disease
+osdi:TD_D47_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D47_TreatA ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_TreatA
+osdi:TD_D47_TreatA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D47_TreatA_Cost ;
+    osdi:hasAdverseEvent osdi:TD_D47_AEd ;
+    osdi:hasStrategyOutcome osdi:TD_D47_TreatA_End ;
+    osdi:hasDescription "Treatment with an adverse event that may kill" ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_TreatA_Cost
+osdi:TD_D47_TreatA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of TreatA" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_TreatA_End
+osdi:TD_D47_TreatA_End rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:hasEvaluationTime osdi:TD_D47_EvaluationTime ;
+    osdi:hasCost osdi:TD_D47_TreatA_EndCost ;
+    osdi:hasDescription "End of TreatA" ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_EvaluationTime
+osdi:TD_D47_EvaluationTime rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Evaluation time of TreatA, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_TreatA_EndCost
+osdi:TD_D47_TreatA_EndCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the end of TreatA" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_AEd
+osdi:TD_D47_AEd rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D47_AEd_Risk ;
+    osdi:hasCost osdi:TD_D47_AEd_Cost ;
+    osdi:hasEffect osdi:TD_D47_AEd_Death ;
+    osdi:hasDescription "Adverse event that may kill" ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_AEd_Risk
+osdi:TD_D47_AEd_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of AEd" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_AEd_Cost
+osdi:TD_D47_AEd_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of AEd" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_AEd_Death
+osdi:TD_D47_AEd_Death rdf:type owl:NamedIndividual ,
+        osdi:InstantDeathEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:TD_D47_AEd_DeathProbability ;
+    osdi:hasDescription "Death due to AEd" ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_AEd_DeathProbability
+osdi:TD_D47_AEd_DeathProbability rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of death due to AEd" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_InterventionNone
+osdi:TD_D47_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D47_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D47_InterventionTreat
+osdi:TD_D47_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D47_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D47_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Experiment
+osdi:TD_D48_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D48_Model ;
+    osdi:hasDescription "D48. A strategy fails if its adverse event happens, and the adverse event has its own treatment (P-21): TreatF (100 per year) causes AEf (probability 0.3, 50 once), which makes it fail; AEf is treated with Antidote (20 once), and TreatF is followed on failure by Rescue (1000 once)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Model
+osdi:TD_D48_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D48_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D48_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D48_AEf ,
+        osdi:TD_D48_AEf_Cost ,
+        osdi:TD_D48_AEf_Risk ,
+        osdi:TD_D48_Antidote ,
+        osdi:TD_D48_Antidote_Cost ,
+        osdi:TD_D48_Disease ,
+        osdi:TD_D48_InterventionNone ,
+        osdi:TD_D48_InterventionTreat ,
+        osdi:TD_D48_Population ,
+        osdi:TD_D48_PopulationAge ,
+        osdi:TD_D48_PopulationBaseUtility ,
+        osdi:TD_D48_PopulationSex ,
+        osdi:TD_D48_Rescue ,
+        osdi:TD_D48_Rescue_Cost ,
+        osdi:TD_D48_TreatF ,
+        osdi:TD_D48_TreatF_Cost ;
+    osdi:hasDescription "D48. A strategy fails if its adverse event happens, and the adverse event has its own treatment (P-21): TreatF (100 per year) causes AEf (probability 0.3, 50 once), which makes it fail; AEf is treated with Antidote (20 once), and TreatF is followed on failure by Rescue (1000 once)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Population
+osdi:TD_D48_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D48_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D48_PopulationSex ;
+    osdi:hasUtility osdi:TD_D48_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_PopulationAge
+osdi:TD_D48_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_PopulationSex
+osdi:TD_D48_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_PopulationBaseUtility
+osdi:TD_D48_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Disease
+osdi:TD_D48_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D48_TreatF ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_TreatF
+osdi:TD_D48_TreatF rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D48_TreatF_Cost ;
+    osdi:hasAdverseEvent osdi:TD_D48_AEf ;
+    osdi:failsIf osdi:TD_D48_AEf ;
+    osdi:followedOnFailureBy osdi:TD_D48_Rescue ;
+    osdi:hasDescription "Treatment that fails if AEf happens" ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_TreatF_Cost
+osdi:TD_D48_TreatF_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of TreatF" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_AEf
+osdi:TD_D48_AEf rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D48_AEf_Risk ;
+    osdi:hasCost osdi:TD_D48_AEf_Cost ;
+    osdi:hasStrategy osdi:TD_D48_Antidote ;
+    osdi:hasDescription "Adverse event of TreatF" ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_AEf_Risk
+osdi:TD_D48_AEf_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of AEf" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_AEf_Cost
+osdi:TD_D48_AEf_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of AEf" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Antidote
+osdi:TD_D48_Antidote rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D48_Antidote_Cost ;
+    osdi:hasDescription "Treatment of AEf" ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Antidote_Cost
+osdi:TD_D48_Antidote_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the antidote" ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Rescue
+osdi:TD_D48_Rescue rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D48_Rescue_Cost ;
+    osdi:hasDescription "Rescue after the failure of TreatF" ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_Rescue_Cost
+osdi:TD_D48_Rescue_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of Rescue" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_InterventionNone
+osdi:TD_D48_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D48_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D48_InterventionTreat
+osdi:TD_D48_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D48_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D48_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_Experiment
+osdi:TD_D49_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D49_Model ;
+    osdi:hasDescription "D49. An effect of an adverse event on mortality is not supported (P-21): AEm, an adverse event of TreatA, increases the mortality rate." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 100 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_Model
+osdi:TD_D49_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D49_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D49_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D49_AEm ,
+        osdi:TD_D49_AEm_IMR ,
+        osdi:TD_D49_AEm_IMRMagnitude ,
+        osdi:TD_D49_AEm_Risk ,
+        osdi:TD_D49_Disease ,
+        osdi:TD_D49_InterventionNone ,
+        osdi:TD_D49_InterventionTreat ,
+        osdi:TD_D49_Population ,
+        osdi:TD_D49_PopulationAge ,
+        osdi:TD_D49_PopulationBaseUtility ,
+        osdi:TD_D49_PopulationSex ,
+        osdi:TD_D49_TreatA ;
+    osdi:hasDescription "D49. An effect of an adverse event on mortality is not supported (P-21): AEm, an adverse event of TreatA, increases the mortality rate." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_Population
+osdi:TD_D49_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D49_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D49_PopulationSex ;
+    osdi:hasUtility osdi:TD_D49_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 100 ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_PopulationAge
+osdi:TD_D49_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_PopulationSex
+osdi:TD_D49_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_PopulationBaseUtility
+osdi:TD_D49_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_Disease
+osdi:TD_D49_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D49_TreatA ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_TreatA
+osdi:TD_D49_TreatA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasAdverseEvent osdi:TD_D49_AEm ;
+    osdi:hasDescription "Treatment with an adverse event that increases mortality" ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_AEm
+osdi:TD_D49_AEm rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D49_AEm_Risk ;
+    osdi:hasEffect osdi:TD_D49_AEm_IMR ;
+    osdi:hasDescription "Adverse event that increases mortality" ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_AEm_Risk
+osdi:TD_D49_AEm_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of AEm" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_AEm_IMR
+osdi:TD_D49_AEm_IMR rdf:type owl:NamedIndividual ,
+        osdi:IncreasedMortalityRateEffect ;
+    osdi:affects osdi:Attribute_LifeExpectancy ;
+    osdi:hasEffectMagnitude osdi:TD_D49_AEm_IMRMagnitude ;
+    osdi:hasDescription "Increased mortality rate due to AEm" ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_AEm_IMRMagnitude
+osdi:TD_D49_AEm_IMRMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_RelativeRisk ;
+    osdi:hasDescription "Increased mortality rate due to AEm" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_InterventionNone
+osdi:TD_D49_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D49_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D49_InterventionTreat
+osdi:TD_D49_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D49_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D49_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_Experiment
+osdi:TD_D50_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D50_Model ;
+    osdi:hasDescription "D50. A time to event as the risk of an adverse event is not supported (P-21, P-33): AEt, an adverse event of TreatA, has a time to event of 2 years." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 100 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_Model
+osdi:TD_D50_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D50_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D50_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D50_AEt ,
+        osdi:TD_D50_AEt_Risk ,
+        osdi:TD_D50_Disease ,
+        osdi:TD_D50_InterventionNone ,
+        osdi:TD_D50_InterventionTreat ,
+        osdi:TD_D50_Population ,
+        osdi:TD_D50_PopulationAge ,
+        osdi:TD_D50_PopulationBaseUtility ,
+        osdi:TD_D50_PopulationSex ,
+        osdi:TD_D50_TreatA ;
+    osdi:hasDescription "D50. A time to event as the risk of an adverse event is not supported (P-21, P-33): AEt, an adverse event of TreatA, has a time to event of 2 years." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_Population
+osdi:TD_D50_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D50_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D50_PopulationSex ;
+    osdi:hasUtility osdi:TD_D50_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 100 ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_PopulationAge
+osdi:TD_D50_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_PopulationSex
+osdi:TD_D50_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_PopulationBaseUtility
+osdi:TD_D50_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_Disease
+osdi:TD_D50_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D50_TreatA ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_TreatA
+osdi:TD_D50_TreatA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasAdverseEvent osdi:TD_D50_AEt ;
+    osdi:hasDescription "Treatment with an adverse event with a time to event" ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_AEt
+osdi:TD_D50_AEt rdf:type owl:NamedIndividual ,
+        osdi:AdverseEvent ;
+    osdi:hasRiskCharacterization osdi:TD_D50_AEt_Risk ;
+    osdi:hasDescription "Adverse event with a time to event" ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_AEt_Risk
+osdi:TD_D50_AEt_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_TimeToEvent ;
+    osdi:hasDescription "Time to AEt, in years" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_InterventionNone
+osdi:TD_D50_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D50_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D50_InterventionTreat
+osdi:TD_D50_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D50_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D50_Model .

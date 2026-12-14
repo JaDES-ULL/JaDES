@@ -49,11 +49,12 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [OSDi-D5](osdi-d05-fails-if-health-condition.md) | A strategy may fail when a health condition appears | Accepted (amended by OSDi-D12) | 2026-11-19 |
 | [OSDi-D6](osdi-d06-efficacy-time-to-event.md) | Efficacy, times to event and resolution | Accepted (amended by OSDi-D12) | 2026-11-15 |
 | [OSDi-D7](osdi-d07-one-time-utilities.md) | One-time utilities are QALY losses | Accepted | 2026-11-15 |
-| [OSDi-D8](osdi-d08-adverse-events.md) | Adverse events | Accepted | 2026-11-16 |
+| [OSDi-D8](osdi-d08-adverse-events.md) | Adverse events | Accepted (amended by OSDi-D13) | 2026-11-16 |
 | [OSDi-D9](osdi-d09-relapses-and-recurrences.md) | Relapses and recurrences, without new vocabulary | Accepted | 2026-11-17 |
 | [OSDi-D10](osdi-d10-population-defaults.md) | Population without age, sex, life expectancy or base utility | Accepted | 2026-11-19 |
 | [OSDi-D11](osdi-d11-detection-properties.md) | Detection properties belong to detection strategies | Accepted | 2026-11-15 |
 | [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) | Resolution of a health condition, and the courses of strategies in the DES | Accepted | 2026-12-14 |
+| [OSDi-D13](osdi-d13-adverse-events-in-the-des.md) | Adverse events in the DES, and the duration of their effects | Accepted | 2026-12-14 |
 
 #### OSDi 1.4
 

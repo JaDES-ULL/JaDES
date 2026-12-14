@@ -192,8 +192,8 @@ public class OSDiDESModel extends HTAModel {
 
 		super.createParameters();
 		stateEffects.register(this);
-		// The effects of the outcomes of the strategies apply while the episode where they happened lasts (P-21)
-		DESStateEffects.registerOutcomeEffects(this, strategyPayoffs.getOutcomeEffects());
+		// The effects of the outcomes and adverse events of the strategies (P-21)
+		DESStateEffects.registerCourseEffects(this, strategyPayoffs.getCourseEffects());
 		// Create all of those parameters not directly created from a disease, disease progression, etc.
 		for (ParameterWrapper param : modelWrapper.getParameters()) {
 			if (!getParameters().containsKey(param.getShortName())) {

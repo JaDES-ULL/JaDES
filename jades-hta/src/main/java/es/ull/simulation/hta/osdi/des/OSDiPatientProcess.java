@@ -15,6 +15,7 @@ import org.semanticweb.owlapi.model.IRI;
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.PatientProcess;
 import es.ull.simulation.hta.interventions.Intervention;
+import es.ull.simulation.hta.osdi.ontology.AdverseEventWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.NextStrategy;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
@@ -64,6 +65,12 @@ public final class OSDiPatientProcess implements PatientProcess {
 	private final List<Episode> episodes = new ArrayList<>();
 	/** The number of episodes of each health condition, to identify the random numbers of each one */
 	private final Map<IRI, Integer> nEpisodes = new HashMap<>();
+	/** The adverse events whose effects last for the rest of the life */
+	private final Set<IRI> lifeAdverseEvents = new HashSet<>();
+	/** The adverse events whose effects last for a duration, and have not expired yet (once per occurrence) */
+	private final List<IRI> timedAdverseEvents = new ArrayList<>();
+	/** True once an adverse event has caused the death of the patient, which happens with an event at the same moment */
+	private boolean dying = false;
 
 	/**
 	 * Creates the process of a patient
@@ -195,6 +202,8 @@ public final class OSDiPatientProcess implements PatientProcess {
 		private final List<Deferred> deferred = new ArrayList<>();
 		/** The explicit outcomes that happened in the episode */
 		private final Set<IRI> outcomes = new HashSet<>();
+		/** The adverse events that happened in the episode, whose effects last while the episode does */
+		private final Set<IRI> adverseEvents = new HashSet<>();
 		/** The annual payoffs of the strategies of the episode */
 		private final List<Annual> annual = new ArrayList<>();
 		/** The strategies whose outcome is pending */
@@ -244,6 +253,8 @@ public final class OSDiPatientProcess implements PatientProcess {
 		private final Annual annual;
 		/** The progression whose appearance makes the strategy fail (failsIf), if it is waiting for it */
 		private DiseaseProgression failureCondition = null;
+		/** The adverse event whose appearance makes the strategy fail (failsIf), if it is waiting for it */
+		private IRI failureAdverseEvent = null;
 		private Outcome failure = null;
 		private DiscreteEvent event = null;
 
@@ -278,6 +289,27 @@ public final class OSDiPatientProcess implements PatientProcess {
 		public void event() {
 			if (!pat.isDead()) {
 				outcomeHappened(run, outcome);
+			}
+		}
+	}
+
+	/**
+	 * The event that ends the effects of an adverse event that last for a duration
+	 */
+	private final class ExpiryEvent extends DiscreteEvent {
+		private final IRI adverseEvent;
+
+		private ExpiryEvent(long ts, IRI adverseEvent) {
+			super(ts);
+			this.adverseEvent = adverseEvent;
+		}
+
+		@Override
+		public void event() {
+			if (!pat.isDead()) {
+				// The listeners account for the period until now before the effects stop
+				pat.updatePayoffs();
+				timedAdverseEvents.remove(adverseEvent);
 			}
 		}
 	}
@@ -397,14 +429,30 @@ public final class OSDiPatientProcess implements PatientProcess {
 	}
 
 	/**
-	 * Returns true if one of the outcomes happened in an episode that has not finished, so its effects apply
-	 * @param outcomes The IRIs of the outcomes
-	 * @return true if one of the outcomes happened in an episode that has not finished
+	 * Returns true if one of the causes of an effect is active, so the effect applies: an outcome that happened in an episode that has not
+	 * finished, or an adverse event whose effects have not stopped (see {@link DESStrategyPayoffs.EffectDuration})
+	 * @param causes The IRIs of the outcomes and adverse events that cause the effect
+	 * @return true if one of the causes is active
 	 */
-	public boolean hasOutcome(Set<IRI> outcomes) {
+	public boolean isActive(Set<IRI> causes) {
+		for (IRI adverseEvent : lifeAdverseEvents) {
+			if (causes.contains(adverseEvent)) {
+				return true;
+			}
+		}
+		for (IRI adverseEvent : timedAdverseEvents) {
+			if (causes.contains(adverseEvent)) {
+				return true;
+			}
+		}
 		for (Episode episode : episodes) {
 			for (IRI outcome : episode.outcomes) {
-				if (outcomes.contains(outcome)) {
+				if (causes.contains(outcome)) {
+					return true;
+				}
+			}
+			for (IRI adverseEvent : episode.adverseEvents) {
+				if (causes.contains(adverseEvent)) {
 					return true;
 				}
 			}
@@ -434,6 +482,13 @@ public final class OSDiPatientProcess implements PatientProcess {
 			final Optional<StrategyWrapper> chosen = choose(choice, episode.key(path + "_CHOICE"));
 			if (chosen.isPresent()) {
 				start(episode, chosen.get(), path);
+			}
+		}
+		// The strategies without outcomes of the health condition only draw their adverse events: their payoffs are those of the health condition
+		for (StrategyWrapper strategy : course.adverseEventsOnly()) {
+			if (!dying) {
+				episode.step();
+				drawAdverseEvents(episode, strategy, Integer.toString(i++));
 			}
 		}
 		checkSettled(episode);
@@ -472,6 +527,9 @@ public final class OSDiPatientProcess implements PatientProcess {
 	 * and scheduled, unless it fails if a health condition appears
 	 */
 	private void start(Episode episode, StrategyWrapper strategy, String path) {
+		if (dying) {
+			return;
+		}
 		episode.step();
 		final double now = now();
 		final DESStrategyPayoffs.Payoffs strategyPayoffs = payoffs.getStrategyPayoffs(strategy, episode.acute);
@@ -486,13 +544,22 @@ public final class OSDiPatientProcess implements PatientProcess {
 		}
 		final List<Outcome> outcomes = payoffs.getOutcomes(strategy);
 		if (outcomes.isEmpty()) {
+			drawAdverseEvents(episode, strategy, path);
 			return;
 		}
 		final Run run = new Run(episode, strategy, path, annual);
 		final Optional<Outcome> conditionedFailure = outcomes.stream().filter(o -> o.failureCondition().isPresent()).findFirst();
 		if (conditionedFailure.isPresent()) {
 			run.failure = conditionedFailure.get();
-			final DiseaseProgression condition = model.getDiseaseProgression(conditionedFailure.get().failureCondition().get().getShortName());
+			final HealthConditionWrapper failureCondition = conditionedFailure.get().failureCondition().get();
+			episode.runs.add(run);
+			if (failureCondition instanceof AdverseEventWrapper) {
+				// The adverse events of the strategy itself may make it fail (OSDi-D8)
+				run.failureAdverseEvent = failureCondition.getIndividualIRI();
+				drawAdverseEvents(episode, strategy, path);
+				return;
+			}
+			final DiseaseProgression condition = model.getDiseaseProgression(failureCondition.getShortName());
 			if (pat.getState().contains(condition)) {
 				run.event = new OutcomeEvent(pat.getTs(), run, run.failure);
 				pat.scheduleProcessEvent(run.event);
@@ -500,7 +567,11 @@ public final class OSDiPatientProcess implements PatientProcess {
 			else {
 				run.failureCondition = condition;
 			}
-			episode.runs.add(run);
+			drawAdverseEvents(episode, strategy, path);
+			return;
+		}
+		// The adverse events of each application of the strategy happen at its start, before its outcome (OSDi-D8)
+		if (drawAdverseEvents(episode, strategy, path)) {
 			return;
 		}
 		final Optional<Outcome> outcome = draw(outcomes, episode.key(path + "_OUTCOME"));
@@ -512,6 +583,65 @@ public final class OSDiPatientProcess implements PatientProcess {
 		run.event = new OutcomeEvent(pat.getTs() + pat.getSimulation().getTimeUnit().convert(evaluationTime, TimeUnit.YEAR), run, outcome.get());
 		episode.runs.add(run);
 		pat.scheduleProcessEvent(run.event);
+	}
+
+	/**
+	 * Draws the adverse events of an application of a strategy, each one independently with its risk. An adverse event that happens applies its
+	 * one-time payoffs now and its effects from now, for as long as the element it is an occurrence of specifies; may cause the death of the patient
+	 * now; makes fail the strategies that fail if it appears; and starts the strategies that treat it.
+	 * @return true if an adverse event causes the death of the patient
+	 */
+	private boolean drawAdverseEvents(Episode episode, StrategyWrapper strategy, String path) {
+		final List<DESStrategyPayoffs.AdverseEvent> adverseEvents = payoffs.getAdverseEvents(strategy);
+		for (int i = 0; i < adverseEvents.size(); i++) {
+			final DESStrategyPayoffs.AdverseEvent adverseEvent = adverseEvents.get(i);
+			final String key = path + "_AE" + i;
+			if (pat.getRandomNumber(episode.key(key)) >= getValue(adverseEvent.risk())) {
+				continue;
+			}
+			final IRI iri = adverseEvent.wrapper().getIndividualIRI();
+			if (adverseEvent.payoffs().hasOneTimePayoffs()) {
+				episode.deferred.add(new DeferredPayoffs(pat, adverseEvent.payoffs(), now()));
+			}
+			// The listeners account for the period until now before the effects start
+			pat.updatePayoffs();
+			switch (adverseEvent.effectDuration()) {
+				case LIFE:
+					lifeAdverseEvents.add(iri);
+					break;
+				case DURATION:
+					timedAdverseEvents.add(iri);
+					final double duration = getValue(adverseEvent.duration().get());
+					pat.scheduleProcessEvent(new ExpiryEvent(pat.getTs() + pat.getSimulation().getTimeUnit().convert(duration, TimeUnit.YEAR), iri));
+					break;
+				default:
+					episode.adverseEvents.add(iri);
+					break;
+			}
+			if (adverseEvent.instantDeath().isPresent() && pat.getRandomNumber(episode.key(key + "_DEATH")) < getValue(adverseEvent.instantDeath().get())) {
+				dying = true;
+				pat.bringDeathForward(pat.getTs());
+				return true;
+			}
+			// The strategies that fail if the adverse event appears
+			for (Episode other : episodes) {
+				for (Run run : other.runs) {
+					if (iri.equals(run.failureAdverseEvent)) {
+						run.failureAdverseEvent = null;
+						run.event = new OutcomeEvent(pat.getTs(), run, run.failure);
+						pat.scheduleProcessEvent(run.event);
+					}
+				}
+			}
+			final List<StrategyWrapper> treatments = adverseEvent.strategies();
+			for (int j = 0; j < treatments.size(); j++) {
+				start(episode, treatments.get(j), key + "." + j);
+			}
+			if (dying) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
