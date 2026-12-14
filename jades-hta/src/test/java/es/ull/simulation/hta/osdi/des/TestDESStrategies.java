@@ -13,7 +13,6 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.osdi.des.DESTestSupport.Run;
-import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
@@ -21,8 +20,8 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * Checks the strategies of the health conditions and their replacements by the interventions in the discrete event simulation (decision D2 of
  * docs/archive/osdi-1.3-design.md; ontology OSDi_test_des.ttl). As in decision trees, the strategies of each arm are those of each health condition after
  * the strategy replacements of the intervention of the arm, by type; the payoffs of the treatment and follow-up strategies are added to those of
- * their health condition, with its schedule. Strategies with adverse events or guidelines are not supported. The strategies with outcomes and
- * the rules of alternative strategies are checked in {@link TestDESStrategyOutcomes}. The expected values were computed by hand. Every case has a population of 20 years
+ * their health condition, with its schedule. The strategies with outcomes and the rules of alternative strategies are checked in
+ * {@link TestDESStrategyOutcomes}, their adverse events in {@link TestDESAdverseEvents}, and the guidelines in {@link TestDESGuidelines}. The expected values were computed by hand. Every case has a population of 20 years
  * old (base utility 0.85), no discount and a time horizon of 5 years.
  * <ul>
  * <li>D09: the disease has a follow-up strategy (50 per year) and a treatment strategy (300 per year, 100 once). The assessed intervention replaces
@@ -30,7 +29,6 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D10: the target is the acute manifestation ManC (2000 per episode, annual probability 0.5), whose treatment (100 per episode) is replaced in
  * the assessed arm by another one (400 per episode, and an annual cost of 30 that is ignored with a warning).</li>
  * <li>D11: the chronic manifestation ManX (annual probability 0.2) has a treatment strategy (100 once, 20 per year).</li>
- * <li>D15: a treatment strategy with a guideline.</li>
  * <li>D17: as D09, and the treatment of the comparator uses a drug (200 per year, 50 once), whose costs are added to those of the strategy.</li>
  * <li>D18: as D09, and the disease has a development DevA without risk, so always present (OSDi-A22), with a treatment (1000 per year), which the
  * assessed intervention replaces instead of the treatment of the disease.</li>
@@ -161,11 +159,5 @@ public class TestDESStrategies {
                     assertEquals(expected, run.costs()[run.assessed().ordinal()][pat.getIdentifier()], TOLERANCE, "Cost of patient " + pat.getIdentifier() + " with the intervention");
                 }
             });
-    }
-
-    @Test
-    @DisplayName("D15. A strategy with a guideline is not supported in discrete event simulation models")
-    public void rejectsStrategyWithGuideline() throws Exception {
-        DESTestSupport.assertRejected("D15", UnsupportedOSDiFeatureException.class, "The strategy TD_D15_Treatment uses a guideline");
     }
 }

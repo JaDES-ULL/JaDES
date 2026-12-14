@@ -16,6 +16,8 @@ import org.semanticweb.owlapi.model.IRI;
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.interventions.Intervention;
 import es.ull.simulation.hta.osdi.OSDiLogger;
+import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts;
+import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts.GuidelineCost;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.AdverseEventWrapper;
@@ -25,7 +27,6 @@ import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
-import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.NextStrategy;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
@@ -58,9 +59,10 @@ import es.ull.simulation.hta.params.Discount;
  * <p>
  * The strategies with outcomes (StrategyOutcome or failsIf) and the rules of alternative strategies of a health condition form its course in the arm
  * (P-21, see {@link Course}), which each patient follows (see {@link OSDiPatientProcess}); their payoffs are not included in the fixed payoffs of the
- * health condition. The strategies with adverse events are also part of the course, since each application draws its adverse events. Guidelines
- * (of the strategy or of its health technologies) are not supported yet, since their payoffs need their own windows of time. The detection strategies are used by the detection interventions (see
- * {@link OSDiDetectionIntervention}).
+ * health condition. The strategies with adverse events are also part of the course, since each application draws its adverse events, and so are the
+ * strategies whose health technologies follow a guideline (of the technology or, if it has none, of the strategy; see {@link StrategyCosts}), since
+ * the cost of each application of the technology needs its own window of time (P-21). The detection strategies are used by the detection
+ * interventions (see {@link OSDiDetectionIntervention}).
  * </p>
  */
 public final class DESStrategyPayoffs {
@@ -189,19 +191,19 @@ public final class DESStrategyPayoffs {
 	 * manifestation, stage or development at its onset; each episode of an acute manifestation) starts the course (see {@link OSDiPatientProcess}).
 	 * @param strategies The strategies with outcomes that the health condition applies together
 	 * @param choices The rules of alternative strategies of the health condition that the strategy replacements of the arm keep
-	 * @param adverseEventsOnly The strategies without outcomes but with adverse events that the health condition applies together: their payoffs are
-	 * those of the health condition, and the course only draws their adverse events
+	 * @param withoutOutcomes The strategies without outcomes, but with adverse events or guidelines, that the health condition applies together: their
+	 * other payoffs are those of the health condition, and the course only draws their adverse events and applies the costs of their guidelines
 	 */
-	public record Course(List<StrategyWrapper> strategies, List<NextStrategy> choices, List<StrategyWrapper> adverseEventsOnly) {
+	public record Course(List<StrategyWrapper> strategies, List<NextStrategy> choices, List<StrategyWrapper> withoutOutcomes) {
 		/** No course */
 		public static final Course NONE = new Course(List.of(), List.of(), List.of());
 
 		/**
-		 * Returns true if the course has neither strategies with outcomes or adverse events nor rules of alternative strategies
+		 * Returns true if the course has neither strategies with outcomes, adverse events or guidelines nor rules of alternative strategies
 		 * @return true if the course is empty
 		 */
 		public boolean isEmpty() {
-			return strategies.isEmpty() && choices.isEmpty() && adverseEventsOnly.isEmpty();
+			return strategies.isEmpty() && choices.isEmpty() && withoutOutcomes.isEmpty();
 		}
 	}
 
@@ -243,6 +245,8 @@ public final class DESStrategyPayoffs {
 	private final Map<IRI, List<AdverseEvent>> adverseEventsByStrategy;
 	/** The effects of the outcomes and adverse events of the courses on parameters, with the outcomes and adverse events that cause each of them */
 	private final Map<EffectWrapper, Set<IRI>> courseEffects;
+	/** The costs of the health technologies that follow a guideline in each strategy of the courses, by IRI */
+	private final Map<IRI, List<GuidelineCost>> guidelineCostsByStrategy;
 	/** The time horizon of the experiment, in years, if declared */
 	private final OptionalDouble timeHorizon;
 
@@ -254,6 +258,7 @@ public final class DESStrategyPayoffs {
 		this.payoffsByOutcome = builder.payoffsByOutcome;
 		this.adverseEventsByStrategy = builder.adverseEventsByStrategy;
 		this.courseEffects = builder.courseEffects;
+		this.guidelineCostsByStrategy = builder.guidelineCostsByStrategy;
 		this.timeHorizon = builder.timeHorizon;
 	}
 
@@ -330,6 +335,15 @@ public final class DESStrategyPayoffs {
 	}
 
 	/**
+	 * Returns the costs of the health technologies of a strategy of a course that follow a guideline
+	 * @param strategy The strategy
+	 * @return The costs that follow a guideline; empty if it has none
+	 */
+	public List<GuidelineCost> getGuidelineCosts(StrategyWrapper strategy) {
+		return guidelineCostsByStrategy.getOrDefault(strategy.getIndividualIRI(), List.of());
+	}
+
+	/**
 	 * Returns the effects of the outcomes and adverse events of the courses on parameters, with the outcomes and adverse events that cause each of them
 	 * @return The effects of the outcomes and adverse events, with their causes
 	 */
@@ -365,7 +379,7 @@ public final class DESStrategyPayoffs {
 	 * @param diseaseWrapper The disease of the model
 	 * @return The payoffs of the strategies in each arm
 	 * @throws MalformedOSDiModelException If the ontology is malformed (e.g., an intervention declares strategies or two replacements of the same health condition)
-	 * @throws UnsupportedOSDiFeatureException If a strategy has adverse events or a guideline, or an outcome that the DES does not simulate (see {@link Builder})
+	 * @throws UnsupportedOSDiFeatureException If a strategy has an adverse event, a guideline or an outcome that the DES does not simulate (see {@link Builder})
 	 */
 	public static DESStrategyPayoffs build(OSDiDESModel model, DiseaseWrapper diseaseWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		final List<HealthConditionWrapper> healthConditions = new ArrayList<>();
@@ -384,15 +398,15 @@ public final class DESStrategyPayoffs {
 				final Set<StrategyWrapper> strategies = StrategyReplacements.replaceByType(healthCondition.getStrategiesTogether(), armReplacements);
 				final Set<StrategyWrapper> fixed = new TreeSet<>();
 				final List<StrategyWrapper> withOutcomes = new ArrayList<>();
-				final List<StrategyWrapper> adverseEventsOnly = new ArrayList<>();
+				final List<StrategyWrapper> withoutOutcomes = new ArrayList<>();
 				for (StrategyWrapper strategy : strategies) {
 					if (!StrategyReplacements.isDetection(strategy) && strategy.hasOutcomes()) {
 						withOutcomes.add(strategy);
 					}
 					else {
 						fixed.add(strategy);
-						if (!StrategyReplacements.isDetection(strategy) && strategy.hasAdverseEvents()) {
-							adverseEventsOnly.add(strategy);
+						if (!StrategyReplacements.isDetection(strategy) && (strategy.hasAdverseEvents() || (isCharged(model.getModelWrapper(), strategy) && hasGuidelineCosts(strategy)))) {
+							withoutOutcomes.add(strategy);
 						}
 					}
 				}
@@ -413,7 +427,7 @@ public final class DESStrategyPayoffs {
 						choices.add(choice);
 					}
 				}
-				final Course course = new Course(List.copyOf(withOutcomes), List.copyOf(choices), List.copyOf(adverseEventsOnly));
+				final Course course = new Course(List.copyOf(withOutcomes), List.copyOf(choices), List.copyOf(withoutOutcomes));
 				if (!course.isEmpty()) {
 					builder.addCourse(healthCondition, course);
 					armCourses.put(healthCondition.getIndividualIRI(), course);
@@ -438,6 +452,7 @@ public final class DESStrategyPayoffs {
 		private final Map<IRI, Payoffs> payoffsByOutcome = new HashMap<>();
 		private final Map<IRI, List<AdverseEvent>> adverseEventsByStrategy = new HashMap<>();
 		private final Map<EffectWrapper, Set<IRI>> courseEffects = new TreeMap<>();
+		private final Map<IRI, List<GuidelineCost>> guidelineCostsByStrategy = new HashMap<>();
 		private final OptionalDouble timeHorizon;
 
 		private Builder(ModelWrapper modelWrapper) {
@@ -456,7 +471,7 @@ public final class DESStrategyPayoffs {
 			for (NextStrategy choice : course.choices()) {
 				choice.alternatives().forEach(alternative -> pending.put(alternative.strategy().getIndividualIRI(), alternative.strategy()));
 			}
-			course.adverseEventsOnly().forEach(strategy -> pending.put(strategy.getIndividualIRI(), strategy));
+			course.withoutOutcomes().forEach(strategy -> pending.put(strategy.getIndividualIRI(), strategy));
 			while (!pending.isEmpty()) {
 				final StrategyWrapper strategy = pending.remove(pending.keySet().iterator().next());
 				if (payoffsByStrategy.get(acute).containsKey(strategy.getIndividualIRI())) {
@@ -466,7 +481,9 @@ public final class DESStrategyPayoffs {
 				final List<ParameterWrapper> annualCosts = new ArrayList<>();
 				final List<ParameterWrapper> oneTimeUtilities = new ArrayList<>();
 				final List<ParameterWrapper> annualUtilities = new ArrayList<>();
-				addStrategyPayoffs(modelWrapper, healthCondition, strategy, acute, warned, oneTimeCosts, annualCosts, oneTimeUtilities, annualUtilities);
+				final List<GuidelineCost> guidelineCosts = new ArrayList<>();
+				addStrategyPayoffs(modelWrapper, healthCondition, strategy, acute, warned, oneTimeCosts, annualCosts, oneTimeUtilities, annualUtilities, guidelineCosts);
+				guidelineCostsByStrategy.put(strategy.getIndividualIRI(), List.copyOf(guidelineCosts));
 				payoffsByStrategy.get(acute).put(strategy.getIndividualIRI(), new Payoffs(oneTimeCosts, annualCosts, oneTimeUtilities, annualUtilities));
 				if (!outcomesByStrategy.containsKey(strategy.getIndividualIRI())) {
 					final List<Outcome> outcomes = strategy.getOutcomes();
@@ -664,11 +681,11 @@ public final class DESStrategyPayoffs {
 			if (StrategyType.SCREENING_STRATEGY.equals(strategy.getStrategyType()) || StrategyType.DIAGNOSIS_STRATEGY.equals(strategy.getStrategyType())) {
 				continue;
 			}
-			final Set<ResourceUsageSKOSCategory> categories = modelWrapper.getOSDiWrapper().getInferredSKOSCategories(strategy.getIndividualIRI());
-			if (!categories.contains(ResourceUsageSKOSCategory.TREATMENT) && !categories.contains(ResourceUsageSKOSCategory.FOLLOW_UP)) {
+			if (!isCharged(modelWrapper, strategy)) {
 				continue;
 			}
-			addStrategyPayoffs(modelWrapper, healthCondition, strategy, acute, warned, oneTimeCosts, annualCosts, oneTimeUtilities, annualUtilities);
+			// The costs that follow a guideline are applied by the course of the health condition
+			addStrategyPayoffs(modelWrapper, healthCondition, strategy, acute, warned, oneTimeCosts, annualCosts, oneTimeUtilities, annualUtilities, new ArrayList<>());
 		}
 		if (oneTimeCosts.isEmpty() && annualCosts.isEmpty() && oneTimeUtilities.isEmpty() && annualUtilities.isEmpty()) {
 			return Payoffs.NONE;
@@ -677,24 +694,34 @@ public final class DESStrategyPayoffs {
 	}
 
 	/**
+	 * Returns true if the payoffs of a strategy without outcomes are added to those of its health condition: if it is a treatment or follow-up strategy
+	 */
+	private static boolean isCharged(ModelWrapper modelWrapper, StrategyWrapper strategy) {
+		final Set<ResourceUsageSKOSCategory> categories = modelWrapper.getOSDiWrapper().getInferredSKOSCategories(strategy.getIndividualIRI());
+		return categories.contains(ResourceUsageSKOSCategory.TREATMENT) || categories.contains(ResourceUsageSKOSCategory.FOLLOW_UP);
+	}
+
+	/**
+	 * Returns true if some health technology of a strategy follows a guideline (its own or that of the strategy), so its costs apply per application
+	 */
+	private static boolean hasGuidelineCosts(StrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final List<GuidelineCost> guidelineCosts = new ArrayList<>();
+		StrategyCosts.collect(strategy, new ArrayList<>(), guidelineCosts);
+		return !guidelineCosts.isEmpty();
+	}
+
+	/**
 	 * Adds the costs (its own and those of its health technologies) and utilities of a strategy, whatever its categories, to the one-time or annual
-	 * ones. The annual ones are ignored, with a warning, if the strategy treats an acute manifestation.
-	 * @throws UnsupportedOSDiFeatureException If the strategy or one of its health technologies uses a guideline
+	 * ones. The annual ones are ignored, with a warning, if the strategy treats an acute manifestation. The costs of the health technologies that
+	 * follow a guideline (that of the technology or, if it has none, that of the strategy) are costs per application, added to guidelineCosts
+	 * (see {@link StrategyCosts}).
+	 * @throws UnsupportedOSDiFeatureException If a guideline uses features that are not supported yet (see {@link StrategyCosts})
 	 */
 	private static void addStrategyPayoffs(ModelWrapper modelWrapper, HealthConditionWrapper healthCondition, StrategyWrapper strategy, boolean acute, Set<String> warned,
-			List<ParameterWrapper> oneTimeCosts, List<ParameterWrapper> annualCosts, List<ParameterWrapper> oneTimeUtilities, List<ParameterWrapper> annualUtilities)
-			throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-		final List<ParameterWrapper> costs = new ArrayList<>(strategy.getCosts());
-		if (!modelWrapper.getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.HAS_GUIDELINE).isEmpty()) {
-			throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " uses a guideline (hasGuideline), which is not supported in discrete event simulation models.");
-		}
-		for (IModelItemWrapper technology : modelWrapper.getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.USES_HEALTH_TECHNOLOGY)) {
-			if (!modelWrapper.getWrappersForProperty(technology.getIndividualIRI(), OSDiObjectProperty.HAS_GUIDELINE).isEmpty()) {
-				throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " uses a guideline (hasGuideline) through the health technology " + technology.getShortName()
-					+ ", which is not supported in discrete event simulation models.");
-			}
-			costs.addAll(modelWrapper.getWrappersForPropertyAs(technology.getIndividualIRI(), OSDiObjectProperty.HAS_COST, ParameterWrapper.class));
-		}
+			List<ParameterWrapper> oneTimeCosts, List<ParameterWrapper> annualCosts, List<ParameterWrapper> oneTimeUtilities, List<ParameterWrapper> annualUtilities,
+			List<GuidelineCost> guidelineCosts) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final List<ParameterWrapper> costs = new ArrayList<>();
+		StrategyCosts.collect(strategy, costs, guidelineCosts);
 		final List<ParameterWrapper> annual = new ArrayList<>();
 		for (ParameterWrapper cost : costs) {
 			if (appliesOneTime(modelWrapper, cost)) {

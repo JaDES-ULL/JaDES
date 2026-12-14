@@ -24,7 +24,7 @@ import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 
 /**
- * Collects the costs of a strategy for a decision tree (decision D2 of docs/archive/osdi-1.3-design.md):
+ * Collects the costs of a strategy for a decision tree or a discrete event simulation model (decision D2 of docs/archive/osdi-1.3-design.md):
  * <ul>
  * <li>The own costs of the strategy (hasCost), which apply annually or once, as any other cost.</li>
  * <li>The costs of each health technology that the strategy uses (usesHealthTechnology), according to the guideline that applies to it: that
@@ -83,7 +83,7 @@ public final class StrategyCosts {
      * @param ordinaryCosts The collection where the costs that apply annually or once are added
      * @param guidelineCosts The collection where the costs that apply according to a guideline are added
      * @throws MalformedOSDiModelException If the ontology is malformed
-     * @throws UnsupportedOSDiFeatureException If a guideline uses features not supported by decision trees, or an item defines several guidelines
+     * @throws UnsupportedOSDiFeatureException If a guideline uses features not supported yet, or an item defines several guidelines
      */
     public static void collect(StrategyWrapper strategy, Collection<ParameterWrapper> ordinaryCosts, Collection<GuidelineCost> guidelineCosts) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final ModelWrapper modelWrapper = strategy.getModelWrapper();
@@ -117,7 +117,7 @@ public final class StrategyCosts {
     private static Optional<IModelItemWrapper> getGuideline(ModelWrapper modelWrapper, IModelItemWrapper item) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final Set<IModelItemWrapper> guidelines = modelWrapper.getWrappersForProperty(item.getIndividualIRI(), OSDiObjectProperty.HAS_GUIDELINE);
         if (guidelines.size() > 1) {
-            throw new UnsupportedOSDiFeatureException(item.getShortName() + " defines several guidelines (" + guidelines + "). Decision trees support only one guideline per strategy or health technology.");
+            throw new UnsupportedOSDiFeatureException(item.getShortName() + " defines several guidelines (" + guidelines + "). Only one guideline per strategy or health technology is supported.");
         }
         return guidelines.stream().findFirst();
     }
@@ -129,7 +129,7 @@ public final class StrategyCosts {
      * @param unitCost The cost per application
      * @param guideline The guideline
      * @return The costs of the health technology according to the guideline
-     * @throws UnsupportedOSDiFeatureException If the guideline uses features not supported by decision trees
+     * @throws UnsupportedOSDiFeatureException If the guideline uses features not supported yet
      * @throws MalformedOSDiModelException If the composite guideline is malformed
      */
     private static List<GuidelineCost> createGuidelineCosts(ModelWrapper modelWrapper, ParameterWrapper unitCost, IModelItemWrapper guideline) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
@@ -145,13 +145,13 @@ public final class StrategyCosts {
                 OSDiObjectProperty.HAS_CONDITION_EXPRESSION}) {
             if (!wrap.getValues(iri, own).isEmpty()) {
                 throw new UnsupportedOSDiFeatureException("The composite guideline " + guideline.getShortName() + " defines " + own.getShortName()
-                    + ", which is not supported yet in decision trees for composite guidelines: declare it in its sub-guidelines.");
+                    + ", which is not supported yet for composite guidelines: declare it in its sub-guidelines.");
             }
         }
         for (IModelItemWrapper member : members.values()) {
             if (!getSubGuidelines(modelWrapper, member).isEmpty()) {
                 throw new UnsupportedOSDiFeatureException("The composite guideline " + guideline.getShortName() + " includes the composite guideline " + member.getShortName()
-                    + ". Nested composite guidelines are not supported yet in decision trees.");
+                    + ". Nested composite guidelines are not supported yet.");
             }
         }
         final List<GuidelineCost> costs = new ArrayList<>();
@@ -171,7 +171,7 @@ public final class StrategyCosts {
             return costs;
         }
         if (wrap.isInstanceOf(iri, OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
-            throw new UnsupportedOSDiFeatureException("The composite guideline " + guideline.getShortName() + " is an alternative combination rule of guidelines, which is not supported yet in decision trees.");
+            throw new UnsupportedOSDiFeatureException("The composite guideline " + guideline.getShortName() + " is an alternative combination rule of guidelines, which is not supported yet.");
         }
         throw new MalformedOSDiModelException("The composite guideline " + guideline.getShortName() + " has sub-guidelines, but it is not asserted as an alternative, coexistent "
             + "or sequential combination rule, which states how its sub-guidelines combine.");
@@ -242,7 +242,7 @@ public final class StrategyCosts {
      * @param name The name of the guideline, which identifies the cost (with the sub-guideline, if it is part of a composite guideline)
      * @param previous The previous sub-guideline, if the guideline is part of a sequential composite guideline
      * @return The cost of the health technology according to the guideline
-     * @throws UnsupportedOSDiFeatureException If the guideline uses features not supported by decision trees
+     * @throws UnsupportedOSDiFeatureException If the guideline uses features not supported yet
      * @throws MalformedOSDiModelException If the ontology is malformed
      */
     private static GuidelineCost createGuidelineCost(ModelWrapper modelWrapper, ParameterWrapper unitCost, IModelItemWrapper guideline, String name, Optional<GuidelineCost> previous)
@@ -251,7 +251,7 @@ public final class StrategyCosts {
         // TODO(P-31): support condition expressions (see docs/generators/decision-tree.md)
         if (!modelWrapper.getOSDiWrapper().getValues(iri, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty()) {
             throw new UnsupportedOSDiFeatureException("The guideline " + guideline.getShortName() + " defines " + OSDiObjectProperty.HAS_CONDITION_EXPRESSION.getShortName()
-                + ", which is not supported yet in decision trees, since it changes the number of applications.");
+                + ", which is not supported yet, since it changes the number of applications.");
         }
         final Optional<ParameterWrapper> frequency = modelWrapper.getWrapperForPropertyAs(iri, OSDiObjectProperty.HAS_FREQUENCY, ParameterWrapper.class);
         final Optional<ParameterWrapper> period = modelWrapper.getWrapperForPropertyAs(iri, OSDiObjectProperty.HAS_PERIOD, ParameterWrapper.class);

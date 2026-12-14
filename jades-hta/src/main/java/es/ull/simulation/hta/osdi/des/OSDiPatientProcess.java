@@ -15,6 +15,7 @@ import org.semanticweb.owlapi.model.IRI;
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.PatientProcess;
 import es.ull.simulation.hta.interventions.Intervention;
+import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts.GuidelineCost;
 import es.ull.simulation.hta.osdi.ontology.AdverseEventWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.NextStrategy;
@@ -49,6 +50,9 @@ import es.ull.simulation.model.TimeUnit;
  * (see {@link Patient#cure()}). The course of the resolved health condition goes on.</li>
  * <li>The episode of a health condition that ends otherwise (naturally, or because its context was resolved) stops its course.</li>
  * </ul>
+ * The costs of the health technologies that follow a guideline apply per application, as in decision trees (see {@link GuidelineWindow}): with a
+ * frequency, as an annual cost within the window of the guideline, while the strategy is applied; without it, once, at the start of the guideline.
+ * The windows of the strategies of an acute manifestation do not stop with the episode, but with the outcome of the strategy that stops it.
  * The effects of the outcomes on parameters apply while the episode where they happened lasts. The one-time payoffs of a health condition with a
  * course (its own and those of its strategies and outcomes) are deferred until its course settles, i.e., when no outcome is pending, the episode ends,
  * the patient dies or the simulation ends, so that they are valued with the effects of the outcomes of the episode (decision A of P-21). They are
@@ -69,6 +73,8 @@ public final class OSDiPatientProcess implements PatientProcess {
 	private final Set<IRI> lifeAdverseEvents = new HashSet<>();
 	/** The adverse events whose effects last for a duration, and have not expired yet (once per occurrence) */
 	private final List<IRI> timedAdverseEvents = new ArrayList<>();
+	/** The annual payoffs of the strategies of acute manifestations that follow a guideline, which do not stop with the episode */
+	private final List<Annual> detached = new ArrayList<>();
 	/** True once an adverse event has caused the death of the patient, which happens with an event at the same moment */
 	private boolean dying = false;
 
@@ -159,16 +165,57 @@ public final class OSDiPatientProcess implements PatientProcess {
 	}
 
 	/**
-	 * The annual payoffs of a strategy, from a moment until another one or, if open, until now
+	 * The cost of a health technology that follows a guideline with a frequency: r applications per year of the cost per application c, i.e., an
+	 * annual cost r * c, within a window of time (as in decision trees, see {@link GuidelineCost})
+	 * @param unitCost The cost per application (c)
+	 * @param rate The number of applications per year (r)
+	 * @param from The start of the window, in years
+	 * @param to The end of the window, in years; infinite if it only ends with the strategy
+	 */
+	private record GuidelineWindow(ParameterWrapper unitCost, double rate, double from, double to) {
+		private double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+			final double start = Math.max(initYear, from);
+			final double end = Math.min(endYear, to);
+			if (end <= start) {
+				return 0.0;
+			}
+			return discountRate.applyDiscount(rate * pat.getSimulation().getModel().getParameterValue(unitCost.getShortName(), pat), start, end);
+		}
+	}
+
+	/**
+	 * The cost of the applications of a health technology that follows a guideline without frequency: N * c at a moment
+	 */
+	private record GuidelineOnce(Patient pat, ParameterWrapper unitCost, double count, double time) implements Deferred {
+		@Override
+		public double getCost(Discount discountRate) {
+			return discountRate.applyPunctualDiscount(count * pat.getSimulation().getModel().getParameterValue(unitCost.getShortName(), pat), time);
+		}
+
+		@Override
+		public double getDisutility() {
+			return 0.0;
+		}
+
+		@Override
+		public double getTime() {
+			return time;
+		}
+	}
+
+	/**
+	 * The annual payoffs of a strategy, and the costs of its guidelines, from a moment until another one or, if open, until now
 	 */
 	private static final class Annual {
 		private final DESStrategyPayoffs.Payoffs source;
 		private final double from;
+		private final List<GuidelineWindow> windows;
 		private double to = Double.NaN;
 
-		private Annual(DESStrategyPayoffs.Payoffs source, double from) {
+		private Annual(DESStrategyPayoffs.Payoffs source, double from, List<GuidelineWindow> windows) {
 			this.source = source;
 			this.from = from;
+			this.windows = windows;
 		}
 
 		private boolean isOpen() {
@@ -184,7 +231,14 @@ public final class OSDiPatientProcess implements PatientProcess {
 		private double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
 			final double start = Math.max(initYear, from);
 			final double end = isOpen() ? endYear : Math.min(endYear, to);
-			return (end > start) ? source.getCostWithinPeriod(pat, start, end, discountRate) : 0.0;
+			if (end <= start) {
+				return 0.0;
+			}
+			double cost = source.getCostWithinPeriod(pat, start, end, discountRate);
+			for (GuidelineWindow window : windows) {
+				cost += window.getCostWithinPeriod(pat, start, end, discountRate);
+			}
+			return cost;
 		}
 	}
 
@@ -315,6 +369,29 @@ public final class OSDiPatientProcess implements PatientProcess {
 	}
 
 	/**
+	 * The event of the applications of a guideline without frequency that start later than the strategy: they apply if the strategy is still applied
+	 */
+	private final class GuidelineEvent extends DiscreteEvent {
+		private final Episode episode;
+		private final Annual annual;
+		private final GuidelineOnce once;
+
+		private GuidelineEvent(long ts, Episode episode, Annual annual, GuidelineOnce once) {
+			super(ts);
+			this.episode = episode;
+			this.annual = annual;
+			this.once = once;
+		}
+
+		@Override
+		public void event() {
+			if (!pat.isDead() && annual.isOpen() && (detached.contains(annual) || episodes.contains(episode))) {
+				pat.addPayoff(new EpisodePayoff(List.of(once)));
+			}
+		}
+	}
+
+	/**
 	 * The event that starts a course after the onset of a health condition, so that the course does not run within the events of the patient
 	 */
 	private final class StartEvent extends DiscreteEvent {
@@ -412,6 +489,9 @@ public final class OSDiPatientProcess implements PatientProcess {
 				cost += annual.getCostWithinPeriod(pat, initYear, endYear, discountRate);
 			}
 		}
+		for (Annual annual : detached) {
+			cost += annual.getCostWithinPeriod(pat, initYear, endYear, discountRate);
+		}
 		return cost;
 	}
 
@@ -484,10 +564,15 @@ public final class OSDiPatientProcess implements PatientProcess {
 				start(episode, chosen.get(), path);
 			}
 		}
-		// The strategies without outcomes of the health condition only draw their adverse events: their payoffs are those of the health condition
-		for (StrategyWrapper strategy : course.adverseEventsOnly()) {
+		// The strategies without outcomes of the health condition only apply their guidelines and draw their adverse events: their other payoffs are
+		// those of the health condition
+		for (StrategyWrapper strategy : course.withoutOutcomes()) {
 			if (!dying) {
 				episode.step();
+				final Annual annual = applyGuidelines(episode, strategy, DESStrategyPayoffs.Payoffs.NONE);
+				if (annual != null && !episode.acute) {
+					episode.annual.add(annual);
+				}
 				drawAdverseEvents(episode, strategy, Integer.toString(i++));
 			}
 		}
@@ -536,10 +621,12 @@ public final class OSDiPatientProcess implements PatientProcess {
 		if (strategyPayoffs.hasOneTimePayoffs()) {
 			episode.deferred.add(new DeferredPayoffs(pat, strategyPayoffs, now));
 		}
-		Annual annual = null;
-		if (strategyPayoffs.hasAnnualPayoffs()) {
+		Annual annual = applyGuidelines(episode, strategy, strategyPayoffs);
+		if (annual == null && strategyPayoffs.hasAnnualPayoffs()) {
 			pat.updatePayoffs();
-			annual = new Annual(strategyPayoffs, now);
+			annual = new Annual(strategyPayoffs, now, List.of());
+		}
+		if (annual != null && !episode.acute) {
 			episode.annual.add(annual);
 		}
 		final List<Outcome> outcomes = payoffs.getOutcomes(strategy);
@@ -583,6 +670,105 @@ public final class OSDiPatientProcess implements PatientProcess {
 		run.event = new OutcomeEvent(pat.getTs() + pat.getSimulation().getTimeUnit().convert(evaluationTime, TimeUnit.YEAR), run, outcome.get());
 		episode.runs.add(run);
 		pat.scheduleProcessEvent(run.event);
+	}
+
+	/**
+	 * Applies the guidelines of the health technologies of a strategy that starts now, as decision trees do (see {@link GuidelineCost}). A guideline
+	 * starts now or, in a sequential composite guideline, when the previous sub-guideline ends; plus its start offset; and not before its minimum
+	 * application age. With a frequency, it ends at the earliest of its maximum application age (excluded), its start plus its duration and its
+	 * start plus its count divided by its rate, and always when the strategy stops. Without a frequency, its N applications (its count, 1 by default)
+	 * apply once, at its start, if it is before its maximum application age and the strategy is still applied.
+	 * @param episode The episode of the strategy
+	 * @param strategy The strategy
+	 * @param strategyPayoffs The annual payoffs of the strategy, if they apply with the guidelines; {@link DESStrategyPayoffs.Payoffs#NONE} otherwise
+	 * @return The annual payoffs of the strategy with the windows of its guidelines, or null if it has no guidelines; those of an acute
+	 * manifestation are registered apart, since they do not stop with the episode
+	 */
+	private Annual applyGuidelines(Episode episode, StrategyWrapper strategy, DESStrategyPayoffs.Payoffs strategyPayoffs) {
+		final List<GuidelineCost> costs = payoffs.getGuidelineCosts(strategy);
+		if (costs.isEmpty()) {
+			return null;
+		}
+		final double now = now();
+		final List<GuidelineWindow> windows = new ArrayList<>();
+		final List<GuidelineOnce> later = new ArrayList<>();
+		final Map<GuidelineCost, Span> spans = new HashMap<>();
+		for (GuidelineCost cost : costs) {
+			final Span span = getSpan(cost, now, spans);
+			if (cost.frequency().isPresent()) {
+				if (span.end() > span.start()) {
+					windows.add(new GuidelineWindow(cost.unitCost(), getRate(cost), span.start(), span.end()));
+				}
+			}
+			else if (span.start() < span.limit()) {
+				final GuidelineOnce once = new GuidelineOnce(pat, cost.unitCost(), cost.count().map(this::getValue).orElse(1.0), span.start());
+				if (span.start() <= now) {
+					episode.deferred.add(once);
+				}
+				else {
+					later.add(once);
+				}
+			}
+		}
+		pat.updatePayoffs();
+		final Annual annual = new Annual(strategyPayoffs, now, List.copyOf(windows));
+		if (episode.acute && (!windows.isEmpty() || !later.isEmpty())) {
+			detached.add(annual);
+		}
+		for (GuidelineOnce once : later) {
+			pat.scheduleProcessEvent(new GuidelineEvent(pat.getTs() + pat.getSimulation().getTimeUnit().convert(once.time() - now, TimeUnit.YEAR), episode, annual, once));
+		}
+		return annual;
+	}
+
+	/**
+	 * Returns the number of applications per year of a guideline with a frequency: the frequency times 8760 divided by the period, in hours (without
+	 * period, the frequency is already annual)
+	 */
+	private double getRate(GuidelineCost cost) {
+		final double frequency = getValue(cost.frequency().get());
+		return cost.period().isPresent() ? frequency * 8760.0 / getValue(cost.period().get()) : frequency;
+	}
+
+	/**
+	 * The window of a guideline, in years since the start of the simulation
+	 * @param start Its start (its first application)
+	 * @param end Its end, when the next sub-guideline of a sequence starts: its start, if it has no frequency
+	 * @param limit Its maximum application age (excluded), or infinite: a guideline without frequency only applies if it starts before it
+	 */
+	private record Span(double start, double end, double limit) {
+	}
+
+	/**
+	 * Returns the window of a guideline of a strategy that starts now (see {@link #applyGuidelines})
+	 */
+	private Span getSpan(GuidelineCost cost, double now, Map<GuidelineCost, Span> spans) {
+		final Span known = spans.get(cost);
+		if (known != null) {
+			return known;
+		}
+		final double initAge = pat.getInitAge();
+		final double base = cost.previous().isPresent() ? getSpan(cost.previous().get(), now, spans).end() : now;
+		double start = base + cost.startOffset().map(this::getValue).orElse(0.0);
+		if (cost.minAge().isPresent()) {
+			start = Math.max(start, getValue(cost.minAge().get()) - initAge);
+		}
+		final double limit = cost.maxAge().isPresent() ? getValue(cost.maxAge().get()) - initAge : Double.POSITIVE_INFINITY;
+		double end = start;
+		if (cost.frequency().isPresent()) {
+			final double rate = getRate(cost);
+			end = limit;
+			if (cost.duration().isPresent()) {
+				end = Math.min(end, start + getValue(cost.duration().get()));
+			}
+			if (cost.count().isPresent()) {
+				end = Math.min(end, start + getValue(cost.count().get()) / rate);
+			}
+			end = Math.max(start, end);
+		}
+		final Span span = new Span(start, end, limit);
+		spans.put(cost, span);
+		return span;
 	}
 
 	/**

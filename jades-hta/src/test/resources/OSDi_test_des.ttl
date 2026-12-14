@@ -1997,7 +1997,7 @@ osdi:TD_D13_Screening2 rdf:type owl:NamedIndividual ,
 osdi:TD_D15_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TD_D15_Model ;
-    osdi:hasDescription "D15. A treatment strategy with a guideline: not supported in discrete event simulation models." ;
+    osdi:hasDescription "D15. A treatment strategy with a guideline but without health technologies: the guideline only applies to the costs of the health technologies, so the own cost of the strategy (100) applies once, as any other one-time cost." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -2021,7 +2021,7 @@ osdi:TD_D15_Model rdf:type owl:NamedIndividual ,
         osdi:TD_D15_PopulationSex ,
         osdi:TD_D15_Treatment ,
         osdi:TD_D15_Treatment_Cost ;
-    osdi:hasDescription "D15. A treatment strategy with a guideline: not supported in discrete event simulation models." .
+    osdi:hasDescription "D15. A treatment strategy with a guideline but without health technologies: the guideline only applies to the costs of the health technologies, so the own cost of the strategy (100) applies once, as any other one-time cost." .
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D15_Population
 osdi:TD_D15_Population rdf:type owl:NamedIndividual ,
@@ -8246,3 +8246,961 @@ osdi:TD_D50_InterventionTreat rdf:type owl:NamedIndividual ,
     osdi:isInterventionOf osdi:TD_D50_Disease ;
     osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
     osdi:includedByModel osdi:TD_D50_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_Experiment
+osdi:TD_D51_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D51_Model ;
+    osdi:hasDescription "D51. The guidelines of the health technologies of a strategy of the disease (P-21): FollowUp (5 per year) uses TechA (10 per application), whose guideline applies it 2 times per year during 3 years, and TechB (50 per application), which has no guideline and follows that of the strategy, 2 applications at the start." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_Model
+osdi:TD_D51_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D51_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D51_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D51_Disease ,
+        osdi:TD_D51_FollowUp ,
+        osdi:TD_D51_FollowUp_Cost ,
+        osdi:TD_D51_GuidelineA ,
+        osdi:TD_D51_GuidelineA_Duration ,
+        osdi:TD_D51_GuidelineA_Frequency ,
+        osdi:TD_D51_GuidelineS ,
+        osdi:TD_D51_GuidelineS_Count ,
+        osdi:TD_D51_InterventionNone ,
+        osdi:TD_D51_InterventionTreat ,
+        osdi:TD_D51_Population ,
+        osdi:TD_D51_PopulationAge ,
+        osdi:TD_D51_PopulationBaseUtility ,
+        osdi:TD_D51_PopulationSex ,
+        osdi:TD_D51_TechA ,
+        osdi:TD_D51_TechA_Cost ,
+        osdi:TD_D51_TechB ,
+        osdi:TD_D51_TechB_Cost ;
+    osdi:hasDescription "D51. The guidelines of the health technologies of a strategy of the disease (P-21): FollowUp (5 per year) uses TechA (10 per application), whose guideline applies it 2 times per year during 3 years, and TechB (50 per application), which has no guideline and follows that of the strategy, 2 applications at the start." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_Population
+osdi:TD_D51_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D51_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D51_PopulationSex ;
+    osdi:hasUtility osdi:TD_D51_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_PopulationAge
+osdi:TD_D51_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_PopulationSex
+osdi:TD_D51_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_PopulationBaseUtility
+osdi:TD_D51_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_Disease
+osdi:TD_D51_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D51_FollowUp ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_FollowUp
+osdi:TD_D51_FollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TD_D51_FollowUp_Cost ;
+    osdi:usesHealthTechnology osdi:TD_D51_TechA , osdi:TD_D51_TechB ;
+    osdi:hasGuideline osdi:TD_D51_GuidelineS ;
+    osdi:hasDescription "Follow-up of the disease" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_FollowUp_Cost
+osdi:TD_D51_FollowUp_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of FollowUp" ;
+    osdi:hasExpectedValue "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_TechA
+osdi:TD_D51_TechA rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D51_TechA_Cost ;
+    osdi:hasGuideline osdi:TD_D51_GuidelineA ;
+    osdi:hasDescription "Technology with its own guideline" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_TechA_Cost
+osdi:TD_D51_TechA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechA" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_TechB
+osdi:TD_D51_TechB rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D51_TechB_Cost ;
+    osdi:hasDescription "Technology that follows the guideline of the strategy" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_TechB_Cost
+osdi:TD_D51_TechB_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechB" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_GuidelineA
+osdi:TD_D51_GuidelineA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D51_GuidelineA_Frequency ;
+    osdi:hasDuration osdi:TD_D51_GuidelineA_Duration ;
+    osdi:hasDescription "2 applications per year during 3 years" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_GuidelineA_Frequency
+osdi:TD_D51_GuidelineA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_GuidelineA_Duration
+osdi:TD_D51_GuidelineA_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of the guideline, in years" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_GuidelineS
+osdi:TD_D51_GuidelineS rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasCount osdi:TD_D51_GuidelineS_Count ;
+    osdi:hasDescription "2 applications at the start" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_GuidelineS_Count
+osdi:TD_D51_GuidelineS_Count rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Number of applications" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_InterventionNone
+osdi:TD_D51_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D51_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D51_InterventionTreat
+osdi:TD_D51_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D51_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D51_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Experiment
+osdi:TD_D52_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D52_Model ;
+    osdi:hasDescription "D52. The window of a guideline ends with its health condition (P-21): ManE (always present, lasts 1 year) is treated with TreatE, which uses Tech (10 per application) once every 730 hours (12 times per year) from 0.25 years." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Model
+osdi:TD_D52_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D52_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D52_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D52_Disease ,
+        osdi:TD_D52_Guideline ,
+        osdi:TD_D52_Guideline_Frequency ,
+        osdi:TD_D52_Guideline_Offset ,
+        osdi:TD_D52_Guideline_Period ,
+        osdi:TD_D52_InterventionNone ,
+        osdi:TD_D52_InterventionTreat ,
+        osdi:TD_D52_ManE ,
+        osdi:TD_D52_ManE_Duration ,
+        osdi:TD_D52_Population ,
+        osdi:TD_D52_PopulationAge ,
+        osdi:TD_D52_PopulationBaseUtility ,
+        osdi:TD_D52_PopulationSex ,
+        osdi:TD_D52_Tech ,
+        osdi:TD_D52_Tech_Cost ,
+        osdi:TD_D52_TreatE ;
+    osdi:hasDescription "D52. The window of a guideline ends with its health condition (P-21): ManE (always present, lasts 1 year) is treated with TreatE, which uses Tech (10 per application) once every 730 hours (12 times per year) from 0.25 years." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Population
+osdi:TD_D52_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D52_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D52_PopulationSex ;
+    osdi:hasUtility osdi:TD_D52_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_PopulationAge
+osdi:TD_D52_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_PopulationSex
+osdi:TD_D52_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_PopulationBaseUtility
+osdi:TD_D52_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Disease
+osdi:TD_D52_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:TD_D52_ManE ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_ManE
+osdi:TD_D52_ManE rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasDuration osdi:TD_D52_ManE_Duration ;
+    osdi:hasStrategy osdi:TD_D52_TreatE ;
+    osdi:hasDescription "Chronic manifestation E, without risk (always present), which lasts 1 year" ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_ManE_Duration
+osdi:TD_D52_ManE_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of ManE, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_TreatE
+osdi:TD_D52_TreatE rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:usesHealthTechnology osdi:TD_D52_Tech ;
+    osdi:hasDescription "Treatment of ManE" ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Tech
+osdi:TD_D52_Tech rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D52_Tech_Cost ;
+    osdi:hasGuideline osdi:TD_D52_Guideline ;
+    osdi:hasDescription "Technology applied once a month" ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Tech_Cost
+osdi:TD_D52_Tech_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of Tech" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Guideline
+osdi:TD_D52_Guideline rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D52_Guideline_Frequency ;
+    osdi:hasPeriod osdi:TD_D52_Guideline_Period ;
+    osdi:hasStartOffset osdi:TD_D52_Guideline_Offset ;
+    osdi:hasDescription "One application every 730 hours from 0.25 years" ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Guideline_Frequency
+osdi:TD_D52_Guideline_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per period" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Guideline_Period
+osdi:TD_D52_Guideline_Period rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Period, in hours" ;
+    osdi:hasExpectedValue "730.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_Guideline_Offset
+osdi:TD_D52_Guideline_Offset rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Start offset, in years" ;
+    osdi:hasExpectedValue "0.25"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_InterventionNone
+osdi:TD_D52_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D52_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D52_InterventionTreat
+osdi:TD_D52_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D52_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D52_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Experiment
+osdi:TD_D53_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D53_Model ;
+    osdi:hasDescription "D53. A sequential composite guideline with application ages (P-21): Monitor, a strategy of the disease, uses Tech (1 per application) 10 times per year until 22 years of age (2 years, since the population starts at 20), and then 100 times per year during 1 year." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Model
+osdi:TD_D53_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D53_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D53_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D53_Age22 ,
+        osdi:TD_D53_Disease ,
+        osdi:TD_D53_G ,
+        osdi:TD_D53_GA ,
+        osdi:TD_D53_GA_Frequency ,
+        osdi:TD_D53_GB ,
+        osdi:TD_D53_GB_Duration ,
+        osdi:TD_D53_GB_Frequency ,
+        osdi:TD_D53_InterventionNone ,
+        osdi:TD_D53_InterventionTreat ,
+        osdi:TD_D53_Monitor ,
+        osdi:TD_D53_Population ,
+        osdi:TD_D53_PopulationAge ,
+        osdi:TD_D53_PopulationBaseUtility ,
+        osdi:TD_D53_PopulationSex ,
+        osdi:TD_D53_Tech ,
+        osdi:TD_D53_Tech_Cost ;
+    osdi:hasDescription "D53. A sequential composite guideline with application ages (P-21): Monitor, a strategy of the disease, uses Tech (1 per application) 10 times per year until 22 years of age (2 years, since the population starts at 20), and then 100 times per year during 1 year." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Population
+osdi:TD_D53_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D53_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D53_PopulationSex ;
+    osdi:hasUtility osdi:TD_D53_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_PopulationAge
+osdi:TD_D53_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_PopulationSex
+osdi:TD_D53_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_PopulationBaseUtility
+osdi:TD_D53_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Disease
+osdi:TD_D53_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D53_Monitor ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Monitor
+osdi:TD_D53_Monitor rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TD_D53_Tech ;
+    osdi:hasDescription "Monitoring of the disease" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Tech
+osdi:TD_D53_Tech rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D53_Tech_Cost ;
+    osdi:hasGuideline osdi:TD_D53_G ;
+    osdi:hasDescription "Technology applied according to a sequential composite guideline" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Tech_Cost
+osdi:TD_D53_Tech_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of Tech" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_G
+osdi:TD_D53_G rdf:type owl:NamedIndividual ,
+        osdi:Guideline ,
+        osdi:SequentialCombinationRule ;
+    osdi:hasSubGuideline osdi:TD_D53_GA , osdi:TD_D53_GB ;
+    osdi:hasFirst osdi:TD_D53_GA ;
+    osdi:hasDescription "GA, and then GB" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_GA
+osdi:TD_D53_GA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D53_GA_Frequency ;
+    osdi:hasMaxApplicationAge osdi:TD_D53_Age22 ;
+    osdi:hasNext osdi:TD_D53_GB ;
+    osdi:hasDescription "10 applications per year until 22 years of age" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_GA_Frequency
+osdi:TD_D53_GA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year of GA" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_Age22
+osdi:TD_D53_Age22 rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Maximum application age of GA" ;
+    osdi:hasExpectedValue "22.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_GB
+osdi:TD_D53_GB rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D53_GB_Frequency ;
+    osdi:hasDuration osdi:TD_D53_GB_Duration ;
+    osdi:hasDescription "100 applications per year during 1 year" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_GB_Frequency
+osdi:TD_D53_GB_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year of GB" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_GB_Duration
+osdi:TD_D53_GB_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of GB, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_InterventionNone
+osdi:TD_D53_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D53_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D53_InterventionTreat
+osdi:TD_D53_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D53_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D53_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_Experiment
+osdi:TD_D54_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D54_Model ;
+    osdi:hasDescription "D54. The guidelines of a strategy with outcomes stop with it (P-21): TreatA, a strategy of the disease, uses TechA (10 per application, 12 times per year) and TechL (500, once at 2 years); its only outcome, at 1 year, is followed by MaintB, which uses TechM (7, once at 0.5 years from its start). TechL is never applied, since TreatA stops at 1 year." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_Model
+osdi:TD_D54_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D54_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D54_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D54_Disease ,
+        osdi:TD_D54_EvaluationTime ,
+        osdi:TD_D54_GuidelineA ,
+        osdi:TD_D54_GuidelineA_Frequency ,
+        osdi:TD_D54_GuidelineL ,
+        osdi:TD_D54_GuidelineL_Offset ,
+        osdi:TD_D54_GuidelineM ,
+        osdi:TD_D54_GuidelineM_Offset ,
+        osdi:TD_D54_InterventionNone ,
+        osdi:TD_D54_InterventionTreat ,
+        osdi:TD_D54_MaintB ,
+        osdi:TD_D54_Population ,
+        osdi:TD_D54_PopulationAge ,
+        osdi:TD_D54_PopulationBaseUtility ,
+        osdi:TD_D54_PopulationSex ,
+        osdi:TD_D54_TechA ,
+        osdi:TD_D54_TechA_Cost ,
+        osdi:TD_D54_TechL ,
+        osdi:TD_D54_TechL_Cost ,
+        osdi:TD_D54_TechM ,
+        osdi:TD_D54_TechM_Cost ,
+        osdi:TD_D54_TreatA ,
+        osdi:TD_D54_TreatA_End ;
+    osdi:hasDescription "D54. The guidelines of a strategy with outcomes stop with it (P-21): TreatA, a strategy of the disease, uses TechA (10 per application, 12 times per year) and TechL (500, once at 2 years); its only outcome, at 1 year, is followed by MaintB, which uses TechM (7, once at 0.5 years from its start). TechL is never applied, since TreatA stops at 1 year." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_Population
+osdi:TD_D54_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D54_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D54_PopulationSex ;
+    osdi:hasUtility osdi:TD_D54_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_PopulationAge
+osdi:TD_D54_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_PopulationSex
+osdi:TD_D54_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_PopulationBaseUtility
+osdi:TD_D54_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_Disease
+osdi:TD_D54_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D54_TreatA ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TreatA
+osdi:TD_D54_TreatA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:usesHealthTechnology osdi:TD_D54_TechA , osdi:TD_D54_TechL ;
+    osdi:hasStrategyOutcome osdi:TD_D54_TreatA_End ;
+    osdi:hasDescription "Treatment with outcomes and guidelines" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TechA
+osdi:TD_D54_TechA rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D54_TechA_Cost ;
+    osdi:hasGuideline osdi:TD_D54_GuidelineA ;
+    osdi:hasDescription "Technology applied once a month" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TechA_Cost
+osdi:TD_D54_TechA_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechA" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_GuidelineA
+osdi:TD_D54_GuidelineA rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D54_GuidelineA_Frequency ;
+    osdi:hasDescription "12 applications per year" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_GuidelineA_Frequency
+osdi:TD_D54_GuidelineA_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year" ;
+    osdi:hasExpectedValue "12.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TechL
+osdi:TD_D54_TechL rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D54_TechL_Cost ;
+    osdi:hasGuideline osdi:TD_D54_GuidelineL ;
+    osdi:hasDescription "Technology applied once, 2 years after the start" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TechL_Cost
+osdi:TD_D54_TechL_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechL" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_GuidelineL
+osdi:TD_D54_GuidelineL rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasStartOffset osdi:TD_D54_GuidelineL_Offset ;
+    osdi:hasDescription "One application at 2 years" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_GuidelineL_Offset
+osdi:TD_D54_GuidelineL_Offset rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Start offset, in years" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TreatA_End
+osdi:TD_D54_TreatA_End rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:hasEvaluationTime osdi:TD_D54_EvaluationTime ;
+    osdi:followedByStrategy osdi:TD_D54_MaintB ;
+    osdi:hasDescription "End of TreatA" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_EvaluationTime
+osdi:TD_D54_EvaluationTime rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Evaluation time of TreatA, in years" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_MaintB
+osdi:TD_D54_MaintB rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:usesHealthTechnology osdi:TD_D54_TechM ;
+    osdi:hasDescription "Maintenance after TreatA" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TechM
+osdi:TD_D54_TechM rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D54_TechM_Cost ;
+    osdi:hasGuideline osdi:TD_D54_GuidelineM ;
+    osdi:hasDescription "Technology applied once, 0.5 years after the start of MaintB" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_TechM_Cost
+osdi:TD_D54_TechM_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechM" ;
+    osdi:hasExpectedValue "7.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_GuidelineM
+osdi:TD_D54_GuidelineM rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasStartOffset osdi:TD_D54_GuidelineM_Offset ;
+    osdi:hasDescription "One application at 0.5 years" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_GuidelineM_Offset
+osdi:TD_D54_GuidelineM_Offset rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Start offset, in years" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_InterventionNone
+osdi:TD_D54_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D54_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D54_InterventionTreat
+osdi:TD_D54_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D54_Disease ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D54_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Experiment
+osdi:TD_D55_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D55_Model ;
+    osdi:hasDescription "D55. A guideline of a strategy of an acute manifestation does not stop with the episode (P-21): every patient has an episode of AcuteA at the start, treated with Drug, which uses Tech (10 per application) 4 times per year during 2 years." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Model
+osdi:TD_D55_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D55_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D55_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D55_AcuteA ,
+        osdi:TD_D55_Disease ,
+        osdi:TD_D55_Drug ,
+        osdi:TD_D55_Guideline ,
+        osdi:TD_D55_Guideline_Duration ,
+        osdi:TD_D55_Guideline_Frequency ,
+        osdi:TD_D55_InterventionNone ,
+        osdi:TD_D55_InterventionTreat ,
+        osdi:TD_D55_Population ,
+        osdi:TD_D55_PopulationAge ,
+        osdi:TD_D55_PopulationBaseUtility ,
+        osdi:TD_D55_PopulationSex ,
+        osdi:TD_D55_Tech ,
+        osdi:TD_D55_Tech_Cost ;
+    osdi:hasDescription "D55. A guideline of a strategy of an acute manifestation does not stop with the episode (P-21): every patient has an episode of AcuteA at the start, treated with Drug, which uses Tech (10 per application) 4 times per year during 2 years." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Population
+osdi:TD_D55_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D55_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D55_PopulationSex ;
+    osdi:hasUtility osdi:TD_D55_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_PopulationAge
+osdi:TD_D55_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_PopulationSex
+osdi:TD_D55_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_PopulationBaseUtility
+osdi:TD_D55_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Disease
+osdi:TD_D55_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:TD_D55_AcuteA ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_AcuteA
+osdi:TD_D55_AcuteA rdf:type owl:NamedIndividual ,
+        osdi:AcuteManifestation ;
+    osdi:hasStrategy osdi:TD_D55_Drug ;
+    osdi:hasDescription "Acute manifestation A, without risk: the target of the interventions" ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Drug
+osdi:TD_D55_Drug rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:usesHealthTechnology osdi:TD_D55_Tech ;
+    osdi:hasDescription "Treatment of an episode of AcuteA" ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Tech
+osdi:TD_D55_Tech rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D55_Tech_Cost ;
+    osdi:hasGuideline osdi:TD_D55_Guideline ;
+    osdi:hasDescription "Technology applied 4 times per year" ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Tech_Cost
+osdi:TD_D55_Tech_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of Tech" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Guideline
+osdi:TD_D55_Guideline rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D55_Guideline_Frequency ;
+    osdi:hasDuration osdi:TD_D55_Guideline_Duration ;
+    osdi:hasDescription "4 applications per year during 2 years" ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Guideline_Frequency
+osdi:TD_D55_Guideline_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year" ;
+    osdi:hasExpectedValue "4.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_Guideline_Duration
+osdi:TD_D55_Guideline_Duration rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasDescription "Duration of the guideline, in years" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_InterventionNone
+osdi:TD_D55_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D55_AcuteA ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D55_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D55_InterventionTreat
+osdi:TD_D55_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D55_AcuteA ;
+    osdi:hasDescription "Assessed: no effect, so both arms are equal (common random numbers)" ;
+    osdi:includedByModel osdi:TD_D55_Model .
