@@ -3,6 +3,7 @@ package es.ull.simulation.hta;
 import java.util.Collection;
 import java.util.List;
 
+import es.ull.simulation.hta.outcomes.ActiveItemsCombiner;
 import es.ull.simulation.hta.outcomes.OneTimePayoff;
 import es.ull.simulation.hta.params.Discount;
 import es.ull.simulation.hta.progression.DiseaseProgression;
@@ -66,6 +67,16 @@ public interface PatientProcess {
 	 */
 	default double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
 		return 0.0;
+	}
+
+	/**
+	 * Adds the increased mortality rates and life expectancy reductions that the process currently applies to the patient, which are combined with
+	 * those of its disease and progressions (see {@link es.ull.simulation.hta.progression.calculator.MortalityModifiers})
+	 * @param pat The patient
+	 * @param increasedMortalityRates The combiner of the increased mortality rates, by key
+	 * @param lifeExpectancyReductions The combiner of the life expectancy reductions, by key
+	 */
+	default void addMortalityModifiers(Patient pat, ActiveItemsCombiner<String> increasedMortalityRates, ActiveItemsCombiner<String> lifeExpectancyReductions) {
 	}
 
 	/**

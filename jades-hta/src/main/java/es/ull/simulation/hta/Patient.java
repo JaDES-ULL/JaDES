@@ -373,6 +373,15 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	}
 
 	/**
+	 * Recomputes the time to death of this patient with its current mortality modifiers, e.g., because its process starts an effect on mortality,
+	 * and brings the death forward if it is earlier. A later death is ignored: the death is never delayed (P-23)
+	 */
+	public void readjustDeath() {
+		final TimeToEventCalculator deathCalculator = population.getDeathCharacterization();
+		bringDeathForward(this.getTs() + simul.getTimeUnit().convert(deathCalculator.getTimeToEvent(this), deathCalculator.getTimeUnit()));
+	}
+
+	/**
 	 * Notifies the listeners that the annual payoffs of this patient are about to change (e.g., because its process stops the annual costs of a
 	 * strategy), so that they account for the period until now with the current ones. Nothing is added by itself.
 	 */

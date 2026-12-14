@@ -247,6 +247,11 @@ public final class DESStrategyPayoffs {
 	private final Map<EffectWrapper, Set<IRI>> courseEffects;
 	/** The costs of the health technologies that follow a guideline in each strategy of the courses, by IRI */
 	private final Map<IRI, List<GuidelineCost>> guidelineCostsByStrategy;
+	/** The effects of the outcomes and adverse events of the courses on mortality (increased mortality rates and life expectancy reductions), with the
+	 * outcomes and adverse events that cause each of them */
+	private final Map<EffectWrapper, Set<IRI>> mortalityEffects;
+	/** The probability that each explicit outcome of the courses causes the death (InstantDeathEffect), by IRI */
+	private final Map<IRI, ParameterWrapper> outcomeDeaths;
 	/** The time horizon of the experiment, in years, if declared */
 	private final OptionalDouble timeHorizon;
 
@@ -259,6 +264,8 @@ public final class DESStrategyPayoffs {
 		this.adverseEventsByStrategy = builder.adverseEventsByStrategy;
 		this.courseEffects = builder.courseEffects;
 		this.guidelineCostsByStrategy = builder.guidelineCostsByStrategy;
+		this.mortalityEffects = builder.mortalityEffects;
+		this.outcomeDeaths = builder.outcomeDeaths;
 		this.timeHorizon = builder.timeHorizon;
 	}
 
@@ -341,6 +348,33 @@ public final class DESStrategyPayoffs {
 	 */
 	public List<GuidelineCost> getGuidelineCosts(StrategyWrapper strategy) {
 		return guidelineCostsByStrategy.getOrDefault(strategy.getIndividualIRI(), List.of());
+	}
+
+	/**
+	 * Returns the effects of the outcomes and adverse events of the courses on mortality (increased mortality rates and life expectancy reductions),
+	 * with the outcomes and adverse events that cause each of them
+	 * @return The effects on mortality, with their causes
+	 */
+	public Map<EffectWrapper, Set<IRI>> getMortalityEffects() {
+		return mortalityEffects;
+	}
+
+	/**
+	 * Returns true if an outcome or adverse event causes an effect on mortality
+	 * @param cause The IRI of the outcome or adverse event
+	 * @return true if it causes an effect on mortality
+	 */
+	public boolean causesMortalityEffect(IRI cause) {
+		return mortalityEffects.values().stream().anyMatch(causes -> causes.contains(cause));
+	}
+
+	/**
+	 * Returns the probability that an outcome of a course causes the death when it happens (InstantDeathEffect)
+	 * @param outcome The outcome
+	 * @return The probability of death, if the outcome has an instant death effect
+	 */
+	public Optional<ParameterWrapper> getOutcomeDeath(Outcome outcome) {
+		return outcome.wrapper().map(w -> outcomeDeaths.get(w.getIndividualIRI()));
 	}
 
 	/**
@@ -453,6 +487,8 @@ public final class DESStrategyPayoffs {
 		private final Map<IRI, List<AdverseEvent>> adverseEventsByStrategy = new HashMap<>();
 		private final Map<EffectWrapper, Set<IRI>> courseEffects = new TreeMap<>();
 		private final Map<IRI, List<GuidelineCost>> guidelineCostsByStrategy = new HashMap<>();
+		private final Map<EffectWrapper, Set<IRI>> mortalityEffects = new TreeMap<>();
+		private final Map<IRI, ParameterWrapper> outcomeDeaths = new HashMap<>();
 		private final OptionalDouble timeHorizon;
 
 		private Builder(ModelWrapper modelWrapper) {
@@ -535,10 +571,12 @@ public final class DESStrategyPayoffs {
 					else if (EffectType.INSTANT_DEATH_EFFECT.equals(effect.getEffectType())) {
 						instantDeath = Optional.of(effect.getEffectMagnitude());
 					}
+					else if (isMortalityEffect(effect)) {
+						addMortalityEffect(effect, wrapper.getIndividualIRI(), "adverse event " + wrapper.getShortName());
+					}
 					else {
-						// TODO(P-21): apply the effects of the adverse events on mortality in discrete event simulation models
 						throw new UnsupportedOSDiFeatureException("The adverse event " + wrapper.getShortName() + " has the effect " + effect.getShortName() + " (" + effect.getEffectType()
-							+ "). Only the effects of the adverse events on parameters and their instant deaths are supported in discrete event simulation models.");
+							+ "), which is not supported in discrete event simulation models.");
 					}
 				}
 				// The effects last what the element the adverse event is an occurrence of specifies
@@ -621,12 +659,37 @@ public final class DESStrategyPayoffs {
 					if (EffectType.GENERAL_EFFECT.equals(effect.getEffectType())) {
 						courseEffects.computeIfAbsent(effect, e -> new TreeSet<>()).add(outcomeIRI);
 					}
+					else if (EffectType.INSTANT_DEATH_EFFECT.equals(effect.getEffectType())) {
+						outcomeDeaths.put(outcomeIRI, effect.getEffectMagnitude());
+					}
+					else if (isMortalityEffect(effect)) {
+						addMortalityEffect(effect, outcomeIRI, "outcome " + outcome.name());
+					}
 					else {
-						// TODO(P-21): apply the effects of the outcomes on mortality in discrete event simulation models
 						throw new UnsupportedOSDiFeatureException("The outcome " + outcome.name() + " has the effect " + effect.getShortName() + " (" + effect.getEffectType()
-							+ "). Only the effects of the outcomes on parameters are supported in discrete event simulation models.");
+							+ "), which is not supported in discrete event simulation models.");
 					}
 				}
+			}
+		}
+
+		/**
+		 * Returns true if an effect changes the mortality: an increased mortality rate or a life expectancy reduction
+		 */
+		private static boolean isMortalityEffect(EffectWrapper effect) {
+			return EffectType.MORTALITY_RATE_EFFECT.equals(effect.getEffectType()) || EffectType.LIFE_EXPECTANCY_REDUCTION_EFFECT.equals(effect.getEffectType());
+		}
+
+		/**
+		 * Adds an effect of an outcome or adverse event on mortality, which applies while its cause is active. Until P-23, the DES only brings the
+		 * death forward, so a warning reports that the death is neither delayed when the effect stops nor by a beneficial effect
+		 */
+		private void addMortalityEffect(EffectWrapper effect, IRI cause, String causeName) {
+			mortalityEffects.computeIfAbsent(effect, e -> new TreeSet<>()).add(cause);
+			// TODO(P-23): delay the death when an effect on mortality stops, or when it is beneficial
+			if (warned.add("MORTALITY " + effect.getShortName() + "@" + cause)) {
+				log.warn("The effect " + effect.getShortName() + " of the " + causeName + " on mortality applies while the " + causeName + " is active, but the discrete event "
+					+ "simulation only brings the death forward: it is not delayed when the effect stops, nor by a beneficial effect (P-23).");
 			}
 		}
 

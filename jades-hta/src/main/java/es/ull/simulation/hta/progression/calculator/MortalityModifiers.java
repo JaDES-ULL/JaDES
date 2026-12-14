@@ -9,7 +9,8 @@ import es.ull.simulation.hta.progression.Disease;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
- * Combines the increased mortality rates and life expectancy reductions of the disease of a patient and of the progressions currently active,
+ * Combines the increased mortality rates and life expectancy reductions of the disease of a patient, of the progressions currently active and of
+ * its process (see {@link es.ull.simulation.hta.PatientProcess#addMortalityModifiers}),
  * according to the combination methods defined in the experiment. Shared by the death submodels so that all of them apply the same rule.
  * The death submodels must apply the combined increased mortality rate first and then subtract the combined life expectancy reduction.
  * @param increasedMortalityRate The combined increased mortality rate (rate ratio; 1.0 if no progression increases mortality)
@@ -35,6 +36,7 @@ public record MortalityModifiers(double increasedMortalityRate, double lifeExpec
 			imr.add(PayoffKeys.getKey(htaModel, state, StandardParameter.INCREASED_MORTALITY_RATE), state.getUsedParameterValue(StandardParameter.INCREASED_MORTALITY_RATE, pat));
 			ler.add(PayoffKeys.getKey(htaModel, state, StandardParameter.LIFE_EXPECTANCY_REDUCTION), state.getUsedParameterValue(StandardParameter.LIFE_EXPECTANCY_REDUCTION, pat));
 		}
+		pat.getProcess().addMortalityModifiers(pat, imr, ler);
 		return new MortalityModifiers(imr.getValue(), ler.getValue());
 	}
 }

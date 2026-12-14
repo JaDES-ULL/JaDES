@@ -35,6 +35,8 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * leaves the state and does not appear again.</li>
  * <li>D42: every patient has an episode of the acute manifestation AcuteA (1000 and a loss of 0.1 once), treated with Drug (10 once), whose relief
  * (probability 0.4) cancels the cost of the episode, valued when the course settles.</li>
+ * <li>D56: with a life expectancy of 4 years, the outcome Worse of TreatB (probability 0.5, at 1 year) doubles the mortality rate.</li>
+ * <li>D57: with a life expectancy of 4 years, the single outcome of TreatC (10 per year) at 1 year (20 once) kills with a probability of 0.3.</li>
  * </ul>
  */
 @OSDiTest
@@ -53,6 +55,8 @@ public class TestDESStrategyOutcomes {
     private Run d40;
     private Run d41;
     private Run d42;
+    private Run d56;
+    private Run d57;
 
     @BeforeAll
     public void setUp() throws Exception {
@@ -64,6 +68,8 @@ public class TestDESStrategyOutcomes {
         d40 = DESTestSupport.run("D40");
         d41 = DESTestSupport.run("D41");
         d42 = DESTestSupport.run("D42");
+        d56 = DESTestSupport.run("D56");
+        d57 = DESTestSupport.run("D57");
     }
 
     private static double cost(Run run, Patient pat) {
@@ -252,5 +258,29 @@ public class TestDESStrategyOutcomes {
             assertEquals(0.85 * years - 0.1, qalys(d42, pat), TOLERANCE, "QALYs of patient " + pat.getIdentifier());
         }
         assertEquals(0.4, proportion(d42, pat -> equal(10.0, cost(d42, pat))), PROPORTION_TOLERANCE, "Proportion of reliefs");
+    }
+
+    @Test
+    @DisplayName("D56. An effect of an outcome on mortality brings the death forward when the outcome happens")
+    public void mortalityEffectOfOutcome() {
+        assertSameInBothArms(d56);
+        assertTrue(d56.containsWarning("on mortality applies while"), "A warning must report that the death is not delayed (P-23)");
+        for (Patient pat : d56.comparatorPatients()) {
+            final double years = DESTestSupport.yearsLived(d56.model(), pat);
+            assertTrue(Math.abs(years - 2.5) < 0.01 || Math.abs(years - 4.0) < 0.01, "Death of patient " + pat.getIdentifier() + " at " + years + " years");
+        }
+        assertEquals(0.5, proportion(d56, pat -> DESTestSupport.yearsLived(d56.model(), pat) < 3.0), PROPORTION_TOLERANCE, "Proportion of patients who get worse");
+    }
+
+    @Test
+    @DisplayName("D57. An outcome with an instant death effect may kill the patient when it happens")
+    public void instantDeathOfOutcome() {
+        assertSameInBothArms(d57);
+        for (Patient pat : d57.comparatorPatients()) {
+            final double years = DESTestSupport.yearsLived(d57.model(), pat);
+            assertTrue(Math.abs(years - 1.0) < 0.01 || Math.abs(years - 4.0) < 0.01, "Death of patient " + pat.getIdentifier() + " at " + years + " years");
+            assertEquals(10 * years + 20, cost(d57, pat), TOLERANCE, "Cost of patient " + pat.getIdentifier() + " (" + years + " years)");
+        }
+        assertEquals(0.3, proportion(d57, pat -> DESTestSupport.yearsLived(d57.model(), pat) < 2.0), PROPORTION_TOLERANCE, "Proportion of deaths at the outcome");
     }
 }

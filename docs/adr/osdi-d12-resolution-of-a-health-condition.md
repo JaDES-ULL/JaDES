@@ -1,7 +1,7 @@
 # OSDi-D12: Resolution of a health condition, and the courses of strategies in the DES
 
 - **Date:** 2026-12-14
-- **Status:** Accepted; amends OSDi-D4, OSDi-D5 and OSDi-D6 (the DES simulates the outcomes) and OSDi-A22 (a development can be resolved)
+- **Status:** Accepted; amends OSDi-D4, OSDi-D5 and OSDi-D6 (the DES simulates the outcomes) and OSDi-A22 (a development can be resolved); amended by [OSDi-D14](osdi-d14-mortality-effects-of-outcomes-and-adverse-events.md) (effects of the outcomes on mortality)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.3 (vocabulary of OSDi-D4 and OSDi-D6)
 

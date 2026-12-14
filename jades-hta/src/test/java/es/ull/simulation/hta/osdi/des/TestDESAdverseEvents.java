@@ -32,7 +32,9 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
  * 0.5.</li>
  * <li>D48: TreatF (100 per year) fails if its adverse event AEf (probability 0.3, 50 once) happens; AEf is treated with Antidote (20 once), and
  * TreatF is followed on failure by Rescue (1000 once).</li>
- * <li>D49 and D50: an effect of an adverse event on mortality, and a time to event as the risk of an adverse event, are not supported.</li>
+ * <li>D49: with a life expectancy of 4 years, TreatA causes AEm (probability 0.3), an occurrence of a chronic manifestation without duration,
+ * which reduces the life expectancy by 1 year.</li>
+ * <li>D50: a time to event as the risk of an adverse event is not supported.</li>
  * </ul>
  */
 @OSDiTest
@@ -49,6 +51,7 @@ public class TestDESAdverseEvents {
     private Run d46;
     private Run d47;
     private Run d48;
+    private Run d49;
 
     @BeforeAll
     public void setUp() throws Exception {
@@ -58,6 +61,7 @@ public class TestDESAdverseEvents {
         d46 = DESTestSupport.run("D46");
         d47 = DESTestSupport.run("D47");
         d48 = DESTestSupport.run("D48");
+        d49 = DESTestSupport.run("D49");
     }
 
     private static double cost(Run run, Patient pat) {
@@ -184,9 +188,19 @@ public class TestDESAdverseEvents {
     }
 
     @Test
-    @DisplayName("D49. An effect of an adverse event on mortality is not supported")
-    public void rejectsMortalityEffect() throws Exception {
-        DESTestSupport.assertRejected("D49", UnsupportedOSDiFeatureException.class, "Only the effects of the adverse events on parameters");
+    @DisplayName("D49. An effect of an adverse event on mortality brings the death forward when the adverse event happens")
+    public void mortalityEffect() {
+        assertSameInBothArms(d49);
+        assertTrue(d49.containsWarning("on mortality applies while"), "A warning must report that the death is not delayed (P-23)");
+        int shortened = 0;
+        for (Patient pat : d49.comparatorPatients()) {
+            final double years = DESTestSupport.yearsLived(d49.model(), pat);
+            assertTrue(Math.abs(years - 3.0) < 0.01 || Math.abs(years - 4.0) < 0.01, "Death of patient " + pat.getIdentifier() + " at " + years + " years");
+            if (years < 3.5) {
+                shortened++;
+            }
+        }
+        assertEquals(0.3, shortened / (double) d49.comparatorPatients().length, PROPORTION_TOLERANCE, "Proportion of patients with AEm");
     }
 
     @Test

@@ -17,12 +17,15 @@ import es.ull.simulation.hta.PatientProcess;
 import es.ull.simulation.hta.interventions.Intervention;
 import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts.GuidelineCost;
 import es.ull.simulation.hta.osdi.ontology.AdverseEventWrapper;
+import es.ull.simulation.hta.osdi.ontology.EffectType;
+import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.NextStrategy;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper.Outcome;
+import es.ull.simulation.hta.outcomes.ActiveItemsCombiner;
 import es.ull.simulation.hta.outcomes.OneTimePayoff;
 import es.ull.simulation.hta.params.Discount;
 import es.ull.simulation.hta.progression.DiseaseProgression;
@@ -53,7 +56,9 @@ import es.ull.simulation.model.TimeUnit;
  * The costs of the health technologies that follow a guideline apply per application, as in decision trees (see {@link GuidelineWindow}): with a
  * frequency, as an annual cost within the window of the guideline, while the strategy is applied; without it, once, at the start of the guideline.
  * The windows of the strategies of an acute manifestation do not stop with the episode, but with the outcome of the strategy that stops it.
- * The effects of the outcomes on parameters apply while the episode where they happened lasts. The one-time payoffs of a health condition with a
+ * The effects of the outcomes on parameters and on mortality apply while the episode where they happened lasts. An effect on mortality that starts
+ * brings the death forward, if it is earlier, but the death is not delayed when it stops, nor by a beneficial effect (P-23). An outcome with an
+ * instant death effect kills the patient when it happens, with the probability of its magnitude. The one-time payoffs of a health condition with a
  * course (its own and those of its strategies and outcomes) are deferred until its course settles, i.e., when no outcome is pending, the episode ends,
  * the patient dies or the simulation ends, so that they are valued with the effects of the outcomes of the episode (decision A of P-21). They are
  * accounted and discounted at the moment when each of them applies.
@@ -496,6 +501,22 @@ public final class OSDiPatientProcess implements PatientProcess {
 	}
 
 	@Override
+	public void addMortalityModifiers(Patient pat, ActiveItemsCombiner<String> increasedMortalityRates, ActiveItemsCombiner<String> lifeExpectancyReductions) {
+		for (Map.Entry<EffectWrapper, Set<IRI>> entry : payoffs.getMortalityEffects().entrySet()) {
+			if (isActive(entry.getValue())) {
+				final EffectWrapper effect = entry.getKey();
+				final double value = getValue(effect.getEffectMagnitude());
+				if (EffectType.MORTALITY_RATE_EFFECT.equals(effect.getEffectType())) {
+					increasedMortalityRates.add(effect.getShortName(), value);
+				}
+				else {
+					lifeExpectancyReductions.add(effect.getShortName(), value);
+				}
+			}
+		}
+	}
+
+	@Override
 	public double getAnnualDisutility(Patient pat) {
 		double disutility = 0.0;
 		for (Episode episode : episodes) {
@@ -804,6 +825,9 @@ public final class OSDiPatientProcess implements PatientProcess {
 					episode.adverseEvents.add(iri);
 					break;
 			}
+			if (payoffs.causesMortalityEffect(iri)) {
+				pat.readjustDeath();
+			}
 			if (adverseEvent.instantDeath().isPresent() && pat.getRandomNumber(episode.key(key + "_DEATH")) < getValue(adverseEvent.instantDeath().get())) {
 				dying = true;
 				pat.bringDeathForward(pat.getTs());
@@ -871,7 +895,7 @@ public final class OSDiPatientProcess implements PatientProcess {
 	 */
 	private void outcomeHappened(Run run, Outcome outcome) {
 		final Episode episode = run.episode;
-		if (!episodes.contains(episode) || !episode.runs.remove(run)) {
+		if (dying || !episodes.contains(episode) || !episode.runs.remove(run)) {
 			return;
 		}
 		final double now = now();
@@ -885,6 +909,15 @@ public final class OSDiPatientProcess implements PatientProcess {
 			final DESStrategyPayoffs.Payoffs outcomePayoffs = payoffs.getOutcomePayoffs(outcome);
 			if (outcomePayoffs.hasOneTimePayoffs()) {
 				episode.deferred.add(new DeferredPayoffs(pat, outcomePayoffs, now));
+			}
+			final Optional<ParameterWrapper> death = payoffs.getOutcomeDeath(outcome);
+			if (death.isPresent() && pat.getRandomNumber(episode.key(run.path + "_OUTCOME_DEATH")) < getValue(death.get())) {
+				dying = true;
+				pat.bringDeathForward(pat.getTs());
+				return;
+			}
+			if (payoffs.causesMortalityEffect(outcome.wrapper().get().getIndividualIRI())) {
+				pat.readjustDeath();
 			}
 		}
 		if (outcome.resolves()) {
