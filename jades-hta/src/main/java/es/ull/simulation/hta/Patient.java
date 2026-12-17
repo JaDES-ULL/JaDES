@@ -299,6 +299,14 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	}
 
 	/**
+	 * Returns the disease that the patient had when it started the simulation, which does not change if the disease is resolved later
+	 * @return the disease that the patient had when it started the simulation
+	 */
+	public Disease getInitialDisease() {
+		return initialDisease;
+	}
+
+	/**
 	 * Returns the process that the model attached to this patient (see {@link HTAModel#createPatientProcess(Patient)})
 	 * @return the process of this patient
 	 */

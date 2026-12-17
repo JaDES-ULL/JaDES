@@ -820,7 +820,7 @@ public final class DESStrategyPayoffs {
 	/**
 	 * Returns true if a cost or utility applies once (appliesOneTime)
 	 */
-	private static boolean appliesOneTime(ModelWrapper modelWrapper, ParameterWrapper param) {
+	static boolean appliesOneTime(ModelWrapper modelWrapper, ParameterWrapper param) {
 		if (param.getSpecificInformation() instanceof SpecificInformationForCost info) {
 			return info.appliesOneTime();
 		}

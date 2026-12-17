@@ -93,8 +93,8 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 			this.ownPayoffs = DESStrategyPayoffs.Payoffs.beyondTheFirst(oneTimeCostParams, annualCostParams, oneTimeUtilityParams, annualUtilityParams);
 		}
 		// The general effects of the progression are conditional modifiers of the model (DESStateEffects, P-20)
-		// TODO(P-22): read its probability of diagnosis (clinical detection)
-		//createUsedParameter(OSDiObjectProperty.HAS_PROBABILITY_OF_DIAGNOSIS, StandardParameter.DISEASE_PROGRESSION_PROBABILITY_OF_DIAGNOSIS);
+		// The clinical diagnosis at the onset of a manifestation is decided by the detection of the disease (DESDetection, P-22): OSDi 1.4 has no
+		// property for its probability of diagnosis, so the sensitivity of the diagnosis strategy of the manifestation is used (P-80)
 		if (progressionWrapper.getTemporalConstraintForProgression().isPresent()) {
 			TemporalConstraint temporalConstraint = progressionWrapper.getTemporalConstraintForProgression().get();
 			if (temporalConstraint.startTime().isPresent()) {
@@ -247,9 +247,14 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	}
 
 	/**
-	 * Returns the payoffs of the strategies of this progression in the arm of a patient (decision D2, see {@link DESStrategyPayoffs})
+	 * Returns the payoffs of the strategies of this progression in the arm of a patient (decision D2, see {@link DESStrategyPayoffs}). In a newborn
+	 * screening model, a development is latent, so its strategies only apply once the patient is diagnosed (P-22, see {@link DESDetection}): the
+	 * one-time payoffs of a development that appeared before are paid with the diagnosis (see {@link DESDetectionProcess})
 	 */
 	private DESStrategyPayoffs.Payoffs getStrategyPayoffs(Patient pat) {
+		if (ClinicalProgressionType.DEVELOPMENT.equals(progressionWrapper.getClinicalProgressionType()) && getModel().getDetection().defersLatentStrategies(pat)) {
+			return DESStrategyPayoffs.Payoffs.NONE;
+		}
 		return getModel().getStrategyPayoffs().get(pat.getIntervention(), progressionWrapper.getIndividualIRI());
 	}
 

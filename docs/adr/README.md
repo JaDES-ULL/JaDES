@@ -52,10 +52,11 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [OSDi-D8](osdi-d08-adverse-events.md) | Adverse events | Accepted (amended by OSDi-D13) | 2026-11-16 |
 | [OSDi-D9](osdi-d09-relapses-and-recurrences.md) | Relapses and recurrences, without new vocabulary | Accepted | 2026-11-17 |
 | [OSDi-D10](osdi-d10-population-defaults.md) | Population without age, sex, life expectancy or base utility | Accepted | 2026-11-19 |
-| [OSDi-D11](osdi-d11-detection-properties.md) | Detection properties belong to detection strategies | Accepted | 2026-11-15 |
+| [OSDi-D11](osdi-d11-detection-properties.md) | Detection properties belong to detection strategies | Accepted (amended by OSDi-D15) | 2026-11-15 |
 | [OSDi-D12](osdi-d12-resolution-of-a-health-condition.md) | Resolution of a health condition, and the courses of strategies in the DES | Accepted (amended by OSDi-D14) | 2026-12-14 |
 | [OSDi-D13](osdi-d13-adverse-events-in-the-des.md) | Adverse events in the DES, and the duration of their effects | Accepted (amended by OSDi-D14) | 2026-12-14 |
 | [OSDi-D14](osdi-d14-mortality-effects-of-outcomes-and-adverse-events.md) | Effects of the outcomes and adverse events on mortality in the DES | Accepted (provisional until P-23) | 2026-12-14 |
+| [OSDi-D15](osdi-d15-detection-in-the-des.md) | Detection in the DES | Accepted | 2026-12-17 |
 
 #### OSDi 1.4
 

@@ -50,6 +50,17 @@ public class OSDiIntervention extends Intervention {
 	private final DESStrategyPayoffs.Payoffs ownPayoffs;
 
 	public OSDiIntervention(OSDiDESModel model, InterventionWrapper interventionWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		this(model, interventionWrapper, interventionWrapper.getCosts());
+	}
+
+	/**
+	 * Creates an intervention whose own costs are some of those it declares (e.g., a screening intervention ignores its diagnosis costs, see
+	 * {@link OSDiDetectionIntervention})
+	 * @param model The model
+	 * @param interventionWrapper The intervention
+	 * @param ownCosts The own costs of the intervention
+	 */
+	protected OSDiIntervention(OSDiDESModel model, InterventionWrapper interventionWrapper, Set<ParameterWrapper> ownCosts) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		super(model, interventionWrapper.getShortName(), interventionWrapper.getDescription().orElse(interventionWrapper.getShortName()));
 		this.interventionWrapper = interventionWrapper;
 		// Strategy replacement effects (decision D2) do not modify parameters: they change the strategies of the arm (see DESStrategyPayoffs and
@@ -69,7 +80,7 @@ public class OSDiIntervention extends Intervention {
 		initializeMortalityEffects(model);
 		this.paramMapping = new TreeMap<>();
 
-		this.costParametersHandler = new CostParametersHandler(interventionWrapper.getCosts());
+		this.costParametersHandler = new CostParametersHandler(ownCosts);
 		this.utilityHandler = new UtilityParametersHandler(interventionWrapper.getUtilities());
 
 		final Set<ParameterWrapper> oneTimeCostParams = costParametersHandler.getCostParametersByApplication(true);
@@ -139,6 +150,17 @@ public class OSDiIntervention extends Intervention {
 	}
 
 	/**
+	 * Returns true if the effects of the intervention apply to a patient of its arm: on parameters, on the mortality and its instant deaths. By
+	 * default, to every patient of the arm; the effects of a screening intervention only apply to its true positives (P-22, see
+	 * {@link OSDiDetectionIntervention})
+	 * @param pat A patient of the arm of the intervention
+	 * @return true if the effects of the intervention apply to the patient
+	 */
+	public boolean appliesEffectsTo(Patient pat) {
+		return true;
+	}
+
+	/**
 	 * The one-time payoffs apply once, at time 0, unless the interventions target an acute manifestation: then they apply with each episode
 	 * (see {@link #appliesOneTimePayoffsOn(DiseaseProgression)})
 	 */
@@ -193,10 +215,10 @@ public class OSDiIntervention extends Intervention {
 			final String magnitude = effect.getEffectMagnitude().getShortName();
 			switch (effect.getEffectType()) {
 				case MORTALITY_RATE_EFFECT:
-					mortalityRisk.add(new OperationParameterModifier(ModifierOperation.MULTIPLY, model, magnitude));
+					mortalityRisk.add(new OperationParameterModifier(ModifierOperation.MULTIPLY, model, magnitude, this::appliesEffectsTo));
 					break;
 				case LIFE_EXPECTANCY_REDUCTION_EFFECT:
-					lifeExpectancy.add(new OperationParameterModifier(ModifierOperation.SUBTRACT, model, magnitude));
+					lifeExpectancy.add(new OperationParameterModifier(ModifierOperation.SUBTRACT, model, magnitude, this::appliesEffectsTo));
 					break;
 				case INSTANT_DEATH_EFFECT:
 					createInstantDeath(model, effect.getShortName(), magnitude);

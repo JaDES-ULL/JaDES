@@ -2,6 +2,8 @@ package es.ull.simulation.hta.osdi.des;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -24,6 +26,20 @@ import es.ull.simulation.hta.params.StandardParameter;
  * group with a screening test (sensitivity 0.9, specificity 0.95) and the diagnosis.</li>
  * <li>D13: two screening strategies in the same arm.</li>
  * </ul>
+ * In a newborn screening model (a model with a screening intervention, P-22), the disease is detected as in newborn screening decision trees (see
+ * {@link DESDetection}). Every case has a population of 20 years old, no discount and a time horizon of 5 years; the life expectancy of 10 years of
+ * D58-D61 makes everyone live the 5 years, unless an intervention kills.
+ * <ul>
+ * <li>D58: the screening test (sensitivity 0.8, specificity 0.9; 10 once) and the own costs of the screening intervention by category (1 + 2 + 3; the
+ * diagnosis one, 1000, is ignored), paid by everyone in the screening arm; the confirmation (200), paid by true and false positives; the own
+ * diagnosis cost of the disease (500) and its follow-up (100 per year), only for the true positives. The disease is never diagnosed otherwise, and
+ * the arm without screening only pays its own cost (7).</li>
+ * <li>D59: false negatives are diagnosed at time 0 with the own diagnosis strategy of the disease (50), as the patients without screening.</li>
+ * <li>D60: clinical diagnosis at the onset of a manifestation, with the sensitivity of its diagnosis strategy (0.6; 40 once), and the strategies of a
+ * latent development (15 once and 20 per year) from the diagnosis.</li>
+ * <li>D61: the instant death caused by the screening intervention (0.5) only reaches its true positives.</li>
+ * <li>D62: a strategy with outcomes of the disease in a newborn screening model.</li>
+ * </ul>
  */
 @OSDiTest
 @DisplayName("Detection interventions in the discrete event simulation")
@@ -31,11 +47,30 @@ import es.ull.simulation.hta.params.StandardParameter;
 public class TestDESDetection {
     private static final double TOLERANCE = 1e-6;
 
+    /** The tolerance of the proportions of patients, about four standard errors */
+    private static final double PROPORTION_TOLERANCE = 0.04;
+
     private Run d12;
+    private Run d58;
+    private Run d59;
+    private Run d60;
+    private Run d61;
 
     @BeforeAll
     public void setUp() throws Exception {
         d12 = DESTestSupport.run("D12");
+        d58 = DESTestSupport.run("D58");
+        d59 = DESTestSupport.run("D59");
+        d60 = DESTestSupport.run("D60");
+        d61 = DESTestSupport.run("D61");
+    }
+
+    private static boolean isDiseased(Run run, Patient pat) {
+        return !run.model().HEALTHY.equals(pat.getInitialDisease());
+    }
+
+    private static double cost(Run run, Patient pat) {
+        return run.costs()[pat.getIntervention().ordinal()][pat.getIdentifier()];
     }
 
     @Test
@@ -49,6 +84,138 @@ public class TestDESDetection {
             () -> assertEquals(0.95, d12.assessed().getUsedParameterValue(StandardParameter.SPECIFICITY, assessedPatient), TOLERANCE, "Specificity of the screening arm"),
             () -> assertEquals(0.7, d12.comparator().getUsedParameterValue(StandardParameter.SENSITIVITY, comparatorPatient), TOLERANCE, "Sensitivity of the arm without screening"),
             () -> assertEquals(1.0, d12.comparator().getUsedParameterValue(StandardParameter.SPECIFICITY, comparatorPatient), TOLERANCE, "Specificity of the arm without screening"));
+    }
+
+    @Test
+    @DisplayName("D58. The screening arm tests everyone at time 0: everyone pays the test, the positives pay the confirmation, and only the true positives are diagnosed")
+    public void screeningTest() {
+        int diseased = 0;
+        int truePositives = 0;
+        int healthy = 0;
+        int falsePositives = 0;
+        for (Patient pat : d58.assessedPatients()) {
+            final double cost = cost(d58, pat);
+            if (isDiseased(d58, pat)) {
+                diseased++;
+                if (pat.isDiagnosed()) {
+                    truePositives++;
+                    // Test (10 + 1 + 2 + 3), confirmation (200), own diagnosis cost of the disease (500) and follow-up (100 x 5)
+                    assertEquals(16.0 + 200.0 + 500.0 + 500.0, cost, TOLERANCE, "Cost of the true positive " + pat.getIdentifier());
+                }
+                else {
+                    assertEquals(16.0, cost, TOLERANCE, "Cost of the false negative " + pat.getIdentifier());
+                }
+            }
+            else {
+                healthy++;
+                assertFalse(pat.isDiagnosed(), "A healthy patient is never diagnosed");
+                if (Math.abs(cost - 16.0) > TOLERANCE) {
+                    falsePositives++;
+                    // TODO(P-22): the false positives must also pay the own diagnosis cost of the disease (the core charges that of HEALTHY)
+                    assertEquals(16.0 + 200.0, cost, TOLERANCE, "Cost of the false positive " + pat.getIdentifier());
+                }
+            }
+        }
+        for (Patient pat : d58.comparatorPatients()) {
+            assertFalse(pat.isDiagnosed(), "Without screening, the disease is never diagnosed");
+            assertEquals(7.0, cost(d58, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " without screening");
+        }
+        final double prevalence = (double) diseased / d58.assessedPatients().length;
+        final double sensitivity = (double) truePositives / diseased;
+        final double falsePositiveRate = (double) falsePositives / healthy;
+        assertAll("Results of the test",
+            () -> assertEquals(0.4, prevalence, PROPORTION_TOLERANCE, "Prevalence"),
+            () -> assertEquals(0.8, sensitivity, PROPORTION_TOLERANCE, "Sensitivity"),
+            () -> assertEquals(0.1, falsePositiveRate, PROPORTION_TOLERANCE, "1 - specificity"));
+    }
+
+    @Test
+    @DisplayName("D59. False negatives are diagnosed at time 0 with the own diagnosis strategy of the disease, as the patients without screening")
+    public void diagnosisAtStart() {
+        int truePositives = 0;
+        for (Patient pat : d59.assessedPatients()) {
+            assertTrue(pat.isDiagnosed(), "Every patient is diagnosed at time 0");
+            final double cost = cost(d59, pat);
+            // Test (10) and confirmation (200), or own diagnosis of the disease (50); follow-up (30 + 100 x 5)
+            if (Math.abs(cost - (10.0 + 200.0 + 530.0)) < TOLERANCE) {
+                truePositives++;
+            }
+            else {
+                assertEquals(10.0 + 50.0 + 530.0, cost, TOLERANCE, "Cost of the false negative " + pat.getIdentifier());
+            }
+        }
+        for (Patient pat : d59.comparatorPatients()) {
+            assertTrue(pat.isDiagnosed(), "Without screening, every patient is diagnosed at time 0");
+            assertEquals(50.0 + 530.0, cost(d59, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " without screening");
+        }
+        assertEquals(0.7, (double) truePositives / d59.assessedPatients().length, PROPORTION_TOLERANCE, "Sensitivity");
+    }
+
+    @Test
+    @DisplayName("D60. The onset of a manifestation diagnoses the disease with the sensitivity of its diagnosis strategy, and the strategies of a development apply from the diagnosis")
+    public void clinicalDiagnosis() {
+        // Diagnosed: follow-up (100 x 5) and treatment of DevA (15 + 20 x 5)
+        final double fromDiagnosis = 500.0 + 15.0 + 100.0;
+        int diagnosed = 0;
+        for (Patient pat : d60.comparatorPatients()) {
+            if (pat.isDiagnosed()) {
+                diagnosed++;
+                assertEquals(40.0 + fromDiagnosis, cost(d60, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " diagnosed without screening");
+            }
+            else {
+                assertEquals(0.0, cost(d60, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " not diagnosed without screening");
+            }
+        }
+        int truePositives = 0;
+        for (Patient pat : d60.assessedPatients()) {
+            final double cost = cost(d60, pat);
+            final boolean diagnosedWithoutScreening = d60.comparatorPatients()[pat.getIdentifier()].isDiagnosed();
+            if (Math.abs(cost - (10.0 + fromDiagnosis)) < TOLERANCE) {
+                truePositives++;
+            }
+            else if (diagnosedWithoutScreening) {
+                // The same random number of the clinical diagnosis in both arms
+                assertEquals(10.0 + 40.0 + fromDiagnosis, cost, TOLERANCE, "Cost of the false negative " + pat.getIdentifier() + " diagnosed clinically");
+            }
+            else {
+                assertEquals(10.0, cost, TOLERANCE, "Cost of the false negative " + pat.getIdentifier() + " not diagnosed");
+            }
+        }
+        final double probability = (double) diagnosed / d60.comparatorPatients().length;
+        final double sensitivity = (double) truePositives / d60.assessedPatients().length;
+        assertAll("Diagnoses",
+            () -> assertEquals(0.6, probability, PROPORTION_TOLERANCE, "Probability of the clinical diagnosis"),
+            () -> assertEquals(0.5, sensitivity, PROPORTION_TOLERANCE, "Sensitivity of the screening"));
+    }
+
+    @Test
+    @DisplayName("D61. The instant death caused by the screening intervention only reaches its true positives")
+    public void effectsOnlyOnTruePositives() {
+        int diseased = 0;
+        int dead = 0;
+        for (Patient pat : d61.assessedPatients()) {
+            final double years = DESTestSupport.yearsLived(d61.model(), pat);
+            if (!isDiseased(d61, pat) || !pat.isDiagnosed()) {
+                assertEquals(5.0, years, TOLERANCE, "Only the true positives may die: patient " + pat.getIdentifier());
+            }
+            if (isDiseased(d61, pat)) {
+                diseased++;
+                if (years < TOLERANCE) {
+                    dead++;
+                }
+            }
+        }
+        for (Patient pat : d61.comparatorPatients()) {
+            assertEquals(5.0, DESTestSupport.yearsLived(d61.model(), pat), TOLERANCE, "Nobody dies without screening");
+        }
+        // Sensitivity 0.6 x probability of death 0.5
+        assertEquals(0.3, (double) dead / diseased, PROPORTION_TOLERANCE, "Proportion of diseased patients that die at time 0");
+    }
+
+    @Test
+    @DisplayName("D62. The strategies of the disease apply from the diagnosis in newborn screening models: a strategy with outcomes is not supported yet")
+    public void rejectsCourseOfLatentStrategies() throws Exception {
+        DESTestSupport.assertRejected("D62", UnsupportedOSDiFeatureException.class, "apply from the diagnosis");
     }
 
     @Test

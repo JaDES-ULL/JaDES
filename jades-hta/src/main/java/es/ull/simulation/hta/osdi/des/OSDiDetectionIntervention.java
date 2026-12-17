@@ -1,10 +1,13 @@
 package es.ull.simulation.hta.osdi.des;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import es.ull.simulation.hta.Patient;
+import es.ull.simulation.hta.interventions.DetectionTestResult;
 import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.des.factories.ParameterFactory;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
@@ -14,9 +17,11 @@ import es.ull.simulation.hta.osdi.ontology.DetectionStrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
+import es.ull.simulation.hta.osdi.ontology.ScreeningInterventionCosts;
 import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
 import es.ull.simulation.hta.osdi.ontology.StrategyType;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
+import es.ull.simulation.hta.params.Discount;
 import es.ull.simulation.hta.params.StandardParameter;
 
 /**
@@ -24,7 +29,16 @@ import es.ull.simulation.hta.params.StandardParameter;
  * strategy of its arm (decision D2 of docs/archive/osdi-1.3-design.md): the screening strategy for a screening intervention, or the diagnosis strategy for a
  * diagnosis intervention. The strategies of the arm are those of the disease after the strategy replacements of the intervention, by type, as in
  * decision trees. More than one strategy of the type in the arm is not supported. If there is none, or it does not define them, they are assumed to
- * be perfect (1). The costs of the detection strategies are not applied yet.
+ * be perfect (1).
+ * <p>
+ * In a newborn screening model (a model with a screening intervention, P-22, see {@link DESDetection}), a screening intervention tests every patient
+ * of its arm at time 0 (see {@link DESDetectionProcess}). Its own costs follow their category (see {@link ScreeningInterventionCosts}): those of the
+ * screening (ScreeningCat or uncategorized) and the rest (ordinary costs of the intervention) are paid with the test, at time 0, together with the
+ * one-time costs of the screening strategy of the arm; its diagnosis costs (DiagnosisCat) are ignored. The annual costs of the intervention and of
+ * the screening strategy apply from time 0. Its effects only apply to the true positives (see {@link #appliesEffectsTo(Patient)}). A diagnosis
+ * intervention (the arm without screening) does not test: its payoffs are those of any other intervention, and its effects apply to the whole arm.
+ * Outside newborn screening models, detection interventions do not test, and their one-time payoffs are not applied.
+ * </p>
  */
 public class OSDiDetectionIntervention extends OSDiIntervention {
 	private final static OSDiLogger log = OSDiLogger.getLogger(OSDiDetectionIntervention.class);
@@ -34,7 +48,7 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 	private final Optional<DetectionStrategyWrapper> detectionStrategy;
 
 	public OSDiDetectionIntervention(OSDiDESModel model, DetectionInterventionWrapper interventionWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-		super(model, interventionWrapper);
+		super(model, interventionWrapper, getOwnCosts(model, interventionWrapper));
 		// The sensitivity and specificity must be registered, so that the values assumed if the strategy does not define them are added to the model
 		// (see createParameters)
 		registerUsedParameter(StandardParameter.SENSITIVITY);
@@ -45,6 +59,19 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 			throw new UnsupportedOSDiFeatureException("The detection strategy " + detectionStrategy.get().getShortName() + " of the arm of " + interventionWrapper.getShortName()
 				+ " defines explicit outcomes, which are not supported yet in discrete event simulation models. Use the short form (sensitivity and specificity).");
 		}
+	}
+
+	/**
+	 * Returns the own costs of a detection intervention: those of a screening intervention by their category, without its diagnosis costs (P-25)
+	 */
+	private static Set<ParameterWrapper> getOwnCosts(OSDiDESModel model, DetectionInterventionWrapper interventionWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		if (!InterventionType.SCREENING.equals(interventionWrapper.getInterventionType())) {
+			return interventionWrapper.getCosts();
+		}
+		final ScreeningInterventionCosts costs = ScreeningInterventionCosts.of(model.getOwlWrapper(), interventionWrapper, log);
+		final Set<ParameterWrapper> ownCosts = new LinkedHashSet<>(costs.screening());
+		ownCosts.addAll(costs.other());
+		return ownCosts;
 	}
 
 	/**
@@ -77,12 +104,51 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 	}
 
 	/**
-	 * The one-time payoffs (cost and disutility) of a detection intervention are applied with each test, not when the patient starts the simulation.
-	 * TODO(P-22): this class does not schedule detection events yet, so such payoffs are never applied.
+	 * Returns true if this is a screening intervention of a newborn screening model, which tests the patients of its arm
+	 */
+	private boolean tests() {
+		return getModel().getDetection().isScreeningArm(this);
+	}
+
+	/**
+	 * The one-time payoffs (cost and disutility) of a screening intervention are applied with the test (SCREEN), not when the patient starts the
+	 * simulation. A diagnosis intervention of a newborn screening model does not test, so it applies them at the start, as any other intervention.
+	 * TODO(P-22): outside newborn screening models, detection interventions do not test, so their one-time payoffs are never applied.
 	 */
 	@Override
 	public boolean appliesOneTimePayoffsAtStart() {
-		return false;
+		return getModel().getDetection().isActive() && !tests();
+	}
+
+	/**
+	 * Adds the one-time costs of the screening strategy of the arm, which are paid with the test (P-22)
+	 */
+	@Override
+	public double getStartingCost(Patient pat, double time, Discount discountRate) {
+		return super.getStartingCost(pat, time, discountRate) + getModel().getDetection().getScreeningCosts(this).getStartingCost(pat, time, discountRate);
+	}
+
+	/**
+	 * Adds the annual costs of the screening strategy of the arm, from the test at time 0 (P-22)
+	 */
+	@Override
+	public double getCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+		return super.getCostWithinPeriod(pat, initYear, endYear, discountRate) + getModel().getDetection().getScreeningCosts(this).getCostWithinPeriod(pat, initYear, endYear, discountRate);
+	}
+
+	@Override
+	public double[] getAnnualizedCostWithinPeriod(Patient pat, double initYear, double endYear, Discount discountRate) {
+		return getModel().getDetection().getScreeningCosts(this).getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate,
+			super.getAnnualizedCostWithinPeriod(pat, initYear, endYear, discountRate));
+	}
+
+	/**
+	 * The effects of a screening intervention of a newborn screening model only apply to its true positives, as in decision trees (P-22). The result of
+	 * the test is a common random number of the patient, so it is known before the test is notified.
+	 */
+	@Override
+	public boolean appliesEffectsTo(Patient pat) {
+		return !tests() || DetectionTestResult.TP.equals(DESDetection.getTestResult(pat));
 	}
 
 	public OSDiDESModel getModel() {

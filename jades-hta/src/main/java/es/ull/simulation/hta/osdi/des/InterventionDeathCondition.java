@@ -35,6 +35,10 @@ public class InterventionDeathCondition extends AbstractCondition<DiseaseProgres
 		if (!intervention.equals(pat.getIntervention()) || pat.getTs() != pat.getStartTs()) {
 			return false;
 		}
+		// The effects of a screening intervention only apply to its true positives (P-22)
+		if (intervention instanceof OSDiIntervention osdiIntervention && !osdiIntervention.appliesEffectsTo(pat)) {
+			return false;
+		}
 		return pat.getRandomNumber("INTERVENTION_DEATH_" + name) < intervention.getModel().getParameterValue(probability, pat);
 	}
 }

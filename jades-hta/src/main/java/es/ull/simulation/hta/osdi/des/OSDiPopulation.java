@@ -270,6 +270,10 @@ public class OSDiPopulation extends StdPopulation {
 	
 	@Override
 	protected DiscreteRandomVariate getDiagnosedVariate(Patient pat) {
+		// In a newborn screening model, every patient starts undiagnosed: the disease is detected by the screening or clinically (P-22)
+		if (DESDetection.isNewbornScreening(getModel().getModelWrapper())) {
+			return RandomVariateFactory.getDiscreteRandomVariateInstance("BernoulliVariate", getCommonRandomNumber(), 0.0);
+		}
 		// TODO(P-51): distinguish true and apparent epidemiological parameters
 		return RandomVariateFactory.getDiscreteRandomVariateInstance("BernoulliVariate", getCommonRandomNumber(), 1.0);
 	}

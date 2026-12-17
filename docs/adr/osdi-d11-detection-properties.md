@@ -1,7 +1,7 @@
 # OSDi-D11: Detection properties belong to detection strategies
 
 - **Date:** 2026-11-15 (recorded as D11 on 2026-11-16)
-- **Status:** Accepted
+- **Status:** Accepted; amended by OSDi-D15 (the DES tests the patients and diagnoses them)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.3
 

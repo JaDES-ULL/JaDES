@@ -5,6 +5,7 @@ package es.ull.simulation.hta.osdi.des;
 
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -55,6 +56,8 @@ public class OSDiDESModel extends HTAModel {
 	 * The payoffs of the strategies of the health conditions in each arm (decision D2, see {@link DESStrategyPayoffs})
 	 */
 	private final DESStrategyPayoffs strategyPayoffs;
+	/** The detection of the disease, if the model is a newborn screening model (P-22, see {@link DESDetection}) */
+	private final DESDetection detection;
 	/** The general effects on parameters that depend on the state of the patient (P-20) */
 	private final DESStateEffects stateEffects;
 	/** The contexts of each progression: the progressions whose sub-progression it is, or the developments it is linked to (P-21) */
@@ -90,6 +93,8 @@ public class OSDiDESModel extends HTAModel {
 		}
 		// The strategies of each arm depend on the strategy replacements of its intervention (D2)
 		this.strategyPayoffs = DESStrategyPayoffs.build(this, diseaseWrapper);
+		// The detection of the disease in a newborn screening model (P-22)
+		this.detection = DESDetection.build(this, diseaseWrapper);
 		// The effects of the disease and its progressions on parameters apply while the patient has the disease or presents the progression (P-20)
 		this.stateEffects = DESStateEffects.collect(diseaseWrapper, interventions);
 		// The contexts of the progressions, which leave the state with them when a strategy resolves them (P-21)
@@ -156,11 +161,25 @@ public class OSDiDESModel extends HTAModel {
 	}
 
 	/**
-	 * Each patient of an arm where some health condition has a course of strategies follows them (P-21, see {@link OSDiPatientProcess})
+	 * Returns the detection of the disease (P-22)
+	 * @return The detection of the disease; {@link DESDetection#NONE} if the model is not a newborn screening model
+	 */
+	public DESDetection getDetection() {
+		return detection;
+	}
+
+	/**
+	 * In a newborn screening model, the disease of each patient is detected (P-22, see {@link DESDetectionProcess}). Each patient of an arm where
+	 * some health condition has a course of strategies follows them (P-21, see {@link OSDiPatientProcess}), after the detection.
 	 */
 	@Override
 	public PatientProcess createPatientProcess(Patient pat) {
-		return strategyPayoffs.hasCourses(pat.getIntervention()) ? new OSDiPatientProcess(this, pat) : PatientProcess.NONE;
+		final PatientProcess courses = strategyPayoffs.hasCourses(pat.getIntervention()) ? new OSDiPatientProcess(this, pat) : PatientProcess.NONE;
+		if (!detection.isActive()) {
+			return courses;
+		}
+		final PatientProcess detectionProcess = new DESDetectionProcess(this, pat);
+		return PatientProcess.NONE.equals(courses) ? detectionProcess : new CompositePatientProcess(List.of(detectionProcess, courses));
 	}
 
 	public boolean isTarget(ClinicalProgressionWrapper progressionWrapper) {

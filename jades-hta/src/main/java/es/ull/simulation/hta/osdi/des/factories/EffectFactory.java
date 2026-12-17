@@ -5,6 +5,7 @@ import java.util.Set;
 import es.ull.simulation.hta.interventions.Intervention;
 import es.ull.simulation.hta.osdi.des.DESStateEffects;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
+import es.ull.simulation.hta.osdi.des.OSDiIntervention;
 import es.ull.simulation.hta.osdi.ontology.AttributeWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectType;
@@ -45,9 +46,12 @@ public interface EffectFactory extends DESModelComponentFactory {
 			if (modifiedParam instanceof AttributeWrapper && !EffectType.GENERAL_EFFECT.equals(effectWrapper.getEffectType())) {
 				continue;
 			}
-			final OperationParameterModifier mod = new OperationParameterModifier(effectWrapper.getOperation(modifiedParam), model, param.name());
 			for (IModelItemWrapper interventionCause : interventionCauses) {
 				final Intervention intervention = model.getIntervention(interventionCause.getShortName());
+				// The effects of a screening intervention only apply to its true positives (P-22)
+				final OperationParameterModifier mod = (intervention instanceof OSDiIntervention osdiIntervention)
+					? new OperationParameterModifier(effectWrapper.getOperation(modifiedParam), model, param.name(), osdiIntervention::appliesEffectsTo)
+					: new OperationParameterModifier(effectWrapper.getOperation(modifiedParam), model, param.name());
 				final ParameterModifier previous = model.getParameterModifier(modifiedParam.getShortName(), intervention);
 				if (previous instanceof CompositeParameterModifier) {
 					((CompositeParameterModifier) previous).add(mod);

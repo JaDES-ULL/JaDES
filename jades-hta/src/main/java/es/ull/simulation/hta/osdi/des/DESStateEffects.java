@@ -180,7 +180,7 @@ public final class DESStateEffects {
 			final Set<IRI> outcomes = entry.getValue();
 			final Parameter param = ParameterFactory.getParameterInstance(model, effect.getEffectMagnitude(), ParameterGroup.MODIFIER);
 			model.addParameter(param);
-			final Predicate<Patient> condition = pat -> pat.getProcess() instanceof OSDiPatientProcess process && process.isActive(outcomes);
+			final Predicate<Patient> condition = pat -> OSDiPatientProcess.isActive(pat, outcomes);
 			for (IModelItemWrapper modifiedItem : effect.getModifiedItems()) {
 				final OperationParameterModifier modifier = new OperationParameterModifier(effect.getOperation(modifiedItem), model, param.name(), condition);
 				model.addConditionalParameterModifier(modifiedItem.getShortName(), modifier,
@@ -207,7 +207,8 @@ public final class DESStateEffects {
 			else if (cause instanceof InterventionWrapper) {
 				final Intervention intervention = model.getIntervention(cause.getShortName());
 				if (intervention != null) {
-					condition = condition.or(pat -> intervention.equals(pat.getIntervention()));
+					// The effects of a screening intervention only apply to its true positives (P-22)
+					condition = condition.or(pat -> intervention.equals(pat.getIntervention()) && ((OSDiIntervention) intervention).appliesEffectsTo(pat));
 				}
 			}
 		}

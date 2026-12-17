@@ -140,9 +140,13 @@ public class OSDiDisease extends Disease {
 	}
 
 	/**
-	 * Returns the payoffs of the strategies of this disease in the arm of a patient (decision D2, see {@link DESStrategyPayoffs})
+	 * Returns the payoffs of the strategies of this disease in the arm of a patient (decision D2, see {@link DESStrategyPayoffs}). In a newborn
+	 * screening model, the disease is latent, so its strategies only apply once the patient is diagnosed (P-22, see {@link DESDetection})
 	 */
 	private DESStrategyPayoffs.Payoffs getStrategyPayoffs(Patient pat) {
+		if (getModel().getDetection().defersLatentStrategies(pat)) {
+			return DESStrategyPayoffs.Payoffs.NONE;
+		}
 		return getModel().getStrategyPayoffs().get(pat.getIntervention(), diseaseWrapper.getIndividualIRI());
 	}
 
@@ -178,11 +182,19 @@ public class OSDiDisease extends Disease {
 	}
 
 	/**
-	 * The one-time costs of the strategies of the disease in the arm of the patient apply at time 0 (D2), unless they are deferred (P-21)
+	 * Returns true if the one-time payoffs of the strategies of the disease do not apply at time 0: if they are deferred until the course of its
+	 * strategies settles (P-21), or until the diagnosis in a newborn screening model, which pays them (P-22, see {@link DESDetectionProcess})
+	 */
+	private boolean skipsStartOfSimulation(Patient pat) {
+		return defersOneTimePayoffs(pat) || getModel().getDetection().isActive();
+	}
+
+	/**
+	 * The one-time costs of the strategies of the disease in the arm of the patient apply at time 0 (D2), unless they are deferred (P-21, P-22)
 	 */
 	@Override
 	public double getStartOfSimulationCost(Patient pat, double time, Discount discountRate) {
-		return defersOneTimePayoffs(pat) ? 0.0 : getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
+		return skipsStartOfSimulation(pat) ? 0.0 : getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
 	}
 
 	/**
@@ -198,6 +210,6 @@ public class OSDiDisease extends Disease {
 	 */
 	@Override
 	public double getStartOfSimulationDisutility(Patient pat) {
-		return defersOneTimePayoffs(pat) ? 0.0 : getStrategyPayoffs(pat).getStartingDisutility(pat);
+		return skipsStartOfSimulation(pat) ? 0.0 : getStrategyPayoffs(pat).getStartingDisutility(pat);
 	}
 }

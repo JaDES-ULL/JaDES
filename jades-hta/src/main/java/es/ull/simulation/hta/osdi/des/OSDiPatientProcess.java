@@ -530,6 +530,27 @@ public final class OSDiPatientProcess implements PatientProcess {
 	}
 
 	/**
+	 * Returns true if one of the causes of an effect is active for a patient (see {@link #isActive(Set)}), whose courses of strategies may be followed
+	 * by its process together with the detection of the disease (see {@link CompositePatientProcess})
+	 * @param pat A patient
+	 * @param causes The IRIs of the outcomes and adverse events that cause the effect
+	 * @return true if one of the causes is active
+	 */
+	static boolean isActive(Patient pat, Set<IRI> causes) {
+		if (pat.getProcess() instanceof OSDiPatientProcess process) {
+			return process.isActive(causes);
+		}
+		if (pat.getProcess() instanceof CompositePatientProcess composite) {
+			for (PatientProcess process : composite.processes()) {
+				if (process instanceof OSDiPatientProcess courses && courses.isActive(causes)) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Returns true if one of the causes of an effect is active, so the effect applies: an outcome that happened in an episode that has not
 	 * finished, or an adverse event whose effects have not stopped (see {@link DESStrategyPayoffs.EffectDuration})
 	 * @param causes The IRIs of the outcomes and adverse events that cause the effect
