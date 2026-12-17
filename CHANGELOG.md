@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Effects of the outcomes and adverse events of the strategies on mortality in the DES (P-21; OSDi-D14): their increased mortality rates and life expectancy reductions apply while their cause is active, combined with those of the state, and bring the death forward when they start (`PatientProcess.addMortalityModifiers`, `Patient.readjustDeath`); until P-23, the death is not delayed when they stop, nor by a beneficial effect, with a warning. An instant death of an outcome kills the patient when it happens (D49, D56, D57)
 
 ### Changed
+- The own costs of a screening intervention in newborn screening trees follow their category (P-25, `ScreeningInterventionCosts`, shared with the DES): `DiagnosisCat` is ignored with a warning, a cost without category is a cost of the screening with a warning, and any other category (not only `TreatmentCat` and `FollowUpCat`) is an ordinary cost of the intervention with a warning (B11)
 - Upgraded to Java 25 (`maven.compiler.release` 25; ADR-011), superseding the downgrade to Java 17 LTS (ADR-002)
 - Downgraded to Java 17 LTS (from Java 25)
 - Consolidated repositories (JaDES-core + utils-library → JaDES)

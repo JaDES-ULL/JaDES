@@ -8,6 +8,7 @@ import java.util.Set;
 
 import org.semanticweb.owlapi.model.IRI;
 
+import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.decisiontree.BranchDestinationNode;
 import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts;
 import es.ull.simulation.hta.osdi.decisiontree.StrategyCosts.GuidelineCost;
@@ -18,7 +19,7 @@ import es.ull.simulation.hta.osdi.ontology.DetectionStrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionType;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
-import es.ull.simulation.hta.osdi.ontology.ResourceUsageSKOSCategory;
+import es.ull.simulation.hta.osdi.ontology.ScreeningInterventionCosts;
 import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
 import es.ull.simulation.hta.osdi.ontology.StrategyType;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
@@ -45,12 +46,16 @@ import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
  * diagnosis category plus the costs of such strategy (see {@link #addConfirmationCosts(BranchDestinationNode, Optional)}).
  */
 public final class NBSDetectionArm {
+    private static final OSDiLogger log = OSDiLogger.getLogger(NBSDetectionArm.class);
+
     /** The strategies that replace those of each health condition in this arm, indexed by the IRI of the health condition */
     private final Map<IRI, Set<StrategyWrapper>> replacements;
     /** The screening strategy of this arm, if any */
     private final Optional<DetectionStrategyWrapper> screeningStrategy;
     /** The costs paid by the whole population of the arm because of the screening */
     private final List<ParameterWrapper> screeningCosts = new ArrayList<>();
+    /** The own costs of the screening intervention with categories other than those of the detection, which are ordinary costs of the intervention */
+    private final List<ParameterWrapper> interventionOtherCosts = new ArrayList<>();
     /** The costs paid by the whole population of the arm because of the screening, which apply according to a guideline */
     private final List<GuidelineCost> screeningGuidelineCosts = new ArrayList<>();
     /** The diagnosis strategy of this arm, if any */
@@ -100,7 +105,10 @@ public final class NBSDetectionArm {
                 + ", but it is not a screening intervention.");
         }
         if (InterventionType.SCREENING.equals(intervention.getInterventionType())) {
-            screeningCosts.addAll(model.getOSDiWrapper().filterModelItemsWithSKOSCategory(intervention.getCosts(), ResourceUsageSKOSCategory.SCREENING));
+            // The own costs of the intervention, by category (P-25, decision 6): the same ones as in discrete event simulation models
+            final ScreeningInterventionCosts interventionCosts = ScreeningInterventionCosts.of(model.getOSDiWrapper(), intervention, log);
+            screeningCosts.addAll(interventionCosts.screening());
+            interventionOtherCosts.addAll(interventionCosts.other());
             if (screeningStrategy.isPresent()) {
                 StrategyCosts.collect(screeningStrategy.get(), screeningCosts, screeningGuidelineCosts);
             }
@@ -178,6 +186,15 @@ public final class NBSDetectionArm {
      */
     public Optional<DetectionStrategyWrapper> getUndetectedDiagnosis() {
         return undetectedDiagnosis;
+    }
+
+    /**
+     * Returns the own costs of the screening intervention with categories other than those of the detection, which apply as ordinary costs of the
+     * intervention (see {@link ScreeningInterventionCosts})
+     * @return The ordinary costs of the screening intervention; empty for the arm without screening
+     */
+    public List<ParameterWrapper> getInterventionOtherCosts() {
+        return interventionOtherCosts;
     }
 
     /**

@@ -78,7 +78,8 @@ osdi:TT_NbsPopulation rdf:type owl:NamedIndividual ,
         osdi:TT_B07_BirthPrevalence ,
         osdi:TT_B08_BirthPrevalence ,
         osdi:TT_B09_BirthPrevalence ,
-        osdi:TT_B10_BirthPrevalence ;
+        osdi:TT_B10_BirthPrevalence ,
+        osdi:TT_B11_BirthPrevalence ;
     osdi:hasLifeExpectancy osdi:TT_NewbornLifeExpectancy ;
     osdi:hasSex osdi:TT_PopulationSex ;
     osdi:hasUtility osdi:TT_PopulationBaseUtility ;
@@ -2332,3 +2333,219 @@ osdi:TT_B10_NoScreeningDeathProbability rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:TT_B10_Model ;
     osdi:hasDescription "Probability of dying because of the intervention without screening" ;
     osdi:hasExpectedValue "0.2"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_BirthPrevalence
+osdi:TT_B11_BirthPrevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:isParameterOf osdi:TT_NbsPopulation ,
+        osdi:TT_B11_Disease ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Birth prevalence of the disease" ;
+    osdi:hasExpectedValue "0.01"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Diagnosis
+osdi:TT_B11_Diagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:detects osdi:TT_B11_Disease ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasCost osdi:TT_B11_DiagnosisCost ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Diagnosis of the disease: clinical detection without screening, and confirmation of the positive results of the screening" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_DiagnosisCost
+osdi:TT_B11_DiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the diagnosis" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_ScreeningStrategy
+osdi:TT_B11_ScreeningStrategy rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:detects osdi:TT_B11_Disease ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:hasCost osdi:TT_B11_ScreeningCost ;
+    osdi:hasSensitivity osdi:TT_B11_Sensitivity ;
+    osdi:hasSpecificity osdi:TT_B11_Specificity ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Screening test" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Sensitivity
+osdi:TT_B11_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Specificity
+osdi:TT_B11_Specificity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Specificity of the screening test" ;
+    osdi:hasExpectedValue "0.95"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_ArmStrategies
+osdi:TT_B11_ArmStrategies rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TT_B11_ScreeningStrategy ,
+        osdi:TT_B11_Diagnosis ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Replacement
+osdi:TT_B11_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TT_B11_Disease ;
+    osdi:hasReplacementStrategy osdi:TT_B11_ArmStrategies ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "In the screening arm, the detection strategies of the disease are the screening test and the confirmatory diagnosis" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Screening
+osdi:TT_B11_Screening rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:hasEffect osdi:TT_B11_Replacement ;
+    osdi:hasCost osdi:TT_B11_InterventionScreeningCost , osdi:TT_B11_InterventionDiagnosisCost , osdi:TT_B11_InterventionUncategorizedCost , osdi:TT_B11_InterventionTreatmentCost ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Newborn screening, with own costs of each kind of category" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_NoScreening
+osdi:TT_B11_NoScreening rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "No screening: clinical detection" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Disease
+osdi:TT_B11_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_B11_Screening ,
+        osdi:TT_B11_NoScreening ;
+    osdi:hasStrategy osdi:TT_B11_Diagnosis ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:hasDescription "Disease detected by newborn screening" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_ScreeningCost
+osdi:TT_B11_ScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Experiment
+osdi:TT_B11_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_B11_Model ;
+    osdi:hasDescription "B11. As B01, and the screening intervention has own costs of each kind of category (P-25, decision 6): ScreeningCat (1) applies with each test; DiagnosisCat (1000) is ignored; without category (2) and with another category (3) are used as screening costs, with a warning." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_Model
+osdi:TT_B11_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_B11_Screening ;
+    osdi:hasComparatorIntervention osdi:TT_B11_NoScreening ;
+    osdi:includesModelItem 
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_NbsPopulation ,
+        osdi:TT_NewbornPopulationAge ,
+        osdi:TT_NewbornLifeExpectancy ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_B11_BirthPrevalence ,
+        osdi:TT_B11_Diagnosis ,
+        osdi:TT_B11_DiagnosisCost ,
+        osdi:TT_B11_ScreeningStrategy ,
+        osdi:TT_B11_Sensitivity ,
+        osdi:TT_B11_Specificity ,
+        osdi:TT_B11_ArmStrategies ,
+        osdi:TT_B11_Replacement ,
+        osdi:TT_B11_Screening ,
+        osdi:TT_B11_NoScreening ,
+        osdi:TT_B11_Disease ,
+        osdi:TT_B11_ScreeningCost ,
+        osdi:TT_B11_InterventionScreeningCost ,
+        osdi:TT_B11_InterventionDiagnosisCost ,
+        osdi:TT_B11_InterventionUncategorizedCost ,
+        osdi:TT_B11_InterventionTreatmentCost ;
+    osdi:hasDescription "B11. As B01, and the screening intervention has own costs of each kind of category: only the diagnosis one is ignored." .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_InterventionScreeningCost
+osdi:TT_B11_InterventionScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own screening cost of the intervention: applies with each test" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_InterventionDiagnosisCost
+osdi:TT_B11_InterventionDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own diagnosis cost of the intervention: ignored, with a warning" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_InterventionUncategorizedCost
+osdi:TT_B11_InterventionUncategorizedCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own cost of the intervention without category: assumed to be a screening cost, with a warning" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_B11_InterventionTreatmentCost
+osdi:TT_B11_InterventionTreatmentCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:includedByModel osdi:TT_B11_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own cost of the intervention with another category: used as a screening cost, with a warning" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+

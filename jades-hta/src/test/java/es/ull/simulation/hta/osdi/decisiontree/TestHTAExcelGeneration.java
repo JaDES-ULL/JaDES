@@ -150,7 +150,10 @@ public class TestHTAExcelGeneration {
                 new ToCheckExcel("Process", 10, 9, 645.0),
                 new ToCheckExcel("Process", 10, 10, 64.0),
                 new ToCheckExcel("Process", 10, 11, 54.4)
-            })
+            }),
+            // B11 (P-25, decision 6): B01, and the screening intervention has own costs of each kind of category. ScreeningCat (1), without category (2)
+            // and with another category (3) apply with each test; DiagnosisCat (1000) is ignored. Screening: 839.75 + 6 = 845.75
+            new DecisionTreeExcelCase("/OSDi_test_tree_nbs.ttl", "TT_B11_Experiment", "testB11.xlsm", NBSModel.class, nbsArms(845.75, 805.0))
         );
     }
 

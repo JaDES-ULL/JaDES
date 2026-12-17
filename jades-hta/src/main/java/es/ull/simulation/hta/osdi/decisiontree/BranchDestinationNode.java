@@ -619,13 +619,32 @@ public class BranchDestinationNode implements Named, DecisionTreeNode {
      * @throws UnsupportedOSDiFeatureException If the strategies use features not supported by decision trees
      */
     public void updateCosts(IModelItemWithStrategyWrapper osdiElement, Set<StrategyWrapper> strategies, Set<ResourceUsageSKOSCategory> categories, boolean includeUncategorized) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        updateCosts(osdiElement, strategies, categories, true, includeUncategorized);
+    }
+
+    /**
+     * Adds the costs of the strategies of an element of the model of the given categories, but not its own costs (e.g., those of a screening
+     * intervention, which are classified apart; see {@link es.ull.simulation.hta.osdi.ontology.ScreeningInterventionCosts})
+     * @param osdiElement The element of the model
+     * @param categories The categories of the strategies to include
+     * @throws MalformedOSDiModelException If the ontology is malformed
+     * @throws UnsupportedOSDiFeatureException If the strategies use features not supported by decision trees
+     */
+    public void updateStrategyCosts(IModelItemWithStrategyWrapper osdiElement, Set<ResourceUsageSKOSCategory> categories) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        updateCosts(osdiElement, osdiElement.getStrategies(), categories, false, false);
+    }
+
+    private void updateCosts(IModelItemWithStrategyWrapper osdiElement, Set<StrategyWrapper> strategies, Set<ResourceUsageSKOSCategory> categories, boolean includeOwnCosts,
+            boolean includeUncategorized) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final Set<ParameterWrapper> costParameters = new TreeSet<>();
         final Set<StrategyWrapper> selectedStrategies = new TreeSet<>();
         for (ResourceUsageSKOSCategory category : categories) {
-            costParameters.addAll(osdiElement.getOSDiWrapper().<ParameterWrapper>filterModelItemsWithSKOSCategory(osdiElement.getCosts(), category));
+            if (includeOwnCosts) {
+                costParameters.addAll(osdiElement.getOSDiWrapper().<ParameterWrapper>filterModelItemsWithSKOSCategory(osdiElement.getCosts(), category));
+            }
             selectedStrategies.addAll(osdiElement.getOSDiWrapper().<StrategyWrapper>filterModelItemsWithSKOSCategory(strategies, category));
         }
-        if (includeUncategorized) {
+        if (includeOwnCosts && includeUncategorized) {
             costParameters.addAll(osdiElement.getOSDiWrapper().filterModelItemsWithoutAnySKOSCategory(osdiElement.getCosts()));
         }
         addCostParameters(costParameters);

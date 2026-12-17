@@ -177,7 +177,10 @@ public class NBSScreeningInterventionBuilder extends InterventionGenerator {
         final NBSModel parentTreeModel = (NBSModel) getParentTreeModel();
         final ParameterWrapper birthPrevalenceParam = parentTreeModel.getBirthPrevalence();
         final BranchDestinationNode screeningPopulationNode = new BranchDestinationNode(parentTreeModel, name);
-        screeningPopulationNode.updateCosts(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT), true);
+        // The own costs of the screening intervention are classified by their categories (P-25, decision 6; see NBSDetectionArm): those of the
+        // screening apply with the test, and those with other categories are ordinary costs of the intervention
+        screeningPopulationNode.updateStrategyCosts(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
+        screeningPopulationNode.addCostParameters(arm.getInterventionOtherCosts());
         arm.addScreeningCosts(screeningPopulationNode);
         screeningPopulationNode.updateUtility(getInterventionWrapper(), Set.of(ResourceUsageSKOSCategory.FOLLOW_UP, ResourceUsageSKOSCategory.TREATMENT));
         // TODO(P-52): until a better method is found, effects are only updated in sub-branches selectively
