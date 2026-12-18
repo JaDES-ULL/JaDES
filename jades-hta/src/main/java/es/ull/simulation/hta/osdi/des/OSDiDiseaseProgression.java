@@ -252,10 +252,36 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	 * one-time payoffs of a development that appeared before are paid with the diagnosis (see {@link DESDetectionProcess})
 	 */
 	private DESStrategyPayoffs.Payoffs getStrategyPayoffs(Patient pat) {
-		if (ClinicalProgressionType.DEVELOPMENT.equals(progressionWrapper.getClinicalProgressionType()) && getModel().getDetection().defersLatentStrategies(pat)) {
+		if (isLatent() && getModel().getDetection().defersLatentStrategies(pat)) {
 			return DESStrategyPayoffs.Payoffs.NONE;
 		}
 		return getModel().getStrategyPayoffs().get(pat.getIntervention(), progressionWrapper.getIndividualIRI());
+	}
+
+	/**
+	 * Returns true if this progression is latent: a development of a newborn screening model, whose strategies only apply once the patient is
+	 * diagnosed (P-22, OSDi-D15). The one-time payoffs of the strategies of a latent development with a course are paid by its course, which
+	 * starts at the diagnosis or at its onset, if later (see {@link OSDiPatientProcess}); its own one-time payoffs are paid at its onset, not
+	 * deferred.
+	 * @return true if this progression is a development of a newborn screening model
+	 */
+	public boolean isLatent() {
+		return ClinicalProgressionType.DEVELOPMENT.equals(progressionWrapper.getClinicalProgressionType()) && getModel().getDetection().isActive();
+	}
+
+	/**
+	 * Returns true if this progression has a course of strategies in the arm of the patient (P-21)
+	 */
+	private boolean hasCourse(Patient pat) {
+		return getModel().getStrategyPayoffs().defersOneTimePayoffs(pat.getIntervention(), progressionWrapper.getIndividualIRI());
+	}
+
+	/**
+	 * Returns the strategy payoffs whose one-time payoffs apply with the onset of this progression: none for a latent development with a course,
+	 * whose course pays them
+	 */
+	private DESStrategyPayoffs.Payoffs getOnsetStrategyPayoffs(Patient pat) {
+		return (isLatent() && hasCourse(pat)) ? DESStrategyPayoffs.Payoffs.NONE : getStrategyPayoffs(pat);
 	}
 
 	/**
@@ -276,10 +302,10 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 
 	/**
 	 * Returns true if the one-time payoffs of this progression in the arm of the patient are deferred until the course of its strategies settles
-	 * (decision A of P-21, see {@link OSDiPatientProcess})
+	 * (decision A of P-21, see {@link OSDiPatientProcess}); those of a latent development are not deferred (see {@link #isLatent()})
 	 */
 	private boolean defersOneTimePayoffs(Patient pat) {
-		return getModel().getStrategyPayoffs().defersOneTimePayoffs(pat.getIntervention(), progressionWrapper.getIndividualIRI());
+		return hasCourse(pat) && !isLatent();
 	}
 
 	/**
@@ -299,7 +325,7 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	 * @return the one-time costs of this progression at its onset, discounted
 	 */
 	public double getOnsetCost(Patient pat, double time, Discount discountRate) {
-		return super.getStartingCost(pat, time, discountRate) + ownPayoffs.getStartingCost(pat, time, discountRate) + getStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
+		return super.getStartingCost(pat, time, discountRate) + ownPayoffs.getStartingCost(pat, time, discountRate) + getOnsetStrategyPayoffs(pat).getStartingCost(pat, time, discountRate);
 	}
 
 	/**
@@ -325,7 +351,7 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 	 * @return the one-time disutility of this progression at its onset
 	 */
 	public double getOnsetDisutility(Patient pat) {
-		return super.getStartingDisutility(pat) + ownPayoffs.getStartingDisutility(pat) + getStrategyPayoffs(pat).getStartingDisutility(pat);
+		return super.getStartingDisutility(pat) + ownPayoffs.getStartingDisutility(pat) + getOnsetStrategyPayoffs(pat).getStartingDisutility(pat);
 	}
 	
 }

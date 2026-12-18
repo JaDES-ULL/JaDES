@@ -62,6 +62,12 @@ import es.ull.simulation.model.TimeUnit;
  * course (its own and those of its strategies and outcomes) are deferred until its course settles, i.e., when no outcome is pending, the episode ends,
  * the patient dies or the simulation ends, so that they are valued with the effects of the outcomes of the episode (decision A of P-21). They are
  * accounted and discounted at the moment when each of them applies.
+ * <p>
+ * In a newborn screening model, the disease and its developments are latent (P-22, OSDi-D15): the courses of their strategies start when the patient
+ * is diagnosed (see {@link #diagnosed()}) or, for a development that appears later, at its onset. Their one-time payoffs are those of their
+ * strategies, from that moment: the own one-time payoffs of a latent development are not deferred, since they apply at its onset, even before the
+ * diagnosis.
+ * </p>
  */
 public final class OSDiPatientProcess implements PatientProcess {
 	/** The maximum number of steps of the courses of an episode at the same moment, to stop the cycles that would never advance the time */
@@ -82,6 +88,8 @@ public final class OSDiPatientProcess implements PatientProcess {
 	private final List<Annual> detached = new ArrayList<>();
 	/** True once an adverse event has caused the death of the patient, which happens with an event at the same moment */
 	private boolean dying = false;
+	/** True once the patient has started, so that a diagnosis opens the episodes of the latent health conditions (see {@link #diagnosed()}) */
+	private boolean started = false;
 
 	/**
 	 * Creates the process of a patient
@@ -425,13 +433,10 @@ public final class OSDiPatientProcess implements PatientProcess {
 
 	@Override
 	public void patientStarted(Patient pat) {
-		if (!pat.getDisease().equals(model.HEALTHY)) {
-			final OSDiDisease disease = (OSDiDisease) pat.getDisease();
-			if (payoffs.defersOneTimePayoffs(arm, disease.getDiseaseWrapper().getIndividualIRI())) {
-				final Episode episode = new Episode(disease.getDiseaseWrapper(), null);
-				episode.deferred.add(new DeferredPayoffs(pat, payoffs.get(arm, disease.getDiseaseWrapper().getIndividualIRI()), now()));
-				open(episode);
-			}
+		started = true;
+		// In a newborn screening model, the course of the disease starts at the diagnosis
+		if (!pat.getDisease().equals(model.HEALTHY) && (!model.getDetection().isActive() || pat.isDiagnosed())) {
+			openDisease();
 		}
 		// The progressions that the patient presents at the start were notified before the process was created
 		for (DiseaseProgression progression : new ArrayList<>(pat.getState())) {
@@ -453,10 +458,56 @@ public final class OSDiPatientProcess implements PatientProcess {
 		}
 		if (progression instanceof OSDiDiseaseProgression osdiProgression
 				&& payoffs.defersOneTimePayoffs(arm, osdiProgression.getProgressionWrapper().getIndividualIRI())) {
-			final Episode episode = new Episode(osdiProgression.getProgressionWrapper(), osdiProgression);
-			episode.deferred.add(new DeferredOnset(pat, osdiProgression, now()));
+			if (!osdiProgression.isLatent()) {
+				final Episode episode = new Episode(osdiProgression.getProgressionWrapper(), osdiProgression);
+				episode.deferred.add(new DeferredOnset(pat, osdiProgression, now()));
+				open(episode);
+			}
+			// The course of a latent development starts at its onset only if the patient is already diagnosed
+			else if (pat.isDiagnosed()) {
+				openLatentDevelopment(osdiProgression);
+			}
+		}
+	}
+
+	/**
+	 * Starts the courses of the latent health conditions of a newborn screening model when the patient is diagnosed: those of the disease and of the
+	 * developments in the state. Before the patient starts, it does nothing, since {@link #patientStarted(Patient)} opens them.
+	 */
+	void diagnosed() {
+		if (!started) {
+			return;
+		}
+		openDisease();
+		for (DiseaseProgression progression : new ArrayList<>(pat.getState())) {
+			if (progression instanceof OSDiDiseaseProgression osdiProgression && osdiProgression.isLatent()
+					&& payoffs.defersOneTimePayoffs(arm, osdiProgression.getProgressionWrapper().getIndividualIRI())) {
+				openLatentDevelopment(osdiProgression);
+			}
+		}
+	}
+
+	/**
+	 * Opens the episode of the disease, if it has a course: its one-time payoffs are those of its strategies, now
+	 */
+	private void openDisease() {
+		final OSDiDisease disease = (OSDiDisease) pat.getDisease();
+		final IRI iri = disease.getDiseaseWrapper().getIndividualIRI();
+		if (payoffs.defersOneTimePayoffs(arm, iri)) {
+			final Episode episode = new Episode(disease.getDiseaseWrapper(), null);
+			episode.deferred.add(new DeferredPayoffs(pat, payoffs.get(arm, iri), now()));
 			open(episode);
 		}
+	}
+
+	/**
+	 * Opens the episode of a latent development with a course: its one-time payoffs are those of its strategies, now (its own ones were paid at its
+	 * onset, see {@link OSDiDiseaseProgression#isLatent()})
+	 */
+	private void openLatentDevelopment(OSDiDiseaseProgression development) {
+		final Episode episode = new Episode(development.getProgressionWrapper(), development);
+		episode.deferred.add(new DeferredPayoffs(pat, payoffs.get(arm, development.getProgressionWrapper().getIndividualIRI()), now()));
+		open(episode);
 	}
 
 	@Override

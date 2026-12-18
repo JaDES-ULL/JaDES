@@ -178,7 +178,7 @@ public class OSDiDESModel extends HTAModel {
 		if (!detection.isActive()) {
 			return courses;
 		}
-		final PatientProcess detectionProcess = new DESDetectionProcess(this, pat);
+		final PatientProcess detectionProcess = new DESDetectionProcess(this, pat, (courses instanceof OSDiPatientProcess process) ? process::diagnosed : () -> { });
 		return PatientProcess.NONE.equals(courses) ? detectionProcess : new CompositePatientProcess(List.of(detectionProcess, courses));
 	}
 

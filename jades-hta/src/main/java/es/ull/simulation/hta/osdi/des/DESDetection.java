@@ -18,7 +18,6 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
 import es.ull.simulation.hta.osdi.ontology.DetectionStrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
-import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionType;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
@@ -38,7 +37,9 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <ul>
  * <li>The disease and its developments are latent: the follow-up and treatment strategies of the disease and its developments only apply once the
  * patient is diagnosed (their one-time payoffs, at the diagnosis or, for a development that appears later, at its onset). Every patient starts
- * undiagnosed. The manifestations are visible: their strategies apply from their onset.</li>
+ * undiagnosed. The courses of those strategies (outcomes, adverse events, guidelines and rules of alternative strategies) also start at the
+ * diagnosis or at the onset of the development (see {@link OSDiPatientProcess}). The manifestations are visible: their strategies apply from their
+ * onset.</li>
  * <li>Screening arm: every patient is tested at time 0 with the sensitivity and specificity of the screening strategy of the arm (see
  * {@link OSDiDetectionIntervention}). The test pays the own costs of the screening intervention (classified by {@link
  * es.ull.simulation.hta.osdi.ontology.ScreeningInterventionCosts}) plus the costs of the screening strategy. True and false positives pay the
@@ -275,21 +276,9 @@ public final class DESDetection {
 			throw new UnsupportedOSDiFeatureException("The interventions of the newborn screening model target " + model.getTarget().get().getShortName()
 				+ ", but newborn screening models only accept the disease as the target of the interventions.");
 		}
-		final List<HealthConditionWrapper> latent = new ArrayList<>();
-		latent.add(disease);
-		latent.addAll(disease.getDevelopments());
 		final Map<Intervention, Arm> arms = new HashMap<>();
 		for (Intervention intervention : model.getRegisteredInterventions()) {
 			final InterventionWrapper wrapper = ((OSDiIntervention) intervention).getInterventionWrapper();
-			// TODO(P-22): support the courses of the strategies of the disease and its developments (outcomes, adverse events, guidelines, rules of
-			// alternative strategies), which apply from the diagnosis, in newborn screening models
-			for (HealthConditionWrapper healthCondition : latent) {
-				if (!model.getStrategyPayoffs().getCourse(intervention, healthCondition.getIndividualIRI()).isEmpty()) {
-					throw new UnsupportedOSDiFeatureException("The strategies of " + healthCondition.getShortName() + " in the arm of " + wrapper.getShortName()
-						+ " apply from the diagnosis in newborn screening models, but they have outcomes, adverse events, guidelines or rules of alternative strategies, "
-						+ "which are not supported yet then.");
-				}
-			}
 			final Map<org.semanticweb.owlapi.model.IRI, Set<StrategyWrapper>> replacements = StrategyReplacements.of(wrapper);
 			final Set<StrategyWrapper> strategies = StrategyReplacements.replaceByType(disease.getStrategies(), replacements.get(disease.getIndividualIRI()));
 			final Optional<DetectionStrategyWrapper> screeningStrategy = getDetectionStrategy(wrapper, disease, strategies, StrategyType.SCREENING_STRATEGY);

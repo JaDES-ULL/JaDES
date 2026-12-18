@@ -12,10 +12,12 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import es.ull.simulation.hta.Patient;
+import es.ull.simulation.hta.interventions.DetectionTestResult;
 import es.ull.simulation.hta.osdi.des.DESTestSupport.Run;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.params.StandardParameter;
+import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
  * Checks the detection interventions in the discrete event simulation (ontology OSDi_test_des.ttl). The sensitivity and specificity of a detection
@@ -38,8 +40,11 @@ import es.ull.simulation.hta.params.StandardParameter;
  * <li>D60: clinical diagnosis at the onset of a manifestation, with the sensitivity of its diagnosis strategy (0.6; 40 once), and the strategies of a
  * latent development (15 once and 20 per year) from the diagnosis.</li>
  * <li>D61: the instant death caused by the screening intervention (0.5) only reaches its true positives.</li>
- * <li>D62: a strategy with outcomes of the disease in a newborn screening model.</li>
+ * <li>D62: a strategy with outcomes of the disease in a newborn screening model, whose course starts at the diagnosis.</li>
  * <li>D64: a screening test followed by another strategy (followedByStrategy).</li>
+ * <li>D66: as D60, but the strategies of the disease and DevA follow guidelines with a frequency (courses), and ManC appears with an annual
+ * probability of 0.3, so the clinical diagnosis happens after the start: every patient pays the own cost of DevA (3) at time 0, and a patient
+ * diagnosed at t years pays 15 + 7 once and 160 per year from t.</li>
  * </ul>
  */
 @OSDiTest
@@ -50,12 +55,16 @@ public class TestDESDetection {
 
     /** The tolerance of the proportions of patients, about four standard errors */
     private static final double PROPORTION_TOLERANCE = 0.04;
+    /** The tolerance of the costs that depend on the moment of a diagnosis, which is rounded to the time unit of the simulation */
+    private static final double COURSE_TOLERANCE = 1e-3;
 
     private Run d12;
     private Run d58;
     private Run d59;
     private Run d60;
     private Run d61;
+    private Run d62;
+    private Run d66;
 
     @BeforeAll
     public void setUp() throws Exception {
@@ -64,6 +73,8 @@ public class TestDESDetection {
         d59 = DESTestSupport.run("D59");
         d60 = DESTestSupport.run("D60");
         d61 = DESTestSupport.run("D61");
+        d62 = DESTestSupport.run("D62");
+        d66 = DESTestSupport.run("D66");
     }
 
     private static boolean isDiseased(Run run, Patient pat) {
@@ -214,9 +225,63 @@ public class TestDESDetection {
     }
 
     @Test
-    @DisplayName("D62. The strategies of the disease apply from the diagnosis in newborn screening models: a strategy with outcomes is not supported yet")
-    public void rejectsCourseOfLatentStrategies() throws Exception {
-        DESTestSupport.assertRejected("D62", UnsupportedOSDiFeatureException.class, "apply from the diagnosis");
+    @DisplayName("D62. The course of a strategy with outcomes of the latent disease is accepted, and starts at the diagnosis")
+    public void acceptsCourseOfLatentStrategies() {
+        for (Patient pat : d62.assessedPatients()) {
+            assertTrue(pat.isDiagnosed(), "The screening test (sensitivity 1) diagnoses the patient " + pat.getIdentifier());
+        }
+        for (Patient pat : d62.comparatorPatients()) {
+            assertFalse(pat.isDiagnosed(), "Without screening, the disease is never diagnosed");
+        }
+    }
+
+    @Test
+    @DisplayName("D66. The courses of the strategies of the latent disease and development start at the diagnosis, also when it happens after the start")
+    public void startsCoursesAtTheDiagnosis() {
+        final DiseaseProgression manC = d66.model().getDiseaseProgression("TD_D66_ManC");
+        // Follow-up (100 + 2 x 10 per year, 7 once) and treatment of DevA (20 + 4 x 5 per year, 15 once), from the diagnosis
+        final double annual = 100.0 + 20.0 + 20.0 + 20.0;
+        final double once = 15.0 + 7.0;
+        // The own cost of DevA, at its onset (time 0), even before the diagnosis
+        final double devA = 3.0;
+        int diagnosed = 0;
+        int diagnosedLater = 0;
+        for (Patient pat : d66.comparatorPatients()) {
+            if (pat.isDiagnosed()) {
+                diagnosed++;
+                final double t = DESTestSupport.toYears(d66.model(), pat, pat.getTimeToDiseaseProgression(manC));
+                if (t > 0.0) {
+                    diagnosedLater++;
+                }
+                assertEquals(devA + 40.0 + once + annual * (5.0 - t), cost(d66, pat), COURSE_TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " diagnosed at " + t + " without screening");
+            }
+            else {
+                assertEquals(devA, cost(d66, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " not diagnosed without screening");
+            }
+        }
+        int truePositives = 0;
+        for (Patient pat : d66.assessedPatients()) {
+            final Patient withoutScreening = d66.comparatorPatients()[pat.getIdentifier()];
+            if (DetectionTestResult.TP.equals(DESDetection.getTestResult(pat))) {
+                truePositives++;
+                assertEquals(devA + 10.0 + once + annual * 5.0, cost(d66, pat), COURSE_TOLERANCE, "Cost of the true positive " + pat.getIdentifier());
+            }
+            else if (withoutScreening.isDiagnosed()) {
+                final double t = DESTestSupport.toYears(d66.model(), pat, pat.getTimeToDiseaseProgression(manC));
+                assertEquals(devA + 10.0 + 40.0 + once + annual * (5.0 - t), cost(d66, pat), COURSE_TOLERANCE, "Cost of the false negative " + pat.getIdentifier() + " diagnosed at " + t);
+            }
+            else {
+                assertEquals(devA + 10.0, cost(d66, pat), TOLERANCE, "Cost of the false negative " + pat.getIdentifier() + " not diagnosed");
+            }
+        }
+        final int later = diagnosedLater;
+        final double probability = (double) diagnosed / d66.comparatorPatients().length;
+        final double sensitivity = (double) truePositives / d66.assessedPatients().length;
+        assertAll("Diagnoses",
+            () -> assertTrue(later > 0, "Some patients are diagnosed after the start"),
+            // Probability of ManC within 5 years (1 - 0.7^5) x probability of the clinical diagnosis (0.6)
+            () -> assertEquals((1.0 - Math.pow(0.7, 5.0)) * 0.6, probability, PROPORTION_TOLERANCE, "Probability of the clinical diagnosis"),
+            () -> assertEquals(0.5, sensitivity, PROPORTION_TOLERANCE, "Sensitivity of the screening"));
     }
 
     @Test

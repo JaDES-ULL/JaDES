@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.semanticweb.owlapi.model.IRI;
+
 import es.ull.simulation.hta.DiseaseProgressionSimulation;
 import es.ull.simulation.hta.Named;
 import es.ull.simulation.hta.Patient;
@@ -23,14 +25,17 @@ import es.ull.simulation.model.TimeUnit;
  * patient that is not diagnosed then is diagnosed at time 0 if the disease has its own diagnosis strategy, or clinically, at the onset of a
  * manifestation that diagnoses the disease, otherwise. Each diagnosis is notified (DIAGNOSIS), so the core charges the own diagnosis costs of the
  * disease, and the process pays at once (PAYOFF) the one-time costs of the detection strategy and the one-time payoffs of the strategies of the
- * disease and of the developments in the state, which apply from the diagnosis. The annual costs of the detection strategies apply from the
- * detection.
+ * disease and of the developments in the state, which apply from the diagnosis. The strategies of a health condition with a course are paid by
+ * the course instead, which starts at the diagnosis (see {@link OSDiPatientProcess#diagnosed()}). The annual costs of the detection strategies apply
+ * from the detection.
  */
 final class DESDetectionProcess implements PatientProcess {
 	private final OSDiDESModel model;
 	private final DESDetection detection;
 	private final Patient pat;
 	private final Intervention arm;
+	/** Called when the patient is diagnosed, to start the courses of the strategies that apply from the diagnosis */
+	private final Runnable onDiagnosis;
 	/** The annual costs of the detections of the patient, from the moment of each detection */
 	private final List<AnnualCosts> annual = new ArrayList<>();
 
@@ -68,12 +73,14 @@ final class DESDetectionProcess implements PatientProcess {
 	 * Creates the detection process of a patient
 	 * @param model The model, which is a newborn screening model
 	 * @param pat The patient
+	 * @param onDiagnosis Called when the patient is diagnosed, after paying the diagnosis
 	 */
-	DESDetectionProcess(OSDiDESModel model, Patient pat) {
+	DESDetectionProcess(OSDiDESModel model, Patient pat, Runnable onDiagnosis) {
 		this.model = model;
 		this.detection = model.getDetection();
 		this.pat = pat;
 		this.arm = pat.getIntervention();
+		this.onDiagnosis = onDiagnosis;
 	}
 
 	private double now() {
@@ -128,8 +135,9 @@ final class DESDetectionProcess implements PatientProcess {
 	}
 
 	/**
-	 * Diagnoses the patient: notifies the diagnosis, and pays the detection strategy and the one-time payoffs of the strategies of the disease and its
-	 * developments in the state, which apply from now on
+	 * Diagnoses the patient: notifies the diagnosis, pays the detection strategy and the one-time payoffs of the strategies of the disease and its
+	 * developments in the state, which apply from now on (except those of a health condition with a course, which its course pays), and starts the
+	 * courses
 	 * @param cause The cause of the diagnosis: the intervention of the arm, or the manifestation that diagnoses the disease
 	 * @param costs The costs of the detection strategy that diagnoses the disease
 	 */
@@ -139,14 +147,19 @@ final class DESDetectionProcess implements PatientProcess {
 		simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, cause, pat.getTs()));
 		final DESStrategyPayoffs payoffs = model.getStrategyPayoffs();
 		final List<DESStrategyPayoffs.Payoffs> strategies = new ArrayList<>();
-		strategies.add(payoffs.get(arm, ((OSDiDisease) pat.getDisease()).getDiseaseWrapper().getIndividualIRI()));
+		final IRI diseaseIRI = ((OSDiDisease) pat.getDisease()).getDiseaseWrapper().getIndividualIRI();
+		if (!payoffs.defersOneTimePayoffs(arm, diseaseIRI)) {
+			strategies.add(payoffs.get(arm, diseaseIRI));
+		}
 		for (DiseaseProgression progression : pat.getState()) {
 			if (progression instanceof OSDiDiseaseProgression osdiProgression
-					&& ClinicalProgressionType.DEVELOPMENT.equals(osdiProgression.getProgressionWrapper().getClinicalProgressionType())) {
+					&& ClinicalProgressionType.DEVELOPMENT.equals(osdiProgression.getProgressionWrapper().getClinicalProgressionType())
+					&& !payoffs.defersOneTimePayoffs(arm, osdiProgression.getProgressionWrapper().getIndividualIRI())) {
 				strategies.add(payoffs.get(arm, osdiProgression.getProgressionWrapper().getIndividualIRI()));
 			}
 		}
 		pay(costs, strategies);
+		onDiagnosis.run();
 	}
 
 	/**
