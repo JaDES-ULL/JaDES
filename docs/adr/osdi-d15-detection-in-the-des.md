@@ -1,7 +1,7 @@
 # OSDi-D15: Detection in the DES
 
 - **Date:** 2026-12-17
-- **Status:** Accepted; amends OSDi-D11 (the DES tests the patients and diagnoses them)
+- **Status:** Accepted; amends OSDi-D11 (the DES tests the patients and diagnoses them). Decision 9, partly done: the courses of the strategies of the disease and its developments are supported, and start at the diagnosis (P-22, D66)
 - **Deciders:** JaDES maintainers
 - **OSDi version:** 1.4 (vocabulary of OSDi-D2, OSDi-D11)
 
