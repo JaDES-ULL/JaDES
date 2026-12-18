@@ -39,6 +39,7 @@ import es.ull.simulation.hta.params.StandardParameter;
  * latent development (15 once and 20 per year) from the diagnosis.</li>
  * <li>D61: the instant death caused by the screening intervention (0.5) only reaches its true positives.</li>
  * <li>D62: a strategy with outcomes of the disease in a newborn screening model.</li>
+ * <li>D64: a screening test followed by another strategy (followedByStrategy).</li>
  * </ul>
  */
 @OSDiTest
@@ -216,6 +217,12 @@ public class TestDESDetection {
     @DisplayName("D62. The strategies of the disease apply from the diagnosis in newborn screening models: a strategy with outcomes is not supported yet")
     public void rejectsCourseOfLatentStrategies() throws Exception {
         DESTestSupport.assertRejected("D62", UnsupportedOSDiFeatureException.class, "apply from the diagnosis");
+    }
+
+    @Test
+    @DisplayName("D64. Chains of detection strategies are not supported yet in newborn screening models")
+    public void rejectsChainOfDetectionStrategies() throws Exception {
+        DESTestSupport.assertRejected("D64", UnsupportedOSDiFeatureException.class, "is followed by another strategy");
     }
 
     @Test

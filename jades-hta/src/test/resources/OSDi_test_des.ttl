@@ -10840,3 +10840,299 @@ osdi:TD_D63_Prevalence rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:TD_D63_Model ;
     osdi:hasDescription "Prevalence of the disease, which is not declared as a parameter of the disease" ;
     osdi:hasExpectedValue "0.3"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Experiment
+osdi:TD_D64_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D64_Model ;
+    osdi:hasDescription "D64. A copy of D58 whose screening test Screen is followed by another strategy (followedByStrategy Confirm): chains of detection strategies are not supported yet in the DES (P-22), so the model is rejected." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Model
+osdi:TD_D64_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D64_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D64_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D64_ArmStrategies ,
+        osdi:TD_D64_Confirm ,
+        osdi:TD_D64_Confirm_Cost ,
+        osdi:TD_D64_Disease ,
+        osdi:TD_D64_DiseaseDiagnosisCost ,
+        osdi:TD_D64_FollowUp ,
+        osdi:TD_D64_FollowUp_Cost ,
+        osdi:TD_D64_InterventionNone ,
+        osdi:TD_D64_InterventionTreat ,
+        osdi:TD_D64_LifeExpectancy ,
+        osdi:TD_D64_NoScreeningCost ,
+        osdi:TD_D64_OwnDiagnosisCost ,
+        osdi:TD_D64_OwnScreeningCost ,
+        osdi:TD_D64_OwnTreatmentCost ,
+        osdi:TD_D64_OwnUncategorizedCost ,
+        osdi:TD_D64_Population ,
+        osdi:TD_D64_PopulationAge ,
+        osdi:TD_D64_PopulationBaseUtility ,
+        osdi:TD_D64_PopulationSex ,
+        osdi:TD_D64_Prevalence ,
+        osdi:TD_D64_Replacement ,
+        osdi:TD_D64_Screen ,
+        osdi:TD_D64_Screen_Cost ,
+        osdi:TD_D64_Screen_Sensitivity ,
+        osdi:TD_D64_Screen_Specificity ;
+    osdi:hasDescription "D64. A copy of D58 whose screening test Screen is followed by another strategy (followedByStrategy Confirm): chains of detection strategies are not supported yet in the DES (P-22), so the model is rejected." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Population
+osdi:TD_D64_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D64_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:TD_D64_Prevalence ;
+    osdi:hasSex osdi:TD_D64_PopulationSex ;
+    osdi:hasUtility osdi:TD_D64_PopulationBaseUtility ;
+    osdi:hasDescription "A proportion 0.4 of the patients has the disease, and they start at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_D64_LifeExpectancy ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_PopulationAge
+osdi:TD_D64_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_PopulationSex
+osdi:TD_D64_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_PopulationBaseUtility
+osdi:TD_D64_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Disease
+osdi:TD_D64_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D64_DiseaseDiagnosisCost ;
+    osdi:hasStrategy osdi:TD_D64_FollowUp ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Prevalence
+osdi:TD_D64_Prevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:isParameterOf osdi:TD_D64_Population , osdi:TD_D64_Disease ;
+    osdi:hasDescription "Birth prevalence of the disease" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_LifeExpectancy
+osdi:TD_D64_LifeExpectancy rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
+    osdi:hasDescription "Life expectancy of the population, in years" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_DiseaseDiagnosisCost
+osdi:TD_D64_DiseaseDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own diagnosis cost of the disease" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_FollowUp
+osdi:TD_D64_FollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TD_D64_FollowUp_Cost ;
+    osdi:hasDescription "Follow-up of the disease, from the diagnosis" ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_FollowUp_Cost
+osdi:TD_D64_FollowUp_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the follow-up" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Screen
+osdi:TD_D64_Screen rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:detects osdi:TD_D64_Disease ;
+    osdi:hasCost osdi:TD_D64_Screen_Cost ;
+    osdi:hasSensitivity osdi:TD_D64_Screen_Sensitivity ;
+    osdi:hasSpecificity osdi:TD_D64_Screen_Specificity ;
+    osdi:followedByStrategy osdi:TD_D64_Confirm ;
+    osdi:hasDescription "Screening test, followed by the confirmation" ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Screen_Cost
+osdi:TD_D64_Screen_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Screen_Sensitivity
+osdi:TD_D64_Screen_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.8"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Screen_Specificity
+osdi:TD_D64_Screen_Specificity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasDescription "Specificity of the screening test" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Confirm
+osdi:TD_D64_Confirm rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:detects osdi:TD_D64_Disease ;
+    osdi:hasCost osdi:TD_D64_Confirm_Cost ;
+    osdi:hasDescription "Confirmation of the positive results" ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Confirm_Cost
+osdi:TD_D64_Confirm_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the confirmation" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_ArmStrategies
+osdi:TD_D64_ArmStrategies rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TD_D64_Screen , osdi:TD_D64_Confirm ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_Replacement
+osdi:TD_D64_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TD_D64_Disease ;
+    osdi:hasReplacementStrategy osdi:TD_D64_ArmStrategies ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_OwnScreeningCost
+osdi:TD_D64_OwnScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own screening cost of the intervention" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_OwnDiagnosisCost
+osdi:TD_D64_OwnDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own diagnosis cost of the intervention: ignored" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_OwnUncategorizedCost
+osdi:TD_D64_OwnUncategorizedCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own cost of the intervention without category: a screening cost" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_OwnTreatmentCost
+osdi:TD_D64_OwnTreatmentCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own treatment cost of the intervention: an ordinary cost" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_NoScreeningCost
+osdi:TD_D64_NoScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own cost of the arm without screening" ;
+    osdi:hasExpectedValue "7.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_InterventionNone
+osdi:TD_D64_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:isInterventionOf osdi:TD_D64_Disease ;
+    osdi:hasCost osdi:TD_D64_NoScreeningCost ;
+    osdi:hasDescription "No screening: clinical detection" ;
+    osdi:includedByModel osdi:TD_D64_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D64_InterventionTreat
+osdi:TD_D64_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:isInterventionOf osdi:TD_D64_Disease ;
+    osdi:hasEffect osdi:TD_D64_Replacement ;
+    osdi:hasCost osdi:TD_D64_OwnScreeningCost , osdi:TD_D64_OwnDiagnosisCost , osdi:TD_D64_OwnUncategorizedCost , osdi:TD_D64_OwnTreatmentCost ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TD_D64_Model .

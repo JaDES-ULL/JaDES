@@ -22,6 +22,7 @@ import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionType;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
+import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.ParameterWrapper;
 import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
 import es.ull.simulation.hta.osdi.ontology.StrategyType;
@@ -375,6 +376,11 @@ public final class DESDetection {
 		if (StrategyType.DIAGNOSIS_STRATEGY.equals(strategy.getStrategyType()) && strategy.hasExplicitOutcomes()) {
 			throw new UnsupportedOSDiFeatureException("The diagnosis strategy " + strategy.getShortName() + " defines explicit outcomes. The diagnosis is assumed to be perfect "
 				+ "in newborn screening models, so diagnosis strategies with outcomes are not supported yet.");
+		}
+		// TODO(P-22): support the chains of detection strategies (e.g., a retest of the positive results before the confirmation), as decision trees do
+		if (!strategy.getModelWrapper().getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.FOLLOWED_BY_STRATEGY).isEmpty()) {
+			throw new UnsupportedOSDiFeatureException("The detection strategy " + strategy.getShortName() + " is followed by another strategy (followedByStrategy). Chains of detection "
+				+ "strategies are not supported yet in newborn screening models of the DES: only the sensitivity, specificity and costs of the first strategy would apply.");
 		}
 		// TODO(P-22): support the adverse events of the detection strategies (e.g., the complications of an invasive test)
 		if (strategy.hasAdverseEvents()) {

@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Variates created without `RandomVariateFactory` (e.g., inside other variates) draw from the default generator instead of a private one with a fixed seed (ADR-022)
 - `OSDi.ttl`, `skos.rdf`, `time.owl` and their `catalog-v001.xml` are in the package path `es/ull/simulation/hta/osdi/ontology/` of the `jades-hta` jar instead of its root, so that they cannot collide with resources of other jars (P-02)
 - The warning about a linear effect that turns a probability into a value out of [0, 1] also uses the expected values of uncertain parameters, and the DES warns about the first modified value out of [0, 1] during the simulation; the values are still not truncated (OSDi-D3, P-69)
+- In newborn screening models of the DES, a detection strategy followed by another one (`followedByStrategy`) is rejected (`Unsupported`) instead of applying only the sensitivity, specificity and costs of the first strategy (P-22, D64)
 
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)
