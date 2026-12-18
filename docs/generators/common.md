@@ -27,6 +27,13 @@ When the population does not declare a value, JaDES warns and assumes one ([OSDi
 
 How each generator uses these values is in its own document (e.g., in the tree the age only interprets onset and end ages).
 
+## Parameters with uncertainty
+
+Both generators read the parameters in the same way (`ParameterWrapper`, `ProbabilisticExpressionWrapper`; P-50):
+
+- **Distribution:** its own parameters (e.g., `hasAlfaParameter` and `hasThetaParameter` of a gamma) if it defines all of them. Otherwise, they are computed from its mean (`hasAverageParameter`, before `hasScaleParameter` and `hasOffsetParameter`) and, for the distributions with two parameters, its standard deviation (`hasStandardDeviationParameter`), by the method of moments: normal (mean, sd); uniform (mean ∓ √3·sd); gamma (k = (mean/sd)², θ = sd²/mean); beta (from the mean and variance); exponential (λ = 1/mean); Poisson and Bernoulli (the mean). Own parameters that are only partly defined are ignored, with a warning; if both forms are present and the means differ, the own parameters are used, with a warning. A missing standard deviation, or moments that are not valid for the distribution (e.g., a beta with a variance of at least mean·(1 − mean)), are `Malformed`.
+- **Expected value of a second-order parameter:** `hasExpectedValue` or, without it, the mean of its distribution: offset + scale × mean. If its uncertainty is characterized by other parameters (a standard deviation or a confidence interval), the expected value is required (`Malformed`); before P-50 it defaulted to 0.
+
 ## Effect magnitudes
 
 The conceptual meaning is in `OSDi.ttl` (`hasEffectMagnitude`, `Effect`) and [OSDi-D3](../adr/osdi-d03-effect-magnitude.md). The magnitude m of a generic `Effect` is applied to each affected parameter or attribute x according to the data item types of both (`EffectWrapper.resolveOperation`), in both generators:

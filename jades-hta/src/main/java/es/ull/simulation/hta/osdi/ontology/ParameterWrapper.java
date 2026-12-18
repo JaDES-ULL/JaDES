@@ -5,6 +5,7 @@ package es.ull.simulation.hta.osdi.ontology;
 
 import java.util.ArrayList;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -285,14 +286,28 @@ public class ParameterWrapper extends BaseModelItemWrapper {
 			}
 		}
 		else if (wrap.isInstanceOf(paramIRI, OSDiClass.SECOND_ORDER_UNCERTAINTY_PARAMETER)) {
-			// TODO(P-50): use the expected value of the uncertainty characterization if not defined explicitly, instead of defaulting to 0.0
-			double expectedValue = wrap.getDoubleValue(paramIRI, OSDiDataProperty.HAS_EXPECTED_VALUE).orElse(0.0);
+			// Without an explicit expected value, the expected value is the mean of its distribution (P-50); a characterization by other parameters
+			// (e.g., a standard deviation or a confidence interval) requires it
+			final OptionalDouble explicitValue = wrap.getDoubleValue(paramIRI, OSDiDataProperty.HAS_EXPECTED_VALUE);
+			final UncertaintyCharacterization characterization;
 			try {
-				setParameterNatureData(new SecondOrderUncertaintyParameterData(expectedValue, getUncertaintyCharacterization(expectedValue, getDataItemType())));
+				characterization = getUncertaintyCharacterization(explicitValue.orElse(Double.NaN), getDataItemType());
 			}
 			catch (MalformedOSDiModelException e) {
-				throw new MalformedOSDiModelException(OSDiClass.SECOND_ORDER_UNCERTAINTY_PARAMETER, paramIRI, OSDiObjectProperty.HAS_UNCERTAINTY_CHARACTERIZATION, "Second order parameter requires an uncertainty characterization", e);
+				throw new MalformedOSDiModelException(OSDiClass.SECOND_ORDER_UNCERTAINTY_PARAMETER, paramIRI, OSDiObjectProperty.HAS_UNCERTAINTY_CHARACTERIZATION, "Second order parameter requires a valid uncertainty characterization: " + e.getMessage(), e);
 			}
+			final double expectedValue;
+			if (explicitValue.isPresent()) {
+				expectedValue = explicitValue.getAsDouble();
+			}
+			else if (characterization.getParameters().isEmpty() && characterization.getProbabilisticExpression().isPresent()) {
+				expectedValue = characterization.getProbabilisticExpression().get().getMeanOfParameter();
+			}
+			else {
+				throw new MalformedOSDiModelException(OSDiClass.SECOND_ORDER_UNCERTAINTY_PARAMETER, paramIRI, OSDiDataProperty.HAS_EXPECTED_VALUE, "Second order parameter without "
+					+ "expected value: it can only be omitted when its uncertainty is characterized by a probability distribution, whose mean is then its expected value");
+			}
+			setParameterNatureData(new SecondOrderUncertaintyParameterData(expectedValue, characterization));
 		}
 		else if (wrap.isInstanceOf(paramIRI, OSDiClass.CALCULATED_PARAMETER)) {
 			String expression = wrap.getStringValue(paramIRI, OSDiDataProperty.HAS_EXPRESSION_VALUE).orElse("");

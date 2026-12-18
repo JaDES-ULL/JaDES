@@ -92,6 +92,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In the DES, an exit transition (e.g., the duration of an element) removed the ended progressions from the state before notifying the listeners, so their annual costs and disutilities since the previous notification were lost, usually the whole episode (P-78)
 - A false positive of a screening test paid the diagnosis cost and disutility of `HEALTHY` (0) instead of those of the screened disease, since the listeners charged those of the disease of the patient in `DIAGNOSIS`; they now use `Patient.getDiseaseOfDiagnosis` (P-22, D58)
 - In the DES, an epidemiological parameter of the population that was not a parameter of the disease (`isParameterOf`) was ignored, so every patient had the disease (e.g., the biotinidase example); it is now assumed to be of the disease, with a warning, as in decision trees (P-82, D63)
+- A second-order parameter without expected value took the value 0 instead of the mean of its distribution (offset + scale × mean); if its uncertainty is characterized by other parameters (a standard deviation or a confidence interval), the expected value is now required (`Malformed`) instead of drawing around 0 (P-50)
+- A distribution defined by its mean and standard deviation (`hasAverageParameter`, `hasStandardDeviationParameter`) instead of its own parameters was rejected; its parameters are now computed by the method of moments (P-50)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.OptionalDouble;
 import org.semanticweb.owlapi.model.IRI;
 
+import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.utils.Statistics;
@@ -13,6 +14,9 @@ import es.ull.simulation.utils.Statistics;
  * @author Iván Castilla Rodríguez
  */
 public class ProbabilisticExpressionWrapper extends BaseModelItemWrapper {
+	private final static OSDiLogger log = OSDiLogger.getLogger(ProbabilisticExpressionWrapper.class);
+	/** The relative tolerance to decide that the mean of a distribution with its own parameters differs from its hasAverageParameter */
+	private final static double MEAN_TOLERANCE = 1e-9;
     public static class SyntheticBuilder {
         private final IRI expressionIRI;
         private final ProbabilityDistributionExpressionType dist;
@@ -182,12 +186,36 @@ public class ProbabilisticExpressionWrapper extends BaseModelItemWrapper {
 		if (dist == null && wrap.isInstanceOf(probabilisticExpressionIRI, OSDiClass.PROBABILITY_DISTRIBUTION_EXPRESSION)) {
 			throw new MalformedOSDiModelException("Probabilistic expression " + probabilisticExpressionIRI + " is not an instance of any known probability distribution expression type.");
 		}
-		// TODO(P-50): compute the values from the expected value and standard deviation if they are present and the individual does not explicitly define the parameters
-		this.parameterValues = dist.getParameterValues(wrap, probabilisticExpressionIRI);
 		this.offset = wrap.getDoubleValue(probabilisticExpressionIRI, OSDiDataProperty.HAS_OFFSET_PARAMETER);
 		this.scale = wrap.getDoubleValue(probabilisticExpressionIRI, OSDiDataProperty.HAS_SCALE_PARAMETER);
 		this.expectedValue = wrap.getDoubleValue(probabilisticExpressionIRI, OSDiDataProperty.HAS_AVERAGE_PARAMETER);
 		this.stdDeviation = wrap.getDoubleValue(probabilisticExpressionIRI, OSDiDataProperty.HAS_STANDARD_DEVIATION_PARAMETER);
+		// The own parameters of the distribution are used if they are all defined; otherwise, they are computed from its mean and standard deviation (P-50)
+		if (dist.definesParameters(wrap, probabilisticExpressionIRI, true) || expectedValue.isEmpty()) {
+			this.parameterValues = dist.getParameterValues(wrap, probabilisticExpressionIRI);
+			if (expectedValue.isPresent()) {
+				final double mean = dist.getMean(parameterValues);
+				if (Math.abs(mean - expectedValue.getAsDouble()) > MEAN_TOLERANCE * Math.max(1.0, Math.abs(mean))) {
+					log.warn("The distribution " + getShortName() + " defines its own parameters " + Arrays.toString(parameterValues) + ", whose mean (" + mean
+						+ ") differs from its hasAverageParameter (" + expectedValue.getAsDouble() + "). Its own parameters are used.");
+				}
+			}
+		}
+		else {
+			if (dist.definesParameters(wrap, probabilisticExpressionIRI, false)) {
+				log.warn("The distribution " + getShortName() + " defines only some of its parameters " + Arrays.toString(dist.getParameters())
+					+ ", which are ignored: its parameters are computed from its mean and standard deviation.");
+			}
+			this.parameterValues = dist.getParameterValuesFromMoments(probabilisticExpressionIRI, expectedValue.getAsDouble(), stdDeviation);
+		}
+	}
+
+	/**
+	 * Returns the mean of the parameter characterized by this probabilistic expression: the offset plus the scale times the mean of the distribution
+	 * @return The mean of the parameter characterized by this probabilistic expression
+	 */
+	public double getMeanOfParameter() {
+		return getOffset() + getScale() * dist.getMean(parameterValues);
 	}
 
 	@Override
