@@ -160,6 +160,11 @@ final class DESDetectionProcess implements PatientProcess {
 		}
 		pay(costs, strategies);
 		onDiagnosis.run();
+		// The effects of the strategies that start now change the risks of the patient (P-40, OSDi-D16)
+		if (payoffs.hasStrategyEffects()) {
+			pat.recomputeProgression();
+			pat.readjustDeath();
+		}
 	}
 
 	/**

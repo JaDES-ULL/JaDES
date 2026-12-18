@@ -27,7 +27,6 @@ import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
-import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.NextStrategy;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
@@ -256,6 +255,22 @@ public final class DESStrategyPayoffs {
 	private final Map<IRI, ParameterWrapper> outcomeDeaths;
 	/** The time horizon of the experiment, in years, if declared */
 	private final OptionalDouble timeHorizon;
+	/** The effects of the strategies themselves on parameters (P-40, OSDi-D16), with the arms and health conditions whose strategies cause each of
+	 * them */
+	private final Map<EffectWrapper, Set<StrategyEffectCause>> strategyEffects;
+
+	/**
+	 * A cause of an effect of a strategy (P-40, OSDi-D16): the strategy applies to the patients of an arm while they present a health condition
+	 * @param arm The intervention of the arm, which does not replace the strategy
+	 * @param healthCondition The IRI of the health condition whose strategy causes the effect
+	 */
+	public record StrategyEffectCause(Intervention arm, IRI healthCondition) implements Comparable<StrategyEffectCause> {
+		@Override
+		public int compareTo(StrategyEffectCause other) {
+			final int cmp = Integer.compare(arm.ordinal(), other.arm.ordinal());
+			return (cmp != 0) ? cmp : healthCondition.compareTo(other.healthCondition);
+		}
+	}
 
 	private DESStrategyPayoffs(Builder builder) {
 		this.payoffsByArm = builder.payoffsByArm;
@@ -269,6 +284,7 @@ public final class DESStrategyPayoffs {
 		this.mortalityEffects = builder.mortalityEffects;
 		this.outcomeDeaths = builder.outcomeDeaths;
 		this.timeHorizon = builder.timeHorizon;
+		this.strategyEffects = builder.strategyEffects;
 	}
 
 	/**
@@ -388,6 +404,23 @@ public final class DESStrategyPayoffs {
 	}
 
 	/**
+	 * Returns the effects of the strategies themselves on parameters (P-40, OSDi-D16), with their causes: they apply to the patients of an arm while
+	 * they present a health condition whose strategies in the arm include the strategy (from the diagnosis, if the condition is latent)
+	 * @return The effects of the strategies, with their causes
+	 */
+	public Map<EffectWrapper, Set<StrategyEffectCause>> getStrategyEffects() {
+		return strategyEffects;
+	}
+
+	/**
+	 * Returns true if some strategy of the model has an effect on parameters (P-40), so the risks must be recomputed when a strategy starts
+	 * @return true if some strategy of the model has an effect on parameters
+	 */
+	public boolean hasStrategyEffects() {
+		return !strategyEffects.isEmpty();
+	}
+
+	/**
 	 * Returns the time horizon of the experiment, used to convert the times to event of the outcomes without evaluation time
 	 * @return The time horizon of the experiment, in years, if declared
 	 */
@@ -418,14 +451,7 @@ public final class DESStrategyPayoffs {
 	 * @throws UnsupportedOSDiFeatureException If a strategy has an adverse event, a guideline or an outcome that the DES does not simulate (see {@link Builder})
 	 */
 	public static DESStrategyPayoffs build(OSDiDESModel model, DiseaseWrapper diseaseWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-		// TODO(P-40): support the effects of the strategies (e.g., a treatment that prevents the manifestations that have not appeared yet when it starts)
-		for (IModelItemWrapper strategy : model.getModelWrapper().getModelItemsByClassAs(OSDiClass.STRATEGY, IModelItemWrapper.class, false)) {
-			final Set<IModelItemWrapper> effects = model.getModelWrapper().getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.HAS_EFFECT);
-			if (!effects.isEmpty()) {
-				throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " has the effects " + effects.stream().map(IModelItemWrapper::getShortName).toList()
-					+ ". The effects of strategies are not supported yet in discrete event simulation models; only those of their outcomes and adverse events are.");
-			}
-		}
+		checkStrategyEffects(model.getModelWrapper());
 		final List<HealthConditionWrapper> healthConditions = new ArrayList<>();
 		healthConditions.add(diseaseWrapper);
 		healthConditions.addAll(diseaseWrapper.getManifestations());
@@ -452,6 +478,7 @@ public final class DESStrategyPayoffs {
 						if (!StrategyReplacements.isDetection(strategy) && (strategy.hasAdverseEvents() || (isCharged(model.getModelWrapper(), strategy) && hasGuidelineCosts(strategy)))) {
 							withoutOutcomes.add(strategy);
 						}
+						builder.addStrategyEffects(healthCondition, strategy, intervention);
 					}
 				}
 				final Payoffs payoffs = collect(model.getModelWrapper(), healthCondition, fixed, builder.warned);
@@ -462,6 +489,7 @@ public final class DESStrategyPayoffs {
 				for (NextStrategy choice : healthCondition.getStrategyChoices()) {
 					final List<StrategyWrapper> members = choice.alternatives().stream().map(NextStrategy.Alternative::strategy).toList();
 					for (StrategyWrapper member : members) {
+						checkWithoutEffects(model.getModelWrapper(), member, "is chosen by the rule of alternative strategies " + choice.name());
 						if (StrategyReplacements.isDetection(member)) {
 							throw new UnsupportedOSDiFeatureException("The rule of alternative strategies " + choice.name() + " of " + healthCondition.getShortName() + " includes the detection strategy "
 								+ member.getShortName() + ". Rules of alternative detection strategies are not supported in discrete event simulation models.");
@@ -484,6 +512,61 @@ public final class DESStrategyPayoffs {
 	}
 
 	/**
+	 * Returns the effects of a strategy itself (hasEffect)
+	 */
+	private static Set<EffectWrapper> getEffectsOf(ModelWrapper modelWrapper, StrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		return modelWrapper.getWrappersForPropertyAs(strategy.getIndividualIRI(), OSDiObjectProperty.HAS_EFFECT, EffectWrapper.class);
+	}
+
+	/**
+	 * Checks the effects of the strategies themselves (P-40, OSDi-D16): only general effects on parameters of the treatment and follow-up strategies
+	 * without outcomes are supported
+	 */
+	private static void checkStrategyEffects(ModelWrapper modelWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		for (StrategyWrapper strategy : modelWrapper.getModelItemsByClassAs(OSDiClass.STRATEGY, StrategyWrapper.class, false)) {
+			final Set<EffectWrapper> effects = getEffectsOf(modelWrapper, strategy);
+			if (effects.isEmpty()) {
+				continue;
+			}
+			// TODO(P-40): support the effects of detection strategies and strategies with outcomes, and their effects on mortality and instant death
+			if (StrategyReplacements.isDetection(strategy)) {
+				throw new UnsupportedOSDiFeatureException("The detection strategy " + strategy.getShortName() + " has the effects " + names(effects)
+					+ ". The effects of detection strategies are not supported yet in discrete event simulation models.");
+			}
+			if (strategy.hasOutcomes()) {
+				throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " has outcomes and the effects " + names(effects)
+					+ ". The effects of strategies with outcomes are not supported yet in discrete event simulation models; those of their outcomes are.");
+			}
+			for (EffectWrapper effect : effects) {
+				if (!EffectType.GENERAL_EFFECT.equals(effect.getEffectType())) {
+					throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " has the effect " + effect.getShortName() + " (" + effect.getEffectType()
+						+ "). Only the general effects of strategies on parameters are supported in discrete event simulation models.");
+				}
+			}
+		}
+	}
+
+	/**
+	 * Checks that a strategy that does not apply as a strategy of a health condition (e.g., chosen by a rule or after an outcome) has no effects
+	 * (P-40, OSDi-D16)
+	 * @param modelWrapper The model
+	 * @param strategy The strategy
+	 * @param how How the strategy applies, for the message
+	 */
+	private static void checkWithoutEffects(ModelWrapper modelWrapper, StrategyWrapper strategy, String how) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		final Set<EffectWrapper> effects = getEffectsOf(modelWrapper, strategy);
+		// TODO(P-40): support the effects of the strategies of a course (chosen by rules, after outcomes or adverse events), while they are applied
+		if (!effects.isEmpty()) {
+			throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " " + how + " and has the effects " + names(effects)
+				+ ". Only the effects of the strategies of a health condition are supported in discrete event simulation models.");
+		}
+	}
+
+	private static List<String> names(Set<EffectWrapper> effects) {
+		return effects.stream().map(EffectWrapper::getShortName).toList();
+	}
+
+	/**
 	 * Collects the information of the courses of the strategies while the payoffs are built, and checks that their strategies and outcomes are supported
 	 */
 	private static final class Builder {
@@ -496,6 +579,7 @@ public final class DESStrategyPayoffs {
 		private final Map<IRI, Payoffs> payoffsByOutcome = new HashMap<>();
 		private final Map<IRI, List<AdverseEvent>> adverseEventsByStrategy = new HashMap<>();
 		private final Map<EffectWrapper, Set<IRI>> courseEffects = new TreeMap<>();
+		private final Map<EffectWrapper, Set<StrategyEffectCause>> strategyEffects = new TreeMap<>();
 		private final Map<IRI, List<GuidelineCost>> guidelineCostsByStrategy = new HashMap<>();
 		private final Map<EffectWrapper, Set<IRI>> mortalityEffects = new TreeMap<>();
 		private final Map<IRI, ParameterWrapper> outcomeDeaths = new HashMap<>();
@@ -507,11 +591,32 @@ public final class DESStrategyPayoffs {
 		}
 
 		/**
+		 * Adds the effects of a strategy of a health condition in an arm (P-40, OSDi-D16): they apply while the patients of the arm present the
+		 * health condition. The strategies of an acute manifestation, whose episodes last no time, cannot have effects yet.
+		 */
+		private void addStrategyEffects(HealthConditionWrapper healthCondition, StrategyWrapper strategy, Intervention intervention) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+			final Set<EffectWrapper> effects = getEffectsOf(modelWrapper, strategy);
+			if (effects.isEmpty()) {
+				return;
+			}
+			// TODO(P-40): support the effects of the strategies of acute manifestations
+			if (isAcute(healthCondition)) {
+				throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " of the acute manifestation " + healthCondition.getShortName() + " has the effects "
+					+ names(effects) + ". The effects of the strategies of acute manifestations are not supported yet in discrete event simulation models.");
+			}
+			for (EffectWrapper effect : effects) {
+				strategyEffects.computeIfAbsent(effect, e -> new TreeSet<>()).add(new StrategyEffectCause(intervention, healthCondition.getIndividualIRI()));
+			}
+		}
+
+		/**
 		 * Adds the course of a health condition: the payoffs and outcomes of every strategy it may reach, through the rules of alternative strategies
 		 * and the strategies that follow the outcomes
 		 */
 		private void addCourse(HealthConditionWrapper healthCondition, Course course) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 			final boolean acute = isAcute(healthCondition);
+			final Set<IRI> ofTheCondition = new TreeSet<>();
+			course.withoutOutcomes().forEach(strategy -> ofTheCondition.add(strategy.getIndividualIRI()));
 			final Map<IRI, StrategyWrapper> pending = new LinkedHashMap<>();
 			course.strategies().forEach(strategy -> pending.put(strategy.getIndividualIRI(), strategy));
 			for (NextStrategy choice : course.choices()) {
@@ -520,6 +625,9 @@ public final class DESStrategyPayoffs {
 			course.withoutOutcomes().forEach(strategy -> pending.put(strategy.getIndividualIRI(), strategy));
 			while (!pending.isEmpty()) {
 				final StrategyWrapper strategy = pending.remove(pending.keySet().iterator().next());
+				if (!ofTheCondition.contains(strategy.getIndividualIRI())) {
+					checkWithoutEffects(modelWrapper, strategy, "is applied in the course of " + healthCondition.getShortName() + " (after an outcome, an adverse event or a rule)");
+				}
 				if (payoffsByStrategy.get(acute).containsKey(strategy.getIndividualIRI())) {
 					continue;
 				}

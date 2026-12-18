@@ -42,6 +42,9 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D61: the instant death caused by the screening intervention (0.5) only reaches its true positives.</li>
  * <li>D62: a strategy with outcomes of the disease in a newborn screening model, whose course starts at the diagnosis.</li>
  * <li>D64: a screening test followed by another strategy (followedByStrategy).</li>
+ * <li>D68: as D66, and the treatment of DevA cancels the risk of ManP (annual probability 0.4) from the diagnosis (P-40, OSDi-D16).</li>
+ * <li>D69: a strategy with outcomes and an effect, which is not supported yet.</li>
+ * <li>D71: as D58, and the follow-up of the disease cancels the risk of ManQ (annual probability 0.4) from the diagnosis.</li>
  * <li>D66: as D60, but the strategies of the disease and DevA follow guidelines with a frequency (courses), and ManC appears with an annual
  * probability of 0.3, so the clinical diagnosis happens after the start: every patient pays the own cost of DevA (3) at time 0, and a patient
  * diagnosed at t years pays 15 + 7 once and 160 per year from t.</li>
@@ -65,6 +68,8 @@ public class TestDESDetection {
     private Run d61;
     private Run d62;
     private Run d66;
+    private Run d68;
+    private Run d71;
 
     @BeforeAll
     public void setUp() throws Exception {
@@ -75,6 +80,8 @@ public class TestDESDetection {
         d61 = DESTestSupport.run("D61");
         d62 = DESTestSupport.run("D62");
         d66 = DESTestSupport.run("D66");
+        d68 = DESTestSupport.run("D68");
+        d71 = DESTestSupport.run("D71");
     }
 
     private static boolean isDiseased(Run run, Patient pat) {
@@ -282,6 +289,80 @@ public class TestDESDetection {
             // Probability of ManC within 5 years (1 - 0.7^5) x probability of the clinical diagnosis (0.6)
             () -> assertEquals((1.0 - Math.pow(0.7, 5.0)) * 0.6, probability, PROPORTION_TOLERANCE, "Probability of the clinical diagnosis"),
             () -> assertEquals(0.5, sensitivity, PROPORTION_TOLERANCE, "Sensitivity of the screening"));
+    }
+
+    @Test
+    @DisplayName("D68. The effect of the strategy of a latent development applies from the diagnosis: it prevents what has not happened yet")
+    public void appliesEffectOfLatentStrategyFromTheDiagnosis() {
+        final DiseaseProgression manC = d68.model().getDiseaseProgression("TD_D68_ManC");
+        final DiseaseProgression manP = d68.model().getDiseaseProgression("TD_D68_ManP");
+        int undiagnosed = 0;
+        int undiagnosedWithManP = 0;
+        int cancelled = 0;
+        for (Patient pat : d68.comparatorPatients()) {
+            final long onsetP = pat.getTimeToDiseaseProgression(manP);
+            if (pat.isDiagnosed()) {
+                final long diagnosis = pat.getTimeToDiseaseProgression(manC);
+                // ManP may appear at the same moment as the diagnosis, in the time unit of the simulation
+                assertTrue(onsetP <= diagnosis || onsetP == Long.MAX_VALUE, "ManP appears after the diagnosis of the patient " + pat.getIdentifier() + ": " + onsetP + " > " + diagnosis);
+                final Patient screened = d68.assessedPatients()[pat.getIdentifier()];
+                if (onsetP == Long.MAX_VALUE && DetectionTestResult.FN.equals(DESDetection.getTestResult(screened)) && screened.getTimeToDiseaseProgression(manP) == Long.MAX_VALUE) {
+                    cancelled++;
+                }
+            }
+            else {
+                undiagnosed++;
+                if (onsetP != Long.MAX_VALUE) {
+                    undiagnosedWithManP++;
+                }
+            }
+        }
+        for (Patient pat : d68.assessedPatients()) {
+            if (DetectionTestResult.TP.equals(DESDetection.getTestResult(pat))) {
+                assertEquals(Long.MAX_VALUE, pat.getTimeToDiseaseProgression(manP), "ManP of the true positive " + pat.getIdentifier() + ", diagnosed at time 0");
+            }
+            else {
+                // The false negatives have the same history as without screening
+                assertEquals(d68.comparatorPatients()[pat.getIdentifier()].getTimeToDiseaseProgression(manP), pat.getTimeToDiseaseProgression(manP),
+                    "ManP of the false negative " + pat.getIdentifier());
+            }
+        }
+        final double proportion = (double) undiagnosedWithManP / undiagnosed;
+        final int diagnosedWithoutManP = cancelled;
+        assertAll("ManP",
+            // Probability of ManP within 5 years without the treatment: 1 - 0.6^5
+            () -> assertEquals(1.0 - Math.pow(0.6, 5.0), proportion, PROPORTION_TOLERANCE, "Proportion of the undiagnosed patients with ManP"),
+            () -> assertTrue(diagnosedWithoutManP > 0, "Some diagnosed patients never present ManP"));
+    }
+
+    @Test
+    @DisplayName("D71. The diagnosis at time 0 recomputes the risks, so the effect of the strategy of the disease prevents ManQ in the true positives")
+    public void recomputesRisksAtTheDiagnosis() {
+        final DiseaseProgression manQ = d71.model().getDiseaseProgression("TD_D71_ManQ");
+        int undiagnosed = 0;
+        int undiagnosedWithManQ = 0;
+        for (Patient pat : d71.assessedPatients()) {
+            if (!isDiseased(d71, pat)) {
+                continue;
+            }
+            if (pat.isDiagnosed()) {
+                assertEquals(Long.MAX_VALUE, pat.getTimeToDiseaseProgression(manQ), "ManQ of the true positive " + pat.getIdentifier());
+            }
+            else {
+                undiagnosed++;
+                if (pat.getTimeToDiseaseProgression(manQ) != Long.MAX_VALUE) {
+                    undiagnosedWithManQ++;
+                }
+            }
+        }
+        // Probability of ManQ within 5 years without the follow-up: 1 - 0.6^5
+        assertEquals(1.0 - Math.pow(0.6, 5.0), (double) undiagnosedWithManQ / undiagnosed, 0.1, "Proportion of the false negatives with ManQ");
+    }
+
+    @Test
+    @DisplayName("D69. The effects of strategies with outcomes are not supported yet")
+    public void rejectsEffectsOfStrategiesWithOutcomes() throws Exception {
+        DESTestSupport.assertRejected("D69", UnsupportedOSDiFeatureException.class, "has outcomes and the effects");
     }
 
     @Test

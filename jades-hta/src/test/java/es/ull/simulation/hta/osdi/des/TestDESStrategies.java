@@ -33,7 +33,10 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D17: as D09, and the treatment of the comparator uses a drug (200 per year, 50 once), whose costs are added to those of the strategy.</li>
  * <li>D18: as D09, and the disease has a development DevA without risk, so always present (OSDi-A22), with a treatment (1000 per year), which the
  * assessed intervention replaces instead of the treatment of the disease.</li>
- * <li>D65: as D09, and the follow-up has an effect on its own cost, which is not supported yet (P-40).</li>
+ * <li>D65: as D09, and the follow-up has an effect on its own annual cost (factor 0.5), in both arms (P-40, OSDi-D16).</li>
+ * <li>D67: as D09, and the treatment that the assessed intervention replaces has an effect on the annual cost of the follow-up (factor 0.5):
+ * it only applies in the comparator arm.</li>
+ * <li>D70: as D10, and the treatment of the acute manifestation has an effect, which is not supported yet.</li>
  * </ul>
  * The detection strategies (D12, D13) are checked in {@link TestDESDetection}.
  */
@@ -145,9 +148,23 @@ public class TestDESStrategies {
     }
 
     @Test
-    @DisplayName("D65. The effects of strategies are not supported yet")
-    public void rejectsEffectsOfStrategies() throws Exception {
-        DESTestSupport.assertRejected("D65", UnsupportedOSDiFeatureException.class, "The effects of strategies are not supported yet");
+    @DisplayName("D65. The effect of a strategy applies while the strategy applies: the follow-up halves its own annual cost in both arms")
+    public void appliesEffectOfStrategy() throws Exception {
+        // Comparator: 100 + (25 + 300) * years lived; assessed: 400 + (25 + 800) * years lived
+        assertCosts(DESTestSupport.run("D65"), 100.0, 325.0, 400.0, 825.0);
+    }
+
+    @Test
+    @DisplayName("D67. The effect of a strategy does not apply in the arm that replaces the strategy")
+    public void doesNotApplyEffectOfReplacedStrategy() throws Exception {
+        // Comparator: Treatment1 halves the follow-up, 100 + (25 + 300) * years lived; assessed: 400 + (50 + 800) * years lived
+        assertCosts(DESTestSupport.run("D67"), 100.0, 325.0, 400.0, 850.0);
+    }
+
+    @Test
+    @DisplayName("D70. The effects of the strategies of acute manifestations are not supported yet")
+    public void rejectsEffectsOfStrategiesOfAcuteManifestations() throws Exception {
+        DESTestSupport.assertRejected("D70", UnsupportedOSDiFeatureException.class, "The effects of the strategies of acute manifestations are not supported yet");
     }
 
     /**

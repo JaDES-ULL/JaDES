@@ -57,6 +57,7 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [OSDi-D13](osdi-d13-adverse-events-in-the-des.md) | Adverse events in the DES, and the duration of their effects | Accepted (amended by OSDi-D14) | 2026-12-14 |
 | [OSDi-D14](osdi-d14-mortality-effects-of-outcomes-and-adverse-events.md) | Effects of the outcomes and adverse events on mortality in the DES | Accepted (provisional until P-23) | 2026-12-14 |
 | [OSDi-D15](osdi-d15-detection-in-the-des.md) | Detection in the DES | Accepted | 2026-12-17 |
+| [OSDi-D16](osdi-d16-effects-of-strategies.md) | Effects of the strategies in the DES | Accepted | 2026-12-18 |
 
 #### OSDi 1.4
 

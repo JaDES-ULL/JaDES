@@ -11141,7 +11141,7 @@ osdi:TD_D64_InterventionTreat rdf:type owl:NamedIndividual ,
 osdi:TD_D65_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TD_D65_Model ;
-    osdi:hasDescription "D65. A copy of D09 whose follow-up strategy has an effect (hasEffect) on its own cost: the effects of strategies are not supported yet in the DES (P-40), so the model is rejected." ;
+    osdi:hasDescription "D65. A copy of D09 whose follow-up strategy has an effect (hasEffect) on its own cost (P-40, OSDi-D16): a factor of 0.5, so the follow-up costs 25 per year in both arms. Rejected until the DES supported the effects of strategies." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -11173,7 +11173,7 @@ osdi:TD_D65_Model rdf:type owl:NamedIndividual ,
         osdi:TD_D65_Treatment2_OneTimeCost ,
         osdi:TD_D65_FollowUp_Effect ,
         osdi:TD_D65_FollowUp_EffectMagnitude ;
-    osdi:hasDescription "D65. A copy of D09 whose follow-up strategy has an effect (hasEffect) on its own cost: the effects of strategies are not supported yet in the DES (P-40), so the model is rejected." .
+    osdi:hasDescription "D65. A copy of D09 whose follow-up strategy has an effect (hasEffect) on its own cost (P-40, OSDi-D16): a factor of 0.5, so the follow-up costs 25 per year in both arms. Rejected until the DES supported the effects of strategies." .
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D65_Population
 osdi:TD_D65_Population rdf:type owl:NamedIndividual ,
@@ -11728,3 +11728,1312 @@ osdi:TD_D66_DevA_OnceCost rdf:type owl:NamedIndividual ,
     osdi:hasExpectedValue "3.0"^^xsd:double ;
     osdi:hasYear "2026"^^xsd:short ;
     osdi:includedByModel osdi:TD_D66_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Experiment
+osdi:TD_D67_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D67_Model ;
+    osdi:hasDescription "D67. A copy of D09 whose treatment Treatment1, which the assessed intervention replaces, has an effect (P-40, OSDi-D16): a factor of 0.5 on the annual cost of the follow-up (50). The effect applies while the strategy applies, so only in the comparator arm." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Model
+osdi:TD_D67_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D67_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D67_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D67_Disease ,
+        osdi:TD_D67_FollowUp ,
+        osdi:TD_D67_FollowUp_AnnualCost ,
+        osdi:TD_D67_InterventionNone ,
+        osdi:TD_D67_InterventionTreat ,
+        osdi:TD_D67_Population ,
+        osdi:TD_D67_PopulationAge ,
+        osdi:TD_D67_PopulationBaseUtility ,
+        osdi:TD_D67_PopulationSex ,
+        osdi:TD_D67_Replacement ,
+        osdi:TD_D67_Treatment1 ,
+        osdi:TD_D67_Treatment1_AnnualCost ,
+        osdi:TD_D67_Treatment1_OneTimeCost ,
+        osdi:TD_D67_Treatment2 ,
+        osdi:TD_D67_Treatment2_AnnualCost ,
+        osdi:TD_D67_Treatment2_AnnualDisutility ,
+        osdi:TD_D67_Treatment2_OneTimeCost ,
+        osdi:TD_D67_Effect ,
+        osdi:TD_D67_EffectMagnitude ;
+    osdi:hasDescription "D67. A copy of D09 whose treatment Treatment1, which the assessed intervention replaces, has an effect (P-40, OSDi-D16): a factor of 0.5 on the annual cost of the follow-up (50). The effect applies while the strategy applies, so only in the comparator arm." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Population
+osdi:TD_D67_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D67_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D67_PopulationSex ;
+    osdi:hasUtility osdi:TD_D67_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_PopulationAge
+osdi:TD_D67_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_PopulationSex
+osdi:TD_D67_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_PopulationBaseUtility
+osdi:TD_D67_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Disease
+osdi:TD_D67_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D67_FollowUp ,
+        osdi:TD_D67_Treatment1 ;
+    osdi:includedByModel osdi:TD_D67_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_InterventionNone
+osdi:TD_D67_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:isInterventionOf osdi:TD_D67_Disease ;
+    osdi:hasDescription "Comparator: the strategies of the disease" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_InterventionTreat
+osdi:TD_D67_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:TD_D67_Replacement ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:isInterventionOf osdi:TD_D67_Disease ;
+    osdi:hasDescription "Replaces the treatment of the disease" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Replacement
+osdi:TD_D67_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TD_D67_Disease ;
+    osdi:hasReplacementStrategy osdi:TD_D67_Treatment2 ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:hasDescription "Replaces the treatment strategy of the disease by Treatment2 (the follow-up is kept)" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_FollowUp
+osdi:TD_D67_FollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TD_D67_FollowUp_AnnualCost ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:hasDescription "Follow-up strategy of the disease" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_FollowUp_AnnualCost
+osdi:TD_D67_FollowUp_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the follow-up" ;
+    osdi:hasExpectedValue "50.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment1
+osdi:TD_D67_Treatment1 rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D67_Treatment1_AnnualCost ,
+        osdi:TD_D67_Treatment1_OneTimeCost ;
+    osdi:hasEffect osdi:TD_D67_Effect ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:hasDescription "Treatment strategy of the disease, with an effect on the cost of the follow-up" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment1_AnnualCost
+osdi:TD_D67_Treatment1_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of Treatment1" ;
+    osdi:hasExpectedValue "300.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment1_OneTimeCost
+osdi:TD_D67_Treatment1_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of Treatment1" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment2
+osdi:TD_D67_Treatment2 rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D67_Treatment2_AnnualCost ,
+        osdi:TD_D67_Treatment2_OneTimeCost ;
+    osdi:hasUtility osdi:TD_D67_Treatment2_AnnualDisutility ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:hasDescription "New treatment strategy" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment2_AnnualCost
+osdi:TD_D67_Treatment2_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of Treatment2" ;
+    osdi:hasExpectedValue "800.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment2_OneTimeCost
+osdi:TD_D67_Treatment2_OneTimeCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of Treatment2" ;
+    osdi:hasExpectedValue "400.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Treatment2_AnnualDisutility
+osdi:TD_D67_Treatment2_AnnualDisutility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D67_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual disutility of Treatment2" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double ;
+    osdi:isDisutility "true"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_Effect
+osdi:TD_D67_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D67_FollowUp_AnnualCost ;
+    osdi:hasEffectMagnitude osdi:TD_D67_EffectMagnitude ;
+    osdi:hasDescription "Treatment1 halves the annual cost of the follow-up" ;
+    osdi:includedByModel osdi:TD_D67_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D67_EffectMagnitude
+osdi:TD_D67_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor of the effect Effect" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D67_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Experiment
+osdi:TD_D68_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D68_Model ;
+    osdi:hasDescription "D68. A copy of D66 with the chronic manifestation ManP (annual probability 0.4, no payoffs), whose risk the treatment of the latent development DevA cancels (P-40, OSDi-D16): TreatDev has an effect with a factor of 0 on the risk of ManP, which applies from the diagnosis, so ManP only appears before the diagnosis." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Model
+osdi:TD_D68_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D68_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D68_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D68_ClinicalDiagnosis ,
+        osdi:TD_D68_ClinicalDiagnosis_Cost ,
+        osdi:TD_D68_ClinicalDiagnosis_Sensitivity ,
+        osdi:TD_D68_DevA ,
+        osdi:TD_D68_DevA_Risk ,
+        osdi:TD_D68_Disease ,
+        osdi:TD_D68_FollowUp ,
+        osdi:TD_D68_FollowUp_Cost ,
+        osdi:TD_D68_InterventionNone ,
+        osdi:TD_D68_InterventionTreat ,
+        osdi:TD_D68_LifeExpectancy ,
+        osdi:TD_D68_ManC ,
+        osdi:TD_D68_Population ,
+        osdi:TD_D68_PopulationAge ,
+        osdi:TD_D68_PopulationBaseUtility ,
+        osdi:TD_D68_PopulationSex ,
+        osdi:TD_D68_Replacement ,
+        osdi:TD_D68_Screen ,
+        osdi:TD_D68_Screen_Cost ,
+        osdi:TD_D68_Screen_Sensitivity ,
+        osdi:TD_D68_TreatDev ,
+        osdi:TD_D68_TreatDev_Cost ,
+        osdi:TD_D68_TreatDev_OnceCost ,
+        osdi:TD_D68_ManC_Risk ,
+        osdi:TD_D68_TechF ,
+        osdi:TD_D68_TechF_Cost ,
+        osdi:TD_D68_GuidelineF ,
+        osdi:TD_D68_GuidelineF_Frequency ,
+        osdi:TD_D68_TechD ,
+        osdi:TD_D68_TechD_Cost ,
+        osdi:TD_D68_GuidelineD ,
+        osdi:TD_D68_GuidelineD_Frequency ,
+        osdi:TD_D68_FollowUp_OnceCost ,
+        osdi:TD_D68_DevA_OnceCost ,
+        osdi:TD_D68_ManP ,
+        osdi:TD_D68_ManP_Risk ,
+        osdi:TD_D68_Prevention ,
+        osdi:TD_D68_PreventionMagnitude ;
+    osdi:hasDescription "D68. A copy of D66 with the chronic manifestation ManP (annual probability 0.4, no payoffs), whose risk the treatment of the latent development DevA cancels (P-40, OSDi-D16): TreatDev has an effect with a factor of 0 on the risk of ManP, which applies from the diagnosis, so ManP only appears before the diagnosis." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Population
+osdi:TD_D68_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D68_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D68_PopulationSex ;
+    osdi:hasUtility osdi:TD_D68_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:hasLifeExpectancy osdi:TD_D68_LifeExpectancy ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_PopulationAge
+osdi:TD_D68_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_PopulationSex
+osdi:TD_D68_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_PopulationBaseUtility
+osdi:TD_D68_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Disease
+osdi:TD_D68_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D68_FollowUp ;
+    osdi:hasProgressionElement osdi:TD_D68_DevA , osdi:TD_D68_ManC , osdi:TD_D68_ManP ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_LifeExpectancy
+osdi:TD_D68_LifeExpectancy rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
+    osdi:hasDescription "Life expectancy of the population, in years" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_FollowUp
+osdi:TD_D68_FollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TD_D68_FollowUp_Cost , osdi:TD_D68_FollowUp_OnceCost ;
+    osdi:usesHealthTechnology osdi:TD_D68_TechF ;
+    osdi:hasDescription "Follow-up of the disease, from the diagnosis" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_FollowUp_Cost
+osdi:TD_D68_FollowUp_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the follow-up" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_DevA
+osdi:TD_D68_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TD_D68_DevA_Risk ;
+    osdi:hasStrategy osdi:TD_D68_TreatDev ;
+    osdi:hasCost osdi:TD_D68_DevA_OnceCost ;
+    osdi:hasDescription "Development of every patient, latent as the disease" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_DevA_Risk
+osdi:TD_D68_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Probability of DevA" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TreatDev
+osdi:TD_D68_TreatDev rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D68_TreatDev_Cost , osdi:TD_D68_TreatDev_OnceCost ;
+    osdi:usesHealthTechnology osdi:TD_D68_TechD ;
+    osdi:hasEffect osdi:TD_D68_Prevention ;
+    osdi:hasDescription "Treatment of DevA, from the diagnosis" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TreatDev_Cost
+osdi:TD_D68_TreatDev_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the treatment of DevA" ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TreatDev_OnceCost
+osdi:TD_D68_TreatDev_OnceCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the treatment of DevA" ;
+    osdi:hasExpectedValue "15.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ManC
+osdi:TD_D68_ManC rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasStrategy osdi:TD_D68_ClinicalDiagnosis ;
+    osdi:hasRiskCharacterization osdi:TD_D68_ManC_Risk ;
+    osdi:hasDescription "Manifestation with an annual probability, which may diagnose the disease" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ClinicalDiagnosis
+osdi:TD_D68_ClinicalDiagnosis rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:detects osdi:TD_D68_Disease ;
+    osdi:hasCost osdi:TD_D68_ClinicalDiagnosis_Cost ;
+    osdi:hasSensitivity osdi:TD_D68_ClinicalDiagnosis_Sensitivity ;
+    osdi:hasDescription "Clinical diagnosis of the disease when ManC appears" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ClinicalDiagnosis_Cost
+osdi:TD_D68_ClinicalDiagnosis_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the clinical diagnosis" ;
+    osdi:hasExpectedValue "40.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ClinicalDiagnosis_Sensitivity
+osdi:TD_D68_ClinicalDiagnosis_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Probability that ManC diagnoses the disease" ;
+    osdi:hasExpectedValue "0.6"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Screen
+osdi:TD_D68_Screen rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:detects osdi:TD_D68_Disease ;
+    osdi:hasCost osdi:TD_D68_Screen_Cost ;
+    osdi:hasSensitivity osdi:TD_D68_Screen_Sensitivity ;
+    osdi:hasDescription "Screening test" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Screen_Cost
+osdi:TD_D68_Screen_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Screen_Sensitivity
+osdi:TD_D68_Screen_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Replacement
+osdi:TD_D68_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TD_D68_Disease ;
+    osdi:hasReplacementStrategy osdi:TD_D68_Screen ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_InterventionNone
+osdi:TD_D68_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:isInterventionOf osdi:TD_D68_Disease ;
+    osdi:hasDescription "No screening: clinical detection" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_InterventionTreat
+osdi:TD_D68_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:isInterventionOf osdi:TD_D68_Disease ;
+    osdi:hasEffect osdi:TD_D68_Replacement ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ManC_Risk
+osdi:TD_D68_ManC_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManC" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TechF
+osdi:TD_D68_TechF rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D68_TechF_Cost ;
+    osdi:hasGuideline osdi:TD_D68_GuidelineF ;
+    osdi:hasDescription "Technology of the follow-up of the disease" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_GuidelineF
+osdi:TD_D68_GuidelineF rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D68_GuidelineF_Frequency ;
+    osdi:hasDescription "2 applications per year" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TechF_Cost
+osdi:TD_D68_TechF_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechF" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_GuidelineF_Frequency
+osdi:TD_D68_GuidelineF_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TechD
+osdi:TD_D68_TechD rdf:type owl:NamedIndividual ,
+        osdi:HealthTechnology ;
+    osdi:hasCost osdi:TD_D68_TechD_Cost ;
+    osdi:hasGuideline osdi:TD_D68_GuidelineD ;
+    osdi:hasDescription "Technology of the treatment of DevA" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_GuidelineD
+osdi:TD_D68_GuidelineD rdf:type owl:NamedIndividual ,
+        osdi:Guideline ;
+    osdi:hasFrequency osdi:TD_D68_GuidelineD_Frequency ;
+    osdi:hasDescription "4 applications per year" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_TechD_Cost
+osdi:TD_D68_TechD_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each application of TechD" ;
+    osdi:hasExpectedValue "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_GuidelineD_Frequency
+osdi:TD_D68_GuidelineD_Frequency rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Count ;
+    osdi:hasDescription "Applications per year" ;
+    osdi:hasExpectedValue "4.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_FollowUp_OnceCost
+osdi:TD_D68_FollowUp_OnceCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "One-time cost of the follow-up, at the diagnosis" ;
+    osdi:hasExpectedValue "7.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_DevA_OnceCost
+osdi:TD_D68_DevA_OnceCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own one-time cost of DevA, at its onset" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ManP
+osdi:TD_D68_ManP rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D68_ManP_Risk ;
+    osdi:hasDescription "Manifestation that the treatment of DevA prevents" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_ManP_Risk
+osdi:TD_D68_ManP_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManP" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_Prevention
+osdi:TD_D68_Prevention rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D68_ManP_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D68_PreventionMagnitude ;
+    osdi:hasDescription "TreatDev cancels the risk of ManP" ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D68_PreventionMagnitude
+osdi:TD_D68_PreventionMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor of the effect Prevention" ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D68_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Experiment
+osdi:TD_D69_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D69_Model ;
+    osdi:hasDescription "D69. A copy of D62 whose treatment with an outcome TreatA has an effect: the effects of strategies with outcomes are not supported yet (P-40), so the model is rejected." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Model
+osdi:TD_D69_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D69_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D69_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D69_Disease ,
+        osdi:TD_D69_End ,
+        osdi:TD_D69_InterventionNone ,
+        osdi:TD_D69_InterventionTreat ,
+        osdi:TD_D69_Population ,
+        osdi:TD_D69_PopulationAge ,
+        osdi:TD_D69_PopulationBaseUtility ,
+        osdi:TD_D69_PopulationSex ,
+        osdi:TD_D69_Replacement ,
+        osdi:TD_D69_Screen ,
+        osdi:TD_D69_TreatA ,
+        osdi:TD_D69_Effect ,
+        osdi:TD_D69_EffectMagnitude ;
+    osdi:hasDescription "D69. A copy of D62 whose treatment with an outcome TreatA has an effect: the effects of strategies with outcomes are not supported yet (P-40), so the model is rejected." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Population
+osdi:TD_D69_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D69_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D69_PopulationSex ;
+    osdi:hasUtility osdi:TD_D69_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 1000 ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_PopulationAge
+osdi:TD_D69_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_PopulationSex
+osdi:TD_D69_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_PopulationBaseUtility
+osdi:TD_D69_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Disease
+osdi:TD_D69_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasStrategy osdi:TD_D69_TreatA ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_TreatA
+osdi:TD_D69_TreatA rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasStrategyOutcome osdi:TD_D69_End ;
+    osdi:hasEffect osdi:TD_D69_Effect ;
+    osdi:hasDescription "Treatment of the disease with an outcome" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_End
+osdi:TD_D69_End rdf:type owl:NamedIndividual ,
+        osdi:SuccessOutcome ;
+    osdi:hasDescription "End of TreatA" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Screen
+osdi:TD_D69_Screen rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:detects osdi:TD_D69_Disease ;
+    osdi:hasDescription "Screening test" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Replacement
+osdi:TD_D69_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TD_D69_Disease ;
+    osdi:hasReplacementStrategy osdi:TD_D69_Screen ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_InterventionNone
+osdi:TD_D69_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:isInterventionOf osdi:TD_D69_Disease ;
+    osdi:hasDescription "No screening: clinical detection" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_InterventionTreat
+osdi:TD_D69_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:isInterventionOf osdi:TD_D69_Disease ;
+    osdi:hasEffect osdi:TD_D69_Replacement ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_Effect
+osdi:TD_D69_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D69_PopulationBaseUtility ;
+    osdi:hasEffectMagnitude osdi:TD_D69_EffectMagnitude ;
+    osdi:hasDescription "Effect of TreatA on the base utility" ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D69_EffectMagnitude
+osdi:TD_D69_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor of the effect Effect" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D69_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Experiment
+osdi:TD_D70_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D70_Model ;
+    osdi:hasDescription "D70. A copy of D10 whose treatment of the acute manifestation ManC has an effect: the effects of the strategies of acute manifestations are not supported yet (P-40), so the model is rejected." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Model
+osdi:TD_D70_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D70_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D70_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D70_Disease ,
+        osdi:TD_D70_InterventionNone ,
+        osdi:TD_D70_InterventionTreat ,
+        osdi:TD_D70_ManC ,
+        osdi:TD_D70_ManC_Cost ,
+        osdi:TD_D70_ManC_Risk ,
+        osdi:TD_D70_Population ,
+        osdi:TD_D70_PopulationAge ,
+        osdi:TD_D70_PopulationBaseUtility ,
+        osdi:TD_D70_PopulationSex ,
+        osdi:TD_D70_Replacement ,
+        osdi:TD_D70_Treatment1 ,
+        osdi:TD_D70_Treatment1_Cost ,
+        osdi:TD_D70_Treatment2 ,
+        osdi:TD_D70_Treatment2_AnnualCost ,
+        osdi:TD_D70_Treatment2_Cost ,
+        osdi:TD_D70_Effect ,
+        osdi:TD_D70_EffectMagnitude ;
+    osdi:hasDescription "D70. A copy of D10 whose treatment of the acute manifestation ManC has an effect: the effects of the strategies of acute manifestations are not supported yet (P-40), so the model is rejected." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Population
+osdi:TD_D70_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D70_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_D70_PopulationSex ;
+    osdi:hasUtility osdi:TD_D70_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_PopulationAge
+osdi:TD_D70_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_PopulationSex
+osdi:TD_D70_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_PopulationBaseUtility
+osdi:TD_D70_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Disease
+osdi:TD_D70_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasProgressionElement osdi:TD_D70_ManC ;
+    osdi:includedByModel osdi:TD_D70_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_InterventionNone
+osdi:TD_D70_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:isInterventionOf osdi:TD_D70_ManC ;
+    osdi:hasDescription "Comparator: the usual treatment of each episode" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_InterventionTreat
+osdi:TD_D70_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:TD_D70_Replacement ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:isInterventionOf osdi:TD_D70_ManC ;
+    osdi:hasDescription "Replaces the treatment of each episode" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Replacement
+osdi:TD_D70_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TD_D70_ManC ;
+    osdi:hasReplacementStrategy osdi:TD_D70_Treatment2 ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:hasDescription "Replaces the treatment of the episodes of ManC by Treatment2" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_ManC
+osdi:TD_D70_ManC rdf:type owl:NamedIndividual ,
+        osdi:AcuteManifestation ;
+    osdi:hasCost osdi:TD_D70_ManC_Cost ;
+    osdi:hasRiskCharacterization osdi:TD_D70_ManC_Risk ;
+    osdi:hasStrategy osdi:TD_D70_Treatment1 ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:hasDescription "Acute manifestation C, the target of the interventions" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_ManC_Cost
+osdi:TD_D70_ManC_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of each episode of ManC" ;
+    osdi:hasExpectedValue "2000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_ManC_Risk
+osdi:TD_D70_ManC_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:hasDescription "Annual probability of an episode of ManC" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Treatment1
+osdi:TD_D70_Treatment1 rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D70_Treatment1_Cost ;
+    osdi:hasEffect osdi:TD_D70_Effect ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:hasDescription "Usual treatment of each episode" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Treatment1_Cost
+osdi:TD_D70_Treatment1_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the usual treatment of an episode" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Treatment2
+osdi:TD_D70_Treatment2 rdf:type owl:NamedIndividual ,
+        osdi:LineOfTherapy ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasCost osdi:TD_D70_Treatment2_Cost ,
+        osdi:TD_D70_Treatment2_AnnualCost ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:hasDescription "New treatment of each episode" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Treatment2_Cost
+osdi:TD_D70_Treatment2_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the new treatment of an episode" ;
+    osdi:hasExpectedValue "400.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Treatment2_AnnualCost
+osdi:TD_D70_Treatment2_AnnualCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D70_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the new treatment (ignored, since ManC is acute)" ;
+    osdi:hasExpectedValue "30.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_Effect
+osdi:TD_D70_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D70_ManC_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D70_EffectMagnitude ;
+    osdi:hasDescription "Treatment1 halves the risk of ManC" ;
+    osdi:includedByModel osdi:TD_D70_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D70_EffectMagnitude
+osdi:TD_D70_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor of the effect Effect" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D70_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Experiment
+osdi:TD_D71_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D71_Model ;
+    osdi:hasDescription "D71. A copy of D58 with the chronic manifestation ManQ (annual probability 0.4, no payoffs), whose risk the follow-up of the latent disease cancels (P-40, OSDi-D16): its effect applies from the diagnosis, so the true positives, diagnosed at time 0, never present ManQ, and the risks are recomputed then." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Model
+osdi:TD_D71_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D71_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D71_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D71_ArmStrategies ,
+        osdi:TD_D71_Confirm ,
+        osdi:TD_D71_Confirm_Cost ,
+        osdi:TD_D71_Disease ,
+        osdi:TD_D71_DiseaseDiagnosisCost ,
+        osdi:TD_D71_FollowUp ,
+        osdi:TD_D71_FollowUp_Cost ,
+        osdi:TD_D71_InterventionNone ,
+        osdi:TD_D71_InterventionTreat ,
+        osdi:TD_D71_LifeExpectancy ,
+        osdi:TD_D71_NoScreeningCost ,
+        osdi:TD_D71_OwnDiagnosisCost ,
+        osdi:TD_D71_OwnScreeningCost ,
+        osdi:TD_D71_OwnTreatmentCost ,
+        osdi:TD_D71_OwnUncategorizedCost ,
+        osdi:TD_D71_Population ,
+        osdi:TD_D71_PopulationAge ,
+        osdi:TD_D71_PopulationBaseUtility ,
+        osdi:TD_D71_PopulationSex ,
+        osdi:TD_D71_Prevalence ,
+        osdi:TD_D71_Replacement ,
+        osdi:TD_D71_Screen ,
+        osdi:TD_D71_Screen_Cost ,
+        osdi:TD_D71_Screen_Sensitivity ,
+        osdi:TD_D71_Screen_Specificity ,
+        osdi:TD_D71_ManQ ,
+        osdi:TD_D71_ManQ_Risk ,
+        osdi:TD_D71_Prevention ,
+        osdi:TD_D71_PreventionMagnitude ;
+    osdi:hasDescription "D71. A copy of D58 with the chronic manifestation ManQ (annual probability 0.4, no payoffs), whose risk the follow-up of the latent disease cancels (P-40, OSDi-D16): its effect applies from the diagnosis, so the true positives, diagnosed at time 0, never present ManQ, and the risks are recomputed then." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Population
+osdi:TD_D71_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D71_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:TD_D71_Prevalence ;
+    osdi:hasSex osdi:TD_D71_PopulationSex ;
+    osdi:hasUtility osdi:TD_D71_PopulationBaseUtility ;
+    osdi:hasDescription "A proportion 0.4 of the patients has the disease, and they start at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_D71_LifeExpectancy ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_PopulationAge
+osdi:TD_D71_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_PopulationSex
+osdi:TD_D71_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_PopulationBaseUtility
+osdi:TD_D71_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Disease
+osdi:TD_D71_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D71_DiseaseDiagnosisCost ;
+    osdi:hasStrategy osdi:TD_D71_FollowUp ;
+    osdi:hasProgressionElement osdi:TD_D71_ManQ ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Prevalence
+osdi:TD_D71_Prevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_BirthPrevalence ;
+    osdi:isParameterOf osdi:TD_D71_Population , osdi:TD_D71_Disease ;
+    osdi:hasDescription "Birth prevalence of the disease" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_LifeExpectancy
+osdi:TD_D71_LifeExpectancy rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
+    osdi:hasDescription "Life expectancy of the population, in years" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_DiseaseDiagnosisCost
+osdi:TD_D71_DiseaseDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own diagnosis cost of the disease" ;
+    osdi:hasExpectedValue "500.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_FollowUp
+osdi:TD_D71_FollowUp rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasCost osdi:TD_D71_FollowUp_Cost ;
+    osdi:hasEffect osdi:TD_D71_Prevention ;
+    osdi:hasDescription "Follow-up of the disease, from the diagnosis, which prevents ManQ" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_FollowUp_Cost
+osdi:TD_D71_FollowUp_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the follow-up" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Screen
+osdi:TD_D71_Screen rdf:type owl:NamedIndividual ,
+        osdi:ScreeningStrategy ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:detects osdi:TD_D71_Disease ;
+    osdi:hasCost osdi:TD_D71_Screen_Cost ;
+    osdi:hasSensitivity osdi:TD_D71_Screen_Sensitivity ;
+    osdi:hasSpecificity osdi:TD_D71_Screen_Specificity ;
+    osdi:hasDescription "Screening test" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Screen_Cost
+osdi:TD_D71_Screen_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the screening test" ;
+    osdi:hasExpectedValue "10.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Screen_Sensitivity
+osdi:TD_D71_Screen_Sensitivity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Sensitivity ;
+    osdi:hasDescription "Sensitivity of the screening test" ;
+    osdi:hasExpectedValue "0.8"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Screen_Specificity
+osdi:TD_D71_Screen_Specificity rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Specificity ;
+    osdi:hasDescription "Specificity of the screening test" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Confirm
+osdi:TD_D71_Confirm rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisStrategy ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:detects osdi:TD_D71_Disease ;
+    osdi:hasCost osdi:TD_D71_Confirm_Cost ;
+    osdi:hasDescription "Confirmation of the positive results" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Confirm_Cost
+osdi:TD_D71_Confirm_Cost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Cost of the confirmation" ;
+    osdi:hasExpectedValue "200.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_ArmStrategies
+osdi:TD_D71_ArmStrategies rdf:type owl:NamedIndividual ,
+        osdi:CoexistentCombinationRule ;
+    osdi:hasCombinedItem osdi:TD_D71_Screen , osdi:TD_D71_Confirm ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Replacement
+osdi:TD_D71_Replacement rdf:type owl:NamedIndividual ,
+        osdi:StrategyReplacementEffect ;
+    osdi:affects osdi:TD_D71_Disease ;
+    osdi:hasReplacementStrategy osdi:TD_D71_ArmStrategies ;
+    osdi:hasDescription "Detection strategies of the disease in the screening arm" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_OwnScreeningCost
+osdi:TD_D71_OwnScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:ScreeningCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own screening cost of the intervention" ;
+    osdi:hasExpectedValue "1.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_OwnDiagnosisCost
+osdi:TD_D71_OwnDiagnosisCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:DiagnosisCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own diagnosis cost of the intervention: ignored" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_OwnUncategorizedCost
+osdi:TD_D71_OwnUncategorizedCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own cost of the intervention without category: a screening cost" ;
+    osdi:hasExpectedValue "2.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_OwnTreatmentCost
+osdi:TD_D71_OwnTreatmentCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasCategory osdi:TreatmentCat ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own treatment cost of the intervention: an ordinary cost" ;
+    osdi:hasExpectedValue "3.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_NoScreeningCost
+osdi:TD_D71_NoScreeningCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasDescription "Own cost of the arm without screening" ;
+    osdi:hasExpectedValue "7.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_InterventionNone
+osdi:TD_D71_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:DiagnosisIntervention ;
+    osdi:isInterventionOf osdi:TD_D71_Disease ;
+    osdi:hasCost osdi:TD_D71_NoScreeningCost ;
+    osdi:hasDescription "No screening: clinical detection" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_InterventionTreat
+osdi:TD_D71_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:ScreeningIntervention ;
+    osdi:isInterventionOf osdi:TD_D71_Disease ;
+    osdi:hasEffect osdi:TD_D71_Replacement ;
+    osdi:hasCost osdi:TD_D71_OwnScreeningCost , osdi:TD_D71_OwnDiagnosisCost , osdi:TD_D71_OwnUncategorizedCost , osdi:TD_D71_OwnTreatmentCost ;
+    osdi:hasDescription "Newborn screening" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_ManQ
+osdi:TD_D71_ManQ rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D71_ManQ_Risk ;
+    osdi:hasDescription "Manifestation that the follow-up of the disease prevents" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_ManQ_Risk
+osdi:TD_D71_ManQ_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:hasDescription "Annual probability of ManQ" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_Prevention
+osdi:TD_D71_Prevention rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D71_ManQ_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D71_PreventionMagnitude ;
+    osdi:hasDescription "The follow-up cancels the risk of ManQ" ;
+    osdi:includedByModel osdi:TD_D71_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D71_PreventionMagnitude
+osdi:TD_D71_PreventionMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasDescription "Factor of the effect Prevention" ;
+    osdi:hasExpectedValue "0.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D71_Model .

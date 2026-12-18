@@ -213,6 +213,8 @@ public class OSDiDESModel extends HTAModel {
 		stateEffects.register(this);
 		// The effects of the outcomes and adverse events of the strategies (P-21)
 		DESStateEffects.registerCourseEffects(this, strategyPayoffs.getCourseEffects());
+		// The effects of the strategies themselves (P-40, OSDi-D16)
+		DESStateEffects.registerStrategyEffects(this, strategyPayoffs.getStrategyEffects());
 		// Create all of those parameters not directly created from a disease, disease progression, etc.
 		for (ParameterWrapper param : modelWrapper.getParameters()) {
 			if (!getParameters().containsKey(param.getShortName())) {

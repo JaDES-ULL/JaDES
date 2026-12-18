@@ -189,6 +189,49 @@ public final class DESStateEffects {
 		}
 	}
 
+	/**
+	 * Registers the effects of the strategies themselves on parameters (P-40, OSDi-D16), as conditional modifiers that apply while the strategy
+	 * applies to the patient: in its arm, while the patient presents its health condition and, if the condition is latent in a newborn screening
+	 * model (the disease or a development), once the patient is diagnosed
+	 * @param model The model, whose parameters are being created
+	 * @param strategyEffects The effects of the strategies, with their causes
+	 */
+	public static void registerStrategyEffects(OSDiDESModel model, Map<EffectWrapper, Set<DESStrategyPayoffs.StrategyEffectCause>> strategyEffects) {
+		for (Map.Entry<EffectWrapper, Set<DESStrategyPayoffs.StrategyEffectCause>> entry : strategyEffects.entrySet()) {
+			final EffectWrapper effect = entry.getKey();
+			Predicate<Patient> condition = pat -> false;
+			for (DESStrategyPayoffs.StrategyEffectCause cause : entry.getValue()) {
+				condition = condition.or(getCondition(model, cause));
+			}
+			final Parameter param = ParameterFactory.getParameterInstance(model, effect.getEffectMagnitude(), ParameterGroup.MODIFIER);
+			model.addParameter(param);
+			for (IModelItemWrapper modifiedItem : effect.getModifiedItems()) {
+				final OperationParameterModifier modifier = new OperationParameterModifier(effect.getOperation(modifiedItem), model, param.name(), condition);
+				model.addConditionalParameterModifier(modifiedItem.getShortName(), modifier,
+					effect.modifiesProbability(modifiedItem) ? modifiedItem.getShortName() + " while its strategies apply" : null);
+			}
+		}
+	}
+
+	/**
+	 * Returns the condition of a cause of an effect of a strategy: the patient is in the arm, presents the health condition and, if it is latent, is
+	 * diagnosed
+	 */
+	private static Predicate<Patient> getCondition(OSDiDESModel model, DESStrategyPayoffs.StrategyEffectCause cause) {
+		final Intervention arm = cause.arm();
+		final String name = cause.healthCondition().getShortForm();
+		final Disease disease = model.getDisease(name);
+		if (disease != null) {
+			return pat -> arm.equals(pat.getIntervention()) && disease.equals(pat.getDisease()) && (!model.getDetection().isActive() || pat.isDiagnosed());
+		}
+		final DiseaseProgression progression = model.getDiseaseProgression(name);
+		if (progression == null) {
+			return pat -> false;
+		}
+		final boolean latent = (progression instanceof OSDiDiseaseProgression osdiProgression) && osdiProgression.isLatent();
+		return pat -> arm.equals(pat.getIntervention()) && pat.getState().contains(progression) && (!latent || pat.isDiagnosed());
+	}
+
 	private static Predicate<Patient> getCondition(OSDiDESModel model, EffectWrapper effect) {
 		Predicate<Patient> condition = pat -> false;
 		for (IModelItemWrapper cause : effect.getCauses()) {
