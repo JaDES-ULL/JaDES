@@ -67,6 +67,8 @@ final class ParameterRoles {
     private final Map<String, DiseaseRisk> diseaseRisks = new TreeMap<>();
     /** Short names of the risks of the progression that cannot be set to 0 (e.g., a time to event) */
     private final Set<String> risksWithoutZero = new TreeSet<>();
+    /** Short names of the risks of the progression that cannot be set to 0 */
+    private final Set<String> risksWithoutZeroNames = new TreeSet<>();
     /** The sets of alternative progressions without null progression: one of them always happens, so their risks cannot all be 0 */
     private final List<String> exhaustiveAlternatives = new ArrayList<>();
     /** The progression that the interventions target, if any: it always happens (the tree starts with it) */
@@ -210,6 +212,7 @@ final class ParameterRoles {
             }
             else {
                 risksWithoutZero.add(name + " (" + type + ")");
+                risksWithoutZeroNames.add(name);
             }
         }
     }
@@ -228,13 +231,16 @@ final class ParameterRoles {
                 case COST -> costs.add(name);
                 case UTILITY -> utilities.add(name);
                 case DISUTILITY -> disutilities.add(name);
-                case UNKNOWN -> {
-                    if (!diseaseRisks.containsKey(name) && !magnitudes.contains(name) && !DETECTION.contains(param.getDataItemType())) {
-                        unclassified.add(name);
-                    }
+                case ATTRIBUTE, LIFE_EXPECTANCY -> {
+                    // They keep their value in every scenario
                 }
                 default -> {
-                    // Risks, attributes, life expectancy, modifiers and other parameters keep their value unless a scenario says otherwise
+                    // A parameter that no scenario changes, whatever its group (P-50): not a risk of the progression, nor the magnitude of an effect,
+                    // nor a property of a detection test
+                    if (!diseaseRisks.containsKey(name) && !risksWithoutZeroNames.contains(name) && !magnitudes.contains(name)
+                            && !DETECTION.contains(param.getDataItemType())) {
+                        unclassified.add(name);
+                    }
                 }
             }
         }

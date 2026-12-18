@@ -527,18 +527,40 @@ public class ParameterWrapper extends BaseModelItemWrapper {
 				return (this.getSpecificInformation() instanceof SpecificInformationForUtility && ((SpecificInformationForUtility)this.getSpecificInformation()).isDisutility()) ? ParameterGroup.DISUTILITY : ParameterGroup.UTILITY;
 			}
 			switch (dataItemType) {
+				// Probabilities, rates and times of the events
 				case DI_PREVALENCE:
 				case DI_BIRTH_PREVALENCE:
 				case DI_INCIDENCE:
-				case DI_RELATIVE_RISK:
 				case DI_PROBABILITY:
 				case DI_PROPORTION:
+				case DI_LIFETIME_PROBABILITY:
+				case DI_RATE:
+				case DI_TIME_TO_EVENT:
 					return ParameterGroup.RISK;
+				// Measures of effect, which modify other parameters (P-50)
+				case DI_RELATIVE_RISK:
+				case DI_HAZARD_RATIO:
+				case DI_ODDS_RATIO:
+				case DI_RISK_DIFFERENCE:
+				case DI_MEAN_DIFFERENCE:
+				case DI_RATIO:
+				case DI_FACTOR:
+					return ParameterGroup.MODIFIER;
+				// Properties of the detection tests, characterizations of uncertainty and other values (P-50)
+				case DI_SENSITIVITY:
+				case DI_SPECIFICITY:
+				case DI_STANDARD_DEVIATION:
+				case DI_LOWER_95_CONFIDENCE_LIMIT:
+				case DI_UPPER_95_CONFIDENCE_LIMIT:
+				case DI_COUNT:
+				case DI_CONTINUOUS_VARIABLE:
+				case DI_OTHER:
+					return ParameterGroup.OTHER;
 				default:
 					break;
 			}
 		}
-		// TODO(P-50): complete with other parameter types based on the data item type or other characteristics of the parameter
+		// Without data item type, or with an undefined one
 		return ParameterGroup.UNKNOWN;
     }
 

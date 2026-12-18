@@ -27,6 +27,10 @@ When the population does not declare a value, JaDES warns and assumes one ([OSDi
 
 How each generator uses these values is in its own document (e.g., in the tree the age only interprets onset and end ages).
 
+## Parameter groups
+
+The group of a parameter (`ParameterWrapper.getParameterGroup`; the `GROUP` column of the Excel file and the parameters of the DES) comes from its type and data item type (P-50): attribute values (`isValueOfAttribute`), costs (`Cost` or a currency), utilities and disutilities (`Utility` or a quality of life type); `RISK` for prevalences, incidences, probabilities, proportions, lifetime probabilities, rates and times to event; `MODIFIER` for measures of effect (relative risks, hazard and odds ratios, risk and mean differences, ratios and factors); `OTHER` for sensitivities, specificities, standard deviations, limits of confidence intervals, counts, continuous variables and `DI_Other`; `UNKNOWN` without data item type. The extreme value verification does not use the group to decide the role of a parameter ([ADR-021](../adr/adr-021-extreme-value-verification.md)).
+
 ## Parameters with uncertainty
 
 Both generators read the parameters in the same way (`ParameterWrapper`, `ProbabilisticExpressionWrapper`; P-50):

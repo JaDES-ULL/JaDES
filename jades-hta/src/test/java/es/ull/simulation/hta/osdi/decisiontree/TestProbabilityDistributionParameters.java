@@ -22,6 +22,7 @@ import es.ull.simulation.hta.osdi.des.factories.ParameterFactory;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -30,6 +31,7 @@ import es.ull.simulation.hta.osdi.ontology.ParameterWrapper.SecondOrderUncertain
 import es.ull.simulation.hta.osdi.ontology.ProbabilisticExpressionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ProbabilityDistributionExpressionType;
 import es.ull.simulation.hta.osdi.ontology.UncertaintyCharacterization;
+import es.ull.simulation.hta.params.ParameterGroup;
 import simkit.random.ExponentialVariate;
 import simkit.random.GammaVariate;
 import simkit.random.PoissonVariate;
@@ -192,6 +194,30 @@ public class TestProbabilityDistributionParameters {
             cause = cause.getCause();
         }
         assertTrue(found, "The message must say that the expected value is missing: " + ex);
+    }
+
+    @Test
+    @DisplayName("P-50. The group of a parameter follows its data item type")
+    void groupFollowsDataItemType() throws Exception {
+        final ModelWrapper modelWrapper = loadPBD();
+        final java.util.Map<OSDiDataItemType, ParameterGroup> expected = new java.util.LinkedHashMap<>();
+        expected.put(OSDiDataItemType.DI_PROBABILITY, ParameterGroup.RISK);
+        expected.put(OSDiDataItemType.DI_RATE, ParameterGroup.RISK);
+        expected.put(OSDiDataItemType.DI_TIME_TO_EVENT, ParameterGroup.RISK);
+        expected.put(OSDiDataItemType.DI_LIFETIME_PROBABILITY, ParameterGroup.RISK);
+        expected.put(OSDiDataItemType.DI_RELATIVE_RISK, ParameterGroup.MODIFIER);
+        expected.put(OSDiDataItemType.DI_HAZARD_RATIO, ParameterGroup.MODIFIER);
+        expected.put(OSDiDataItemType.DI_ODDS_RATIO, ParameterGroup.MODIFIER);
+        expected.put(OSDiDataItemType.DI_FACTOR, ParameterGroup.MODIFIER);
+        expected.put(OSDiDataItemType.DI_SENSITIVITY, ParameterGroup.OTHER);
+        expected.put(OSDiDataItemType.DI_STANDARD_DEVIATION, ParameterGroup.OTHER);
+        expected.put(OSDiDataItemType.DI_CONTINUOUS_VARIABLE, ParameterGroup.OTHER);
+        expected.put(OSDiDataItemType.DI_UNDEFINED, ParameterGroup.UNKNOWN);
+        for (java.util.Map.Entry<OSDiDataItemType, ParameterGroup> entry : expected.entrySet()) {
+            final ParameterWrapper parameter = new ParameterWrapper.SyntheticBuilder(modelWrapper, "TEST_Group_" + entry.getKey().name(),
+                new ParameterWrapper.DeterministicParameterData(1.0)).withDataItemType(entry.getKey()).build();
+            assertEquals(entry.getValue(), parameter.getParameterGroup(), "Group of a parameter of type " + entry.getKey());
+        }
     }
 
     @Test

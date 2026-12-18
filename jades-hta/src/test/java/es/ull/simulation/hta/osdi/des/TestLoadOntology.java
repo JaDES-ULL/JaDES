@@ -95,7 +95,8 @@ public class TestLoadOntology {
         Map<String, es.ull.simulation.hta.params.Parameter> parameters = model.getParameters();
         assertAll("Parameters: ",
             () -> assertTrue(parameters.containsKey("T1DM_BETA_Manif_NEU"), "This parameter should be created even since it is used by a Calculated Parameter"),
-            () -> assertEquals(parameters.get("T1DM_BETA_Manif_NEU").getGroup(), es.ull.simulation.hta.params.ParameterGroup.RISK),
+            // A relative risk (the exponent of the relative risk of neuropathy) is a measure of effect, so a modifier (P-50)
+            () -> assertEquals(es.ull.simulation.hta.params.ParameterGroup.MODIFIER, parameters.get("T1DM_BETA_Manif_NEU").getGroup()),
             () -> assertTrue(parameters.containsKey("T1DM_DCCT1_ComplicationsFree_U")),
             () -> assertEquals(parameters.get("T1DM_DCCT1_ComplicationsFree_U").getGroup(), es.ull.simulation.hta.params.ParameterGroup.UTILITY),
 //            () -> assertTrue(!parameters.containsKey("T1DM_Stage_CHD_IncidenceBase_RR_U95CI"), "This parameter exists in the ontology but should not be created as an independent parameter"),
