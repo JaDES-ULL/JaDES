@@ -33,6 +33,7 @@ Both generators read the parameters in the same way (`ParameterWrapper`, `Probab
 
 - **Distribution:** its own parameters (e.g., `hasAlfaParameter` and `hasThetaParameter` of a gamma) if it defines all of them. Otherwise, they are computed from its mean (`hasAverageParameter`, before `hasScaleParameter` and `hasOffsetParameter`) and, for the distributions with two parameters, its standard deviation (`hasStandardDeviationParameter`), by the method of moments: normal (mean, sd); uniform (mean ∓ √3·sd); gamma (k = (mean/sd)², θ = sd²/mean); beta (from the mean and variance); exponential (λ = 1/mean); Poisson and Bernoulli (the mean). Own parameters that are only partly defined are ignored, with a warning; if both forms are present and the means differ, the own parameters are used, with a warning. A missing standard deviation, or moments that are not valid for the distribution (e.g., a beta with a variance of at least mean·(1 − mean)), are `Malformed`.
 - **Expected value of a second-order parameter:** `hasExpectedValue` or, without it, the mean of its distribution: offset + scale × mean. If its uncertainty is characterized by other parameters (a standard deviation or a confidence interval), the expected value is required (`Malformed`); before P-50 it defaulted to 0.
+- **Excel file:** a second-order parameter whose uncertainty cannot be represented by a distribution shows `NONE` as its distribution and uses its expected value in the probabilistic analysis, with a warning.
 
 ## Effect magnitudes
 

@@ -41,6 +41,8 @@ public class ParamSheet implements SheetWrapper {
 	 * The logger for this class
 	 */
 	private final static OSDiLogger log = OSDiLogger.getLogger(ParamSheet.class);
+	/** The text of the distribution of a second order parameter whose uncertainty could not be represented by a distribution */
+	static final String NO_DISTRIBUTION = "NONE: uncertainty not handled, the expected value is used";
 
     private enum ProbabilisticFormulas {
         BETA(ProbabilityDistributionExpressionType.BETA, 2, ExcelFormulaLibrary.BETA_INV),
@@ -254,7 +256,11 @@ public class ParamSheet implements SheetWrapper {
                             newRow.getCell(ColumnNames.PROBABILISTIC_VALUE.getColIndex()).getReference());
                 }
                 else {
-                    // TODO(P-50): add a comment to state that no proper handling of second order uncertainty was possible
+                    // The uncertainty could not be turned into a distribution (see UncertaintyCharacterization), so the probabilistic analysis uses the
+                    // expected value
+                    log.warn("The second order uncertainty of the parameter " + param.getShortName() + " could not be represented by a distribution: the probabilistic "
+                        + "analysis of the Excel model uses its expected value.");
+                    ColumnNames.PROBABILISTIC_DISTRIBUTION.getOrCreateCell(newRow).setCellValue(NO_DISTRIBUTION);
                     liveValueFormula = newRow.getCell(ColumnNames.DETERMINISTIC_VALUE.getColIndex()).getReference();
                 }
                 if (ParameterGroup.COST.equals(type)) {

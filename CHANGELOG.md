@@ -49,6 +49,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The warning about a linear effect that turns a probability into a value out of [0, 1] also uses the expected values of uncertain parameters, and the DES warns about the first modified value out of [0, 1] during the simulation; the values are still not truncated (OSDi-D3, P-69)
 - The DES rejects the effects of a strategy itself (`hasEffect`) that it does not apply yet (`Unsupported`) instead of ignoring them (P-40, D69, D70)
 - Decision trees reject the effects of a strategy itself (`hasEffect`; `Unsupported`) instead of ignoring them (P-40, N42)
+- The Excel file shows `NONE` as the distribution of a second-order parameter whose uncertainty cannot be represented by a distribution, and warns that its probabilistic analysis uses the expected value, instead of leaving the distribution blank (P-50)
 
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)
