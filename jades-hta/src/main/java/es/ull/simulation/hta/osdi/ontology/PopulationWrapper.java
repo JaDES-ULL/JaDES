@@ -187,18 +187,21 @@ public class PopulationWrapper extends BaseModelItemWrapper implements IModelIte
     }
 
     /**
-     * Returns all epidemiological parameters defined in the population of this model for a specific disease.
+     * Returns all epidemiological parameters defined in the population of this model for a specific disease. As in
+     * {@link #getEpidemiologicalCharacterizationOfDisease(EpidemiologicCharacterizationType, DiseaseWrapper)}, a parameter of the population that
+     * is not a parameter of the disease (isParameterOf) is assumed to be of the disease, with a warning, since OSDi supports a single disease.
      * @return The set of epidemiological parameters. Empty if none found.
-     * @throws MalformedOSDiModelException 
-     * @throws UnsupportedOSDiFeatureException 
+     * @throws MalformedOSDiModelException
+     * @throws UnsupportedOSDiFeatureException
      */
     public Set<ParameterWrapper> getEpidemiologicalCharacterizationOfDisease(DiseaseWrapper diseaseWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final Set<ParameterWrapper> epidemSet = new TreeSet<>();
         for (ParameterWrapper param : epidemiologicalParameters) {
             final Set<IModelItemWrapper> relatedModelItems = getModelWrapper().getWrappersForProperty(param.getIndividualIRI(), OSDiObjectProperty.IS_PARAMETER_OF);
-            if (relatedModelItems.contains(diseaseWrapper)) {
-                epidemSet.add(param);
+            if (!relatedModelItems.contains(diseaseWrapper)) {
+                log.warn(param.getIndividualIRI(), OSDiObjectProperty.IS_PARAMETER_OF, "The parameter is related to the population but not to the disease. We will assume that it is as far as only one disease is supported by OSDi");
             }
+            epidemSet.add(param);
         }
         return epidemSet;
     }

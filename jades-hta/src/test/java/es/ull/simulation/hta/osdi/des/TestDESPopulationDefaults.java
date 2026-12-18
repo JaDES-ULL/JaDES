@@ -3,6 +3,7 @@ package es.ull.simulation.hta.osdi.des;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Objects;
 
@@ -26,6 +27,8 @@ import es.ull.simulation.model.TimeUnit;
 /**
  * Checks the values assumed by the discrete event simulation when the population declares neither age nor sex (decision D10 of docs/archive/osdi-1.3-design.md):
  * an initial age of 18 years and a proportion of women of 0.5. Ontology OSDi_test_des.ttl, case D02 (a copy of D01 without age and sex).
+ * It also checks that an epidemiological parameter of the population that is not a parameter of the disease is assumed to be of the disease, as
+ * in decision trees (case D63).
  */
 @OSDiTest
 @DisplayName("Default age and sex of the population in the discrete event simulation (D10)")
@@ -71,5 +74,21 @@ public class TestDESPopulationDefaults {
             () -> assertEquals(18.0, oldest, 1e-9, "Initial age of the oldest patient"),
             () -> assertEquals(0.5, proportionOfWomen, 0.02, "Proportion of women")
         );
+    }
+
+    @Test
+    @DisplayName("D63. A prevalence of the population that is not a parameter of the disease is the prevalence of the disease, with a warning")
+    public void assumesEpidemiologicalParameterOfTheDisease() throws Exception {
+        final DESTestSupport.Run run = DESTestSupport.run("D63");
+        int diseased = 0;
+        for (Patient pat : run.comparatorPatients()) {
+            if (pat.getInitialDisease() != run.model().HEALTHY) {
+                diseased++;
+            }
+        }
+        final double prevalence = (double) diseased / run.comparatorPatients().length;
+        // Tolerance: about four standard errors for 5000 patients (0.026)
+        assertEquals(0.3, prevalence, 0.03, "Proportion of patients with the disease");
+        assertTrue(run.containsWarning("The parameter is related to the population but not to the disease"), "A warning must be logged: " + run.messages());
     }
 }

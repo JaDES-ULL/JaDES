@@ -122,7 +122,14 @@ final class ParameterRoles {
             model.getModelWrapper().getWrappersForPropertyAs(intervention.getIndividualIRI(), OSDiObjectProperty.HAS_UTILITY, ParameterWrapper.class)
                 .forEach(utility -> armUtilities.add(utility.getShortName()));
         }
-        risks.addAll(model.getPopulationWrapper().getEpidemiologicalCharacterizationOfDisease(model.getDiseaseWrapper()));
+        // TODO(P-83): the epidemiological parameters of the population that are not parameters of the disease are assumed to be of the disease
+        // since P-82, but they are not risks of the verification yet: with a birth prevalence of 1, the calculated specificity of the biotinidase
+        // example divides by zero
+        for (ParameterWrapper epidemiological : model.getPopulationWrapper().getEpidemiologicalCharacterizationOfDisease(model.getDiseaseWrapper())) {
+            if (model.getModelWrapper().getWrappersForProperty(epidemiological.getIndividualIRI(), OSDiObjectProperty.IS_PARAMETER_OF).contains(model.getDiseaseWrapper())) {
+                risks.add(epidemiological);
+            }
+        }
         risks.addAll(model.getPopulationWrapper().getInitialProportions().values());
         targetProgression = model.getDiseaseGenerator().getTargetProgression().map(IModelItemWrapper::getShortName);
 

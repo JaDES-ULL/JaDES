@@ -10653,3 +10653,190 @@ osdi:TD_D62_InterventionTreat rdf:type owl:NamedIndividual ,
     osdi:hasEffect osdi:TD_D62_Replacement ;
     osdi:hasDescription "Newborn screening" ;
     osdi:includedByModel osdi:TD_D62_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_Experiment
+osdi:TD_D63_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D63_Model ;
+    osdi:hasDescription "D63. A copy of D01 whose population declares a prevalence of 0.3 that is not a parameter of the disease (isParameterOf): it is assumed to be the prevalence of the disease, with a warning, as in decision trees." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_Model
+osdi:TD_D63_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D63_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D63_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D63_Disease ,
+        osdi:TD_D63_DiseaseCost ,
+        osdi:TD_D63_InterventionNone ,
+        osdi:TD_D63_InterventionTreat ,
+        osdi:TD_D63_ManX ,
+        osdi:TD_D63_ManX_Risk ,
+        osdi:TD_D63_ManX_Effect ,
+        osdi:TD_D63_ManX_EffectMagnitude ,
+        osdi:TD_D63_ManY ,
+        osdi:TD_D63_ManY_Risk ,
+        osdi:TD_D63_ManY_Effect ,
+        osdi:TD_D63_ManY_EffectMagnitude ,
+        osdi:TD_D63_Population ,
+        osdi:TD_D63_PopulationAge ,
+        osdi:TD_D63_PopulationBaseUtility ,
+        osdi:TD_D63_PopulationSex ,
+        osdi:TD_D63_Prevalence ;
+    osdi:hasDescription "D63. A copy of D01 whose population declares a prevalence of 0.3 that is not a parameter of the disease (isParameterOf): it is assumed to be the prevalence of the disease, with a warning, as in decision trees." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_Population
+osdi:TD_D63_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D63_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:TD_D63_Prevalence ;
+    osdi:hasSex osdi:TD_D63_PopulationSex ;
+    osdi:hasUtility osdi:TD_D63_PopulationBaseUtility ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "A proportion 0.3 of the patients has the disease, and they start at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_PopulationAge
+osdi:TD_D63_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_PopulationSex
+osdi:TD_D63_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_PopulationBaseUtility
+osdi:TD_D63_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_Disease
+osdi:TD_D63_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TD_D63_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_D63_InterventionTreat ,
+        osdi:TD_D63_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_D63_ManX ,
+        osdi:TD_D63_ManY ;
+    osdi:includedByModel osdi:TD_D63_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_DiseaseCost
+osdi:TD_D63_DiseaseCost rdf:type owl:NamedIndividual ,
+        osdi:Cost ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of the disease" ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_InterventionNone
+osdi:TD_D63_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_InterventionTreat
+osdi:TD_D63_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasEffect osdi:TD_D63_ManX_Effect ,
+        osdi:TD_D63_ManY_Effect ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Treatment that reduces the risks of ManX and ManY" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManX
+osdi:TD_D63_ManX rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D63_ManX_Risk ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Chronic manifestation X" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManX_Risk
+osdi:TD_D63_ManX_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Annual probability of ManX" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManX_Effect
+osdi:TD_D63_ManX_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D63_ManX_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D63_ManX_EffectMagnitude ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Hazard ratio of ManX with the intervention" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManX_EffectMagnitude
+osdi:TD_D63_ManX_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_HazardRatio ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Hazard ratio of ManX with the intervention" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManY
+osdi:TD_D63_ManY rdf:type owl:NamedIndividual ,
+        osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_D63_ManY_Risk ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Chronic manifestation Y" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManY_Risk
+osdi:TD_D63_ManY_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Probability ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Annual probability of ManY" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManY_Effect
+osdi:TD_D63_ManY_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TD_D63_ManY_Risk ;
+    osdi:hasEffectMagnitude osdi:TD_D63_ManY_EffectMagnitude ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Factor on the probability of ManY with the intervention" .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_ManY_EffectMagnitude
+osdi:TD_D63_ManY_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Factor on the probability of ManY with the intervention" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D63_Prevalence
+osdi:TD_D63_Prevalence rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:EpidemiologicalParameter ;
+    osdi:hasDataItemType osdi:DI_Prevalence ;
+    osdi:includedByModel osdi:TD_D63_Model ;
+    osdi:hasDescription "Prevalence of the disease, which is not declared as a parameter of the disease" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .

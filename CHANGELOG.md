@@ -86,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - DES: a pathway that overrides another one (the copies of the pathways towards an element with several parents, OSDi-A8) was ignored when its condition was wrapped (a development or a triggered pathway), so the element could be drawn once per parent (P-73)
 - In the DES, an exit transition (e.g., the duration of an element) removed the ended progressions from the state before notifying the listeners, so their annual costs and disutilities since the previous notification were lost, usually the whole episode (P-78)
 - A false positive of a screening test paid the diagnosis cost and disutility of `HEALTHY` (0) instead of those of the screened disease, since the listeners charged those of the disease of the patient in `DIAGNOSIS`; they now use `Patient.getDiseaseOfDiagnosis` (P-22, D58)
+- In the DES, an epidemiological parameter of the population that was not a parameter of the disease (`isParameterOf`) was ignored, so every patient had the disease (e.g., the biotinidase example); it is now assumed to be of the disease, with a warning, as in decision trees (P-82, D63)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 
