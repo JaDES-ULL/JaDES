@@ -9579,7 +9579,7 @@ osdi:TD_D57_InterventionTreat rdf:type owl:NamedIndividual ,
 osdi:TD_D58_Experiment rdf:type owl:NamedIndividual ,
         osdi:Experiment ;
     osdi:usesModel osdi:TD_D58_Model ;
-    osdi:hasDescription "D58. Newborn screening (P-22): 40% of the patients have the disease. The screening arm tests everyone at time 0 with Screen (sensitivity 0.8, specificity 0.9, 10 once) and pays its own costs: ScreeningCat 1, uncategorized 2 and TreatmentCat 3 (ordinary), but not DiagnosisCat 1000 (ignored). True and false positives pay Confirm (200 once); true positives are diagnosed: they pay the own diagnosis cost of the disease (500 once) and its follow-up (100 per year) from time 0. The disease has neither its own diagnosis strategy nor manifestations, so false negatives and the patients without screening are never diagnosed. The arm without screening pays its own cost (7 once)." ;
+    osdi:hasDescription "D58. Newborn screening (P-22): 40% of the patients have the disease. The screening arm tests everyone at time 0 with Screen (sensitivity 0.8, specificity 0.9, 10 once) and pays its own costs: ScreeningCat 1, uncategorized 2 and TreatmentCat 3 (ordinary), but not DiagnosisCat 1000 (ignored). True and false positives pay Confirm (200 once) and the own diagnosis cost of the disease (500 once); true positives are diagnosed, and pay its follow-up (100 per year) from time 0. The disease has neither its own diagnosis strategy nor manifestations, so false negatives and the patients without screening are never diagnosed. The arm without screening pays its own cost (7 once)." ;
     osdi:hasDiscountForCosts "0.0"^^xsd:double ;
     osdi:hasDiscountForEffects "0.0"^^xsd:double ;
     osdi:hasDisutilityCombinationMethod "ADD" ;
@@ -9617,7 +9617,7 @@ osdi:TD_D58_Model rdf:type owl:NamedIndividual ,
         osdi:TD_D58_Screen_Cost ,
         osdi:TD_D58_Screen_Sensitivity ,
         osdi:TD_D58_Screen_Specificity ;
-    osdi:hasDescription "D58. Newborn screening (P-22): 40% of the patients have the disease. The screening arm tests everyone at time 0 with Screen (sensitivity 0.8, specificity 0.9, 10 once) and pays its own costs: ScreeningCat 1, uncategorized 2 and TreatmentCat 3 (ordinary), but not DiagnosisCat 1000 (ignored). True and false positives pay Confirm (200 once); true positives are diagnosed: they pay the own diagnosis cost of the disease (500 once) and its follow-up (100 per year) from time 0. The disease has neither its own diagnosis strategy nor manifestations, so false negatives and the patients without screening are never diagnosed. The arm without screening pays its own cost (7 once)." .
+    osdi:hasDescription "D58. Newborn screening (P-22): 40% of the patients have the disease. The screening arm tests everyone at time 0 with Screen (sensitivity 0.8, specificity 0.9, 10 once) and pays its own costs: ScreeningCat 1, uncategorized 2 and TreatmentCat 3 (ordinary), but not DiagnosisCat 1000 (ignored). True and false positives pay Confirm (200 once) and the own diagnosis cost of the disease (500 once); true positives are diagnosed, and pay its follow-up (100 per year) from time 0. The disease has neither its own diagnosis strategy nor manifestations, so false negatives and the patients without screening are never diagnosed. The arm without screening pays its own cost (7 once)." .
 
 ###  https://w3id.org/ontologies-ULL/OSDi#TD_D58_Population
 osdi:TD_D58_Population rdf:type owl:NamedIndividual ,

@@ -83,7 +83,8 @@ public class BreakdownCostListener extends BasicHTAListener {
 			final double endYear = pat.getSimulation().getModel().simulationTimeToYears(TimeUnit.DAY.convert(ts, simUnit));
 			switch(pInfo.getType()) {
 			case DIAGNOSIS:
-				diseaseCost[pat.getnIntervention()][pat.getDisease().ordinal()][(int) endYear] += pat.getDisease().getStartingCost(pat, endYear, discount);
+				// A false positive pays the diagnosis cost of the screened disease, not that of HEALTHY
+				diseaseCost[pat.getnIntervention()][pat.getDiseaseOfDiagnosis().ordinal()][(int) endYear] += pat.getDiseaseOfDiagnosis().getStartingCost(pat, endYear, discount);
 				break;
 			case SCREEN:
 				interventionCost[pat.getnIntervention()][(int) endYear] += pat.getIntervention().getStartingCost(pat, endYear, discount);

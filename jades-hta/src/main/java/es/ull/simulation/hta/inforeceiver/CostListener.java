@@ -41,7 +41,8 @@ public class CostListener extends OutcomeListener {
 		double value = 0.0;
 		switch(pInfo.getType()) {
 			case DIAGNOSIS:
-				value = pat.getDisease().getStartingCost(pat, ts, discountRate);
+				// A false positive pays the diagnosis cost of the screened disease, not that of HEALTHY
+				value = pat.getDiseaseOfDiagnosis().getStartingCost(pat, ts, discountRate);
 				break;
 			case SCREEN:
 			value = pat.getIntervention().getStartingCost(pat, ts, discountRate);

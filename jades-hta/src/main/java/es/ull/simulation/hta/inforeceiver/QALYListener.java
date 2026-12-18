@@ -44,7 +44,8 @@ public class QALYListener extends OutcomeListener {
 				// Already discounted to the moment when each payoff applies
 				return pInfo.getPayoff().getQALYs(pat, discountRate);
 			case DIAGNOSIS:
-				value = -pat.getDisease().getStartingDisutility(pat);
+				// A false positive suffers the diagnosis disutility of the screened disease, not that of HEALTHY
+				value = -pat.getDiseaseOfDiagnosis().getStartingDisutility(pat);
 				break;
 			case SCREEN:
 				// Detection interventions apply their one-time disutility with each test

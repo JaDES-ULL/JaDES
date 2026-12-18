@@ -307,6 +307,30 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 	}
 
 	/**
+	 * Returns the disease whose diagnosis a notification of {@link PatientInfo.Type#DIAGNOSIS} refers to, which pays its diagnosis cost and
+	 * disutility: the disease of the patient or, for a healthy patient (a false positive of a screening test, who is not diagnosed but pays the
+	 * diagnosis that discards the disease), the only disease of the model. If the model has several diseases, the screened one is unknown, and
+	 * {@link HTAModel#HEALTHY} is returned (no diagnosis cost).
+	 * @return the disease whose diagnosis a notification of a diagnosis of the patient refers to
+	 */
+	public Disease getDiseaseOfDiagnosis() {
+		final HTAModel model = getSimulation().getModel();
+		if (!model.HEALTHY.equals(disease)) {
+			return disease;
+		}
+		Disease screened = disease;
+		for (Disease candidate : model.getRegisteredDiseases()) {
+			if (!model.HEALTHY.equals(candidate)) {
+				if (!model.HEALTHY.equals(screened)) {
+					return disease;
+				}
+				screened = candidate;
+			}
+		}
+		return screened;
+	}
+
+	/**
 	 * Returns the process that the model attached to this patient (see {@link HTAModel#createPatientProcess(Patient)})
 	 * @return the process of this patient
 	 */

@@ -86,7 +86,8 @@ public class BudgetImpactListener extends BasicHTAListener {
 					final double initYear = lastYear[pat.getnIntervention()][pat.getIdentifier()]; 
 					switch(pInfo.getType()) {
 					case DIAGNOSIS:
-						update(pat.getnIntervention(), pat.getDisease().getStartingCost(pat, endYear, Discount.ZERO_DISCOUNT), endYear);
+						// A false positive pays the diagnosis cost of the screened disease, not that of HEALTHY
+						update(pat.getnIntervention(), pat.getDiseaseOfDiagnosis().getStartingCost(pat, endYear, Discount.ZERO_DISCOUNT), endYear);
 						break;
 					case SCREEN:
 						update(pat.getnIntervention(), pat.getIntervention().getStartingCost(pat, endYear, Discount.ZERO_DISCOUNT), endYear);

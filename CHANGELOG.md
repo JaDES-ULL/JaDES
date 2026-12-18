@@ -85,6 +85,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Newborn screening: an `InstantDeathEffect` of an intervention killed every patient where its effects apply (the whole arm without screening, the true positives with screening); it now kills them with its probability at the start, with the payoffs of that moment (P-75)
 - DES: a pathway that overrides another one (the copies of the pathways towards an element with several parents, OSDi-A8) was ignored when its condition was wrapped (a development or a triggered pathway), so the element could be drawn once per parent (P-73)
 - In the DES, an exit transition (e.g., the duration of an element) removed the ended progressions from the state before notifying the listeners, so their annual costs and disutilities since the previous notification were lost, usually the whole episode (P-78)
+- A false positive of a screening test paid the diagnosis cost and disutility of `HEALTHY` (0) instead of those of the screened disease, since the listeners charged those of the disease of the patient in `DIAGNOSIS`; they now use `Patient.getDiseaseOfDiagnosis` (P-22, D58)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 

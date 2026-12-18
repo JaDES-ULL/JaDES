@@ -31,8 +31,8 @@ import es.ull.simulation.hta.params.StandardParameter;
  * D58-D61 makes everyone live the 5 years, unless an intervention kills.
  * <ul>
  * <li>D58: the screening test (sensitivity 0.8, specificity 0.9; 10 once) and the own costs of the screening intervention by category (1 + 2 + 3; the
- * diagnosis one, 1000, is ignored), paid by everyone in the screening arm; the confirmation (200), paid by true and false positives; the own
- * diagnosis cost of the disease (500) and its follow-up (100 per year), only for the true positives. The disease is never diagnosed otherwise, and
+ * diagnosis one, 1000, is ignored), paid by everyone in the screening arm; the confirmation (200) and the own diagnosis cost of the disease (500),
+ * paid by true and false positives; its follow-up (100 per year), only for the true positives. The disease is never diagnosed otherwise, and
  * the arm without screening only pays its own cost (7).</li>
  * <li>D59: false negatives are diagnosed at time 0 with the own diagnosis strategy of the disease (50), as the patients without screening.</li>
  * <li>D60: clinical diagnosis at the onset of a manifestation, with the sensitivity of its diagnosis strategy (0.6; 40 once), and the strategies of a
@@ -111,8 +111,8 @@ public class TestDESDetection {
                 assertFalse(pat.isDiagnosed(), "A healthy patient is never diagnosed");
                 if (Math.abs(cost - 16.0) > TOLERANCE) {
                     falsePositives++;
-                    // TODO(P-22): the false positives must also pay the own diagnosis cost of the disease (the core charges that of HEALTHY)
-                    assertEquals(16.0 + 200.0, cost, TOLERANCE, "Cost of the false positive " + pat.getIdentifier());
+                    // Test, confirmation and own diagnosis cost of the screened disease (not that of HEALTHY)
+                    assertEquals(16.0 + 200.0 + 500.0, cost, TOLERANCE, "Cost of the false positive " + pat.getIdentifier());
                 }
             }
         }
