@@ -2,6 +2,7 @@ package es.ull.simulation.hta.osdi.decisiontree.factories;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 
@@ -16,8 +17,12 @@ import es.ull.simulation.hta.osdi.decisiontree.nbsdecisiontree.NBSModel;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ExperimentWrapper;
+import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelType;
+import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
+import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
+import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 
 /**
  * A factory class for creating decision tree models. It analyzes the provided OSDiWrapper
@@ -62,6 +67,7 @@ public class CentralModelFactory {
         if (!ModelType.DECISION_TREE.equals(experiment.getModelType()))
             throw new MalformedOSDiModelException("According to the ontology, the provided model is not a valid decision tree model. Decision trees must be of type " + OSDiClass.DECISION_TREE_MODEL.getShortName());
         checkAdequacy(experiment);
+        checkStrategyEffects(experiment);
         // Factories with score 0 are not considered
         int maxScore = 0;
         AbstractModelFactory chosenFactory = null;
@@ -86,6 +92,24 @@ public class CentralModelFactory {
      * @throws MalformedOSDiModelException If the knowledge of the model is incoherent
      * @throws UnsupportedOSDiFeatureException If a decision tree cannot represent the knowledge of the model
      */
+    /**
+     * Checks that no strategy of the model has effects (hasEffect): decision trees do not apply them yet (P-40), so they are rejected instead of
+     * being ignored. The effects of the outcomes and adverse events of the strategies are applied.
+     * @param experiment The experiment
+     * @throws UnsupportedOSDiFeatureException If a strategy of the model has effects
+     */
+    private static void checkStrategyEffects(ExperimentWrapper experiment) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+        final ModelWrapper modelWrapper = experiment.getModelWrapper();
+        // TODO(P-40): apply the effects of the strategies in decision trees, as the DES does (OSDi-D16)
+        for (StrategyWrapper strategy : modelWrapper.getModelItemsByClassAs(OSDiClass.STRATEGY, StrategyWrapper.class, false)) {
+            final Set<IModelItemWrapper> effects = modelWrapper.getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.HAS_EFFECT);
+            if (!effects.isEmpty()) {
+                throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " has the effects " + effects.stream().map(IModelItemWrapper::getShortName).toList()
+                    + ". The effects of strategies are not supported yet in decision trees; those of their outcomes and adverse events are.");
+            }
+        }
+    }
+
     private static void checkAdequacy(ExperimentWrapper experiment) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final AdequacyReport report = AdequacyAnalyzer.analyze(experiment.getModelWrapper().getOSDiWrapper(), experiment.getModelWrapper().getIndividualIRI(),
             List.of(GeneratorProfile.DECISION_TREE));

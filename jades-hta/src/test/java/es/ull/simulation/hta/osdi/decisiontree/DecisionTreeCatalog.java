@@ -1040,6 +1040,9 @@ public final class DecisionTreeCatalog {
                 "The sequential composite guideline TT_N40_G must declare one of its sub-guidelines as its first one (hasFirst)"),
             new MalformedCase(MALFORMED, "TT_N41_Experiment", "Alternative composite guideline (not supported yet)", UnsupportedOSDiFeatureException.class,
                 "The composite guideline TT_N41_G is an alternative combination rule of guidelines"),
+            // The decision tree does not apply the effects of the strategies themselves yet (P-40), so it rejects them instead of ignoring them
+            new MalformedCase(MALFORMED, "TT_N42_Experiment", "Effect of a strategy (not supported yet)", UnsupportedOSDiFeatureException.class,
+                "The strategy TT_N42_S has the effects [TT_N42_Effect]"),
             // Detection properties are declared by the detection strategies, and the disease detected by an intervention is its target.
             new MalformedCase(MALFORMED, "TT_N20_Experiment", "Screening intervention with a sensitivity", MalformedOSDiModelException.class,
                 "The detection intervention TT_N20_Screening declares hasSensitivity"),

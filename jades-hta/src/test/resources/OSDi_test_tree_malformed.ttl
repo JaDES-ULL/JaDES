@@ -5809,3 +5809,87 @@ osdi:TT_N41_Model rdf:type owl:NamedIndividual ,
         osdi:TT_N41_InterventionTreat ,
         osdi:TT_N41_InterventionNone ;
     osdi:hasDescription "N41. Alternative composite guideline (not supported yet)" .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_S
+osdi:TT_N42_S rdf:type owl:NamedIndividual ,
+        osdi:FollowUpStrategy ;
+    osdi:hasCategory osdi:FollowUpCat ;
+    osdi:hasEffect osdi:TT_N42_Effect ;
+    osdi:hasDescription "Follow-up strategy of the disease, with an effect on the annual cost of the disease" ;
+    osdi:includedByModel osdi:TT_N42_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_Effect
+osdi:TT_N42_Effect rdf:type owl:NamedIndividual ,
+        osdi:Effect ;
+    osdi:affects osdi:TT_BaseAnnualCost ;
+    osdi:hasEffectMagnitude osdi:TT_N42_EffectMagnitude ;
+    osdi:hasDescription "The follow-up halves the annual cost of the disease" ;
+    osdi:includedByModel osdi:TT_N42_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_EffectMagnitude
+osdi:TT_N42_EffectMagnitude rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Factor ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Factor on the annual cost of the disease" ;
+    osdi:includedByModel osdi:TT_N42_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_Disease
+osdi:TT_N42_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_N42_InterventionTreat , osdi:TT_N42_InterventionNone ;
+    osdi:hasStrategy osdi:TT_N42_S ;
+    osdi:hasDescription "Disease" ;
+    osdi:includedByModel osdi:TT_N42_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_InterventionTreat
+osdi:TT_N42_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it adds an annual cost of 100" ;
+    osdi:includedByModel osdi:TT_N42_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_InterventionNone
+osdi:TT_N42_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TT_N42_Model .
+
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_Experiment
+osdi:TT_N42_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TT_N42_Model ;
+    osdi:hasDescription "Effect of a strategy (not supported yet, P-40)" ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TT_N42_Model
+osdi:TT_N42_Model rdf:type owl:NamedIndividual ,
+        osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_N42_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_N42_InterventionNone ;
+    osdi:includesModelItem
+        osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_TreatAnnualCost ,
+        osdi:TT_N42_S ,
+        osdi:TT_N42_Effect ,
+        osdi:TT_N42_EffectMagnitude ,
+        osdi:TT_N42_Disease ,
+        osdi:TT_N42_InterventionTreat ,
+        osdi:TT_N42_InterventionNone ;
+    osdi:hasDescription "N42. Effect of a strategy (not supported yet, P-40): rejected instead of ignored." .
