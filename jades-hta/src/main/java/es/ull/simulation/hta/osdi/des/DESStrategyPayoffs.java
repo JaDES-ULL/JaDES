@@ -27,8 +27,10 @@ import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
 import es.ull.simulation.hta.osdi.ontology.EffectType;
 import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
+import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.NextStrategy;
+import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
@@ -416,6 +418,14 @@ public final class DESStrategyPayoffs {
 	 * @throws UnsupportedOSDiFeatureException If a strategy has an adverse event, a guideline or an outcome that the DES does not simulate (see {@link Builder})
 	 */
 	public static DESStrategyPayoffs build(OSDiDESModel model, DiseaseWrapper diseaseWrapper) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+		// TODO(P-40): support the effects of the strategies (e.g., a treatment that prevents the manifestations that have not appeared yet when it starts)
+		for (IModelItemWrapper strategy : model.getModelWrapper().getModelItemsByClassAs(OSDiClass.STRATEGY, IModelItemWrapper.class, false)) {
+			final Set<IModelItemWrapper> effects = model.getModelWrapper().getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.HAS_EFFECT);
+			if (!effects.isEmpty()) {
+				throw new UnsupportedOSDiFeatureException("The strategy " + strategy.getShortName() + " has the effects " + effects.stream().map(IModelItemWrapper::getShortName).toList()
+					+ ". The effects of strategies are not supported yet in discrete event simulation models; only those of their outcomes and adverse events are.");
+			}
+		}
 		final List<HealthConditionWrapper> healthConditions = new ArrayList<>();
 		healthConditions.add(diseaseWrapper);
 		healthConditions.addAll(diseaseWrapper.getManifestations());

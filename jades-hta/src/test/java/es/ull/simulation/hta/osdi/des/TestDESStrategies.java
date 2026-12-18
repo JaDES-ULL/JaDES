@@ -13,6 +13,7 @@ import org.junit.jupiter.api.TestInstance.Lifecycle;
 
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.osdi.des.DESTestSupport.Run;
+import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
@@ -32,6 +33,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D17: as D09, and the treatment of the comparator uses a drug (200 per year, 50 once), whose costs are added to those of the strategy.</li>
  * <li>D18: as D09, and the disease has a development DevA without risk, so always present (OSDi-A22), with a treatment (1000 per year), which the
  * assessed intervention replaces instead of the treatment of the disease.</li>
+ * <li>D65: as D09, and the follow-up has an effect on its own cost, which is not supported yet (P-40).</li>
  * </ul>
  * The detection strategies (D12, D13) are checked in {@link TestDESDetection}.
  */
@@ -140,6 +142,12 @@ public class TestDESStrategies {
     public void replacesStrategiesOfDevelopment() {
         // Comparator: 100 + (50 + 300 + 1000) * years lived; assessed: the treatment of DevA is replaced, 100 + 400 + (50 + 300 + 800) * years lived
         assertCosts(d18, 100.0, 1350.0, 500.0, 1150.0);
+    }
+
+    @Test
+    @DisplayName("D65. The effects of strategies are not supported yet")
+    public void rejectsEffectsOfStrategies() throws Exception {
+        DESTestSupport.assertRejected("D65", UnsupportedOSDiFeatureException.class, "The effects of strategies are not supported yet");
     }
 
     /**
