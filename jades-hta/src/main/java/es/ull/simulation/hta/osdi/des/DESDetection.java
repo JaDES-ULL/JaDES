@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
+
+import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.Patient;
 import es.ull.simulation.hta.interventions.DetectionTestResult;
@@ -18,6 +21,7 @@ import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.ClinicalProgressionWrapper;
 import es.ull.simulation.hta.osdi.ontology.DetectionStrategyWrapper;
 import es.ull.simulation.hta.osdi.ontology.DiseaseWrapper;
+import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionType;
 import es.ull.simulation.hta.osdi.ontology.InterventionWrapper;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
@@ -27,7 +31,6 @@ import es.ull.simulation.hta.osdi.ontology.StrategyReplacements;
 import es.ull.simulation.hta.osdi.ontology.StrategyType;
 import es.ull.simulation.hta.osdi.ontology.StrategyWrapper;
 import es.ull.simulation.hta.params.Discount;
-import es.ull.simulation.hta.params.StandardParameter;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
@@ -44,7 +47,8 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * {@link OSDiDetectionIntervention}). The test pays the own costs of the screening intervention (classified by {@link
  * es.ull.simulation.hta.osdi.ontology.ScreeningInterventionCosts}) plus the costs of the screening strategy. True and false positives pay the
  * diagnosis: the own costs of the disease with DiagnosisCat (through the core, see {@link OSDiDisease}) plus the costs of the diagnosis strategy of
- * the arm. Only the true positives are diagnosed.</li>
+ * the arm. Only the true positives are diagnosed. The positive results may go through a chain of detection strategies (followedByStrategy and
+ * the explicit detection outcomes) before their confirmation, as in decision trees (see {@link DESDetectionChain}).</li>
  * <li>False negatives, and the diseased patients of the arm without screening, are diagnosed at time 0 if the disease has its own diagnosis strategy
  * (in the screening arm, the one of the disease without the replacements of the arm; in the other arm, the one of the arm), and pay it. Otherwise,
  * they are only diagnosed clinically: at each onset of a manifestation whose strategies (in the arm) include a DiagnosisStrategy that detects the
@@ -62,7 +66,7 @@ public final class DESDetection {
 	private final static OSDiLogger log = OSDiLogger.getLogger(DESDetection.class);
 
 	/** No detection: the model is not a newborn screening model */
-	public static final DESDetection NONE = new DESDetection(Map.of());
+	public static final DESDetection NONE = new DESDetection(Map.of(), Map.of());
 
 	/**
 	 * The applications of a health technology that follows a guideline without frequency: N * c at the detection
@@ -146,21 +150,31 @@ public final class DESDetection {
 	/**
 	 * The detection in an arm
 	 * @param screening True if the intervention of the arm is a screening intervention, which tests every patient at time 0
-	 * @param screeningCosts The costs of the screening strategy of the arm, paid with the test
-	 * @param positiveDiagnosis The costs of the diagnosis strategy of the arm, paid by the true and false positives
+	 * @param chain The chain of detection strategies of a screening arm, which starts with its screening strategy
 	 * @param diagnosisAtStart The costs of the diagnosis at time 0 of the diseased patients that the screening does not detect, if the disease has
 	 * its own diagnosis strategy
 	 * @param clinical The clinical diagnosis at the onset of each manifestation that diagnoses the disease
 	 */
-	private record Arm(boolean screening, DetectionCosts screeningCosts, DetectionCosts positiveDiagnosis, Optional<DetectionCosts> diagnosisAtStart,
-		Map<DiseaseProgression, ClinicalDiagnosis> clinical) {
+	private record Arm(boolean screening, Optional<DESDetectionChain> chain, Optional<DetectionCosts> diagnosisAtStart, Map<DiseaseProgression, ClinicalDiagnosis> clinical) {
 	}
 
 	/** The detection in each arm; empty if the model is not a newborn screening model */
 	private final Map<Intervention, Arm> arms;
+	/** The effects of the explicit outcomes of the chains of detection strategies, with the outcomes that cause them */
+	private final Map<EffectWrapper, Set<IRI>> outcomeEffects;
 
-	private DESDetection(Map<Intervention, Arm> arms) {
+	private DESDetection(Map<Intervention, Arm> arms, Map<EffectWrapper, Set<IRI>> outcomeEffects) {
 		this.arms = arms;
+		this.outcomeEffects = outcomeEffects;
+	}
+
+	/**
+	 * Returns the effects of the explicit outcomes of the chains of detection strategies, with the outcomes that cause them. They apply for life to
+	 * the patients whose chain goes through one of those outcomes
+	 * @return The effects of the explicit outcomes of the detection strategies
+	 */
+	public Map<EffectWrapper, Set<IRI>> getOutcomeEffects() {
+		return outcomeEffects;
 	}
 
 	/**
@@ -212,16 +226,7 @@ public final class DESDetection {
 	 */
 	public DetectionCosts getScreeningCosts(Intervention arm) {
 		final Arm detection = arms.get(arm);
-		return detection == null ? DetectionCosts.NONE : detection.screeningCosts();
-	}
-
-	/**
-	 * Returns the costs of the diagnosis of the positive results of the screening in an arm
-	 * @param arm The intervention of the arm
-	 * @return The costs of the diagnosis strategy of the arm
-	 */
-	public DetectionCosts getPositiveDiagnosis(Intervention arm) {
-		return arms.get(arm).positiveDiagnosis();
+		return (detection == null || detection.chain().isEmpty()) ? DetectionCosts.NONE : detection.chain().get().getFirstCosts();
 	}
 
 	/**
@@ -244,19 +249,38 @@ public final class DESDetection {
 	}
 
 	/**
-	 * Returns the result of the screening test of a patient of a screening arm. The random number of the test is a common random number of the
-	 * patient, so the result is the same whenever it is asked for (e.g., to decide whether the effects of the intervention apply to the patient
-	 * before the test is notified)
+	 * Returns the path of a patient of a screening arm through its chain of detection strategies. The random numbers of the tests are common random
+	 * numbers of the patient, so the path is the same whenever it is asked for (e.g., to decide whether the effects of the intervention apply to the
+	 * patient before the test is notified)
 	 * @param pat A patient of a screening arm
-	 * @return The result of the test
+	 * @return The path of the patient
+	 */
+	static DESDetectionChain.Path getPath(Patient pat) {
+		final OSDiDESModel model = (OSDiDESModel) pat.getSimulation().getModel();
+		final DESDetectionChain chain = model.getDetection().arms.get(pat.getIntervention()).chain().get();
+		return chain.getPath(pat, !pat.getInitialDisease().equals(model.HEALTHY));
+	}
+
+	/**
+	 * Returns the result of the detection of a patient of a screening arm through its chain of detection strategies: a true or false positive if a
+	 * positive result is confirmed, a true or false negative otherwise (see {@link #getPath(Patient)})
+	 * @param pat A patient of a screening arm
+	 * @return The result of the detection
 	 */
 	public static DetectionTestResult getTestResult(Patient pat) {
-		final Intervention intervention = pat.getIntervention();
-		final double rnd = pat.getRandomNumber("SCREENING_TEST_" + intervention.name());
-		if (pat.getInitialDisease().equals(pat.getSimulation().getModel().HEALTHY)) {
-			return (rnd >= intervention.getUsedParameterValue(StandardParameter.SPECIFICITY, pat)) ? DetectionTestResult.FP : DetectionTestResult.TN;
-		}
-		return (rnd >= intervention.getUsedParameterValue(StandardParameter.SENSITIVITY, pat)) ? DetectionTestResult.FN : DetectionTestResult.TP;
+		return getPath(pat).result();
+	}
+
+	/**
+	 * Returns true if the chain of detection strategies of a patient goes through one of some explicit outcomes
+	 * @param pat A patient
+	 * @param outcomes Some explicit outcomes of detection strategies
+	 * @return true if the patient is in a screening arm and its chain goes through one of the outcomes
+	 */
+	static boolean goesThrough(Patient pat, Set<IRI> outcomes) {
+		final OSDiDESModel model = (OSDiDESModel) pat.getSimulation().getModel();
+		final Arm arm = model.getDetection().arms.get(pat.getIntervention());
+		return arm != null && arm.chain().isPresent() && getPath(pat).goesThrough(outcomes);
 	}
 
 	/**
@@ -277,6 +301,7 @@ public final class DESDetection {
 				+ ", but newborn screening models only accept the disease as the target of the interventions.");
 		}
 		final Map<Intervention, Arm> arms = new HashMap<>();
+		final Map<EffectWrapper, Set<IRI>> outcomeEffects = new TreeMap<>();
 		for (Intervention intervention : model.getRegisteredInterventions()) {
 			final InterventionWrapper wrapper = ((OSDiIntervention) intervention).getInterventionWrapper();
 			final Map<org.semanticweb.owlapi.model.IRI, Set<StrategyWrapper>> replacements = StrategyReplacements.of(wrapper);
@@ -288,8 +313,9 @@ public final class DESDetection {
 				throw new MalformedOSDiModelException("The arm of the intervention " + wrapper.getShortName() + " uses the screening strategy " + screeningStrategy.get().getShortName()
 					+ ", but it is not a screening intervention.");
 			}
-			final DetectionCosts screeningCosts = screeningStrategy.isPresent() ? getCosts(model, screeningStrategy.get()) : DetectionCosts.NONE;
 			final DetectionCosts positiveDiagnosis = diagnosisStrategy.isPresent() ? getCosts(model, diagnosisStrategy.get()) : DetectionCosts.NONE;
+			final Optional<DESDetectionChain> chain = screening
+				? Optional.of(DESDetectionChain.build(model, intervention, screeningStrategy, diagnosisStrategy, positiveDiagnosis, outcomeEffects)) : Optional.empty();
 			// The false negatives are diagnosed as in the arm without screening: with the own diagnosis strategy of the disease, if any
 			final Optional<DetectionStrategyWrapper> atStart = screening ? getDetectionStrategy(wrapper, disease, disease.getStrategies(), StrategyType.DIAGNOSIS_STRATEGY) : diagnosisStrategy;
 			final Optional<DetectionCosts> diagnosisAtStart = atStart.isPresent() ? Optional.of(getCosts(model, atStart.get())) : Optional.empty();
@@ -305,9 +331,9 @@ public final class DESDetection {
 					clinical.put(progression, new ClinicalDiagnosis(clinicalStrategy.get(), clinicalStrategy.get().getSensitivityParameter(), getCosts(model, clinicalStrategy.get())));
 				}
 			}
-			arms.put(intervention, new Arm(screening, screeningCosts, positiveDiagnosis, diagnosisAtStart, clinical));
+			arms.put(intervention, new Arm(screening, chain, diagnosisAtStart, clinical));
 		}
-		return new DESDetection(arms);
+		return new DESDetection(arms, outcomeEffects);
 	}
 
 	/**
@@ -357,19 +383,19 @@ public final class DESDetection {
 	}
 
 	/**
-	 * Checks that a detection strategy of a newborn screening model is supported: the explicit outcomes of a screening strategy are rejected by
-	 * {@link OSDiDetectionIntervention}
+	 * Checks that a detection strategy of a newborn screening model is supported. The strategies that follow a screening strategy or its outcomes
+	 * are read by {@link DESDetectionChain}; those that follow a diagnosis strategy are ignored, with a warning
 	 */
-	private static void checkSupported(DetectionStrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+	static void checkSupported(DetectionStrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		// TODO(P-22): support the explicit outcomes of the diagnosis strategies (the diagnosis is assumed to be perfect)
 		if (StrategyType.DIAGNOSIS_STRATEGY.equals(strategy.getStrategyType()) && strategy.hasExplicitOutcomes()) {
 			throw new UnsupportedOSDiFeatureException("The diagnosis strategy " + strategy.getShortName() + " defines explicit outcomes. The diagnosis is assumed to be perfect "
 				+ "in newborn screening models, so diagnosis strategies with outcomes are not supported yet.");
 		}
-		// TODO(P-22): support the chains of detection strategies (e.g., a retest of the positive results before the confirmation), as decision trees do
-		if (!strategy.getModelWrapper().getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.FOLLOWED_BY_STRATEGY).isEmpty()) {
-			throw new UnsupportedOSDiFeatureException("The detection strategy " + strategy.getShortName() + " is followed by another strategy (followedByStrategy). Chains of detection "
-				+ "strategies are not supported yet in newborn screening models of the DES: only the sensitivity, specificity and costs of the first strategy would apply.");
+		if (StrategyType.DIAGNOSIS_STRATEGY.equals(strategy.getStrategyType())
+				&& !strategy.getModelWrapper().getWrappersForProperty(strategy.getIndividualIRI(), OSDiObjectProperty.FOLLOWED_BY_STRATEGY).isEmpty()) {
+			log.warn("The diagnosis strategy " + strategy.getShortName() + " is followed by another strategy, which is ignored: the diagnosis ends the detection in newborn "
+				+ "screening models.");
 		}
 		// TODO(P-22): support the adverse events of the detection strategies (e.g., the complications of an invasive test)
 		if (strategy.hasAdverseEvents()) {
@@ -380,7 +406,7 @@ public final class DESDetection {
 	/**
 	 * Returns the costs of a detection strategy: its own costs and those of its health technologies
 	 */
-	private static DetectionCosts getCosts(OSDiDESModel model, DetectionStrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
+	static DetectionCosts getCosts(OSDiDESModel model, DetectionStrategyWrapper strategy) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
 		final List<ParameterWrapper> costs = new ArrayList<>();
 		final List<GuidelineCost> guidelineCosts = new ArrayList<>();
 		StrategyCosts.collect(strategy, costs, guidelineCosts);

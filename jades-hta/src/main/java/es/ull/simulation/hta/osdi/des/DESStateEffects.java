@@ -190,6 +190,28 @@ public final class DESStateEffects {
 	}
 
 	/**
+	 * Registers the effects of the explicit outcomes of the detection strategies of newborn screening models on parameters (P-22), as conditional
+	 * modifiers that apply for life to the patients whose chain of detection strategies goes through one of their outcomes, as in the branch of the
+	 * outcome of a decision tree
+	 * @param model The model, whose parameters are being created
+	 * @param outcomeEffects The effects of the explicit outcomes of the detection strategies, with the outcomes that cause them
+	 */
+	public static void registerDetectionOutcomeEffects(OSDiDESModel model, Map<EffectWrapper, Set<IRI>> outcomeEffects) {
+		for (Map.Entry<EffectWrapper, Set<IRI>> entry : outcomeEffects.entrySet()) {
+			final EffectWrapper effect = entry.getKey();
+			final Set<IRI> outcomes = entry.getValue();
+			final Parameter param = ParameterFactory.getParameterInstance(model, effect.getEffectMagnitude(), ParameterGroup.MODIFIER);
+			model.addParameter(param);
+			final Predicate<Patient> condition = pat -> DESDetection.goesThrough(pat, outcomes);
+			for (IModelItemWrapper modifiedItem : effect.getModifiedItems()) {
+				final OperationParameterModifier modifier = new OperationParameterModifier(effect.getOperation(modifiedItem), model, param.name(), condition);
+				model.addConditionalParameterModifier(modifiedItem.getShortName(), modifier,
+					effect.modifiesProbability(modifiedItem) ? modifiedItem.getShortName() + " after " + outcomes.stream().map(IRI::getShortForm).toList() : null);
+			}
+		}
+	}
+
+	/**
 	 * Registers the effects of the strategies themselves on parameters (P-40, OSDi-D16), as conditional modifiers that apply while the strategy
 	 * applies to the patient: in its arm, while the patient presents its health condition and, if the condition is latent in a newborn screening
 	 * model (the disease or a development), once the patient is diagnosed

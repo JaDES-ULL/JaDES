@@ -21,7 +21,9 @@ import es.ull.simulation.model.TimeUnit;
 
 /**
  * The detection of the disease of a patient of a newborn screening model (P-22, see {@link DESDetection}). When the patient starts the simulation, a
- * screening arm tests the patient (SCREEN); a true positive is diagnosed, and a false positive pays the diagnosis without being diagnosed. A diseased
+ * screening arm tests the patient through its chain of detection strategies (SCREEN, see {@link DESDetectionChain}): the patient pays each test
+ * after the first one and the one-time payoffs of each explicit outcome, when reached; a true positive is diagnosed, and a false positive pays the
+ * confirmation without being diagnosed. A diseased
  * patient that is not diagnosed then is diagnosed at time 0 if the disease has its own diagnosis strategy, or clinically, at the onset of a
  * manifestation that diagnoses the disease, otherwise. Each diagnosis is notified (DIAGNOSIS), so the core charges the own diagnosis costs of the
  * disease, and the process pays at once (PAYOFF) the one-time costs of the detection strategy and the one-time payoffs of the strategies of the
@@ -95,15 +97,24 @@ final class DESDetectionProcess implements PatientProcess {
 	public void patientStarted(Patient pat) {
 		final DiseaseProgressionSimulation simul = pat.getSimulation();
 		if (detection.isScreeningArm(arm)) {
-			final DetectionTestResult result = DESDetection.getTestResult(pat);
-			simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, result, pat.getTs()));
-			if (DetectionTestResult.TP.equals(result)) {
-				diagnose(arm, detection.getPositiveDiagnosis(arm));
+			final DESDetectionChain.Path path = DESDetection.getPath(pat);
+			simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.SCREEN, path.result(), pat.getTs()));
+			// The whole arm pays the first test with the screening intervention; the following tests, and the explicit outcomes, are paid when reached
+			for (int i = 0; i < path.steps().size(); i++) {
+				final DESDetectionChain.Step step = path.steps().get(i);
+				final DESDetection.DetectionCosts costs = (i == 0) ? DESDetection.DetectionCosts.NONE : step.test().costs();
+				final DESStrategyPayoffs.Payoffs outcome = step.result().payoffs();
+				if (!DESDetection.DetectionCosts.NONE.equals(costs) || !DESStrategyPayoffs.Payoffs.NONE.equals(outcome)) {
+					pay(costs, DESStrategyPayoffs.Payoffs.NONE.equals(outcome) ? List.of() : List.of(outcome));
+				}
 			}
-			else if (DetectionTestResult.FP.equals(result)) {
-				// A false positive pays the diagnosis that discards the disease, but it is not diagnosed
+			if (DetectionTestResult.TP.equals(path.result())) {
+				diagnose(arm, path.confirmation().get().costs());
+			}
+			else if (DetectionTestResult.FP.equals(path.result())) {
+				// A false positive pays the confirmation that discards the disease, but it is not diagnosed
 				simul.notifyInfo(new PatientInfo(simul, pat, PatientInfo.Type.DIAGNOSIS, arm, pat.getTs()));
-				pay(detection.getPositiveDiagnosis(arm), List.of());
+				pay(path.confirmation().get().costs(), List.of());
 			}
 		}
 		final Optional<DESDetection.DetectionCosts> atStart = detection.getDiagnosisAtStart(arm);

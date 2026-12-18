@@ -41,7 +41,11 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * latent development (15 once and 20 per year) from the diagnosis.</li>
  * <li>D61: the instant death caused by the screening intervention (0.5) only reaches its true positives.</li>
  * <li>D62: a strategy with outcomes of the disease in a newborn screening model, whose course starts at the diagnosis.</li>
- * <li>D64: a screening test followed by another strategy (followedByStrategy).</li>
+ * <li>D64: as D58, but the screening test is followed by the diagnosis strategy of the arm (followedByStrategy): the same results.</li>
+ * <li>D72: as D64, but the screening test is followed by a retest with explicit outcomes (positive with 0.75 if diseased and 0.2 if not; 40 once),
+ * whose positive outcome (30 once, a QALY loss of 0.1 and an effect that halves the follow-up for life) is confirmed by another diagnosis strategy
+ * (300).</li>
+ * <li>D73: as D72, but the positive retest goes back to the screening test (a cycle).</li>
  * <li>D68: as D66, and the treatment of DevA cancels the risk of ManP (annual probability 0.4) from the diagnosis (P-40, OSDi-D16).</li>
  * <li>D69: a strategy with outcomes and an effect, which is not supported yet.</li>
  * <li>D71: as D58, and the follow-up of the disease cancels the risk of ManQ (annual probability 0.4) from the diagnosis.</li>
@@ -70,6 +74,8 @@ public class TestDESDetection {
     private Run d66;
     private Run d68;
     private Run d71;
+    private Run d64;
+    private Run d72;
 
     @BeforeAll
     public void setUp() throws Exception {
@@ -82,6 +88,8 @@ public class TestDESDetection {
         d66 = DESTestSupport.run("D66");
         d68 = DESTestSupport.run("D68");
         d71 = DESTestSupport.run("D71");
+        d64 = DESTestSupport.run("D64");
+        d72 = DESTestSupport.run("D72");
     }
 
     private static boolean isDiseased(Run run, Patient pat) {
@@ -108,13 +116,26 @@ public class TestDESDetection {
     @Test
     @DisplayName("D58. The screening arm tests everyone at time 0: everyone pays the test, the positives pay the confirmation, and only the true positives are diagnosed")
     public void screeningTest() {
+        assertScreeningTest(d58);
+    }
+
+    @Test
+    @DisplayName("D64. A screening test followed by the diagnosis strategy of the arm gives the same results as without the chain")
+    public void followsChainToTheDiagnosisOfTheArm() {
+        assertScreeningTest(d64);
+    }
+
+    /**
+     * Checks the costs and results of the screening of D58, or of a copy of D58
+     */
+    private static void assertScreeningTest(Run run) {
         int diseased = 0;
         int truePositives = 0;
         int healthy = 0;
         int falsePositives = 0;
-        for (Patient pat : d58.assessedPatients()) {
-            final double cost = cost(d58, pat);
-            if (isDiseased(d58, pat)) {
+        for (Patient pat : run.assessedPatients()) {
+            final double cost = cost(run, pat);
+            if (isDiseased(run, pat)) {
                 diseased++;
                 if (pat.isDiagnosed()) {
                     truePositives++;
@@ -135,11 +156,11 @@ public class TestDESDetection {
                 }
             }
         }
-        for (Patient pat : d58.comparatorPatients()) {
+        for (Patient pat : run.comparatorPatients()) {
             assertFalse(pat.isDiagnosed(), "Without screening, the disease is never diagnosed");
-            assertEquals(7.0, cost(d58, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " without screening");
+            assertEquals(7.0, cost(run, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " without screening");
         }
-        final double prevalence = (double) diseased / d58.assessedPatients().length;
+        final double prevalence = (double) diseased / run.assessedPatients().length;
         final double sensitivity = (double) truePositives / diseased;
         final double falsePositiveRate = (double) falsePositives / healthy;
         assertAll("Results of the test",
@@ -366,9 +387,59 @@ public class TestDESDetection {
     }
 
     @Test
-    @DisplayName("D64. Chains of detection strategies are not supported yet in newborn screening models")
-    public void rejectsChainOfDetectionStrategies() throws Exception {
-        DESTestSupport.assertRejected("D64", UnsupportedOSDiFeatureException.class, "is followed by another strategy");
+    @DisplayName("D72. A chain of detection strategies: the positives of the screening are retested, and the positive retests, with their payoffs and effects, are confirmed")
+    public void followsChainOfDetectionStrategies() {
+        int diseased = 0;
+        int truePositives = 0;
+        int healthy = 0;
+        int retested = 0;
+        int falsePositives = 0;
+        for (Patient pat : d72.assessedPatients()) {
+            final double cost = cost(d72, pat);
+            final double qalys = d72.qalys()[pat.getIntervention().ordinal()][pat.getIdentifier()];
+            final DetectionTestResult result = DESDetection.getTestResult(pat);
+            if (isDiseased(d72, pat)) {
+                diseased++;
+                assertEquals(pat.isDiagnosed(), DetectionTestResult.TP.equals(result), "Only the true positives are diagnosed by the screening");
+            }
+            else {
+                healthy++;
+                assertFalse(pat.isDiagnosed(), "A healthy patient is never diagnosed");
+            }
+            if (DetectionTestResult.TP.equals(result)) {
+                truePositives++;
+                // Test (16), retest (40), positive retest (30), Confirm2 (300), own diagnosis cost (500) and follow-up halved by the outcome (50 x 5)
+                assertEquals(16.0 + 40.0 + 30.0 + 300.0 + 500.0 + 250.0, cost, TOLERANCE, "Cost of the true positive " + pat.getIdentifier());
+                assertEquals(0.85 * 5 - 0.1, qalys, TOLERANCE, "QALYs of the true positive " + pat.getIdentifier());
+            }
+            else if (DetectionTestResult.FP.equals(result)) {
+                falsePositives++;
+                assertEquals(16.0 + 40.0 + 30.0 + 300.0 + 500.0, cost, TOLERANCE, "Cost of the false positive " + pat.getIdentifier());
+                assertEquals(0.85 * 5 - 0.1, qalys, TOLERANCE, "QALYs of the false positive " + pat.getIdentifier());
+            }
+            else if (Math.abs(cost - 16.0) > TOLERANCE) {
+                // A negative retest ends the detection
+                retested++;
+                assertEquals(16.0 + 40.0, cost, TOLERANCE, "Cost of the negative retest " + pat.getIdentifier());
+                assertEquals(0.85 * 5, qalys, TOLERANCE, "QALYs of the negative retest " + pat.getIdentifier());
+            }
+        }
+        final double truePositiveRate = (double) truePositives / diseased;
+        final double falsePositiveRate = (double) falsePositives / healthy;
+        final double negativeRetests = (double) retested / d72.assessedPatients().length;
+        assertAll("Results of the chain",
+            () -> assertEquals(0.8 * 0.75, truePositiveRate, PROPORTION_TOLERANCE, "Positive test and retest if diseased"),
+            () -> assertEquals(0.1 * 0.2, falsePositiveRate, PROPORTION_TOLERANCE, "Positive test and retest if not diseased"),
+            () -> assertEquals(0.4 * 0.8 * 0.25 + 0.6 * 0.1 * 0.8, negativeRetests, PROPORTION_TOLERANCE, "Positive test and negative retest"));
+        for (Patient pat : d72.comparatorPatients()) {
+            assertEquals(7.0, cost(d72, pat), TOLERANCE, "Cost of the patient " + pat.getIdentifier() + " without screening");
+        }
+    }
+
+    @Test
+    @DisplayName("D73. Cycles in the chain of detection strategies are not supported")
+    public void rejectsCyclesInTheChainOfDetectionStrategies() throws Exception {
+        DESTestSupport.assertRejected("D73", UnsupportedOSDiFeatureException.class, "goes back to the strategy TD_D73_Screen");
     }
 
     @Test

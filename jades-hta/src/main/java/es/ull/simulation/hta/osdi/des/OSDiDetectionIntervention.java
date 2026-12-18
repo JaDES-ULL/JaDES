@@ -54,10 +54,11 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 		registerUsedParameter(StandardParameter.SENSITIVITY);
 		registerUsedParameter(StandardParameter.SPECIFICITY);
 		this.detectionStrategy = findDetectionStrategy(interventionWrapper);
-		// TODO(P-22): support explicit detection outcomes in the DES (see docs/generators/des.md)
-		if (detectionStrategy.isPresent() && detectionStrategy.get().hasExplicitOutcomes()) {
+		// The explicit outcomes of a screening strategy are read by the chain of detection strategies of the arm (see DESDetectionChain)
+		// TODO(P-22): support explicit detection outcomes outside newborn screening models (see docs/generators/des.md)
+		if (detectionStrategy.isPresent() && detectionStrategy.get().hasExplicitOutcomes() && !InterventionType.SCREENING.equals(interventionWrapper.getInterventionType())) {
 			throw new UnsupportedOSDiFeatureException("The detection strategy " + detectionStrategy.get().getShortName() + " of the arm of " + interventionWrapper.getShortName()
-				+ " defines explicit outcomes, which are not supported yet in discrete event simulation models. Use the short form (sensitivity and specificity).");
+				+ " defines explicit outcomes, which are only supported in the screening strategies of newborn screening models of the DES. Use the short form (sensitivity and specificity).");
 		}
 	}
 
@@ -143,8 +144,9 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 	}
 
 	/**
-	 * The effects of a screening intervention of a newborn screening model only apply to its true positives, as in decision trees (P-22). The result of
-	 * the test is a common random number of the patient, so it is known before the test is notified.
+	 * The effects of a screening intervention of a newborn screening model only apply to its true positives (confirmed at the end of the chain of
+	 * detection strategies), as in decision trees (P-22). The results of the tests are common random numbers of the patient, so they are known before
+	 * the test is notified.
 	 */
 	@Override
 	public boolean appliesEffectsTo(Patient pat) {
@@ -160,6 +162,12 @@ public class OSDiDetectionIntervention extends OSDiIntervention {
 		super.createParameters();
 		final Optional<ParameterWrapper> sensitivity = detectionStrategy.isPresent() ? detectionStrategy.get().getSensitivityParameter() : Optional.empty();
 		final Optional<ParameterWrapper> specificity = detectionStrategy.isPresent() ? detectionStrategy.get().getSpecificityParameter() : Optional.empty();
+		if (detectionStrategy.isPresent() && detectionStrategy.get().hasExplicitOutcomes()) {
+			// The results of the test are those of its explicit outcomes (see DESDetectionChain): the sensitivity and specificity are not used
+			addUsedParameter(StandardParameter.SENSITIVITY, "Not used: explicit outcomes", "Assumption", 1.0);
+			addUsedParameter(StandardParameter.SPECIFICITY, "Not used: explicit outcomes", "Assumption", 1.0);
+			return;
+		}
 		if (sensitivity.isEmpty()) {
 			log.warn("No sensitivity defined for the detection strategy of the arm of " + getInterventionWrapper().getShortName() + ". Assuming perfect sensitivity = 1.0.");
 			addUsedParameter(StandardParameter.SENSITIVITY, "Assumed sensitivity", "Assumption", 1.0);
