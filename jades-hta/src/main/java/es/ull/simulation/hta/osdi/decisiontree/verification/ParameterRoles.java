@@ -85,6 +85,8 @@ final class ParameterRoles {
     private final List<String> mortalityEffects = new ArrayList<>();
     /** The utilities and disutilities of interventions, strategies and outcomes of strategies, which do not depend on the disease */
     private final Set<String> armUtilities = new TreeSet<>();
+    /** The random results of the strategies */
+    private final StrategyChoices strategyChoices;
     /** Short names of the parameters whose role is unknown */
     private final Set<String> unclassified = new TreeSet<>();
 
@@ -139,6 +141,8 @@ final class ParameterRoles {
             classifyEffect(effect);
         }
         classifyRisks(risks, alternativesOf(alternativeRules, progressionRisks));
+        strategyChoices = new StrategyChoices(model.getModelWrapper(), effects, magnitudes,
+            name -> diseaseRisks.containsKey(name) ? diseaseRisks.get(name).alternatives() : Set.of());
         classifyParameters(model);
     }
 
@@ -225,6 +229,7 @@ final class ParameterRoles {
      * @throws MalformedSimulationModelException If the model is malformed
      */
     private void classifyParameters(SingleDiseaseAndPopulationModel model) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
+        final Set<String> strategyRisks = strategyChoices.getRisks();
         for (ParameterWrapper param : model.getParameters()) {
             final String name = param.getShortName();
             switch (param.getParameterGroup()) {
@@ -235,10 +240,10 @@ final class ParameterRoles {
                     // They keep their value in every scenario
                 }
                 default -> {
-                    // A parameter that no scenario changes, whatever its group (P-50): not a risk of the progression, nor the magnitude of an effect,
-                    // nor a property of a detection test
+                    // A parameter that no scenario changes, whatever its group (P-50): not a risk of the progression, nor of a result of a strategy, nor
+                    // the magnitude of an effect, nor a property of a detection test
                     if (!diseaseRisks.containsKey(name) && !risksWithoutZeroNames.contains(name) && !magnitudes.contains(name)
-                            && !DETECTION.contains(param.getDataItemType())) {
+                            && !strategyRisks.contains(name) && !DETECTION.contains(param.getDataItemType())) {
                         unclassified.add(name);
                     }
                 }
@@ -425,6 +430,10 @@ final class ParameterRoles {
 
     Set<String> getArmUtilities() {
         return armUtilities;
+    }
+
+    StrategyChoices getStrategyChoices() {
+        return strategyChoices;
     }
 
     Set<String> getUnclassified() {

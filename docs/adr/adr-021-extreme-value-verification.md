@@ -1,7 +1,7 @@
 # ADR-021: Extreme value verification of the decision trees
 
 - **Date:** 2026-12-11
-- **Status:** Accepted
+- **Status:** Accepted; amended by ADR-023 (scenarios on the results of the strategies)
 - **Deciders:** JaDES maintainers
 
 ## Context
