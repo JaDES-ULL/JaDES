@@ -545,10 +545,17 @@ public final class ProgressionNormalizer {
 		return parents(element).stream().anyMatch(parent -> pathway.toString().endsWith(copySuffix(parent)));
 	}
 
+	/** True if a pathway requires any of the parents of its element by itself, not because of the normalization */
+	private boolean declaresParent(IRI pathway, List<IRI> parents) {
+		return wrap.getValues(pathway, OSDiObjectProperty.REQUIRES).stream()
+			.anyMatch(required -> parents.contains(required) && !isDerived(wrap, pathway, OSDiObjectProperty.REQUIRES, required));
+	}
+
 	/**
 	 * A8: the pathways towards a sub-progression require its parent. A sub-progression with several parents appears in the context of any of
 	 * them, once (decided in phase 7): each pathway towards it requires the first parent, and a copy of the pathway for each of the other parents
-	 * requires that parent and overrides the pathway and the previous copies, so that its risk applies once when several parents are present
+	 * requires that parent and overrides the pathway and the previous copies, so that its risk applies once when several parents are present. A
+	 * pathway that already requires any of the parents only applies with them, so it is left as it is
 	 */
 	private void normalizeSubProgressionConditions() {
 		for (IRI element : elements) {
@@ -560,6 +567,11 @@ public final class ProgressionNormalizer {
 			bases.removeIf(pathway -> isCopyForParent(pathway, element));
 			final Map<IRI, List<IRI>> copies = new TreeMap<>();
 			for (IRI base : bases) {
+				// Already canonical: it only applies in the context that it declares
+				if (declaresParent(base, parents)) {
+					copies.put(base, List.of());
+					continue;
+				}
 				assertTriple(base, OSDiObjectProperty.REQUIRES, parents.get(0), ProgressionShortForm.A8, element);
 				final List<IRI> previous = new ArrayList<>(List.of(base));
 				for (IRI parent : parents.subList(1, parents.size())) {

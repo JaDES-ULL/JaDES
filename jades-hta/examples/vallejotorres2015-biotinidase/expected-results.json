@@ -108,6 +108,26 @@
             "absolute": 5e-06
           },
           "where": "Vallejo Torres et al. (2013), table 9, method of the minimum: 0.00015 QALYs per newborn; the tolerance is the rounding of the table"
+        },
+        {
+          "arm": "assessed",
+          "measure": "cost",
+          "value": 2.539349546064,
+          "source": "hand",
+          "where": "Computed by hand from the values of the report, with the conventions of JaDES explained in the README and independently of the ontology"
+        },
+        {
+          "arm": "comparator",
+          "measure": "cost",
+          "value": 3.884187838925,
+          "source": "hand",
+          "where": "Computed by hand from the values of the report, with the conventions of JaDES explained in the README and independently of the ontology"
+        },
+        {
+          "measure": "incrementalQalys",
+          "value": 0.000146371518929,
+          "source": "hand",
+          "where": "Computed by hand from the values of the report, with the conventions of JaDES explained in the README and independently of the ontology"
         }
       ]
     },
@@ -158,6 +178,26 @@
             "absolute": 5e-06
           },
           "where": "Vallejo Torres et al. (2013), table 10, method of the minimum: 0.00015 QALYs per newborn; the tolerance is the rounding of the table"
+        },
+        {
+          "arm": "assessed",
+          "measure": "cost",
+          "value": 1.58505389132,
+          "source": "hand",
+          "where": "Computed by hand from the values of the report, with the conventions of JaDES explained in the README and independently of the ontology"
+        },
+        {
+          "arm": "comparator",
+          "measure": "cost",
+          "value": 3.884149803156,
+          "source": "hand",
+          "where": "Computed by hand from the values of the report, with the conventions of JaDES explained in the README and independently of the ontology"
+        },
+        {
+          "measure": "incrementalQalys",
+          "value": 0.000146371518929,
+          "source": "hand",
+          "where": "Computed by hand from the values of the report, with the conventions of JaDES explained in the README and independently of the ontology"
         }
       ]
     }

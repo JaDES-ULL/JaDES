@@ -1896,10 +1896,9 @@ osdi:BD_ReportProfoundHearingLoss_Pathway rdf:type owl:NamedIndividual ,
         osdi:Pathway ;
     osdi:hasParameter osdi:BD_ReportProfoundHearingLoss_Risk ;
     osdi:requires osdi:BD_Profound ;
-    osdi:overridesPathway osdi:BD_ReportPartialHearingLoss_Pathway ;
     osdi:hasOnsetAge osdi:BD_Age1 ;
     osdi:hasEndAge osdi:BD_Age2 ;
-    osdi:hasDescription "Onset of hearing loss in an untreated profound case, which takes precedence over that of the partial cases, in the second year of life, when it becomes evident (an assumption of the report)" ;
+    osdi:hasDescription "Onset of hearing loss in an untreated profound case, in the second year of life, when it becomes evident (an assumption of the report)" ;
     osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
@@ -1925,9 +1924,10 @@ osdi:BD_ReportPartialHearingLoss_Risk_Uncertainty rdf:type owl:NamedIndividual ,
 osdi:BD_ReportPartialHearingLoss_Pathway rdf:type owl:NamedIndividual ,
         osdi:Pathway ;
     osdi:hasParameter osdi:BD_ReportPartialHearingLoss_Risk ;
+    osdi:requires osdi:BD_Partial ;
     osdi:hasOnsetAge osdi:BD_Age1 ;
     osdi:hasEndAge osdi:BD_Age2 ;
-    osdi:hasDescription "Onset of hearing loss in an untreated case, unless it is profound, in the second year of life, when it becomes evident (an assumption of the report)" ;
+    osdi:hasDescription "Onset of hearing loss in an untreated partial case, in the second year of life, when it becomes evident (an assumption of the report)" ;
     osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 

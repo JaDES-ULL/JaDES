@@ -22,6 +22,7 @@ import es.ull.simulation.hta.progression.DiseaseProgression;
  * <li>D29: Severe (0.3) or Mild; within Severe, SevereA (0.6) or SevereB; within Mild, the coexistent MildX (0.5). As the tree S26 and S30.</li>
  * <li>D30: DevC (0.5) is a sub-development of DevA (0.4) and DevB (0.5), which appears once with any of them: (1 - 0.6 * 0.5) * 0.5 = 0.35, as the
  * tree S28: with both parents, it is drawn once (the pathway of one parent overrides that of the other). DevA1 has no risk and an initial proportion of 0.4 within DevA: 0.16, as the tree S31.</li>
+ * <li>D74: DevC is a sub-development of DevA (0.5) and DevB (0.5), with a pathway that requires each of them (0.5 and 0.3), which only compete with both parents: 0.65. As the tree R28.</li>
  * </ul>
  * The tolerance of the proportions is about four standard errors.
  */
@@ -33,11 +34,13 @@ public class TestDESSubDevelopments {
 
 	private Run d29;
 	private Run d30;
+	private Run d74;
 
 	@BeforeAll
 	public void setUp() throws Exception {
 		d29 = DESTestSupport.run("D29");
 		d30 = DESTestSupport.run("D30");
+		d74 = DESTestSupport.run("D74");
 	}
 
 	private static DiseaseProgression get(Run run, String code, String name) {
@@ -126,6 +129,34 @@ public class TestDESSubDevelopments {
 		// About 400 patients with both parents: the standard deviation of the proportion is about 0.025
 		assertEquals(0.5, (double) devCWithBoth / withBoth, 0.1, "Proportion of DevC among the patients with DevA and DevB");
 		assertEquals(0.35, proportion(d30.comparatorPatients(), devC), PROPORTION_TOLERANCE, "Proportion of DevC");
+	}
+
+	@Test
+	@DisplayName("D74. A pathway that requires one of the parents only applies with that parent (P-87)")
+	public void pathwaysThatRequireOneOfTheParents() {
+		final DiseaseProgression devA = get(d74, "D74", "DevA");
+		final DiseaseProgression devB = get(d74, "D74", "DevB");
+		final DiseaseProgression devC = get(d74, "D74", "DevC");
+		// About 500 patients in each group: the standard deviation of the proportion is at most 0.0225
+		assertEquals(0.5, proportionWithin(d74, devC, devA, true, devB, false), 0.09, "Proportion of DevC with only DevA");
+		assertEquals(0.3, proportionWithin(d74, devC, devA, false, devB, true), 0.09, "Proportion of DevC with only DevB");
+		assertEquals(0.65, proportionWithin(d74, devC, devA, true, devB, true), 0.09, "Proportion of DevC with both parents: 1 - 0.5 * 0.7");
+		assertEquals(0.0, proportionWithin(d74, devC, devA, false, devB, false), "Proportion of DevC without its parents");
+	}
+
+	/** The proportion of a development among the patients who present, or not, each of two others */
+	private static double proportionWithin(Run run, DiseaseProgression development, DiseaseProgression a, boolean withA, DiseaseProgression b, boolean withB) {
+		int group = 0;
+		int count = 0;
+		for (Patient pat : run.comparatorPatients()) {
+			if (has(pat, a) == withA && has(pat, b) == withB) {
+				group++;
+				if (has(pat, development)) {
+					count++;
+				}
+			}
+		}
+		return (double) count / group;
 	}
 
 	@Test

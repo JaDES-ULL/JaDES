@@ -99,7 +99,7 @@ Test ontologies in `jades-hta/src/test/resources/` (all import `<https://w3id.or
 | `OSDi_test_tree_payoffs.ttl` | P01–P77 (no P16): payoffs, acute manifestations, strategies, guidelines, outcomes, adverse events, horizon, population defaults, instant death, rules of strategies |
 | `OSDi_test_tree_scenarios.ttl` | I01–I04 (I03–I04: target of the interventions in a progression) |
 | `OSDi_test_tree_nbs.ttl` | B01–B09 (newborn screening; checked in `TestHTAExcelGeneration`) |
-| `OSDi_test_tree_pathways.ttl` | R01–R26 (the canonical form in the tree: pathways, windows, death as a transition) |
+| `OSDi_test_tree_pathways.ttl` | R01–R29 (the canonical form in the tree: pathways, windows, death as a transition) |
 | `OSDi_test_tree_malformed.ttl` | N01–N05, N07–N12, N14–N41 (cases that must throw an exception) |
 | `OSDi_test.ttl` | `TestOSDiCompliance`, `TestOntology`, `TestHTAExcelGeneration`, `TestSingleDiseaseAndPopulationDecisionTreeModelGeneration` |
 | `PBD.ttl` | `TestOntology`, `TestHTAExcelGeneration` (newborn screening tree), `TestSingleDiseaseAndPopulationDecisionTreeModelGeneration` |

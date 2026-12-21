@@ -69,7 +69,7 @@ The brainstem evoked potentials are the exception. The Excel model uses a tariff
   - an onset and an end age: from birth to 1 year for the acute ones, from 1 year for the chronic ones;
   - its costs and disutility.
 - The article and the report have their own manifestations (e.g., `BD_Seizures` and `BD_ReportSeizures`), because they describe different degrees of severity.
-- In the report, the probability of a hearing loss depends on the form: the pathway of the profound form requires it, and overrides the general one (`overridesPathway`).
+- In the report, the probability of a hearing loss depends on the form: it has a pathway for each form, which requires it (`requires`).
 - The death of the article is a `DeathTransition` with a probability within the first year of life and the cost of the intensive care unit. The models of the report do not include it.
 - The cognitive deficit has a `LifeExpectancyReductionEffect`. The hearing loss is treated with an `AlternativeCombinationRule` of a cochlear implant (`hasProportionWithinGroup`) or hearing aids. The hearing aids follow a sequential `CompositeGuideline` (every 4 years up to 16, every 6 years thereafter; OSDi 1.4).
 - **The dependency** of the report is an annual cost of each chronic feature: 50 % of 12 monthly benefits.

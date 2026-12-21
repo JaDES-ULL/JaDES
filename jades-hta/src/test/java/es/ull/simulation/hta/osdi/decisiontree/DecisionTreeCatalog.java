@@ -932,6 +932,19 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R27_Experiment", "Death transition of the disease that is not included in the model",
                 leaves("TT_R18_", leaf(0.2, "ManA"), leaf(0.8)),
                 outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
+        // R28: ManZ (100 per year) has a pathway for each parent, 0.2 with DevA (0.3) and 0.4 with DevB (0.5), which only compete with both parents:
+        // 1 - 0.8 * 0.6 = 0.52. {A, Z} 0.15 * 0.2, {B, Z} 0.35 * 0.4, {A, B, Z} 0.15 * 0.52: P(ManZ) = 0.248. Comparator: 65000 + 0.248 * 6500 = 66612.
+        // Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R28_Experiment", "Sub-progression with a pathway that requires each of its coexistent parents",
+                leaves("TT_R28_", leaf(0.03, "DevA", "ManZ"), leaf(0.12, "DevA"), leaf(0.14, "DevB", "ManZ"), leaf(0.21, "DevB"),
+                        leaf(0.078, "DevA", "DevB", "ManZ"), leaf(0.072, "DevA", "DevB"), leaf(0.35)),
+                outcomes(73112.0, 65.0, 55.25), outcomes(66612.0, 65.0, 55.25)));
+        // R29: three alternative parents. ManZ (100 per year) has a risk of 0.1, and a pathway of 0.4 that requires DevB, which replaces it only there:
+        // P(ManZ) = 0.3 * 0.1 + 0.5 * 0.4 + 0.2 * 0.1 = 0.25. Comparator: 65000 + 0.25 * 6500 = 66625. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R29_Experiment", "Sub-progression with a pathway that requires one of its three alternative parents",
+                leaves("TT_R29_", leaf(0.03, "DevA", "ManZ"), leaf(0.27, "DevA"), leaf(0.2, "DevB", "ManZ"), leaf(0.3, "DevB"),
+                        leaf(0.02, "DevC", "ManZ"), leaf(0.18, "DevC")),
+                outcomes(73125.0, 65.0, 55.25), outcomes(66625.0, 65.0, 55.25)));
         // Pathways triggered by the episodes of an acute manifestation with a frequency f, each one with probability p (phase 7.6): rate p * f.
         // R19: ManM always present with 3 episodes per year; ManB (100 per year) with p = 0.01: P = 1 - exp(-0.03 * 65) = 0.8577259284.
         // Comparator: 65000 + P * 6500 = 70575.21853. Assessed: + 6500

@@ -1835,3 +1835,202 @@ osdi:TT_R27_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_R18_ManA_Risk ,
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R27. The knowledge of R18 in another model that does not include its death transition: ManA (lifetime probability 0.2) does not change the life expectancy." .
+
+#  R28. ManZ is a sub-progression of two coexistent developments, with a pathway that requires each of them: 0.2 with DevA (0.3) and 0.4 with DevB (0.5). Each pathway only applies with its parent, and both compete with the two of them.
+
+osdi:TT_R28_DevA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R28_DevA rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R28_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_R28_ManZ .
+
+osdi:TT_R28_DevB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevB" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R28_DevB rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R28_DevB_Risk ;
+    osdi:hasSubProgression osdi:TT_R28_ManZ .
+
+osdi:TT_R28_ManZ_InDevA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManZ with DevA" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R28_ManZ_InDevA rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R28_DevA ;
+    osdi:hasTransitionRisk osdi:TT_R28_ManZ_InDevA_Risk .
+
+osdi:TT_R28_ManZ_InDevB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManZ with DevB" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TT_R28_ManZ_InDevB rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R28_DevB ;
+    osdi:hasTransitionRisk osdi:TT_R28_ManZ_InDevB_Risk .
+
+osdi:TT_R28_ManZ_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManZ" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R28_ManZ rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R28_ManZ_InDevA , osdi:TT_R28_ManZ_InDevB ;
+    osdi:hasCost osdi:TT_R28_ManZ_Cost .
+
+osdi:TT_R28_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R28_InterventionTreat , osdi:TT_R28_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R28_DevA , osdi:TT_R28_DevB , osdi:TT_R28_ManZ .
+
+osdi:TT_R28_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R28_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R28_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R28_Model ;
+    osdi:hasDescription "ManZ is a sub-progression of two coexistent developments, with a pathway that requires each of them: 0.2 with DevA (0.3) and 0.4 with DevB (0.5). Each pathway only applies with its parent, and both compete with the two of them." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R28_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R28_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R28_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R28_DevA ,
+        osdi:TT_R28_DevA_Risk ,
+        osdi:TT_R28_DevB ,
+        osdi:TT_R28_DevB_Risk ,
+        osdi:TT_R28_Disease ,
+        osdi:TT_R28_InterventionNone ,
+        osdi:TT_R28_InterventionTreat ,
+        osdi:TT_R28_ManZ ,
+        osdi:TT_R28_ManZ_Cost ,
+        osdi:TT_R28_ManZ_InDevA ,
+        osdi:TT_R28_ManZ_InDevA_Risk ,
+        osdi:TT_R28_ManZ_InDevB ,
+        osdi:TT_R28_ManZ_InDevB_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R28. ManZ is a sub-progression of two coexistent developments, with a pathway that requires each of them: 0.2 with DevA (0.3) and 0.4 with DevB (0.5). Each pathway only applies with its parent, and both compete with the two of them." .
+
+#  R29. ManZ is a sub-progression of three alternative developments (DevA 0.3, DevB 0.5, DevC 0.2): its risk is 0.1, but 0.4 with DevB, the only parent that its pathway requires.
+
+osdi:TT_R29_DevA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R29_DevA rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R29_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_R29_ManZ .
+
+osdi:TT_R29_DevB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevB" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R29_DevB rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R29_DevB_Risk ;
+    osdi:hasSubProgression osdi:TT_R29_ManZ .
+
+osdi:TT_R29_DevC_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevC" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R29_DevC rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R29_DevC_Risk ;
+    osdi:hasSubProgression osdi:TT_R29_ManZ .
+
+osdi:TT_R29_ManZ_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManZ, unless a pathway applies" ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TT_R29_ManZ_InDevB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManZ with DevB" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TT_R29_ManZ_InDevB rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:requires osdi:TT_R29_DevB ;
+    osdi:hasTransitionRisk osdi:TT_R29_ManZ_InDevB_Risk .
+
+osdi:TT_R29_ManZ_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManZ" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R29_ManZ rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R29_ManZ_Risk , osdi:TT_R29_ManZ_InDevB ;
+    osdi:hasCost osdi:TT_R29_ManZ_Cost .
+
+osdi:TT_R29_Forms rdf:type owl:NamedIndividual , osdi:AlternativeCombinationRule ;
+    osdi:affectsProgressionElement osdi:TT_R29_DevA , osdi:TT_R29_DevB , osdi:TT_R29_DevC ;
+    osdi:hasNullProgression "false"^^xsd:boolean .
+
+osdi:TT_R29_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R29_InterventionTreat , osdi:TT_R29_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R29_DevA , osdi:TT_R29_DevB , osdi:TT_R29_DevC , osdi:TT_R29_ManZ .
+
+osdi:TT_R29_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R29_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R29_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R29_Model ;
+    osdi:hasDescription "ManZ is a sub-progression of three alternative developments (DevA 0.3, DevB 0.5, DevC 0.2): its risk is 0.1, but 0.4 with DevB, the only parent that its pathway requires." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R29_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R29_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R29_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R29_DevA ,
+        osdi:TT_R29_DevA_Risk ,
+        osdi:TT_R29_DevB ,
+        osdi:TT_R29_DevB_Risk ,
+        osdi:TT_R29_DevC ,
+        osdi:TT_R29_DevC_Risk ,
+        osdi:TT_R29_Disease ,
+        osdi:TT_R29_Forms ,
+        osdi:TT_R29_InterventionNone ,
+        osdi:TT_R29_InterventionTreat ,
+        osdi:TT_R29_ManZ ,
+        osdi:TT_R29_ManZ_Cost ,
+        osdi:TT_R29_ManZ_InDevB ,
+        osdi:TT_R29_ManZ_InDevB_Risk ,
+        osdi:TT_R29_ManZ_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R29. ManZ is a sub-progression of three alternative developments (DevA 0.3, DevB 0.5, DevC 0.2): its risk is 0.1, but 0.4 with DevB, the only parent that its pathway requires." .
