@@ -14,8 +14,11 @@ The example represents in OSDi the knowledge behind both models ([vallejotorres2
 | Experiment | Model | Type | Content |
 | --- | --- | --- | --- |
 | `BD_ExperimentArticle` | `BD_ModelArticle` | Decision tree | The base case of the article, in USD of 2013 |
-| `BD_ExperimentReport` | `BD_ModelReport` | Decision tree | The base case of the report, in EUR of 2013 |
+| `BD_ExperimentReportBasqueCountry` | `BD_ModelReportBasqueCountry` | Decision tree | The base case of the report with the cost of the screening test in the Basque Country, in EUR of 2013 |
+| `BD_ExperimentReportGalicia` | `BD_ModelReportGalicia` | Decision tree | The same, with the cost of the screening test in Galicia |
 | `BD_ExperimentKnowledge` | `BD_ModelKnowledge` | Discrete event simulation | The article without its assumption on the clinical detection, in USD of 2013 |
+
+The trees cover three contexts: Spain (the article), the Basque Country and Galicia (the report). The two models of the report only differ in the cost of the screening test: 1.85 EUR in the Basque Country, an estimate for a region that does not screen for BD, and 0.90 EUR in Galicia, which does since 1987. The report uses the former, more conservative, in the rest of its analyses.
 
 ## The knowledge
 
@@ -37,7 +40,7 @@ The example represents in OSDi the knowledge behind both models ([vallejotorres2
 | --- | --- | --- |
 | Costs | USD of 2013 | EUR of 2013 |
 | Perspective | National Health Service | National Health Service and System for Autonomy and Care for Dependency |
-| Cost of a screening test | 1.21 USD (0.89 EUR) | 1.85 EUR |
+| Cost of a screening test | 1.21 USD (0.89 EUR) | 1.85 EUR (Basque Country) or 0.90 EUR (Galicia) |
 | Seizures (profound; partial) | 0.564; none | 0.5575; 0.5575 |
 | Hypotonia (profound; partial) | 0.457; none | 0.5; none |
 | Skin problems (profound; partial) | 0.41; none | 0.3429; 0.3429 |
@@ -67,7 +70,7 @@ The brainstem evoked potentials are the exception. The Excel model uses a tariff
   - its costs and disutility.
 - The article and the report have their own manifestations (e.g., `BD_Seizures` and `BD_ReportSeizures`), because they describe different degrees of severity.
 - In the report, the probability of a hearing loss depends on the form: the pathway of the profound form requires it, and overrides the general one (`overridesPathway`).
-- The death of the article is a `DeathTransition` with a probability within the first year of life and the cost of the intensive care unit. The model of the report does not include it.
+- The death of the article is a `DeathTransition` with a probability within the first year of life and the cost of the intensive care unit. The models of the report do not include it.
 - The cognitive deficit has a `LifeExpectancyReductionEffect`. The hearing loss is treated with an `AlternativeCombinationRule` of a cochlear implant (`hasProportionWithinGroup`) or hearing aids. The hearing aids follow a sequential `CompositeGuideline` (every 4 years up to 16, every 6 years thereafter; OSDi 1.4).
 - **The dependency** of the report is an annual cost of each chronic feature: 50 % of 12 monthly benefits.
 - **The screening.** The screening arm is a `ScreeningIntervention` that replaces the detection of BD with the screening test (`StrategyReplacementEffect`).
@@ -78,13 +81,14 @@ The brainstem evoked potentials are the exception. The Excel model uses a tariff
 - **The management** is a `CoexistentCombinationRule` of biotin (a `LineOfTherapy` with a daily or weekly `Guideline`) and the follow-up (a `FollowUpStrategy` with its costs at the diagnosis and an annual or biennial `Guideline`), in each form.
 - **The assumption on the detection** is an `Effect` of the screening that cancels the risks of the symptoms and the death (`BD_EarlyDetectionEffect`). The models of the article and the report include it. The knowledge model has instead the treatment with biotin (`BD_BiotinEffect`), which prevents the symptoms and the death that have not happened yet when it starts, whatever the way of detection.
 - **What the models share.** The disease, its forms, the population, the screening, the management and the interventions are the same individuals. Where they need different values, they refer to those of every model (e.g., two costs of a visit), and each model only uses those it includes. The individuals that only the report uses start with `BD_Report`.
+- **The contexts of the report** are two models that include the same individuals, except the cost of the screening test (`BD_ReportScreeningTestCostBasqueCountry` or `BD_ReportScreeningTestCostGalicia`). `hasGeographicalContext` declares the context of both models and costs.
 
 ## What OSDi cannot represent
 
-- **The sensitivity analyses and the scenarios:** OSDi has no concept of scenario or perspective. The example only has the base cases. It leaves out:
+- **The sensitivity analyses and the scenarios:** OSDi has no concept of scenario or perspective, so each one needs its own model or experiment, as the two contexts of the report. The example only has the base cases. It leaves out:
   - in the article, the scenarios with symptomatic partial cases, disability and productivity;
-  - in the report, the losses of productivity (table 11), the cost of the test in Galicia (table 10) and the other two methods to combine utilities.
-- **The probabilistic analyses.** The example declares the distributions of the main parameters, but not all those of the original models.
+  - in the report, the losses of productivity (table 11) and the other two methods to combine utilities.
+- **The probabilistic analyses.** The example declares the distributions of the main parameters, but not all those of the original models. The cost of the test in Galicia has no distribution, because the report only does its probabilistic analysis with the cost of the Basque Country.
 
 ## Results of the article and known differences
 
@@ -102,7 +106,7 @@ Costs in USD of 2013 per newborn: those of the article for 450 000 newborns, div
 
 The rest of the differences are explained, and `expected-results.json` declares tolerances that cover them: 1 % for the cost of each arm, 2 % for the incremental cost and 5 % for the incremental QALYs and the ICER.
 
-- **The discount of the utilities.** The Excel model counts the utility of each year at its start (`uSalud+PV(Descuento,Años-1,-uSalud)`), and its costs at the end. JaDES counts every annual payoff at the end of the year. All the QALYs of JaDES are those of the Excel model divided by 1.03, which lowers the incremental QALYs by 2.9 %.
+- **The discount of the utilities.** The Excel model counts the utility of each year at its start (`uSalud+PV(Descuento,Años-1,-uSalud)`), and its costs at the end. JaDES counts every annual payoff at the end of the year. All the QALYs of JaDES are those of the Excel model divided by 1.03, which lowers the incremental QALYs by 2.9 %. The rest of their difference is the combination of the disutilities of the acute and the chronic features, as in the report (see below).
 - **The follow-up of the partial cases.** The Excel model subtracts the biotin from the annual cost of the follow-up of the partial cases instead of adding it: `PV(Descuento,Años,(-((…)/2)+(cBiotin*ruBio_par)))`. JaDES adds it: +390 USD per partial case detected, the whole difference of the screening arm.
 - **The clinical diagnosis of the late symptoms.** The Excel model charges the diagnosis and the lifelong management from birth to every symptomatic case. In OSDi, a case is diagnosed when its first symptom appears. A case whose only symptoms are chronic is diagnosed at 1 year of age: −940 USD per case.
 - **The follow-up with a cognitive deficit** ends with the reduced life expectancy in JaDES. The Excel model charges it for 82.27 years: about −892 USD per case.
@@ -112,26 +116,49 @@ The rest of the differences are explained, and `expected-results.json` declares 
 
 ## Results of the report and known differences
 
-| Measure | Report (table 9) | JaDES | Difference |
-| --- | --- | --- | --- |
-| Cost, screening | 2.53 | 2.539 | +0.4 % |
-| Cost, no screening | 3.96 | 3.884 | −1.9 % |
-| Incremental cost | −1.43 | −1.345 | +0.085 EUR |
-| Incremental QALYs | 0.00015 | 0.000146 | Within the rounding |
+| Context | Measure | Report | JaDES | Difference |
+| --- | --- | --- | --- | --- |
+| Basque Country (table 9) | Cost, screening | 2.53 | 2.539 | +0.4 % |
+| | Cost, no screening | 3.96 | 3.884 | −1.9 % |
+| | Incremental cost | −1.43 | −1.345 | +0.085 EUR |
+| | Incremental QALYs | 0.00015 | 0.000146 | Within the rounding |
+| Galicia (table 10) | Cost, screening | 1.58 | 1.585 | +0.3 % |
+| | Cost, no screening | 3.96 | 3.884 | −1.9 % |
+| | Incremental cost | −2.38 | −2.299 | +0.081 EUR |
+| | Incremental QALYs | 0.00015 | 0.000146 | Within the rounding |
 
-Costs in EUR of 2013 per newborn. The screening dominates in both, so there is no ICER. The tolerances are 1 % and 3 % for the costs of the arms, 8 % for the incremental cost, and the rounding of the table for the QALYs. The original model of the report was not available, so its decisions are inferred from the text and the results:
+Costs in EUR of 2013 per newborn. The screening dominates in every case, so there is no ICER. The tolerances are 1 % and 3 % for the costs of the arms, 8 % (Basque Country) and 5 % (Galicia) for the incremental cost, and the rounding of the tables for the QALYs.
 
-- **The dependency is counted for each chronic feature.** The report says that 50 % of the cases with an optic atrophy, a hearing loss or a mental retardation receive the benefit, but not whether a case with several of them receives several. Computed by hand, the arm without screening costs 3.91 EUR if the benefit is counted for each feature, and 3.32 EUR if it is counted once per case. The first one matches the 3.96 EUR of the report.
-- **The cost of the screening test** is the one of the Basque Country, with which the report presents its first results and the following analyses. With the one of Galicia (0.90 EUR), JaDES gives a cost of 1.585 EUR in the screening arm; the report, 1.58 EUR (table 10).
+**The original model.** The Excel model of the report (*Modelo Biotinidasa - Segunda entrega FINAL.xlsm*), with the cost of the test in Galicia, gives 1.565 EUR with screening, 3.958 EUR without it and 0.000154 incremental QALYs. Like the second total of the model of the article, it does not charge the diagnostic tests to the profound cases detected by the screening. With these tests, and the cost of the screening test rounded as in the text (1.85 and 0.90 EUR), its formulas give every cost of tables 9 and 10: 2.531 and 1.577 EUR with screening, 3.958 EUR without it, and differences of −1.427 and −2.381 EUR.
+
+The differences with JaDES are explained by the formulas of the Excel model. In the arm with screening:
+
+- **The follow-up of the partial cases.** The Excel model subtracts the biotin from its annual cost instead of adding it, as in the article: +0.008 EUR in JaDES, the whole difference (and +0.007 EUR in the arm without screening).
+
+In the arm without screening (−0.073 EUR in all):
+
+- **The dependency** (−0.061 EUR). The Excel model charges the benefits for 82.27 years, also to the cases with a cognitive deficit, who live 9.6 years less (−0.052 EUR), and counts one year too many, since they start at 1 year of age (−0.009 EUR). JaDES charges them from 1 year of age to the death.
+- **The other costs of the cases with a cognitive deficit** (−0.009 EUR). The Excel model also charges for 82.27 years the follow-up, the hearing aids and the annual care of a hearing loss or an optic atrophy. It only shortens the care of the cognitive deficit itself.
+- **The hearing aids** (−0.008 EUR). JaDES spreads the cost of each replacement over its period (−0.011 EUR). The Excel model discounts them one year too many (+0.003 EUR).
+- **The clinical diagnosis of the chronic features** (−0.003 EUR). As in the article, the Excel model charges it at birth, and JaDES when the first symptom appears.
+
+In the incremental QALYs (0.000154 in the Excel model, 0.000146 in JaDES):
+
+- **The discount of the utilities** (−2.9 %). As in the article, the Excel model counts the utility of each year at its start, and JaDES at its end.
+- **The combination of the disutilities** (−1.9 %). The Excel model takes the lowest utility of each period: that of the acute features in the first year of life, and that of the chronic ones thereafter. The decision tree of JaDES compares the totals of the whole life, so it ignores the acute features of the cases with a chronic one.
+
+Other decisions of the report:
+
+- **The dependency is counted for each chronic feature.** The report does not say it, but the Excel model adds the benefit to the cost of each of them.
 - **The combination of utilities** is the method of the minimum. With the additive one, JaDES gives 0.000174 incremental QALYs; the report, 0.00017.
-- **The absolute QALYs are not compared.** The report gives 62.63 QALYs per newborn. With a discount of 3 %, 82.27 years in perfect health are 30.4 QALYs, so its absolute QALYs do not seem to be discounted, unlike its incremental ones.
-- **The hearing aids, and the clinical diagnosis and follow-up of the chronic features,** differ as in the article: −0.02 EUR in the arm without screening. The rest of its difference (−0.05 EUR) is not explained.
-- **The funduscopy** has no unit cost in the report. Its annual control has the cost of the visual acuity test.
+- **The absolute QALYs are not compared.** The report gives 62.63 QALYs per newborn, the sum of the two trees of the Excel model (profound and partial), each with the whole population: 2 × 31.32. The incremental ones are not affected.
+- **The funduscopy** has no unit cost in the report. The Excel model gives it the one that the report calls visual acuity test, as the example does.
+- **The brainstem evoked potentials** cost 322.49 EUR in the report, the tariff updated to 2013, and 298.05 EUR in the Excel model, that of 2010. The example uses the former: +0.0005 EUR.
 - **The table with the losses of productivity** (table 11, not represented) is inconsistent: its costs (2.69 and 10.69 EUR) do not give its difference (−9.12 EUR).
 
 ## How JaDES generates it
 
-- **Decision trees** (`BD_ExperimentArticle` and `BD_ExperimentReport`): reproduce the results within the declared tolerances. The cases that are not detected by the screening (none in the base cases, since the sensitivity is 1) would be diagnosed clinically, as without screening. The annual evaluations of the follow-up are counted from the diagnosis: as every annual payoff, the cost of each year is counted at its end, so the first evaluation is counted 1 year after the diagnosis, as in the Excel model of the article.
+- **Decision trees** (`BD_ExperimentArticle`, `BD_ExperimentReportBasqueCountry` and `BD_ExperimentReportGalicia`): reproduce the results within the declared tolerances. The cases that are not detected by the screening (none in the base cases, since the sensitivity is 1) would be diagnosed clinically, as without screening. The annual evaluations of the follow-up are counted from the diagnosis: as every annual payoff, the cost of each year is counted at its end, so the first evaluation is counted 1 year after the diagnosis, as in the Excel model of the article.
 - **Discrete event simulation** (`BD_ExperimentKnowledge`): not validated yet.
 
 ## Notes

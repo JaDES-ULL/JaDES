@@ -62,7 +62,7 @@
       ]
     },
     {
-      "experiment": "BD_ExperimentReport",
+      "experiment": "BD_ExperimentReportBasqueCountry",
       "modelType": "decisionTree",
       "currency": "EUR",
       "year": 2013,
@@ -108,6 +108,56 @@
             "absolute": 5e-06
           },
           "where": "Vallejo Torres et al. (2013), table 9, method of the minimum: 0.00015 QALYs per newborn; the tolerance is the rounding of the table"
+        }
+      ]
+    },
+    {
+      "experiment": "BD_ExperimentReportGalicia",
+      "modelType": "decisionTree",
+      "currency": "EUR",
+      "year": 2013,
+      "arms": {
+        "assessed": "BD_InterventionScreening",
+        "comparator": "BD_InterventionNoScreening"
+      },
+      "values": [
+        {
+          "arm": "assessed",
+          "measure": "cost",
+          "value": 1.58,
+          "source": "published",
+          "tolerance": {
+            "relative": 0.01
+          },
+          "where": "Vallejo Torres et al. (2013), table 10 (base case, cost of the test in Galicia), EUR per newborn"
+        },
+        {
+          "arm": "comparator",
+          "measure": "cost",
+          "value": 3.96,
+          "source": "published",
+          "tolerance": {
+            "relative": 0.03
+          },
+          "where": "Vallejo Torres et al. (2013), table 10 (base case, cost of the test in Galicia), EUR per newborn; the differences are explained in the README"
+        },
+        {
+          "measure": "incrementalCost",
+          "value": -2.38,
+          "source": "published",
+          "tolerance": {
+            "relative": 0.05
+          },
+          "where": "Vallejo Torres et al. (2013), table 10 (base case, cost of the test in Galicia), EUR per newborn; the tolerance is the sum of those of both arms, relative to a difference smaller than them"
+        },
+        {
+          "measure": "incrementalQalys",
+          "value": 0.00015,
+          "source": "published",
+          "tolerance": {
+            "absolute": 5e-06
+          },
+          "where": "Vallejo Torres et al. (2013), table 10, method of the minimum: 0.00015 QALYs per newborn; the tolerance is the rounding of the table"
         }
       ]
     }

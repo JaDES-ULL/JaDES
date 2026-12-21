@@ -79,7 +79,7 @@ Tree tests load each ontology once (`DecisionTreeTestSupport.loadModel`) and eva
 | Example | Content |
 |---|---|
 | `evans1997-migraine` | Evans et al. (1997), sumatriptan versus caffeine/ergotamine for migraine attacks |
-| `vallejotorres2015-biotinidase` | Vallejo-Torres et al. (2015), newborn screening for biotinidase deficiency. `BD_ModelArticle` (tree, in USD, with the assumption of the article; reproduces its results with differences explained in its README), `BD_ModelReport` (tree, in EUR; the report of 2013 from which the article derives) and `BD_ModelKnowledge` (DES, without the assumption; pending, P-17) |
+| `vallejotorres2015-biotinidase` | Vallejo-Torres et al. (2015), newborn screening for biotinidase deficiency. `BD_ModelArticle` (tree, in USD, with the assumption of the article; reproduces its results with differences explained in its README), `BD_ModelReportBasqueCountry` and `BD_ModelReportGalicia` (trees, in EUR; the report of 2013 from which the article derives, with the cost of the screening test of each region) and `BD_ModelKnowledge` (DES, without the assumption; pending, P-17) |
 | `coco2007-otitis` | Coco (2007), acute otitis media in children, four arms. Represented in OSDi; not generated yet (`"status": "pending"`, skipped by `TestValidationExamples`; P-12) |
 
 ## Tests
