@@ -7,9 +7,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.OptionalDouble;
+import java.util.Set;
 
 import org.apache.poi.ss.SpreadsheetVersion;
 import org.apache.poi.ss.usermodel.Cell;
@@ -69,6 +72,8 @@ public final class ExtremeValueVerifier {
     public static final double TOLERANCE = 1e-9;
     /** Increment of the discount rates of the model in the second step of {@link ExtremeValueScenario#NO_DISCOUNT} */
     static final double DISCOUNT_INCREMENT = 0.03;
+    /** Increment of the costs and utilities that must not matter in {@link ExtremeValueScenario#IMPOSSIBLE_STRATEGY_RESULTS} */
+    static final double PAYOFF_INCREMENT = 0.25;
     /** Maximum number of cells with an error, or of probabilities out of range, listed in the details of a scenario */
     private static final int MAX_LISTED_CELLS = 5;
     /** Names of the results of each arm, in the order of {@link Model.PayoffType} */
@@ -151,6 +156,7 @@ public final class ExtremeValueVerifier {
         perfectHealth(report, session, roles, arms);
         noDiseaseRisk(report, session, roles, arms);
         certainDiseaseRisk(report, session, roles);
+        strategyResults(report, session, roles, arms);
         neutralEffects(report, session, roles, arms);
         identicalArms(report);
         swappedArms(report, arms, base);
@@ -294,6 +300,116 @@ public final class ExtremeValueVerifier {
             riskDetails.forEach(detail -> details.add(detail.startsWith(NOT_CHECKED) ? detail : name + " = 1: " + detail));
         }
         report.add(ExtremeValueScenario.CERTAIN_DISEASE_RISK, status(details), details);
+    }
+
+    /**
+     * {@link ExtremeValueScenario#CERTAIN_STRATEGY_RESULTS} and {@link ExtremeValueScenario#IMPOSSIBLE_STRATEGY_RESULTS}: both use the same values, one
+     * option of a choice at a time
+     */
+    private void strategyResults(VerificationReport report, Session session, ParameterRoles roles, List<String> arms) {
+        final StrategyChoices choices = roles.getStrategyChoices();
+        final Set<String> certainDetails = new LinkedHashSet<>();
+        final Set<String> impossibleDetails = new LinkedHashSet<>();
+        choices.getNotChecked().forEach(reason -> certainDetails.add(NOT_CHECKED + reason));
+        boolean applied = false;
+        boolean payoffsChanged = false;
+        for (StrategyChoices.Setting setting : choices.getSettings()) {
+            final Optional<String> outOfRange = subtractedOutOfRange(session, setting);
+            if (outOfRange.isPresent()) {
+                certainDetails.add(NOT_CHECKED + setting.name() + ", since " + outOfRange.get());
+                continue;
+            }
+            applied = true;
+            final List<String> details = new ArrayList<>();
+            // Read before any change: these risks may be calculated from the ones of the setting
+            final Map<String, Double> unchanged = new LinkedHashMap<>();
+            setting.unchanged().stream().filter(session::isDefined).forEach(risk -> unchanged.put(risk, session.getNumber(risk)));
+            session.setAll(unchanged, details);
+            session.setAll(setting.certain(), 1.0, details);
+            session.setAll(setting.impossible(), 0.0, details);
+            session.checkCells(details);
+            details.forEach(detail -> certainDetails.add(detail.startsWith(NOT_CHECKED) ? detail : setting.name() + " is certain: " + detail));
+            setting.notChecked().forEach(reason -> impossibleDetails.add(NOT_CHECKED + reason));
+            if (!setting.irrelevantPayoffs().isEmpty()) {
+                if (status(details) == Status.FAILED) {
+                    impossibleDetails.add(NOT_CHECKED + setting.name() + ", which fails when it is certain");
+                }
+                else {
+                    payoffsChanged = true;
+                    final List<String> payoffDetails = new ArrayList<>();
+                    checkIrrelevantPayoffs(session, setting, arms, payoffDetails);
+                    impossibleDetails.addAll(payoffDetails);
+                }
+            }
+            session.restore();
+        }
+        addStrategyResults(report, ExtremeValueScenario.CERTAIN_STRATEGY_RESULTS, certainDetails, applied,
+            "The strategies have no outcome, adverse event or alternative with a probability");
+        addStrategyResults(report, ExtremeValueScenario.IMPOSSIBLE_STRATEGY_RESULTS, impossibleDetails, payoffsChanged,
+            "No cost or utility belongs only to an outcome, adverse event or alternative that can be made impossible");
+    }
+
+    /**
+     * Returns the reason why an effect that subtracts its magnitude from a risk (a risk difference) would turn a risk of 0 or 1 into a value out of
+     * [0, 1], which is not truncated (OSDi-D3, P-69), so the scenario has no meaning
+     * @param session The session, without changes
+     * @param setting The certain and impossible results
+     * @return The reason, or empty if no effect does it
+     */
+    private static Optional<String> subtractedOutOfRange(Session session, StrategyChoices.Setting setting) {
+        for (Map.Entry<String, Set<String>> risk : setting.subtracted().entrySet()) {
+            final boolean certain = setting.certain().contains(risk.getKey());
+            for (String magnitude : risk.getValue()) {
+                if (session.isDefined(magnitude) && (certain ? session.getNumber(magnitude) < 0.0 : session.getNumber(magnitude) > 0.0)) {
+                    return Optional.of("subtracting " + magnitude + " from " + risk.getKey() + " = " + (certain ? 1 : 0) + " gives a value out of [0, 1]");
+                }
+            }
+        }
+        return Optional.empty();
+    }
+
+    /**
+     * Adds the result of a scenario on the results of the strategies to the report
+     * @param report The report
+     * @param scenario The scenario
+     * @param details The details of the scenario
+     * @param applied True if some value was checked
+     * @param reason Why the scenario is not applicable, if nothing was checked
+     */
+    private static void addStrategyResults(VerificationReport report, ExtremeValueScenario scenario, Set<String> details, boolean applied, String reason) {
+        final List<String> list = new ArrayList<>(details);
+        if (applied) {
+            report.add(scenario, status(list), list);
+        }
+        else {
+            list.add(0, reason);
+            report.add(scenario, Status.NOT_APPLICABLE, list);
+        }
+    }
+
+    /**
+     * Changes the costs and utilities that belong only to impossible results of the strategies, and checks that no result changes
+     * @param session The session, with the values that make the results impossible
+     * @param setting The certain and impossible results
+     * @param arms The names of the arms
+     * @param details The details of the scenario, where the differences are added
+     */
+    private static void checkIrrelevantPayoffs(Session session, StrategyChoices.Setting setting, List<String> arms, List<String> details) {
+        final Map<String, double[]> before = session.results(arms);
+        for (String payoff : setting.irrelevantPayoffs()) {
+            if (session.isDefined(payoff)) {
+                session.set(payoff, session.getNumber(payoff) + PAYOFF_INCREMENT);
+            }
+        }
+        final Map<String, double[]> after = session.results(arms);
+        for (String arm : arms) {
+            for (int p = 0; p < PAYOFF_NAMES.length; p++) {
+                if (!close(before.get(arm)[p], after.get(arm)[p])) {
+                    details.add(String.format("%s is certain: %s of %s change from %s to %s with %s", setting.name(), PAYOFF_NAMES[p], arm,
+                        before.get(arm)[p], after.get(arm)[p], String.join(", ", setting.irrelevantPayoffs())));
+                }
+            }
+        }
     }
 
     /**
@@ -535,6 +651,15 @@ public final class ExtremeValueVerifier {
             final Sheet sheet = workbook.getSheet(reference.getSheetName());
             final Row row = sheet.getRow(reference.getRow()) == null ? sheet.createRow(reference.getRow()) : sheet.getRow(reference.getRow());
             return row.getCell(reference.getCol()) == null ? row.createCell(reference.getCol()) : row.getCell(reference.getCol());
+        }
+
+        /**
+         * Returns true if the workbook defines a name
+         * @param name The name
+         * @return true if the workbook defines the name
+         */
+        boolean isDefined(String name) {
+            return workbook.getName(name) != null;
         }
 
         /**

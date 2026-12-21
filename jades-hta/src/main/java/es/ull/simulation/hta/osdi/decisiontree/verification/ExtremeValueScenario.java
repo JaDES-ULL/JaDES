@@ -16,6 +16,10 @@ public enum ExtremeValueScenario {
     NO_DISEASE_RISK("No disease risk", "Both arms have the same life years and QALYs"),
     /** Every risk of the progression of the disease that is a probability is set to 1 */
     CERTAIN_DISEASE_RISK("Certain disease risk", "No error cell and every probability of the tree in [0, 1]"),
+    /** Each outcome, adverse event or alternative of the strategies is made certain, one at a time, and the rest of options of its choice impossible */
+    CERTAIN_STRATEGY_RESULTS("Certain strategy results", "No error cell, and every probability of the tree in [0, 1] and adding up to 1"),
+    /** As before, and the costs and utilities that belong only to the impossible options are changed */
+    IMPOSSIBLE_STRATEGY_RESULTS("Impossible strategy results", "The costs and utilities of an impossible outcome, adverse event or alternative do not change any result"),
     /** The magnitude of every effect is set to its neutral value */
     NEUTRAL_EFFECTS("Neutral effects", "The incremental life years and QALYs are 0"),
     /** The tree is generated with the comparator in both arms */

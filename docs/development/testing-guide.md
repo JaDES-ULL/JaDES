@@ -521,7 +521,7 @@ mvn -pl jades-core test -Dtest=TestWFP -Djades.test.trace=true
 
 ### Extreme Value Verification of the Decision Trees
 
-`ExtremeValueVerifier` (`jades-hta`, [ADR-021](../adr/adr-021-extreme-value-verification.md)) checks the Excel model of a decision tree with extreme values: no discount, zero costs, perfect health, no or certain disease risk, neutral effects, and identical or swapped arms. The tests use it in two places:
+`ExtremeValueVerifier` (`jades-hta`, [ADR-021](../adr/adr-021-extreme-value-verification.md)) checks the Excel model of a decision tree with extreme values: no discount, zero costs, perfect health, no or certain disease risk, certain and impossible results of the strategies ([ADR-023](../adr/adr-023-extreme-values-of-strategy-results.md)), neutral effects, and identical or swapped arms. The tests use it in two places:
 
 - `TestExtremeValueVerification` (default suite): the cases of `TestHTAExcelGeneration`, a selection of the catalog of decision trees, and alteration tests that break the workbook on purpose and expect the verification to fail.
 - `TestExtremeValueCatalog` (`validation` profile): every case of the catalog. `TestValidationExamples` also verifies the complete examples.
