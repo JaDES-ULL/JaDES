@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Courses of the latent strategies in newborn screening models of the DES (P-22): the outcomes, adverse events, guidelines and rules of alternative strategies of the disease and its developments start at the diagnosis, or at the onset of a development, if later, instead of being rejected (D62, D66)
 - The DES applies the effects of the fixed strategies without outcomes of a health condition on parameters while they apply: in their arm, from the onset of the condition (or the diagnosis, if it is latent in a newborn screening model) and while it lasts, recomputing risks and death at the diagnosis (P-40, OSDi-D16, D65, D67, D68, D71)
 - Chains of detection strategies in newborn screening models of the DES (P-22): the screening arm follows `followedByStrategy` and the explicit detection outcomes, with the semantics of the tree; each test draws its result with its own common random number, the outcomes pay their one-time payoffs, and their effects on parameters apply for life to the patients whose chain goes through them (D64, D72, D73)
+- Biotinidase example: the report of 2013 from which the article derives, as a second decision tree (`BD_ExperimentReport`). `TestValidationExamples` reads several experiments per example (`experiments` in `expected-results.json`)
 
 ### Changed
 - The own costs of a screening intervention in newborn screening trees follow their category (P-25, `ScreeningInterventionCosts`, shared with the DES): `DiagnosisCat` is ignored with a warning, a cost without category is a cost of the screening with a warning, and any other category (not only `TreatmentCat` and `FollowUpCat`) is an ordinary cost of the intervention with a warning (B11)
@@ -51,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Decision trees reject the effects of a strategy itself (`hasEffect`; `Unsupported`) instead of ignoring them (P-40, N42)
 - The Excel file shows `NONE` as the distribution of a second-order parameter whose uncertainty cannot be represented by a distribution, and warns that its probabilistic analysis uses the expected value, instead of leaving the distribution blank (P-50)
 - The group of a parameter read from OSDi follows its data item type: rates, lifetime probabilities and times to event are risks; relative risks (before, risks), hazard and odds ratios, risk and mean differences, ratios and factors are modifiers; sensitivities, specificities, standard deviations, confidence limits, counts, continuous variables and `DI_Other` are other parameters; only those without data item type stay `UNKNOWN` (P-50). The extreme value verification lists as unclassified every parameter that no scenario changes, whatever its group, instead of only those with an `UNKNOWN` group (P-85)
+- Biotinidase example: the costs of the models of the article (`BD_ModelArticle`, `BD_ModelKnowledge`) are in USD of 2013, as in the article, instead of EUR
 
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)

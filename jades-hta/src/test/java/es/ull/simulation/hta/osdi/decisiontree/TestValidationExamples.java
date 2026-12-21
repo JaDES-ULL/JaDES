@@ -2,6 +2,7 @@ package es.ull.simulation.hta.osdi.decisiontree;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -36,6 +38,10 @@ import es.ull.simulation.hta.osdi.ontology.OSDiTest;
  * Expected values: "published" values are compared with their tolerance, relative to the expected value or absolute (use an absolute tolerance for a
  * value close to 0); values computed by hand ("hand") with the tolerance of the tests (relative 1e-8, absolute below 1). Measures: cost, lifeYears and qalys of an arm (assessed or comparator); incrementalCost, incrementalQalys and icer.
  * </p>
+ * <p>
+ * An example with a single experiment declares it at the top level of its expected-results.json (experiment, modelType, currency, year, arms, values).
+ * An example with several experiments (e.g., two publications about the same problem) lists them in "experiments", each one with those fields.
+ * </p>
  */
 @OSDiTest
 @Tag("validation")
@@ -51,9 +57,10 @@ public class TestValidationExamples {
     private static final List<String> rows = new ArrayList<>();
 
     /**
-     * The folders of the validation examples: those of the examples folder with an expected-results.json file
+     * The experiments of the validation examples, i.e., of the folders with an expected-results.json file: the name of the experiment in the
+     * report, the folder, the whole expected-results.json, and the part of it with the experiment and its values
      */
-    static Stream<Path> examples() throws Exception {
+    static Stream<Arguments> experiments() throws Exception {
         final Path dir = Paths.get(System.getProperty(EXAMPLES_PROPERTY, "examples"));
         assertTrue(Files.isDirectory(dir), "The folder of the validation examples does not exist: " + dir.toAbsolutePath());
         final List<Path> examples = new ArrayList<>();
@@ -61,23 +68,41 @@ public class TestValidationExamples {
             children.filter(p -> Files.isRegularFile(p.resolve("expected-results.json"))).sorted().forEach(examples::add);
         }
         assertFalse(examples.isEmpty(), "No validation example found in " + dir.toAbsolutePath());
-        return examples.stream();
+        final List<Arguments> experiments = new ArrayList<>();
+        for (Path example : examples) {
+            final JsonNode expected = new ObjectMapper().readTree(example.resolve("expected-results.json").toFile());
+            final String name = example.getFileName().toString();
+            if (expected.has("experiments")) {
+                assertFalse(expected.get("experiments").isEmpty(), name + " does not declare any experiment");
+                for (JsonNode experiment : expected.get("experiments")) {
+                    experiments.add(Arguments.of(name + " " + experiment.get("experiment").asText(), example, expected, experiment));
+                }
+            }
+            else {
+                experiments.add(Arguments.of(name, example, expected, expected));
+            }
+        }
+        return experiments.stream();
+    }
+
+    /**
+     * Skips an example represented in OSDi but not generated with JaDES yet (e.g., a format of results that the suite does not read yet)
+     */
+    private static void assumeNotPending(String name, JsonNode expected) {
+        assumeFalse(expected.has("status") && "pending".equals(expected.get("status").asText()),
+            () -> name + " is pending: " + (expected.has("statusNote") ? expected.get("statusNote").asText() : "not generated with JaDES yet"));
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("examples")
+    @MethodSource("experiments")
     @DisplayName("The results of the example reproduce the expected ones")
-    void reproducesExpectedResults(Path example) throws Exception {
-        final JsonNode expected = new ObjectMapper().readTree(example.resolve("expected-results.json").toFile());
-        final String name = example.getFileName().toString();
-        // An example represented in OSDi but not generated with JaDES yet (e.g., a format of results that the suite does not read yet)
-        org.junit.jupiter.api.Assumptions.assumeFalse(expected.has("status") && "pending".equals(expected.get("status").asText()),
-            () -> name + " is pending: " + (expected.has("statusNote") ? expected.get("statusNote").asText() : "not generated with JaDES yet"));
+    void reproducesExpectedResults(String name, Path example, JsonNode expected, JsonNode experiment) throws Exception {
+        assumeNotPending(name, expected);
         final Path ontology = example.resolve(expected.get("ontology").asText());
-        final SingleDiseaseAndPopulationModel model = DecisionTreeTestSupport.loadModelFromFile(ontology, expected.get("experiment").asText());
-        final double[] outcomes = DecisionTreeTestSupport.readExcelOutcomes(model, Paths.get("target", "validation", name + ".xlsm"));
+        final SingleDiseaseAndPopulationModel model = DecisionTreeTestSupport.loadModelFromFile(ontology, experiment.get("experiment").asText());
+        final double[] outcomes = DecisionTreeTestSupport.readExcelOutcomes(model, Paths.get("target", "validation", name.replace(' ', '-') + ".xlsm"));
         final List<String> failures = new ArrayList<>();
-        for (JsonNode value : expected.get("values")) {
+        for (JsonNode value : experiment.get("values")) {
             final String measure = value.get("measure").asText();
             final String arm = value.has("arm") ? value.get("arm").asText() : "";
             final double expectedValue = value.get("value").asDouble();
@@ -114,15 +139,12 @@ public class TestValidationExamples {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("examples")
+    @MethodSource("experiments")
     @DisplayName("The model of the example passes the extreme value verification (ADR-021)")
-    void passesExtremeValueVerification(Path example) throws Exception {
-        final JsonNode expected = new ObjectMapper().readTree(example.resolve("expected-results.json").toFile());
-        final String name = example.getFileName().toString();
-        org.junit.jupiter.api.Assumptions.assumeFalse(expected.has("status") && "pending".equals(expected.get("status").asText()),
-            () -> name + " is pending");
+    void passesExtremeValueVerification(String name, Path example, JsonNode expected, JsonNode experiment) throws Exception {
+        assumeNotPending(name, expected);
         final SingleDiseaseAndPopulationModel model = DecisionTreeTestSupport.loadModelFromFile(example.resolve(expected.get("ontology").asText()),
-            expected.get("experiment").asText());
+            experiment.get("experiment").asText());
         final VerificationReport report = new ExtremeValueVerifier(model, DecisionTreeTestSupport::createWorkbookInMemory).verify();
         assertFalse(report.hasFailures(), report.toString());
     }

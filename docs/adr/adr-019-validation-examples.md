@@ -30,7 +30,7 @@ How each example is written:
 ## Consequences
 
 **Positive:**
-- JaDES is validated against published results: Evans et al. (1997) reproduces the ICER of the article (29,363 vs 29,366 CAD/QALY), and Vallejo-Torres et al. (2015) the original Excel model (ICER +4.7%, with the differences explained in its README).
+- JaDES is validated against published results: Evans et al. (1997) reproduces the ICER of the article (29,363 vs 29,366 CAD/QALY), and Vallejo-Torres et al. (2015) the article (ICER +4.7%) and the report from which it derives (costs per arm within 2%), with the differences explained in its README.
 - The blockers found while modelling real studies drove most of phase 9 (seven changes for the biotinidase example).
 - Users of OSDi get complete, published examples.
 
