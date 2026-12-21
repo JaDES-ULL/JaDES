@@ -25,6 +25,8 @@ import simkit.random.RandomVariate;
 import simkit.random.RandomVariateFactory;
 
 public class OSDiPopulation extends StdPopulation {
+	/** The minimum age of a population that does not declare it: no limit, so that it never changes the age that the population declares (e.g., newborns) */
+	private static final double UNDEFINED_MIN_AGE = 0.0;
 	/** The life expectancy of the population, if it declares it */
 	private ParameterWrapper lifeExpectancyWrapper = null;
 	private final static OSDiLogger log = OSDiLogger.getLogger(OSDiPopulation.class);
@@ -47,8 +49,8 @@ public class OSDiPopulation extends StdPopulation {
 		if (populationWrapper.getMinAge().isPresent()) {
 			setMinAge(populationWrapper.getMinAge().getAsDouble());
 		} else {
-			log.warn(populationWrapper.getShortName(), OSDiDataProperty.HAS_MIN_AGE, "Invalid or not defined minimum age format for population " + populationWrapper.getShortName() + ". Using default value " + super.getMinAge());
-			setMinAge(super.getMinAge());
+			log.warn(populationWrapper.getShortName(), OSDiDataProperty.HAS_MIN_AGE, "Invalid or not defined minimum age format for population " + populationWrapper.getShortName() + ". Using default value " + UNDEFINED_MIN_AGE);
+			setMinAge(UNDEFINED_MIN_AGE);
 		}
 		if (populationWrapper.getMaxAge().isPresent()) {
 			setMaxAge(populationWrapper.getMaxAge().getAsDouble());

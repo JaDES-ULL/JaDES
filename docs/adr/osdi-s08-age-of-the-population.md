@@ -17,7 +17,7 @@ In a discrete event simulation, the nature of the age parameter decides what it 
 - **Second-order:** the uncertainty on the age of the population, used like any other second-order parameter: one value per simulation (its expected value in the base case), which is the age of every patient of the simulation. A warning recommends a first-order age to represent the heterogeneity.
 - **Calculated:** the value of its expression, the same for every patient of a simulation; the parameters it depends on are registered too.
 
-In every case, the age is limited to the minimum and maximum ages of the population.
+In every case, the age is limited to the minimum and maximum ages of the population. A population that does not declare its minimum age has no lower limit other than 0 (since 2026-12-21; before, 18 years, which turned newborns into adults).
 
 ## Consequences
 
@@ -41,4 +41,4 @@ In every case, the age is limited to the minimum and maximum ages of the populat
 
 - P-16 in [pending.md](../pending.md) (removed when done)
 - `OSDiPopulation.initializeAgeVariate`
-- Tests: `TestDESPopulationAge` (cases D21, D22 and D23 of `OSDi_test_des.ttl`)
+- Tests: `TestDESPopulationAge` (cases D21, D22 and D23 of `OSDi_test_des.ttl`) and `TestDESHazards` (H38, without minimum age)

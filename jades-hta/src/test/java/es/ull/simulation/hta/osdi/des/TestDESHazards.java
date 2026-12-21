@@ -487,6 +487,32 @@ public class TestDESHazards {
 		assertEquals(0.2, (double) deadAtStart / run.comparatorPatients().length, 0.02, "Proportion of patients dead at time 0");
 	}
 
+	@Test
+	@DisplayName("H38. A population that declares an age of 0 but no minimum age starts at birth, so what happens in the first year of life happens")
+	public void populationWithoutMinimumAge() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H38");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H38_ManA");
+		for (Patient pat : run.comparatorPatients()) {
+			assertEquals(0.0, pat.getInitAge(), 1e-9, "Initial age of patient " + pat.getIdentifier());
+		}
+		// The whole window (from 0 to 1 year old) is within the horizon: 0.6. With an initial age of 18, the window was over at the start: 0
+		assertEquals(0.6, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA");
+		assertOnsetsBetween(run, manA, 0.0, 1.0);
+	}
+
+	/**
+	 * Checks that the onsets of a progression happen within a window of years since the start of the simulation (tolerance: rounding to days)
+	 */
+	private static void assertOnsetsBetween(DESTestSupport.Run run, DiseaseProgression progression, double start, double end) {
+		final double unitsPerYear = run.model().getSimulationTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(progression) > 0) {
+				final double years = pat.getTimeToDiseaseProgression(progression) / unitsPerYear;
+				assertTrue(years >= start - 0.01 && years <= end + 0.01, progression.name() + " of patient " + pat.getIdentifier() + " appears after " + years + " years");
+			}
+		}
+	}
+
 	private static void assertDeathCosts(DESTestSupport.Run run, double comparatorCost, double assessedCost) {
 		assertEquals(1.0, proportionDead(run.comparatorPatients()), 1e-9, "Proportion of dead patients without the intervention");
 		assertEquals(1.0, proportionDead(run.assessedPatients()), 1e-9, "Proportion of dead patients with the intervention");
