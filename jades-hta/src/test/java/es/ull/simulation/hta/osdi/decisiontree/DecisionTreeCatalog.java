@@ -927,6 +927,11 @@ public final class DecisionTreeCatalog {
         cases.add(tc(PATHWAYS, "TT_R18_Experiment", "Death transition with a constant rate that requires a manifestation",
                 leaves("TT_R18_", leaf(0.2, "ManA"), leaf(0.8)),
                 outcomes(65866.66667, 59.87878788, 50.89696970), outcomes(59878.78788, 59.87878788, 50.89696970)));
+        // R27: the disease of R18 in another model, which does not include the death transition: it must be ignored, so LE = 65 in every leaf.
+        // Comparator: 1000 * 65 = 65000; QALYs 0.85 * 65 = 55.25. Assessed: + 100 * 65 = 71500
+        cases.add(tc(PATHWAYS, "TT_R27_Experiment", "Death transition of the disease that is not included in the model",
+                leaves("TT_R18_", leaf(0.2, "ManA"), leaf(0.8)),
+                outcomes(71500.0, 65.0, 55.25), outcomes(65000.0, 65.0, 55.25)));
         // Pathways triggered by the episodes of an acute manifestation with a frequency f, each one with probability p (phase 7.6): rate p * f.
         // R19: ManM always present with 3 episodes per year; ManB (100 per year) with p = 0.01: P = 1 - exp(-0.03 * 65) = 0.8577259284.
         // Comparator: 65000 + P * 6500 = 70575.21853. Assessed: + 6500

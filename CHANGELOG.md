@@ -98,6 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A distribution defined by its mean and standard deviation (`hasAverageParameter`, `hasStandardDeviationParameter`) instead of its own parameters was rejected; its parameters are now computed by the method of moments (P-50)
 - Build compatibility with Java 17
 - Workflow Java version mismatches
+- The tree failed if the disease had a death transition that the model did not include (e.g., an ontology with several models of the same disease); it is now ignored (R27)
 
 ### Security
 - Added security policy and reporting guidelines

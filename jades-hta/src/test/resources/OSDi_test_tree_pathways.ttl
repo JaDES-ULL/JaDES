@@ -1808,3 +1808,30 @@ osdi:TT_R26_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_R26_InterventionTreat ,
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R26. A death transition with a lifetime probability of 0.1 within the ages of 30 and 40, and a cost of 1000 at the death (the population starts at 20)." .
+
+#  R27. The knowledge of R18 in another model that does not include its death transition: ManA (lifetime probability 0.2) does not change the life expectancy.
+
+osdi:TT_R27_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R27_Model ;
+    osdi:hasDescription "R27. The knowledge of R18 in another model that does not include its death transition: ManA (lifetime probability 0.2) does not change the life expectancy." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R27_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R18_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R18_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R18_Disease ,
+        osdi:TT_R18_InterventionNone ,
+        osdi:TT_R18_InterventionTreat ,
+        osdi:TT_R18_ManA ,
+        osdi:TT_R18_ManA_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R27. The knowledge of R18 in another model that does not include its death transition: ManA (lifetime probability 0.2) does not change the life expectancy." .

@@ -709,6 +709,8 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
     private void attachDeathTransitions(BranchDestinationNode rootNode) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
         final OSDiWrapper wrap = getOSDiWrapper();
         final List<IRI> deaths = new ArrayList<>(new TreeSet<>(wrap.getValues(diseaseWrapper.getIndividualIRI(), OSDiObjectProperty.HAS_DEATH_TRANSITION)));
+        // The disease may be shared with other models of the ontology: only the death transitions included in this model count
+        deaths.retainAll(parentTreeModel.getExperimentWrapper().getModelWrapper().getModelItemIRIs());
         final Map<IRI, BranchDestinationNode.DeathRate> rates = new java.util.TreeMap<>();
         final Map<IRI, WindowDeath> windowDeaths = new java.util.TreeMap<>();
         for (IRI death : deaths) {
