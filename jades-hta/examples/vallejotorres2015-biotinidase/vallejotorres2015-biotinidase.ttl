@@ -384,7 +384,7 @@ osdi:BD_ProfoundProportion_Uncertainty rdf:type owl:NamedIndividual ,
 osdi:BD_Profound rdf:type owl:NamedIndividual ,
         osdi:Development ;
     osdi:hasProportionWithinGroup osdi:BD_ProfoundProportion ;
-    osdi:hasSubProgression osdi:BD_Seizures , osdi:BD_Hypotonia , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss , osdi:BD_OpticAtrophy , osdi:BD_ReportSeizures , osdi:BD_ReportHypotonia , osdi:BD_ReportSkinProblems , osdi:BD_ReportCognitiveDeficit , osdi:BD_ReportHearingLoss , osdi:BD_ReportOpticAtrophy ;
+    osdi:hasSubProgression osdi:BD_Seizures , osdi:BD_Hypotonia , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss , osdi:BD_OpticAtrophy ;
     osdi:hasStrategy osdi:BD_ProfoundManagement ;
     osdi:hasDescription "Profound biotinidase deficiency (less than 10 % of mean normal activity in serum). Most untreated children experience clinical symptoms. Once diagnosed, it is treated with biotin and followed up for life" ;
     osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
@@ -393,7 +393,7 @@ osdi:BD_Profound rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_Partial
 osdi:BD_Partial rdf:type owl:NamedIndividual ,
         osdi:Development ;
-    osdi:hasSubProgression osdi:BD_ReportSeizures , osdi:BD_ReportSkinProblems , osdi:BD_ReportCognitiveDeficit , osdi:BD_ReportHearingLoss ;
+    osdi:hasSubProgression osdi:BD_Seizures , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss ;
     osdi:hasStrategy osdi:BD_PartialManagement ;
     osdi:hasDescription "Partial biotinidase deficiency (10 % to 30 % of normal activity). Its symptoms are usually milder and occur only under metabolic stress; the base case of the article assumes, conservatively, that it has none, whereas the report assumes that it may have them, except hypotonia and optic atrophy, never observed in partial cases. Once diagnosed, it is treated with biotin and followed up for life (current practice in Galicia)" ;
     osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
@@ -410,7 +410,7 @@ osdi:BD_Forms rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_Disease
 osdi:BD_Disease rdf:type owl:NamedIndividual ,
         osdi:RareDisease ;
-    osdi:hasProgressionElement osdi:BD_Profound , osdi:BD_Partial , osdi:BD_Forms , osdi:BD_Seizures , osdi:BD_Hypotonia , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss , osdi:BD_OpticAtrophy , osdi:BD_ReportSeizures , osdi:BD_ReportHypotonia , osdi:BD_ReportSkinProblems , osdi:BD_ReportCognitiveDeficit , osdi:BD_ReportHearingLoss , osdi:BD_ReportOpticAtrophy ;
+    osdi:hasProgressionElement osdi:BD_Profound , osdi:BD_Partial , osdi:BD_Forms , osdi:BD_Seizures , osdi:BD_Hypotonia , osdi:BD_SkinProblems , osdi:BD_CognitiveDeficit , osdi:BD_HearingLoss , osdi:BD_OpticAtrophy ;
     osdi:hasDeathTransition osdi:BD_ProfoundDeath ;
     osdi:hasRefToDO "do:856" ;
     osdi:hasRefToICD "icd:E53.8" ;
@@ -482,21 +482,22 @@ osdi:BD_Seizures_Risk_Uncertainty rdf:type owl:NamedIndividual ,
 osdi:BD_Seizures_Pathway rdf:type owl:NamedIndividual ,
         osdi:Pathway ;
     osdi:hasParameter osdi:BD_Seizures_Risk ;
-    osdi:hasDescription "Onset of seizures in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months)" ;
+    osdi:requires osdi:BD_Profound ;
+    osdi:hasDescription "Onset of seizures in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months). The base case of the article assumes that the partial cases have no symptoms" ;
     osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_Seizures
 osdi:BD_Seizures rdf:type owl:NamedIndividual ,
         osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_Seizures_Pathway ;
+    osdi:hasRiskCharacterization osdi:BD_Seizures_Pathway , osdi:BD_ReportSeizures_Pathway ;
     osdi:hasOnsetAge osdi:BD_Age0 ;
     osdi:hasEndAge osdi:BD_Age1 ;
-    osdi:hasCost osdi:BD_HospitalizationCost ;
-    osdi:hasUtility osdi:BD_SeizuresDisutility ;
+    osdi:hasCost osdi:BD_HospitalizationCost , osdi:BD_ReportHospitalizationCost ;
+    osdi:hasUtility osdi:BD_SeizuresDisutility , osdi:BD_ReportSeizuresDisutility ;
     osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Seizures. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age" ;
-    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+    osdi:hasDescription "Seizures. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age. The report gives it the severity of a moderate disorder" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_Hypotonia_Risk
@@ -528,13 +529,14 @@ osdi:BD_Hypotonia_Pathway rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_Hypotonia
 osdi:BD_Hypotonia rdf:type owl:NamedIndividual ,
         osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_Hypotonia_Pathway ;
+    osdi:hasRiskCharacterization osdi:BD_Hypotonia_Pathway , osdi:BD_ReportHypotonia_Pathway ;
     osdi:hasOnsetAge osdi:BD_Age0 ;
     osdi:hasEndAge osdi:BD_Age1 ;
-    osdi:hasCost osdi:BD_HospitalizationCost ;
+    osdi:hasCost osdi:BD_HospitalizationCost , osdi:BD_ReportHospitalizationCost ;
+    osdi:hasUtility osdi:BD_ReportHypotoniaDisutility ;
     osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Hypotonia. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. No utility weight is available. It lasts at most until 1 year of age" ;
-    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+    osdi:hasDescription "Hypotonia. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age. The article has no utility weight for it" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_SkinProblems_Risk
@@ -559,20 +561,22 @@ osdi:BD_SkinProblems_Risk_Uncertainty rdf:type owl:NamedIndividual ,
 osdi:BD_SkinProblems_Pathway rdf:type owl:NamedIndividual ,
         osdi:Pathway ;
     osdi:hasParameter osdi:BD_SkinProblems_Risk ;
-    osdi:hasDescription "Onset of skin problems in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months)" ;
+    osdi:requires osdi:BD_Profound ;
+    osdi:hasDescription "Onset of skin problems in an untreated profound case, during the first year of life (an assumption of the article: symptoms of untreated BD usually appear between 1 week and 10 years, with a mean age of 3.5 months). The base case of the article assumes that the partial cases have no symptoms" ;
     osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_SkinProblems
 osdi:BD_SkinProblems rdf:type owl:NamedIndividual ,
         osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_SkinProblems_Pathway ;
+    osdi:hasRiskCharacterization osdi:BD_SkinProblems_Pathway , osdi:BD_ReportSkinProblems_Pathway ;
     osdi:hasOnsetAge osdi:BD_Age0 ;
     osdi:hasEndAge osdi:BD_Age1 ;
-    osdi:hasCost osdi:BD_HospitalizationCost ;
+    osdi:hasCost osdi:BD_HospitalizationCost , osdi:BD_ReportHospitalizationCost ;
+    osdi:hasUtility osdi:BD_ReportSkinProblemsDisutility ;
     osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Skin problems. An acute feature (skin rash, alopecia) that resolves rapidly after the treatment with biotin; it requires one hospitalization. No utility weight is available. It lasts at most until 1 year of age" ;
-    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+    osdi:hasDescription "Skin problems (skin rash, alopecia). An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age. The article has no utility weight for them, and the report gives them the severity of a moderate allergic reaction" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficitDiagnosisCost
@@ -664,22 +668,23 @@ osdi:BD_CognitiveDeficit_Risk_Uncertainty rdf:type owl:NamedIndividual ,
 osdi:BD_CognitiveDeficit_Pathway rdf:type owl:NamedIndividual ,
         osdi:Pathway ;
     osdi:hasParameter osdi:BD_CognitiveDeficit_Risk ;
+    osdi:requires osdi:BD_Profound ;
     osdi:hasOnsetAge osdi:BD_Age1 ;
     osdi:hasEndAge osdi:BD_Age2 ;
-    osdi:hasDescription "Onset of cognitive deficit (developmental delay) in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age)" ;
+    osdi:hasDescription "Onset of cognitive deficit (developmental delay) in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age). The base case of the article assumes that the partial cases have no symptoms" ;
     osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_CognitiveDeficit
 osdi:BD_CognitiveDeficit rdf:type owl:NamedIndividual ,
         osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_CognitiveDeficit_Pathway ;
-    osdi:hasCost osdi:BD_CognitiveDeficitDiagnosisCost , osdi:BD_CognitiveDeficitAnnualCost ;
-    osdi:hasUtility osdi:BD_CognitiveDeficitDisutility ;
+    osdi:hasRiskCharacterization osdi:BD_CognitiveDeficit_Pathway , osdi:BD_ReportCognitiveDeficit_Pathway ;
+    osdi:hasCost osdi:BD_CognitiveDeficitDiagnosisCost , osdi:BD_CognitiveDeficitAnnualCost , osdi:BD_ReportCognitiveDeficitDiagnosisCost , osdi:BD_ReportCognitiveDeficitAnnualCost , osdi:BD_ReportDependencyAnnualCost ;
+    osdi:hasUtility osdi:BD_CognitiveDeficitDisutility , osdi:BD_ReportCognitiveDeficitDisutility ;
     osdi:hasEffect osdi:BD_CognitiveDeficitLifeExpectancyReduction ;
     osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Cognitive deficit (developmental delay). A chronic feature, irreversible once it occurs" ;
-    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+    osdi:hasDescription "Cognitive deficit: a developmental delay in the article, and a moderate mental retardation in the report. A chronic feature, irreversible once it occurs. It reduces the life expectancy" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLossDiagnosisCost
@@ -744,21 +749,22 @@ osdi:BD_HearingLoss_Risk_Uncertainty rdf:type owl:NamedIndividual ,
 osdi:BD_HearingLoss_Pathway rdf:type owl:NamedIndividual ,
         osdi:Pathway ;
     osdi:hasParameter osdi:BD_HearingLoss_Risk ;
+    osdi:requires osdi:BD_Profound ;
     osdi:hasOnsetAge osdi:BD_Age1 ;
     osdi:hasEndAge osdi:BD_Age2 ;
-    osdi:hasDescription "Onset of sensorineural hearing loss in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age)" ;
+    osdi:hasDescription "Onset of sensorineural hearing loss in an untreated profound case, in the second year of life, when they become apparent (an assumption of the article; the Excel model places their onset at 1 year of age). The base case of the article assumes that the partial cases have no symptoms" ;
     osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_HearingLoss
 osdi:BD_HearingLoss rdf:type owl:NamedIndividual ,
         osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_HearingLoss_Pathway ;
-    osdi:hasCost osdi:BD_HearingLossDiagnosisCost , osdi:BD_HearingLossAnnualCost ;
-    osdi:hasUtility osdi:BD_HearingLossDisutility ;
+    osdi:hasRiskCharacterization osdi:BD_HearingLoss_Pathway , osdi:BD_ReportProfoundHearingLoss_Pathway , osdi:BD_ReportPartialHearingLoss_Pathway ;
+    osdi:hasCost osdi:BD_HearingLossDiagnosisCost , osdi:BD_HearingLossAnnualCost , osdi:BD_ReportHearingLossDiagnosisCost , osdi:BD_ReportHearingLossAnnualCost , osdi:BD_ReportDependencyAnnualCost ;
+    osdi:hasUtility osdi:BD_HearingLossDisutility , osdi:BD_ReportHearingLossDisutility ;
     osdi:hasStrategy osdi:BD_ClinicalDiagnosis , osdi:BD_HearingLossTreatment ;
-    osdi:hasDescription "Sensorineural hearing loss. A chronic feature, irreversible once it occurs. Severe cases need a cochlear implant, and the rest hearing aids" ;
-    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+    osdi:hasDescription "Sensorineural hearing loss, moderate in the report. A chronic feature, irreversible once it occurs. Some cases need a cochlear implant (6 of 11 in the article, a third in the report), and the rest hearing aids. In the report, its probability depends on the form of the disease" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophyDiagnosisCost
@@ -820,11 +826,12 @@ osdi:BD_OpticAtrophy_Pathway rdf:type owl:NamedIndividual ,
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_OpticAtrophy
 osdi:BD_OpticAtrophy rdf:type owl:NamedIndividual ,
         osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_OpticAtrophy_Pathway ;
-    osdi:hasCost osdi:BD_OpticAtrophyDiagnosisCost , osdi:BD_OpticAtrophyAnnualCost ;
+    osdi:hasRiskCharacterization osdi:BD_OpticAtrophy_Pathway , osdi:BD_ReportOpticAtrophy_Pathway ;
+    osdi:hasCost osdi:BD_OpticAtrophyDiagnosisCost , osdi:BD_OpticAtrophyAnnualCost , osdi:BD_ReportOpticAtrophyDiagnosisCost , osdi:BD_ReportOpticAtrophyAnnualCost , osdi:BD_ReportDependencyAnnualCost ;
+    osdi:hasUtility osdi:BD_ReportOpticAtrophyDisutility ;
     osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Optic atrophy (vision loss). A chronic feature, irreversible once it occurs. The base case uses no disutility for it (Carroll and Downs, 2009, give the same utility as the population norm)" ;
-    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge .
+    osdi:hasDescription "Optic atrophy (vision loss), moderate in the report. A chronic feature, irreversible once it occurs. The base case of the article uses no disutility for it (Carroll and Downs, 2009, give the same utility as the population norm)" ;
+    osdi:includedByModel osdi:BD_ModelArticle , osdi:BD_ModelKnowledge , osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_DeathRisk
@@ -2064,79 +2071,6 @@ osdi:BD_ReportHearingAidReplacementCost rdf:type owl:NamedIndividual ,
     osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
 
 
-###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportSeizures
-osdi:BD_ReportSeizures rdf:type owl:NamedIndividual ,
-        osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_ReportSeizures_Pathway ;
-    osdi:hasOnsetAge osdi:BD_Age0 ;
-    osdi:hasEndAge osdi:BD_Age1 ;
-    osdi:hasCost osdi:BD_ReportHospitalizationCost ;
-    osdi:hasUtility osdi:BD_ReportSeizuresDisutility ;
-    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Seizures, with the severity of a moderate disorder. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age" ;
-    osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportHypotonia
-osdi:BD_ReportHypotonia rdf:type owl:NamedIndividual ,
-        osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_ReportHypotonia_Pathway ;
-    osdi:hasOnsetAge osdi:BD_Age0 ;
-    osdi:hasEndAge osdi:BD_Age1 ;
-    osdi:hasCost osdi:BD_ReportHospitalizationCost ;
-    osdi:hasUtility osdi:BD_ReportHypotoniaDisutility ;
-    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Hypotonia. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age" ;
-    osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportSkinProblems
-osdi:BD_ReportSkinProblems rdf:type owl:NamedIndividual ,
-        osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_ReportSkinProblems_Pathway ;
-    osdi:hasOnsetAge osdi:BD_Age0 ;
-    osdi:hasEndAge osdi:BD_Age1 ;
-    osdi:hasCost osdi:BD_ReportHospitalizationCost ;
-    osdi:hasUtility osdi:BD_ReportSkinProblemsDisutility ;
-    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Skin problems (skin rash, alopecia), with the severity of a moderate allergic reaction. An acute feature that resolves rapidly after the treatment with biotin; it requires one hospitalization. It lasts at most until 1 year of age" ;
-    osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportCognitiveDeficit
-osdi:BD_ReportCognitiveDeficit rdf:type owl:NamedIndividual ,
-        osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_ReportCognitiveDeficit_Pathway ;
-    osdi:hasCost osdi:BD_ReportCognitiveDeficitDiagnosisCost , osdi:BD_ReportCognitiveDeficitAnnualCost , osdi:BD_ReportDependencyAnnualCost ;
-    osdi:hasUtility osdi:BD_ReportCognitiveDeficitDisutility ;
-    osdi:hasEffect osdi:BD_CognitiveDeficitLifeExpectancyReduction ;
-    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Moderate mental retardation. A chronic feature, irreversible once it occurs. It reduces the life expectancy" ;
-    osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportHearingLoss
-osdi:BD_ReportHearingLoss rdf:type owl:NamedIndividual ,
-        osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_ReportProfoundHearingLoss_Pathway , osdi:BD_ReportPartialHearingLoss_Pathway ;
-    osdi:hasCost osdi:BD_ReportHearingLossDiagnosisCost , osdi:BD_ReportHearingLossAnnualCost , osdi:BD_ReportDependencyAnnualCost ;
-    osdi:hasUtility osdi:BD_ReportHearingLossDisutility ;
-    osdi:hasStrategy osdi:BD_ClinicalDiagnosis , osdi:BD_HearingLossTreatment ;
-    osdi:hasDescription "Moderate sensorineural hearing loss. A chronic feature, irreversible once it occurs. A third of the cases need a cochlear implant, and the rest hearing aids. Its probability depends on the form of the disease" ;
-    osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
-
-
-###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportOpticAtrophy
-osdi:BD_ReportOpticAtrophy rdf:type owl:NamedIndividual ,
-        osdi:ChronicManifestation ;
-    osdi:hasRiskCharacterization osdi:BD_ReportOpticAtrophy_Pathway ;
-    osdi:hasCost osdi:BD_ReportOpticAtrophyDiagnosisCost , osdi:BD_ReportOpticAtrophyAnnualCost , osdi:BD_ReportDependencyAnnualCost ;
-    osdi:hasUtility osdi:BD_ReportOpticAtrophyDisutility ;
-    osdi:hasStrategy osdi:BD_ClinicalDiagnosis ;
-    osdi:hasDescription "Optic atrophy, with the severity of a moderate vision loss. A chronic feature, irreversible once it occurs" ;
-    osdi:includedByModel osdi:BD_ModelReportBasqueCountry , osdi:BD_ModelReportGalicia .
-
-
 ###  https://w3id.org/ontologies-ULL/OSDi#BD_ReportSevereHearingLossProportion
 osdi:BD_ReportSevereHearingLossProportion rdf:type owl:NamedIndividual ,
         osdi:DeterministicParameter ;
@@ -2630,12 +2564,12 @@ osdi:BD_ModelReportBasqueCountry rdf:type owl:NamedIndividual ,
         osdi:BD_ReportOpticAtrophyDiagnosisCost ,
         osdi:BD_ReportOpticAtrophyAnnualCost ,
         osdi:BD_ReportHearingAidReplacementCost ,
-        osdi:BD_ReportSeizures ,
-        osdi:BD_ReportHypotonia ,
-        osdi:BD_ReportSkinProblems ,
-        osdi:BD_ReportCognitiveDeficit ,
-        osdi:BD_ReportHearingLoss ,
-        osdi:BD_ReportOpticAtrophy ,
+        osdi:BD_Seizures ,
+        osdi:BD_Hypotonia ,
+        osdi:BD_SkinProblems ,
+        osdi:BD_CognitiveDeficit ,
+        osdi:BD_HearingLoss ,
+        osdi:BD_OpticAtrophy ,
         osdi:BD_ReportSevereHearingLossProportion ,
         osdi:BD_InterventionScreening ,
         osdi:BD_InterventionNoScreening ;
@@ -2781,12 +2715,12 @@ osdi:BD_ModelReportGalicia rdf:type owl:NamedIndividual ,
         osdi:BD_ReportOpticAtrophyDiagnosisCost ,
         osdi:BD_ReportOpticAtrophyAnnualCost ,
         osdi:BD_ReportHearingAidReplacementCost ,
-        osdi:BD_ReportSeizures ,
-        osdi:BD_ReportHypotonia ,
-        osdi:BD_ReportSkinProblems ,
-        osdi:BD_ReportCognitiveDeficit ,
-        osdi:BD_ReportHearingLoss ,
-        osdi:BD_ReportOpticAtrophy ,
+        osdi:BD_Seizures ,
+        osdi:BD_Hypotonia ,
+        osdi:BD_SkinProblems ,
+        osdi:BD_CognitiveDeficit ,
+        osdi:BD_HearingLoss ,
+        osdi:BD_OpticAtrophy ,
         osdi:BD_ReportSevereHearingLossProportion ,
         osdi:BD_InterventionScreening ,
         osdi:BD_InterventionNoScreening ;

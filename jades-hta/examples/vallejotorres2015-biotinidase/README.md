@@ -68,7 +68,8 @@ The brainstem evoked potentials are the exception. The Excel model uses a tariff
   - a `Pathway` with its probability;
   - an onset and an end age: from birth to 1 year for the acute ones, from 1 year for the chronic ones;
   - its costs and disutility.
-- The article and the report have their own manifestations (e.g., `BD_Seizures` and `BD_ReportSeizures`), because they describe different degrees of severity.
+- The article and the report share the manifestations, and each publication has its own pathways, costs and disutilities (e.g., `BD_Seizures` with `BD_Seizures_Pathway` or `BD_ReportSeizures_Pathway`). Each model includes those of its publication.
+- In the report, the partial form may have four of the symptoms, so they are sub-progressions of both forms. In the article only the profound form has symptoms, so its pathways towards those four require it (`requires`).
 - In the report, the probability of a hearing loss depends on the form: it has a pathway for each form, which requires it (`requires`).
 - The death of the article is a `DeathTransition` with a probability within the first year of life and the cost of the intensive care unit. The models of the report do not include it.
 - The cognitive deficit has a `LifeExpectancyReductionEffect`. The hearing loss is treated with an `AlternativeCombinationRule` of a cochlear implant (`hasProportionWithinGroup`) or hearing aids. The hearing aids follow a sequential `CompositeGuideline` (every 4 years up to 16, every 6 years thereafter; OSDi 1.4).
@@ -80,7 +81,7 @@ The brainstem evoked potentials are the exception. The Excel model uses a tariff
 - **The clinical diagnosis.** The comparator is a `DiagnosisIntervention`. Every symptom has as strategy the clinical diagnosis, a `DiagnosisStrategy` that `detects` BD. Its tests are the same as those of the confirmation.
 - **The management** is a `CoexistentCombinationRule` of biotin (a `LineOfTherapy` with a daily or weekly `Guideline`) and the follow-up (a `FollowUpStrategy` with its costs at the diagnosis and an annual or biennial `Guideline`), in each form.
 - **The assumption on the detection** is an `Effect` of the screening that cancels the risks of the symptoms and the death (`BD_EarlyDetectionEffect`). The models of the article and the report include it. The knowledge model has instead the treatment with biotin (`BD_BiotinEffect`), which prevents the symptoms and the death that have not happened yet when it starts, whatever the way of detection.
-- **What the models share.** The disease, its forms, the population, the screening, the management and the interventions are the same individuals. Where they need different values, they refer to those of every model (e.g., two costs of a visit), and each model only uses those it includes. The individuals that only the report uses start with `BD_Report`.
+- **What the models share.** The disease, its forms, the manifestations, the population, the screening, the management and the interventions are the same individuals. Where they need different values, they refer to those of every model (e.g., two pathways towards the seizures, or two costs of a visit), and each model only uses those it includes (`includedByModel`). The individuals that only the report uses start with `BD_Report`.
 - **The contexts of the report** are two models that include the same individuals, except the cost of the screening test (`BD_ReportScreeningTestCostBasqueCountry` or `BD_ReportScreeningTestCostGalicia`). `hasGeographicalContext` declares the context of both models and costs.
 
 ## What OSDi cannot represent
