@@ -102,6 +102,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Build compatibility with Java 17
 - Workflow Java version mismatches
 - The tree failed if the disease had a death transition that the model did not include (e.g., an ontology with several models of the same disease); it is now ignored (R27)
+- The tests of the DES did not fix the seed of their experiments, so their results depended on the order of the test classes, and `TestDESPopulationDefaults` failed in the continuous integration (Linux) but not in Windows
 
 ### Security
 - Added security policy and reporting guidelines

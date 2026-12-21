@@ -43,6 +43,7 @@ public class TestDESPopulationDefaults {
         final OSDiWrapper wrapper = new OSDiWrapper.Builder().build(new StreamDocumentSource(Objects.requireNonNull(
                 getClass().getResourceAsStream(OWL_PATH), "Ontology file not found in resources: " + OWL_PATH)));
         final RunDESOsdiArgs args = new RunDESOsdiArgs();
+        args.htaArguments.commonArgs.seed = DESTestSupport.SEED;
         args.osdiExperiment = "TD_D02_Experiment";
         final OSDiExperiment experiment = new OSDiExperiment(new OSDiExperimentConfigurationProvider(args, wrapper), new BaseHTAOutputConfigProvider());
         experiment.initializeModel();

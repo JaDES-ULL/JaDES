@@ -56,6 +56,12 @@ final class DESTestSupport {
         }
     }
 
+    /**
+     * The seed of the experiments of the tests. Without a seed, an experiment takes the one that the previous tests left in the default
+     * generator, so its results would depend on the order of the test classes, which changes among platforms
+     */
+    static final long SEED = 1L;
+
     private static final java.util.Map<String, OSDiWrapper> wrappers = new java.util.HashMap<>();
 
     private DESTestSupport() {
@@ -86,6 +92,7 @@ final class DESTestSupport {
      */
     static OSDiExperiment createExperiment(String path, String code) throws Exception {
         final RunDESOsdiArgs args = new RunDESOsdiArgs();
+        args.htaArguments.commonArgs.seed = SEED;
         args.osdiExperiment = "TD_" + code + "_Experiment";
         return new OSDiExperiment(new OSDiExperimentConfigurationProvider(args, getOntology(path)), new BaseHTAOutputConfigProvider());
     }

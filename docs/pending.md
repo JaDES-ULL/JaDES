@@ -26,6 +26,7 @@ Sources:
 | P-13 | Evans: check the published ICER table in the article and, optionally, add other published values (costs and QALYs per arm). | 1.3 design, phase 18; 1.3 transfer | — |
 | P-14 | Reference cases that need a DES: D (type 1 diabetes; `T1DM.ttl` is migrated, a published example is missing), C (staged cancer), H (hepatitis C), F (heart failure). They test the DES profile and the adequacy analyzer. | 1.4 plan, phase 9 | P-22 for a full DES |
 | P-84 | Biotinidase in the DES: `BD_ExperimentKnowledge` runs since P-22 and P-40, but it is not validated. Run it with enough patients or replications (about 8 cases per 200 000 newborns, so the arm without screening varies a lot), compare it with the tree and the original Excel model, add DES values to the validation suite, and explain the differences in the README of the example (which only the maintainers change). | P-22, P-40 | — |
+| P-88 | Ties at time 0 in the DES: the onset of a manifestation is rounded to the time unit (1 day), so one within the first 12 hours happens at time 0, also in a true positive of the screening, although the diagnosis at time 0 starts a strategy that prevents it. With some seeds (e.g., 1234 and 12345), the case D68 fails for this reason (`TestDESDetection.appliesEffectOfLatentStrategyFromTheDiagnosis`); its assertion for the arm without screening accepts such ties. Decide whether the diagnosis at time 0 goes before the onsets of time 0, or the test must accept the tie. | Found on 2026-12-21 | — |
 
 ## DES parity
 

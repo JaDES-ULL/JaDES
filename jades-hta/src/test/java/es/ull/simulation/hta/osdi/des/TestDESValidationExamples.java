@@ -56,6 +56,7 @@ public class TestDESValidationExamples {
         final JsonNode expected = new ObjectMapper().readTree(example.resolve("expected-results.json").toFile());
         final OSDiWrapper wrapper = new OSDiWrapper.Builder().build(new FileDocumentSource(example.resolve(expected.get("ontology").asText()).toFile()));
         final RunDESOsdiArgs args = new RunDESOsdiArgs();
+        args.htaArguments.commonArgs.seed = DESTestSupport.SEED;
         args.osdiExperiment = expected.get("experiment").asText();
         final OSDiExperimentConfigurationProvider provider = new OSDiExperimentConfigurationProvider(args, wrapper);
         provider.getExperimentWrapper().setNSimulatedIndividuals(N_PATIENTS);
