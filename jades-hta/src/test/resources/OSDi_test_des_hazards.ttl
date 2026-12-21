@@ -3518,3 +3518,319 @@ osdi:TD_H38_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationMod
         osdi:TD_H38_PopulationBaseUtility ,
         osdi:TD_H38_PopulationSex ;
     osdi:hasDescription "H38. The population starts at 0 years old and declares no minimum age; ManA has a lifetime probability of 0.6 between the ages of 0 and 1." .
+
+#  H39. ManA has two pathways with their own ages: a lifetime probability of 0.6 between the ages of 22 and 23, and of 0.5 between 23 and 24.
+
+osdi:TD_H39_ManA_P1_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.6"^^xsd:double .
+
+osdi:TD_H39_ManA_P2_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TD_H39_Age22 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "22.0"^^xsd:double .
+
+osdi:TD_H39_Age23 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "23.0"^^xsd:double .
+
+osdi:TD_H39_Age24 rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "24.0"^^xsd:double .
+
+osdi:TD_H39_ManA_P1 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasParameter osdi:TD_H39_ManA_P1_Risk ;
+    osdi:hasOnsetAge osdi:TD_H39_Age22 ;
+    osdi:hasEndAge osdi:TD_H39_Age23 .
+
+osdi:TD_H39_ManA_P2 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasParameter osdi:TD_H39_ManA_P2_Risk ;
+    osdi:hasOnsetAge osdi:TD_H39_Age23 ;
+    osdi:hasEndAge osdi:TD_H39_Age24 .
+
+osdi:TD_H39_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H39_ManA_P1 , osdi:TD_H39_ManA_P2 .
+
+osdi:TD_H39_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TD_H39_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H39_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H39_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H39_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H39_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H39_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H39_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H39_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H39_PopulationSex ;
+    osdi:hasUtility osdi:TD_H39_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H39_LifeExpectancy .
+
+osdi:TD_H39_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H39_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H39_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" .
+
+osdi:TD_H39_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H39_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H39_InterventionTreat , osdi:TD_H39_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H39_ManA .
+
+osdi:TD_H39_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H39_Model ;
+    osdi:hasDescription "H39. ManA has two pathways with their own ages: a lifetime probability of 0.6 between the ages of 22 and 23, and of 0.5 between 23 and 24." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H39_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H39_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H39_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H39_Disease ,
+        osdi:TD_H39_DiseaseCost ,
+        osdi:TD_H39_InterventionNone ,
+        osdi:TD_H39_InterventionTreat ,
+        osdi:TD_H39_LifeExpectancy ,
+        osdi:TD_H39_Age22 ,
+        osdi:TD_H39_Age23 ,
+        osdi:TD_H39_Age24 ,
+        osdi:TD_H39_ManA ,
+        osdi:TD_H39_ManA_P1 ,
+        osdi:TD_H39_ManA_P1_Risk ,
+        osdi:TD_H39_ManA_P2 ,
+        osdi:TD_H39_ManA_P2_Risk ,
+        osdi:TD_H39_Population ,
+        osdi:TD_H39_PopulationAge ,
+        osdi:TD_H39_PopulationBaseUtility ,
+        osdi:TD_H39_PopulationSex ;
+    osdi:hasDescription "H39. ManA has two pathways with their own ages: a lifetime probability of 0.6 between the ages of 22 and 23, and of 0.5 between 23 and 24." .
+
+#  H40. The disease has a death transition with a lifetime probability of 0.3 between the ages of 21 and 23.
+
+osdi:TD_H40_Death_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TD_H40_Death_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "21.0"^^xsd:double .
+
+osdi:TD_H40_Death_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "23.0"^^xsd:double .
+
+osdi:TD_H40_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:hasTransitionRisk osdi:TD_H40_Death_Risk ;
+    osdi:hasOnsetAge osdi:TD_H40_Death_OnsetAge ;
+    osdi:hasEndAge osdi:TD_H40_Death_EndAge .
+
+osdi:TD_H40_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TD_H40_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H40_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H40_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H40_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H40_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H40_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H40_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H40_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H40_PopulationSex ;
+    osdi:hasUtility osdi:TD_H40_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H40_LifeExpectancy .
+
+osdi:TD_H40_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H40_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H40_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" .
+
+osdi:TD_H40_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H40_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H40_InterventionTreat , osdi:TD_H40_InterventionNone ;
+    osdi:hasDeathTransition osdi:TD_H40_Death .
+
+osdi:TD_H40_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H40_Model ;
+    osdi:hasDescription "H40. The disease has a death transition with a lifetime probability of 0.3 between the ages of 21 and 23." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H40_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H40_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H40_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H40_Disease ,
+        osdi:TD_H40_DiseaseCost ,
+        osdi:TD_H40_InterventionNone ,
+        osdi:TD_H40_InterventionTreat ,
+        osdi:TD_H40_LifeExpectancy ,
+        osdi:TD_H40_Death ,
+        osdi:TD_H40_Death_EndAge ,
+        osdi:TD_H40_Death_OnsetAge ,
+        osdi:TD_H40_Death_Risk ,
+        osdi:TD_H40_Population ,
+        osdi:TD_H40_PopulationAge ,
+        osdi:TD_H40_PopulationBaseUtility ,
+        osdi:TD_H40_PopulationSex ;
+    osdi:hasDescription "H40. The disease has a death transition with a lifetime probability of 0.3 between the ages of 21 and 23." .
+
+#  H41. ManA has a pathway with a duration of 0 and its own onset age (22): every patient has it from 2 years on.
+
+osdi:TD_H41_ManA_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "22.0"^^xsd:double .
+
+osdi:TD_H41_ManA_P1 rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasDuration osdi:Constant_Duration0 ;
+    osdi:hasOnsetAge osdi:TD_H41_ManA_OnsetAge .
+
+osdi:TD_H41_ManA rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TD_H41_ManA_P1 .
+
+osdi:TD_H41_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TD_H41_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H41_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H41_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H41_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H41_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H41_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H41_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H41_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H41_PopulationSex ;
+    osdi:hasUtility osdi:TD_H41_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H41_LifeExpectancy .
+
+osdi:TD_H41_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H41_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H41_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" .
+
+osdi:TD_H41_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H41_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H41_InterventionTreat , osdi:TD_H41_InterventionNone ;
+    osdi:hasProgressionElement osdi:TD_H41_ManA .
+
+osdi:TD_H41_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H41_Model ;
+    osdi:hasDescription "H41. ManA has a pathway with a duration of 0 and its own onset age (22): every patient has it from 2 years on." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H41_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H41_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H41_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H41_Disease ,
+        osdi:TD_H41_DiseaseCost ,
+        osdi:TD_H41_InterventionNone ,
+        osdi:TD_H41_InterventionTreat ,
+        osdi:TD_H41_LifeExpectancy ,
+        osdi:TD_H41_ManA ,
+        osdi:TD_H41_ManA_OnsetAge ,
+        osdi:TD_H41_ManA_P1 ,
+        osdi:TD_H41_Population ,
+        osdi:TD_H41_PopulationAge ,
+        osdi:TD_H41_PopulationBaseUtility ,
+        osdi:TD_H41_PopulationSex ;
+    osdi:hasDescription "H41. ManA has a pathway with a duration of 0 and its own onset age (22): every patient has it from 2 years on." .

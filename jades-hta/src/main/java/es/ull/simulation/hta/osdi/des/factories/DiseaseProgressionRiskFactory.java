@@ -126,8 +126,10 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			// A pathway with a duration of zero happens as soon as it applies (A7, phase 8.4)
 			if (zero) {
 				final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
+				final ArrayList<ParameterWrapper> ageWrappers = new ArrayList<>();
+				final OSDiHazardCalculator.Ages ages = getAges(model, pathway, ageWrappers);
 				final OSDiManifestationPathway path = new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
-					progression, OSDiHazardCalculator.instant(progression), condition, new ArrayList<>());
+					progression, OSDiHazardCalculator.instant(progression, ages), condition, ageWrappers);
 				addEndedProgressions(knowledge, disease, path, pathway);
 				created.put(pathway, path);
 				conditions.put(pathway, condition);
@@ -165,7 +167,7 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 				modifiers.add(getParameter(model, modifier, pathway));
 			}
 			riskWrappers.addAll(modifiers);
-			final TimeToEventCalculator tte = OSDiHazardCalculator.create(progression, risk, frequency, period, modifiers);
+			final TimeToEventCalculator tte = OSDiHazardCalculator.create(progression, risk, frequency, period, modifiers, getAges(model, pathway, riskWrappers));
 			final CanonicalPathwayCondition condition = new CanonicalPathwayCondition(model, presences, histories, absences, noHistories, interventions);
 			final OSDiManifestationPathway path = new OSDiManifestationPathway(model, pathway.getShortForm(), "Pathway " + pathway.getShortForm() + " towards " + progression.name(),
 				progression, tte, condition, riskWrappers);
@@ -307,8 +309,9 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 					modifiers.add(getParameter(model, modifier, death));
 				}
 				params.addAll(modifiers);
+				final OSDiHazardCalculator.Ages ages = getAges(model, death, params);
 				new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, death.getShortForm(), "Death transition " + death.getShortForm(), disease,
-					OSDiHazardCalculator.create(model, null, risk, false, period, modifiers), own);
+					OSDiHazardCalculator.create(model, null, risk, false, period, modifiers, ages), own);
 			}
 			for (ParameterWrapper param : params) {
 				model.addParameter(ParameterFactory.getParameterInstance(model, param, es.ull.simulation.hta.params.ParameterGroup.RISK));
@@ -354,7 +357,7 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			else if (risks.size() == 1 && durations.isEmpty()) {
 				final ParameterWrapper risk = getParameter(model, risks.iterator().next(), exit);
 				params.add(risk);
-				tte = OSDiHazardCalculator.create(origin, risk, false, null, java.util.List.of());
+				tte = OSDiHazardCalculator.create(origin, risk, false, null, java.util.List.of(), OSDiHazardCalculator.Ages.OF_THE_DESTINATION);
 			}
 			else {
 				throw new MalformedOSDiModelException("The exit transition " + exit.getShortForm() + " must happen by a single duration or risk.");
@@ -386,6 +389,27 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 			result.add(getProgression(wrap, disease, element, pathway));
 		}
 		return result;
+	}
+
+	/**
+	 * Returns the window of ages of a pathway or a death transition in the canonical form: its own ages, or those of its element (A16)
+	 * @param model The model
+	 * @param pathway The pathway or death transition
+	 * @param params The parameters of the pathway, to which those of its ages are added so that they are registered in the model
+	 * @throws MalformedOSDiModelException If an age is not a parameter of the model
+	 */
+	private static OSDiHazardCalculator.Ages getAges(OSDiDESModel model, IRI pathway, java.util.List<ParameterWrapper> params) throws MalformedOSDiModelException {
+		return new OSDiHazardCalculator.Ages(getAge(model, pathway, OSDiObjectProperty.HAS_ONSET_AGE, params), getAge(model, pathway, OSDiObjectProperty.HAS_END_AGE, params));
+	}
+
+	private static String getAge(OSDiDESModel model, IRI pathway, OSDiObjectProperty property, java.util.List<ParameterWrapper> params) throws MalformedOSDiModelException {
+		final Set<IRI> ages = model.getModelWrapper().getKnowledge().getValues(pathway, property);
+		if (ages.isEmpty()) {
+			return null;
+		}
+		final ParameterWrapper age = getParameter(model, ages.iterator().next(), pathway);
+		params.add(age);
+		return age.getShortName();
 	}
 
 	private static ParameterWrapper getParameter(OSDiDESModel model, IRI parameter, IRI pathway) throws MalformedOSDiModelException {

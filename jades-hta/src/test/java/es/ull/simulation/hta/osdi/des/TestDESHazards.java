@@ -500,6 +500,50 @@ public class TestDESHazards {
 		assertOnsetsBetween(run, manA, 0.0, 1.0);
 	}
 
+	@Test
+	@DisplayName("H39. The ages of a pathway are the window of its risk, and each pathway towards an element may have its own")
+	public void agesOfThePathways() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H39");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H39_ManA");
+		final double unitsPerYear = run.model().getSimulationTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		int first = 0;
+		for (Patient pat : run.comparatorPatients()) {
+			if (pat.getNDiseaseProgressions(manA) > 0 && pat.getTimeToDiseaseProgression(manA) < 3.0 * unitsPerYear) {
+				first++;
+			}
+		}
+		// 0.6 between 22 and 23 years old, and half of the remaining 0.4 between 23 and 24
+		assertEquals(0.6, (double) first / run.comparatorPatients().length, 0.02, "Proportion of patients with ManA before 23 years old");
+		assertEquals(0.8, proportionWith(run.comparatorPatients(), manA), 0.02, "Proportion of patients with ManA after 5 years: 1 - 0.4 * 0.5");
+		assertOnsetsBetween(run, manA, 2.0, 4.0);
+	}
+
+	@Test
+	@DisplayName("H40. The ages of a death transition are the window of its risk")
+	public void agesOfADeathTransition() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H40");
+		final double unitsPerYear = run.model().getSimulationTimeUnit().getConversionFactor(es.ull.simulation.model.TimeUnit.YEAR);
+		int dead = 0;
+		for (Patient pat : run.comparatorPatients()) {
+			// The rest of the patients die when their life expectancy of 60 years expires, after the horizon
+			final double years = pat.getTimeToDeath() / unitsPerYear;
+			if (years < 5.0) {
+				dead++;
+				assertTrue(years >= 1.0 - 0.01 && years <= 3.0 + 0.01, "Patient " + pat.getIdentifier() + " dies out of the window, after " + years + " years");
+			}
+		}
+		assertEquals(0.3, (double) dead / run.comparatorPatients().length, 0.02, "Proportion of patients dead after 5 years");
+	}
+
+	@Test
+	@DisplayName("H41. A pathway with a duration of 0 and its own onset age happens at that age")
+	public void onsetAgeOfAPathwayWithoutRisk() throws Exception {
+		final DESTestSupport.Run run = DESTestSupport.run(PATH, "H41");
+		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H41_ManA");
+		assertEquals(1.0, proportionWith(run.comparatorPatients(), manA), 1e-9, "Proportion of patients with ManA after 5 years");
+		assertOnsetsBetween(run, manA, 2.0, 2.0);
+	}
+
 	/**
 	 * Checks that the onsets of a progression happen within a window of years since the start of the simulation (tolerance: rounding to days)
 	 */
