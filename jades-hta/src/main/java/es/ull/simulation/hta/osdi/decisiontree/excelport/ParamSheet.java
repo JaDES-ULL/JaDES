@@ -182,7 +182,7 @@ public class ParamSheet implements SheetWrapper {
         while (!calculated.isEmpty()) {
             ParameterWrapper next = null;
             for (ParameterWrapper param : calculated.keySet()) {
-                final boolean ready = param.getOSDiWrapper().getValues(param.getIndividualIRI(), OSDiObjectProperty.DEPENDS_ON).stream()
+                final boolean ready = param.getModelWrapper().getKnowledge().getValues(param.getIndividualIRI(), OSDiObjectProperty.DEPENDS_ON).stream()
                     .allMatch(dependency -> inserted.contains(dependency.getShortForm()) || calculated.keySet().stream().noneMatch(p -> p.getIndividualIRI().equals(dependency)));
                 if (ready) {
                     next = param;

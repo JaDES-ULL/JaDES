@@ -67,8 +67,8 @@ public class StrategyWrapper extends BaseModelItemWrapper implements IModelItemW
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
      */
     public boolean hasOutcomes() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        return !getOSDiWrapper().getValues(getIndividualIRI(), OSDiObjectProperty.HAS_STRATEGY_OUTCOME).isEmpty()
-            || !getOSDiWrapper().getValues(getIndividualIRI(), OSDiObjectProperty.FAILS_IF).isEmpty();
+        return !getModelWrapper().getKnowledge().getValues(getIndividualIRI(), OSDiObjectProperty.HAS_STRATEGY_OUTCOME).isEmpty()
+            || !getModelWrapper().getKnowledge().getValues(getIndividualIRI(), OSDiObjectProperty.FAILS_IF).isEmpty();
     }
 
     /**
@@ -139,7 +139,7 @@ public class StrategyWrapper extends BaseModelItemWrapper implements IModelItemW
      * @return true if this strategy declares adverse events
      */
     public boolean hasAdverseEvents() {
-        return !getOSDiWrapper().getValues(getIndividualIRI(), OSDiObjectProperty.HAS_ADVERSE_EVENT).isEmpty();
+        return !getModelWrapper().getKnowledge().getValues(getIndividualIRI(), OSDiObjectProperty.HAS_ADVERSE_EVENT).isEmpty();
     }
 
     /**

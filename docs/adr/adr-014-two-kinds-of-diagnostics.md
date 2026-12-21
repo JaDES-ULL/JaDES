@@ -1,7 +1,7 @@
 # ADR-014: Two kinds of diagnostics: conceptual validator and adequacy analyzer
 
 - **Date:** 2026-11-30
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-024)
 - **Deciders:** JaDES maintainers
 
 ## Context
@@ -18,7 +18,7 @@ Two separate components, with two kinds of results:
    - It receives the ontology and the IRI of a model, which only delimits the knowledge that goes with it (`includesModelItem`). It ignores the class of the model, so its report does not depend on the type of model. It does not know any generator.
    - It reads the asserted triples, not the wrappers of the generators.
    - It returns a `ValidationReport` (diagnostics with rule, message and IRIs; `errors()`, `warnings()`, `throwIfErrors()`). It neither throws exceptions nor logs by itself.
-   - Rules: errors V1–V4 and V6–V16 (V5 was dropped: since OSDi 1.3.1, `isSubProgressionOf` is the inverse of `hasSubProgression`, so the only possible contradiction is a cycle, V3); warnings W1–W10. Each rule has a case in `OSDi_test_progression_malformed.ttl` (`TV_<rule>_Model`) and a test.
+   - Rules: errors V1–V4 and V6–V17 (V5 was dropped: since OSDi 1.3.1, `isSubProgressionOf` is the inverse of `hasSubProgression`, so the only possible contradiction is a cycle, V3); warnings W1–W10. Each rule has a case in `OSDi_test_progression_malformed.ttl` (`TV_<rule>_Model`) and a test.
    - It runs when a model is normalized, before generating it (`ProgressionNormalizer`, [ADR-015](adr-015-canonical-form.md)).
 2. **Adequacy analyzer** (`AdequacyAnalyzer`, package `es.ull.simulation.hta.osdi.adequacy`): reports the **inadequacy of a type of model** for coherent knowledge. It gives a verdict per type of model and only throws for incoherent knowledge ([ADR-016](adr-016-capability-profiles.md)).
 
@@ -44,6 +44,6 @@ The exceptions of the generators follow the same split: `MalformedOSDiModelExcep
 
 ## References
 
-- Phase 4 of `docs/archive/osdi-1.4-transitions-plan.md` (rules V1–V7, W1–W7) and section 5.2 (V8–V15, W8–W10); V16 is in [OSDi-A22](osdi-a22-development-is-a-form-of-the-disease.md)
+- Phase 4 of `docs/archive/osdi-1.4-transitions-plan.md` (rules V1–V7, W1–W7) and section 5.2 (V8–V15, W8–W10); V16 is in [OSDi-A22](osdi-a22-development-is-a-form-of-the-disease.md), and V17 in [ADR-024](adr-024-knowledge-of-a-model.md)
 - Commits `8598608` (validator), `515cfb9`–`1d601a0`, `f18ec1b` and `61d152e` (rules of phase 5)
 - Tests: `TestConceptualValidator`, which also checks that the validation examples have no diagnostics

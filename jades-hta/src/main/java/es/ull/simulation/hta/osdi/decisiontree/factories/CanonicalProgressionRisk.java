@@ -10,6 +10,7 @@ import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -118,31 +119,32 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 
 	/**
 	 * Reads the canonical pathways towards an element
-	 * @param wrap The wrapper of the ontology, already normalized
+	 * @param knowledge The knowledge of the model, already normalized
 	 * @param element The element
 	 * @return How the element appears in the tree
 	 * @throws UnsupportedOSDiFeatureException If a pathway towards the element is not supported in decision trees yet
 	 */
-	static CanonicalProgressionRisk of(OSDiWrapper wrap, IRI element) throws UnsupportedOSDiFeatureException {
+	static CanonicalProgressionRisk of(ModelKnowledge knowledge, IRI element) throws UnsupportedOSDiFeatureException {
+		final OSDiWrapper wrap = knowledge.getOSDiWrapper();
 		final IRI zero = wrap.toIRI(ProgressionNormalizer.DURATION_ZERO);
 		final List<TreePathway> pathways = new ArrayList<>();
 		IRI frequency = null;
 		boolean recurrence = false;
 		// The ages of the pathways, for each age that the element does not declare: they must be the same in all of them (the window of appearance)
 		final java.util.Map<OSDiObjectProperty, Set<IRI>> window = new java.util.EnumMap<>(OSDiObjectProperty.class);
-		for (IRI pathway : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+		for (IRI pathway : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (!wrap.isInstanceOf(pathway, OSDiClass.PATHWAY)) {
 				continue;
 			}
-			final Set<IRI> presences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
-			presences.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
-			final Set<IRI> histories = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
+			final Set<IRI> presences = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES));
+			presences.addAll(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			final Set<IRI> histories = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
 			Optional<RecurrentTrigger> recurrentTrigger = Optional.empty();
-			for (IRI trigger : wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY)) {
+			for (IRI trigger : knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY)) {
 				if (wrap.isInstanceOf(trigger, OSDiClass.DISEASE)) {
 					continue;
 				}
-				final CanonicalProgressionRisk triggerRisk = of(wrap, trigger);
+				final CanonicalProgressionRisk triggerRisk = of(knowledge, trigger);
 				if (triggerRisk.frequency().isPresent()) {
 					// Every episode of the acute manifestation may trigger the pathway
 					if (wrap.isInstanceOf(element, OSDiClass.ACUTE_MANIFESTATION)) {
@@ -153,13 +155,13 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 				}
 				histories.add(trigger);
 			}
-			final Set<IRI> absences = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
-			absences.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+			final Set<IRI> absences = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+			absences.addAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
 			// The window of a pathway is that of its element (its ages, which the normalization copies to its pathways, A16). If the element does not
 			// declare an age, its pathways may declare it, as long as all of them share the same window of appearance
 			for (OSDiObjectProperty age : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE }) {
-				final Set<IRI> elementAge = wrap.getValues(element, age);
-				final Set<IRI> pathwayAge = wrap.getValues(pathway, age);
+				final Set<IRI> elementAge = knowledge.getValues(element, age);
+				final Set<IRI> pathwayAge = knowledge.getValues(pathway, age);
 				if (!elementAge.isEmpty()) {
 					if (!pathwayAge.equals(elementAge)) {
 						throw unsupported(pathway, element, "a pathway with ages (" + age.getShortName() + ") different from those of its element");
@@ -172,17 +174,17 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 					window.put(age, pathwayAge);
 				}
 			}
-			final Set<IRI> durations = wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION);
-			final Set<IRI> risks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
-			final Set<IRI> frequencies = wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY);
+			final Set<IRI> durations = knowledge.getValues(pathway, OSDiObjectProperty.HAS_DURATION);
+			final Set<IRI> risks = knowledge.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			final Set<IRI> frequencies = knowledge.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY);
 			if (!durations.isEmpty() && !durations.equals(Set.of(zero))) {
 				throw unsupported(pathway, element, "a pathway with a duration (hasDuration)");
 			}
-			final Set<IRI> ends = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
-			ends.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			final Set<IRI> ends = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
+			ends.addAll(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
 			ends.remove(element);
-			final Set<IRI> overrides = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY));
-			final Set<IRI> modifiers = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER));
+			final Set<IRI> overrides = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY));
+			final Set<IRI> modifiers = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER));
 			if (frequencies.size() == 1 && risks.isEmpty() && durations.isEmpty() && histories.contains(element)) {
 				// The next episodes of an acute manifestation, after the first one
 				if (frequency != null) {
@@ -215,16 +217,11 @@ record CanonicalProgressionRisk(IRI element, List<TreePathway> pathways, Optiona
 				throw unsupported(pathway, element, "a pathway that does not happen by a risk, a frequency or a duration of zero");
 			}
 		}
-		final Set<IRI> initialProportions = wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION);
+		final Set<IRI> initialProportions = knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION);
 		final Optional<IRI> initialProportion = initialProportions.isEmpty() ? Optional.empty() : Optional.of(initialProportions.iterator().next());
 		final Optional<IRI> windowOnset = window.getOrDefault(OSDiObjectProperty.HAS_ONSET_AGE, Set.of()).stream().findFirst();
 		final Optional<IRI> windowEnd = window.getOrDefault(OSDiObjectProperty.HAS_END_AGE, Set.of()).stream().findFirst();
-		final Set<IRI> contexts = new TreeSet<>();
-		for (IRI parent : wrap.getSubjectsForObjectProperty(OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
-			if (wrap.getValues(parent, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(element)) {
-				contexts.add(parent);
-			}
-		}
+		final Set<IRI> contexts = new TreeSet<>(knowledge.getSubjects(OSDiObjectProperty.HAS_SUB_PROGRESSION, element));
 		return new CanonicalProgressionRisk(element, pathways, Optional.ofNullable(frequency), recurrence, initialProportion, windowOnset, windowEnd, contexts);
 	}
 

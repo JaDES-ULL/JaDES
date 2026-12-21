@@ -16,6 +16,7 @@ import es.ull.simulation.hta.osdi.OSDiLogger;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
 import es.ull.simulation.hta.osdi.exceptions.UnsupportedOSDiFeatureException;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -143,7 +144,7 @@ public final class StrategyCosts {
         for (OSDiObjectProperty own : new OSDiObjectProperty[] {OSDiObjectProperty.HAS_FREQUENCY, OSDiObjectProperty.HAS_PERIOD, OSDiObjectProperty.HAS_DURATION,
                 OSDiObjectProperty.HAS_COUNT, OSDiObjectProperty.HAS_START_OFFSET, OSDiObjectProperty.HAS_MIN_APPLICATION_AGE, OSDiObjectProperty.HAS_MAX_APPLICATION_AGE,
                 OSDiObjectProperty.HAS_CONDITION_EXPRESSION}) {
-            if (!wrap.getValues(iri, own).isEmpty()) {
+            if (!modelWrapper.getKnowledge().getValues(iri, own).isEmpty()) {
                 throw new UnsupportedOSDiFeatureException("The composite guideline " + guideline.getShortName() + " defines " + own.getShortName()
                     + ", which is not supported yet for composite guidelines: declare it in its sub-guidelines.");
             }
@@ -157,7 +158,7 @@ public final class StrategyCosts {
         final List<GuidelineCost> costs = new ArrayList<>();
         if (wrap.isInstanceOf(iri, OSDiClass.SEQUENTIAL_COMBINATION_RULE)) {
             Optional<GuidelineCost> previous = Optional.empty();
-            for (IModelItemWrapper member : getSequence(wrap, guideline, members)) {
+            for (IModelItemWrapper member : getSequence(modelWrapper.getKnowledge(), guideline, members)) {
                 final GuidelineCost cost = createGuidelineCost(modelWrapper, unitCost, member, guideline.getShortName() + "." + member.getShortName(), previous);
                 costs.add(cost);
                 previous = Optional.of(cost);
@@ -197,15 +198,15 @@ public final class StrategyCosts {
 
     /**
      * Returns the sub-guidelines of a sequential composite guideline in order: from its first one (hasFirst), following hasNext.
-     * @param wrap The OSDi wrapper
+     * @param knowledge The knowledge of the model
      * @param guideline The composite guideline
      * @param members Its sub-guidelines
      * @return The sub-guidelines in order
      * @throws MalformedOSDiModelException If the first sub-guideline is missing or is not a member, if a sub-guideline has several next ones, or if
      * the sequence goes back to a previous sub-guideline or does not include all the sub-guidelines
      */
-    private static List<IModelItemWrapper> getSequence(OSDiWrapper wrap, IModelItemWrapper guideline, Map<IRI, IModelItemWrapper> members) throws MalformedOSDiModelException {
-        final Set<IRI> firsts = new TreeSet<>(wrap.getValues(guideline.getIndividualIRI(), OSDiObjectProperty.HAS_FIRST));
+    private static List<IModelItemWrapper> getSequence(ModelKnowledge knowledge, IModelItemWrapper guideline, Map<IRI, IModelItemWrapper> members) throws MalformedOSDiModelException {
+        final Set<IRI> firsts = new TreeSet<>(knowledge.getValues(guideline.getIndividualIRI(), OSDiObjectProperty.HAS_FIRST));
         if (firsts.size() != 1 || !members.containsKey(firsts.iterator().next())) {
             throw new MalformedOSDiModelException("The sequential composite guideline " + guideline.getShortName() + " must declare one of its sub-guidelines as its first one (hasFirst).");
         }
@@ -217,7 +218,7 @@ public final class StrategyCosts {
                 throw new MalformedOSDiModelException("The sequence of sub-guidelines of the composite guideline " + guideline.getShortName() + " goes back to " + current.getShortForm() + ".");
             }
             sequence.add(members.get(current));
-            final Set<IRI> nexts = new TreeSet<>(wrap.getValues(current, OSDiObjectProperty.HAS_NEXT));
+            final Set<IRI> nexts = new TreeSet<>(knowledge.getValues(current, OSDiObjectProperty.HAS_NEXT));
             nexts.retainAll(members.keySet());
             if (nexts.size() > 1) {
                 throw new MalformedOSDiModelException("In the sequential composite guideline " + guideline.getShortName() + ", the sub-guideline " + current.getShortForm()
@@ -249,7 +250,7 @@ public final class StrategyCosts {
             throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final IRI iri = guideline.getIndividualIRI();
         // TODO(P-31): support condition expressions (see docs/generators/decision-tree.md)
-        if (!modelWrapper.getOSDiWrapper().getValues(iri, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty()) {
+        if (!modelWrapper.getKnowledge().getValues(iri, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty()) {
             throw new UnsupportedOSDiFeatureException("The guideline " + guideline.getShortName() + " defines " + OSDiObjectProperty.HAS_CONDITION_EXPRESSION.getShortName()
                 + ", which is not supported yet, since it changes the number of applications.");
         }

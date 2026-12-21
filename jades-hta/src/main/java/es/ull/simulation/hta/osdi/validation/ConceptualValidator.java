@@ -12,6 +12,7 @@ import java.util.TreeSet;
 
 import org.semanticweb.owlapi.model.IRI;
 
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.ModelWrapper;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
@@ -34,6 +35,8 @@ import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
 public final class ConceptualValidator {
 	private final OSDiWrapper wrap;
 	private final IRI modelIRI;
+	/** The ontology as the model sees it: other models may share its items */
+	private final ModelKnowledge knowledge;
 	private final ValidationReport report;
 	/** The items included in the model */
 	private final Set<IRI> items;
@@ -47,8 +50,9 @@ public final class ConceptualValidator {
 	private ConceptualValidator(OSDiWrapper wrap, IRI modelIRI) {
 		this.wrap = wrap;
 		this.modelIRI = modelIRI;
+		this.knowledge = new ModelKnowledge(wrap, modelIRI);
 		this.report = new ValidationReport(modelIRI);
-		this.items = new HashSet<>(wrap.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
+		this.items = new HashSet<>(knowledge.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
 		for (IRI item : items) {
 			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT)) {
 				elements.add(item);
@@ -58,7 +62,7 @@ public final class ConceptualValidator {
 			}
 		}
 		for (IRI element : elements) {
-			for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+			for (IRI risk : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 				if (wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
 					pathways.add(risk);
 					destinations.computeIfAbsent(risk, k -> new TreeSet<>()).add(element);
@@ -67,7 +71,7 @@ public final class ConceptualValidator {
 		}
 		for (IRI item : items) {
 			if (wrap.isInstanceOf(item, OSDiClass.DISEASE)) {
-				pathways.addAll(wrap.getValues(item, OSDiObjectProperty.HAS_DEATH_TRANSITION));
+				pathways.addAll(knowledge.getValues(item, OSDiObjectProperty.HAS_DEATH_TRANSITION));
 			}
 		}
 	}
@@ -92,6 +96,7 @@ public final class ConceptualValidator {
 		validator.checkInitialProportionRelations();
 		validator.checkAgeWindows();
 		validator.checkDevelopments();
+		validator.checkRisksOfOtherModels();
 		validator.checkInterventionEffects();
 		validator.checkInitialProportions();
 		validator.checkTimeReferences();
@@ -145,20 +150,20 @@ public final class ConceptualValidator {
 	}
 
 	private Set<IRI> members(IRI rule) {
-		return new TreeSet<>(wrap.getValues(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
+		return new TreeSet<>(knowledge.getValues(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
 	}
 
 	/** True if a supersedes b, declared with supersedesClinicalProgression or with its inverse */
 	private boolean supersedes(IRI a, IRI b) {
-		return wrap.getValues(a, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION).contains(b)
-			|| wrap.getValues(b, OSDiObjectProperty.IS_SUPERSEDED_BY_CLINICAL_PROGRESSION).contains(a);
+		return knowledge.getValues(a, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION).contains(b)
+			|| knowledge.getValues(b, OSDiObjectProperty.IS_SUPERSEDED_BY_CLINICAL_PROGRESSION).contains(a);
 	}
 
 	/** The sub-progressions of an element, declared from the parent or from the child */
 	private Set<IRI> subProgressions(IRI element) {
-		final Set<IRI> children = new TreeSet<>(wrap.getValues(element, OSDiObjectProperty.HAS_SUB_PROGRESSION));
+		final Set<IRI> children = new TreeSet<>(knowledge.getValues(element, OSDiObjectProperty.HAS_SUB_PROGRESSION));
 		for (IRI candidate : elements) {
-			if (wrap.getValues(candidate, OSDiObjectProperty.IS_SUB_PROGRESSION_OF).contains(element)) {
+			if (knowledge.getValues(candidate, OSDiObjectProperty.IS_SUB_PROGRESSION_OF).contains(element)) {
 				children.add(candidate);
 			}
 		}
@@ -167,9 +172,9 @@ public final class ConceptualValidator {
 
 	/** The parents of an element as a sub-progression */
 	private Set<IRI> parents(IRI element) {
-		final Set<IRI> parents = new TreeSet<>(wrap.getValues(element, OSDiObjectProperty.IS_SUB_PROGRESSION_OF));
+		final Set<IRI> parents = new TreeSet<>(knowledge.getValues(element, OSDiObjectProperty.IS_SUB_PROGRESSION_OF));
 		for (IRI candidate : elements) {
-			if (wrap.getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(element)) {
+			if (knowledge.getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(element)) {
 				parents.add(candidate);
 			}
 		}
@@ -179,7 +184,7 @@ public final class ConceptualValidator {
 	/** The risk parameters (not pathways) of an element */
 	private Set<IRI> riskParameters(IRI element) {
 		final Set<IRI> params = new TreeSet<>();
-		for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+		for (IRI risk : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (!wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
 				params.add(risk);
 			}
@@ -190,7 +195,7 @@ public final class ConceptualValidator {
 	/** The pathways towards an element */
 	private Set<IRI> pathwaysTowards(IRI element) {
 		final Set<IRI> result = new TreeSet<>();
-		for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+		for (IRI risk : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
 				result.add(risk);
 			}
@@ -203,11 +208,11 @@ public final class ConceptualValidator {
 	 * @return the base risks found (more than one, or none, is reported by V7)
 	 */
 	private Set<IRI> baseRisksOfPathway(IRI pathway) {
-		final Set<IRI> transitionRisks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
+		final Set<IRI> transitionRisks = knowledge.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
 		if (!transitionRisks.isEmpty()) {
 			return new TreeSet<>(transitionRisks);
 		}
-		return new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_PARAMETER));
+		return new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.HAS_PARAMETER));
 	}
 
 	/**
@@ -216,30 +221,30 @@ public final class ConceptualValidator {
 	 */
 	private Set<IRI> waysOfPathway(IRI pathway) {
 		final Set<IRI> result = baseRisksOfPathway(pathway);
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY));
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_DURATION));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.HAS_FREQUENCY));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.HAS_DURATION));
 		return result;
 	}
 
 	private OSDiDataItemType dataItemType(IRI parameter) {
-		final Set<IRI> types = wrap.getValues(parameter, OSDiObjectProperty.HAS_DATA_ITEM_TYPE);
+		final Set<IRI> types = knowledge.getValues(parameter, OSDiObjectProperty.HAS_DATA_ITEM_TYPE);
 		return types.isEmpty() ? OSDiDataItemType.DI_UNDEFINED : OSDiDataItemType.fromIndividualIRI(types.iterator().next());
 	}
 
 	/** The conditions of a pathway that require something present or past: required elements and interventions, origin, history and triggering event */
 	private Set<IRI> positiveConditions(IRI pathway) {
-		final Set<IRI> result = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+		final Set<IRI> result = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
 		return result;
 	}
 
 	/** All the conditions of a pathway: the positive ones, the absence of elements and the lack of history */
 	private Set<IRI> conditions(IRI pathway) {
 		final Set<IRI> result = positiveConditions(pathway);
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
-		result.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+		result.addAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
 		return result;
 	}
 
@@ -247,12 +252,12 @@ public final class ConceptualValidator {
 	private Map<IRI, Set<IRI>> nextSteps(Set<IRI> members) {
 		final Map<IRI, Set<IRI>> next = new HashMap<>();
 		for (IRI member : members) {
-			for (IRI other : wrap.getValues(member, OSDiObjectProperty.HAS_NEXT)) {
+			for (IRI other : knowledge.getValues(member, OSDiObjectProperty.HAS_NEXT)) {
 				if (members.contains(other)) {
 					next.computeIfAbsent(member, k -> new TreeSet<>()).add(other);
 				}
 			}
-			for (IRI other : wrap.getValues(member, OSDiObjectProperty.HAS_PREVIOUS)) {
+			for (IRI other : knowledge.getValues(member, OSDiObjectProperty.HAS_PREVIOUS)) {
 				if (members.contains(other)) {
 					next.computeIfAbsent(other, k -> new TreeSet<>()).add(member);
 				}
@@ -262,6 +267,21 @@ public final class ConceptualValidator {
 	}
 
 	// ------------------------------------------------------------------------------------------------ rules
+
+	/** V17 */
+	private void checkRisksOfOtherModels() {
+		for (IRI element : elements) {
+			if (!knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION).isEmpty()) {
+				continue;
+			}
+			final Set<IRI> ofOthers = new TreeSet<>(knowledge.getValuesOfOtherModels(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION));
+			if (!ofOthers.isEmpty()) {
+				add(ConceptualRule.V17, name(element) + " declares pathways or risks, but the model does not include any of them: "
+					+ ofOthers.stream().map(ConceptualValidator::name).toList() + " only belong to other models. Include the ones that apply (includedByModel or"
+					+ " includesModelItem) or, if the element is always present in this model, a pathway with a duration of zero.", element);
+			}
+		}
+	}
 
 	/** V1 and V2 */
 	private void checkCombinationRules() {
@@ -328,7 +348,7 @@ public final class ConceptualValidator {
 	private void checkSequentialRules() {
 		for (IRI rule : rulesOfClass(OSDiClass.SEQUENTIAL_COMBINATION_RULE)) {
 			final Set<IRI> members = members(rule);
-			final Set<IRI> firsts = wrap.getValues(rule, OSDiObjectProperty.HAS_FIRST);
+			final Set<IRI> firsts = knowledge.getValues(rule, OSDiObjectProperty.HAS_FIRST);
 			if (firsts.isEmpty()) {
 				add(ConceptualRule.V4, "The sequential combination rule " + name(rule) + " does not declare its first step (hasFirst).", rule);
 			}
@@ -351,7 +371,7 @@ public final class ConceptualValidator {
 							+ name(entry.getKey()) + " supersedes it.", rule, entry.getKey(), step);
 					}
 					for (IRI pathway : pathwaysTowards(step)) {
-						if (wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN).contains(entry.getKey())) {
+						if (knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN).contains(entry.getKey())) {
 							add(ConceptualRule.V6, "The transition from " + name(entry.getKey()) + " to " + name(step) + " is declared by the sequential combination rule " + name(rule)
 								+ " and by the pathway " + name(pathway) + ". Declare it only once.", rule, pathway, entry.getKey(), step);
 						}
@@ -378,12 +398,12 @@ public final class ConceptualValidator {
 			checkModifiers(element, params);
 		}
 		for (IRI pathway : pathways) {
-			final Set<IRI> transitionRisks = wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			final Set<IRI> transitionRisks = knowledge.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK);
 			final Set<IRI> base = baseRisksOfPathway(pathway);
 			final Set<IRI> ways = waysOfPathway(pathway);
 			if (ways.isEmpty()) {
 				// A pathway triggered by an event without risk always happens upon the event
-				if (wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
+				if (knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
 					add(ConceptualRule.V7, "The pathway " + name(pathway) + " has no risk. Declare it with hasTransitionRisk, hasFrequency or hasDuration, or declare the event"
 						+ " that triggers it (isTriggeredBy).", pathway);
 				}
@@ -401,7 +421,7 @@ public final class ConceptualValidator {
 	}
 
 	private void checkModifiers(IRI owner, Set<IRI> base) {
-		final Set<IRI> modifiers = wrap.getValues(owner, OSDiObjectProperty.HAS_RISK_MODIFIER);
+		final Set<IRI> modifiers = knowledge.getValues(owner, OSDiObjectProperty.HAS_RISK_MODIFIER);
 		if (!modifiers.isEmpty() && base.isEmpty()) {
 			add(ConceptualRule.V7, name(owner) + " declares risk modifiers but no base risk to modify.", owner);
 		}
@@ -417,17 +437,17 @@ public final class ConceptualValidator {
 	/** V8 */
 	private void checkAbsenceContradictions() {
 		for (IRI pathway : pathways) {
-			final Set<IRI> present = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
-			present.addAll(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
-			present.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+			final Set<IRI> present = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES));
+			present.addAll(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			present.addAll(knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
 			final Set<IRI> history = new TreeSet<>(present);
-			history.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
-			history.retainAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+			history.addAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_HISTORY_OF));
+			history.retainAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
 			for (IRI element : history) {
 				add(ConceptualRule.V8, "The pathway " + name(pathway) + " requires the history of " + name(element) + " (requiresHistoryOf, or its presence) and also no"
 					+ " history of it (requiresNoHistoryOf), so it can never apply.", pathway, element);
 			}
-			present.retainAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+			present.retainAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
 			for (IRI element : present) {
 				add(ConceptualRule.V8, "The pathway " + name(pathway) + " requires " + name(element) + " (requires, hasOrigin or isTriggeredBy) and also its absence"
 					+ " (requiresAbsenceOf), so it can never apply.", pathway, element);
@@ -449,7 +469,7 @@ public final class ConceptualValidator {
 	}
 
 	private List<IRI> findOverridePath(IRI from, IRI target, Set<IRI> visited) {
-		for (IRI overridden : new TreeSet<>(wrap.getValues(from, OSDiObjectProperty.OVERRIDES_PATHWAY))) {
+		for (IRI overridden : new TreeSet<>(knowledge.getValues(from, OSDiObjectProperty.OVERRIDES_PATHWAY))) {
 			if (overridden.equals(target)) {
 				final List<IRI> path = new ArrayList<>();
 				path.add(from);
@@ -469,8 +489,8 @@ public final class ConceptualValidator {
 	/** V10 */
 	private void checkTriggeringEvents() {
 		for (IRI pathway : pathways) {
-			final Set<IRI> events = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
-			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+			final Set<IRI> events = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+			for (IRI required : knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
 				if (wrap.isInstanceOf(required, OSDiClass.ACUTE_MANIFESTATION)) {
 					events.add(required);
 				}
@@ -513,7 +533,7 @@ public final class ConceptualValidator {
 	private void checkAlternativeProportions() {
 		final Set<IRI> alternatives = rulesOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE);
 		for (IRI element : elements) {
-			if (!wrap.getValues(element, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
+			if (!knowledge.getValues(element, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
 				final List<IRI> rules = alternatives.stream().filter(rule -> members(rule).contains(element)).toList();
 				if (rules.size() != 1) {
 					add(ConceptualRule.V12, name(element) + " declares a proportion within group (hasProportionWithinGroup), but it is a member of "
@@ -525,7 +545,7 @@ public final class ConceptualValidator {
 		for (IRI rule : alternatives) {
 			final List<IRI> withoutProportion = new ArrayList<>();
 			for (IRI member : members(rule)) {
-				final Set<IRI> proportions = new TreeSet<>(wrap.getValues(member, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP));
+				final Set<IRI> proportions = new TreeSet<>(knowledge.getValues(member, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP));
 				proportions.addAll(riskParameters(member));
 				if (proportions.isEmpty()) {
 					withoutProportion.add(member);
@@ -553,16 +573,16 @@ public final class ConceptualValidator {
 		final Map<IRI, Set<IRI>> elementsOfParam = new TreeMap<>();
 		final Map<IRI, Set<IRI>> populationsOfParam = new TreeMap<>();
 		for (IRI element : elements) {
-			for (IRI param : wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+			for (IRI param : knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
 				elementsOfParam.computeIfAbsent(param, k -> new TreeSet<>()).add(element);
 			}
 		}
 		for (IRI population : populations) {
-			for (IRI param : wrap.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+			for (IRI param : knowledge.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
 				populationsOfParam.computeIfAbsent(param, k -> new TreeSet<>()).add(population);
 				final Set<IRI> owners = elementsOfParam.computeIfAbsent(param, k -> new TreeSet<>());
 				// Declared only from the population: its element is the one the parameter belongs to (isParameterOf)
-				for (IRI owner : wrap.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
+				for (IRI owner : knowledge.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
 					if (elements.contains(owner)) {
 						owners.add(owner);
 					}
@@ -617,13 +637,13 @@ public final class ConceptualValidator {
 	private void checkAgeWindows() {
 		for (IRI element : elements) {
 			for (OSDiObjectProperty age : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE }) {
-				if (wrap.getValues(element, age).isEmpty()) {
+				if (knowledge.getValues(element, age).isEmpty()) {
 					continue;
 				}
 				for (IRI pathway : pathwaysTowards(element)) {
 					// The copies of the ages of the element (A16), which the normalization of another model that shares the element may have asserted
 					// in the same wrapper, are not declared ages
-					if (wrap.getValues(pathway, age).stream().anyMatch(value -> !es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, pathway, age, value))) {
+					if (knowledge.getValues(pathway, age).stream().anyMatch(value -> !wrap.isDerived(pathway, age, value))) {
 						add(ConceptualRule.V15, name(element) + " and the pathway " + name(pathway) + " towards it both declare " + age.getShortName()
 							+ ". The ages of an element apply to every pathway towards it: declare the age in only one of them.", element, pathway);
 					}
@@ -648,8 +668,8 @@ public final class ConceptualValidator {
 	 */
 	private Set<IRI> declared(IRI subject, OSDiObjectProperty property) {
 		final Set<IRI> result = new TreeSet<>();
-		for (IRI value : wrap.getValues(subject, property)) {
-			if (!es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, subject, property, value)) {
+		for (IRI value : knowledge.getValues(subject, property)) {
+			if (!wrap.isDerived(subject, property, value)) {
 				result.add(value);
 			}
 		}
@@ -664,7 +684,7 @@ public final class ConceptualValidator {
 	 * risk (e.g., a relative risk) are reported by other rules
 	 */
 	private boolean hasTimeReference(IRI param) {
-		return TEMPORAL_RISK_TYPES.contains(dataItemType(param)) || !wrap.getValues(param, OSDiObjectProperty.HAS_REFERENCE_PERIOD).isEmpty();
+		return TEMPORAL_RISK_TYPES.contains(dataItemType(param)) || !knowledge.getValues(param, OSDiObjectProperty.HAS_REFERENCE_PERIOD).isEmpty();
 	}
 
 	/** The properties that give a temporal component to an element or to a pathway, which a development cannot have (OSDi-A22) */
@@ -751,7 +771,7 @@ public final class ConceptualValidator {
 	/** W1 */
 	private void checkInterventionEffects() {
 		for (IRI pathway : pathways) {
-			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+			for (IRI required : knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
 				if (!wrap.isInstanceOf(required, OSDiClass.INTERVENTION)) {
 					continue;
 				}
@@ -760,8 +780,8 @@ public final class ConceptualValidator {
 					for (IRI other : pathwaysTowards(element)) {
 						risks.addAll(baseRisksOfPathway(other));
 					}
-					for (IRI effect : wrap.getValues(required, OSDiObjectProperty.HAS_EFFECT)) {
-						for (IRI affected : wrap.getValues(effect, OSDiObjectProperty.AFFECTS)) {
+					for (IRI effect : knowledge.getValues(required, OSDiObjectProperty.HAS_EFFECT)) {
+						for (IRI affected : knowledge.getValues(effect, OSDiObjectProperty.AFFECTS)) {
 							if (risks.contains(affected)) {
 								add(ConceptualRule.W1, "The pathway " + name(pathway) + " towards " + name(element) + " requires the intervention " + name(required)
 									+ ", which also has the effect " + name(effect) + " on the risk " + name(affected) + ". The effect of the intervention may be counted twice.",
@@ -778,14 +798,14 @@ public final class ConceptualValidator {
 	private Set<IRI> elementsWithInitialProportion() {
 		final Set<IRI> result = new TreeSet<>();
 		for (IRI element : elements) {
-			if (!wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
+			if (!knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
 				result.add(element);
 			}
 		}
 		for (IRI item : items) {
 			if (wrap.isInstanceOf(item, OSDiClass.POPULATION)) {
-				for (IRI param : wrap.getValues(item, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
-					for (IRI owner : wrap.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
+				for (IRI param : knowledge.getValues(item, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+					for (IRI owner : knowledge.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
 						if (elements.contains(owner)) {
 							result.add(owner);
 						}
@@ -833,8 +853,8 @@ public final class ConceptualValidator {
 				continue;
 			}
 			// A pathway triggered by an event has a probability per event (isTriggeredBy)
-			boolean perEpisode = !wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty();
-			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+			boolean perEpisode = !knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty();
+			for (IRI required : knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
 				perEpisode |= wrap.isInstanceOf(required, OSDiClass.ACUTE_MANIFESTATION);
 			}
 			// A probability without period of a pathway that requires an acute manifestation is a probability per episode (C5, C8a)
@@ -852,7 +872,7 @@ public final class ConceptualValidator {
 			add(ConceptualRule.W3, "The risk " + name(param) + " of " + name(owner) + " is a prevalence, which is not a risk but an initial proportion (hasInitialProportion).", owner, param);
 		}
 		else if ((OSDiDataItemType.DI_PROBABILITY.equals(type) || OSDiDataItemType.DI_INCIDENCE.equals(type))
-			&& wrap.getValues(param, OSDiObjectProperty.HAS_REFERENCE_PERIOD).isEmpty()) {
+			&& knowledge.getValues(param, OSDiObjectProperty.HAS_REFERENCE_PERIOD).isEmpty()) {
 			add(ConceptualRule.W3, "The risk " + name(param) + " of " + name(owner) + " (" + type.getShortName() + ") declares no reference period (hasReferencePeriod)."
 				+ " Declare the period, or use DI_LifetimeProbability or DI_Rate if that is what it measures.", owner, param);
 		}
@@ -894,14 +914,14 @@ public final class ConceptualValidator {
 			return false;
 		}
 		// An initial proportion, or a proportion within an alternative combination rule
-		if (withProportion.contains(element) || !wrap.getValues(element, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
+		if (withProportion.contains(element) || !knowledge.getValues(element, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
 			return true;
 		}
 		// A step of a sequence after the first one is entered from the previous step: with its own risk, which is that of the transition, or,
 		// without risk, when the duration of the previous step expires (C6)
 		final Set<IRI> previous = previousSteps.getOrDefault(element, Set.of());
 		final boolean ownRisk = !riskParameters(element).isEmpty();
-		if (previous.stream().anyMatch(step -> reachable.contains(step) && (ownRisk || !wrap.getValues(step, OSDiObjectProperty.HAS_DURATION).isEmpty()))) {
+		if (previous.stream().anyMatch(step -> reachable.contains(step) && (ownRisk || !knowledge.getValues(step, OSDiObjectProperty.HAS_DURATION).isEmpty()))) {
 			return true;
 		}
 		if (previous.isEmpty() && !riskParameters(element).isEmpty()) {
@@ -955,11 +975,11 @@ public final class ConceptualValidator {
 			if (!wrap.isInstanceOf(pathway, OSDiClass.DEATH_TRANSITION)) {
 				continue;
 			}
-			final Set<IRI> from = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
-			from.addAll(wrap.getValues(pathway, OSDiObjectProperty.REQUIRES));
-			from.addAll(wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
+			final Set<IRI> from = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			from.addAll(knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES));
+			from.addAll(knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY));
 			for (IRI element : from) {
-				for (IRI effect : wrap.getValues(element, OSDiObjectProperty.HAS_EFFECT)) {
+				for (IRI effect : knowledge.getValues(element, OSDiObjectProperty.HAS_EFFECT)) {
 					if (wrap.isInstanceOf(effect, OSDiClass.LIFE_EXPECTANCY_REDUCTION_EFFECT) || wrap.isInstanceOf(effect, OSDiClass.INCREASED_MORTALITY_RATE_EFFECT)) {
 						add(ConceptualRule.W6, name(element) + " has the effect " + name(effect) + " on the mortality and the death transition " + name(pathway)
 							+ " from it. If both describe the same mortality, it is counted twice.", element, effect, pathway);
@@ -972,7 +992,7 @@ public final class ConceptualValidator {
 	/** W7 */
 	private void checkDeprecatedRuleMembers() {
 		for (IRI rule : rulesOfClass(OSDiClass.PROGRESSION_COMBINATION_RULE)) {
-			if (!wrap.getValues(rule, OSDiObjectProperty.HAS_PROGRESSION_ELEMENT).isEmpty()) {
+			if (!knowledge.getValues(rule, OSDiObjectProperty.HAS_PROGRESSION_ELEMENT).isEmpty()) {
 				add(ConceptualRule.W7, "The combination rule " + name(rule) + " declares elements with hasProgressionElement, which is deprecated: declare its members with"
 					+ " affectsProgressionElement.", rule);
 			}
@@ -1028,10 +1048,10 @@ public final class ConceptualValidator {
 	private void checkInitialProportionTypes() {
 		final Set<IRI> params = new TreeSet<>();
 		for (IRI element : elements) {
-			params.addAll(wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
+			params.addAll(knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
 		}
 		for (IRI population : rulesOfClass(OSDiClass.POPULATION)) {
-			params.addAll(wrap.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
+			params.addAll(knowledge.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
 		}
 		for (IRI param : params) {
 			final OSDiDataItemType type = dataItemType(param);

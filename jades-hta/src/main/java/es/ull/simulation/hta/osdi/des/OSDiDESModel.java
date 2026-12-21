@@ -103,7 +103,7 @@ public class OSDiDESModel extends HTAModel {
 		progressionWrappers.addAll(diseaseWrapper.getDevelopments());
 		for (ClinicalProgressionWrapper context : progressionWrappers) {
 			final Set<String> children = new TreeSet<>();
-			wrap.getValues(context.getIndividualIRI(), OSDiObjectProperty.HAS_SUB_PROGRESSION).forEach(iri -> children.add(iri.getShortForm()));
+			modelWrapper.getKnowledge().getValues(context.getIndividualIRI(), OSDiObjectProperty.HAS_SUB_PROGRESSION).forEach(iri -> children.add(iri.getShortForm()));
 			if (ClinicalProgressionType.DEVELOPMENT.equals(context.getClinicalProgressionType())) {
 				diseaseWrapper.getManifestationsLinkedToDevelopment(context).forEach(manifestation -> children.add(manifestation.getShortName()));
 			}

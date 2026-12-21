@@ -1,7 +1,7 @@
 # ADR-015: Canonical form in the ontology and normalization in memory
 
 - **Date:** 2026-11-30
-- **Status:** Accepted
+- **Status:** Accepted (amended by ADR-024)
 - **Deciders:** JaDES maintainers
 
 ## Context
@@ -16,7 +16,7 @@ Most short forms of OSDi exist so that a user can write the common case comforta
    - It records where each addition comes from (`Normalization`), so that messages cite what the user wrote. Derived pathways have deterministic IRIs (e.g., `<element>_Pathway`).
    - It is idempotent, and a model already in canonical form does not change.
 3. **Validate before normalizing, not after.** The normalizer calls the conceptual validator ([ADR-014](adr-014-two-kinds-of-diagnostics.md)) and throws if there are errors. A normalized model contains both the short forms and their canonical copies, which the validator would see as a double declaration (V6, V15), so the normalizer remembers the models already normalized in each ontology and does not validate them again.
-4. **Ontologies with several models** may share elements, and the triples added for one are seen by the others: the first normalization in an ontology validates all its models before adding anything (`c43716d`).
+4. **Ontologies with several models** may share elements, and the triples added for one are seen by the others: the first normalization in an ontology validates all its models before adding anything (`c43716d`). Since [ADR-024](adr-024-knowledge-of-a-model.md), a model does not see the triples added only for others.
 5. **Generators read only the canonical form** (phase 7, decision trees; phase 8, DES).
 
 ## Consequences

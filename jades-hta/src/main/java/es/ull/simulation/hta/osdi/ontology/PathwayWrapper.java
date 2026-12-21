@@ -41,11 +41,11 @@ public class PathwayWrapper extends BaseModelItemWrapper implements IModelItemWi
         riskParameters.addAll(getModelWrapper().getWrappersForPropertyAs(getIndividualIRI(), OSDiObjectProperty.HAS_PARAMETER, ParameterWrapper.class));
         // A pathway of the canonical form (e.g., derived by the normalization of the model, phase 5 of docs/archive/osdi-1.4-transitions-plan.md) happens
         // by its risk, its frequency or the time in its origin, or it is triggered by an event
-        final OSDiWrapper wrap = getModelWrapper().getOSDiWrapper();
-        final boolean canonical = !wrap.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_TRANSITION_RISK).isEmpty()
-            || !wrap.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_FREQUENCY).isEmpty()
-            || !wrap.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_DURATION).isEmpty()
-            || !wrap.getValues(getIndividualIRI(), OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty();
+        final ModelKnowledge knowledge = getModelWrapper().getKnowledge();
+        final boolean canonical = !knowledge.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_TRANSITION_RISK).isEmpty()
+            || !knowledge.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_FREQUENCY).isEmpty()
+            || !knowledge.getValues(getIndividualIRI(), OSDiObjectProperty.HAS_DURATION).isEmpty()
+            || !knowledge.getValues(getIndividualIRI(), OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty();
         if (riskParameters.isEmpty() && requiredItems.isEmpty() && !canonical) {
             throw new MalformedOSDiModelException("Pathway " + getShortName() + " requires at least one risk characterization parameter or one required item.");
         }

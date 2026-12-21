@@ -34,6 +34,10 @@ public class ModelWrapper implements IIndividualWrapper {
      */
     private final IRI individualIRI;
 	/**
+	 * The ontology as this model sees it
+	 */
+	private final ModelKnowledge knowledge;
+	/**
 	 * The parameter individuals defined in the model.
 	 */
 	private final Set<ParameterWrapper> parameters;
@@ -63,6 +67,7 @@ public class ModelWrapper implements IIndividualWrapper {
         this.wrap = experimentWrapper.getOSDiWrapper();
         this.experimentWrapper = experimentWrapper;
         this.individualIRI = individualIRI;
+		this.knowledge = new ModelKnowledge(wrap, individualIRI);
 
 		this.registry = new ModelItemWrapperRegistry(wrap, this);
 		// ...plus all data item types and expression languages (these are needed for parameters)
@@ -104,6 +109,14 @@ public class ModelWrapper implements IIndividualWrapper {
     public OSDiWrapper getOSDiWrapper() {
         return wrap;
     }
+
+	/**
+	 * Returns the ontology as this model sees it, without the values that only belong to other models
+	 * @return the ontology as this model sees it
+	 */
+	public ModelKnowledge getKnowledge() {
+		return knowledge;
+	}
 
 	public ExperimentWrapper getExperimentWrapper() {
 		return experimentWrapper;
@@ -385,7 +398,7 @@ public class ModelWrapper implements IIndividualWrapper {
 	 * @throws IllegalStateException 
 	 */
 	public Set<IModelItemWrapper> getWrappersForProperty(IRI individualIRI, OSDiObjectProperty property) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-		final Set<IRI> results = wrap.getValues(individualIRI, property);
+		final Set<IRI> results = knowledge.getValues(individualIRI, property);
 		results.retainAll(getModelItemIRIs());
 		Set<IModelItemWrapper> wrappedResults = new TreeSet<>();
 		for (IRI iri : results) {

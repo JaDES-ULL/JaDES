@@ -29,6 +29,7 @@ Comments of `Pathway` and `hasRiskCharacterization`.
 
 **Neutral:**
 - "Always present" was later made precise as "appears once" (OSDi-A7).
+- If all the pathways and risks of an element belong only to other models of the ontology, it is not an element without risk but an error (V17, [ADR-024](adr-024-knowledge-of-a-model.md)).
 
 ## Alternatives considered
 

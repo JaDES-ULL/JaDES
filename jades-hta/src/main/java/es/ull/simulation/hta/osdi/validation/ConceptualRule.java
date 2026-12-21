@@ -65,6 +65,11 @@ public enum ConceptualRule {
 	 * element, or supersedes one; or it is a step of a sequential combination rule
 	 */
 	V16(Severity.ERROR, "Development with a temporal component"),
+	/**
+	 * An element declares pathways or risk parameters, but all of them belong only to other models of the ontology (includedByModel): the model
+	 * would read it as an element without risk, which is always present in its context (decision C4)
+	 */
+	V17(Severity.ERROR, "Element whose pathways and risks belong only to other models"),
 	/** The effect of an intervention may be counted twice: a pathway requires it, and it also has an effect on the risk of the same element */
 	W1(Severity.WARNING, "Effect of an intervention possibly counted twice"),
 	/** A risk does not declare its time reference (decision C8) */

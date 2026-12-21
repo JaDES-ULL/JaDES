@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import org.semanticweb.owlapi.apibinding.OWLManager;
@@ -77,6 +78,8 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 	 * with the main individuals ontology, allowing to split the model in several files if desired.
 	 */
 	private final List<OWLOntology> additionalIndividualsSources = new ArrayList<>();
+	/** The triples (subject, property, object) derived by the normalization of the models, with the models each one was derived for */
+	private final Map<List<Object>, Set<IRI>> derivedTriples = new ConcurrentHashMap<>();
 
 	/**
 	 * A builder for the OSDiWrapper class, allowing to specify the ontology load options and the source of the OSDi core ontology.
@@ -537,6 +540,43 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 	}
 
 	/**
+	 * Adds a triple derived by the normalization of a model, and records the model: the other models that share the subject do not see it (see
+	 * {@link ModelKnowledge}), unless it is also derived for them. A triple declared in the ontology is left as it is
+	 * @param modelIRI The model whose normalization derives the triple
+	 * @param subject The subject of the triple
+	 * @param property The object property
+	 * @param object The object of the triple
+	 * @return true if the triple is new for the model; false if it was declared, or already derived for the model
+	 */
+	public boolean assertDerivedObjectProperty(IRI modelIRI, IRI subject, OSDiObjectProperty property, IRI object) {
+		final List<Object> triple = List.of(subject, property, object);
+		if (!derivedTriples.containsKey(triple)) {
+			if (getValues(subject, property).contains(object)) {
+				return false;
+			}
+			assertObjectProperty(subject, property, object);
+		}
+		return derivedTriples.computeIfAbsent(triple, k -> ConcurrentHashMap.newKeySet()).add(modelIRI);
+	}
+
+	/**
+	 * Returns true if the normalization of any model derived a triple
+	 * @param subject The subject of the triple
+	 * @param property The object property
+	 * @param object The object of the triple
+	 * @return true if the triple is derived; false if it is declared in the ontology, or it does not exist
+	 */
+	public boolean isDerived(IRI subject, OSDiObjectProperty property, IRI object) {
+		return derivedTriples.containsKey(List.of(subject, property, object));
+	}
+
+	/** True if a triple was derived by the normalization of other models, but not by that of the specified one */
+	boolean isDerivedOnlyForOtherModels(IRI modelIRI, IRI subject, OSDiObjectProperty property, IRI object) {
+		final Set<IRI> models = derivedTriples.get(List.of(subject, property, object));
+		return models != null && !models.contains(modelIRI);
+	}
+
+	/**
 	 * Returns only the first value for the object property of the specified individual. If more than one are defined, prints a warning.
 	 * @param individualIRI A specific individual in the ontology
 	 * @param property The object property to retrieve
@@ -552,7 +592,8 @@ public class OSDiWrapper extends OWLOntologyWrapper {
 	}
 	
 	/**
-	 * Returns all values for the object property of the specified individual. 
+	 * Returns all values for the object property of the specified individual, whatever the models they belong to. To read the knowledge of a
+	 * model, use {@link ModelKnowledge#getValues(IRI, OSDiObjectProperty)}.
 	 * @param wrap The wrapper for the OSDi ontology
 	 * @param individualIRI A specific individual in the ontology
 	 * @return all values for the object property of the specified individual; empty set if non defined.

@@ -67,9 +67,9 @@ public interface DiseaseFactory extends DESModelComponentFactory {
 		progressionsAndStages.addAll(developments);
 		// The members of the alternative combination rules appear through the choice of the rule (see createAlternativeInstances)
 		final Set<org.semanticweb.owlapi.model.IRI> alternativeMembers = new java.util.TreeSet<>();
-		for (org.semanticweb.owlapi.model.IRI item : model.getOwlWrapper().getValues(model.getModelWrapper().getIndividualIRI(), es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.INCLUDES_MODEL_ITEM)) {
+		for (org.semanticweb.owlapi.model.IRI item : model.getModelWrapper().getKnowledge().getValues(model.getModelWrapper().getIndividualIRI(), es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.INCLUDES_MODEL_ITEM)) {
 			if (model.getOwlWrapper().isInstanceOf(item, es.ull.simulation.hta.osdi.ontology.OSDiClass.ALTERNATIVE_COMBINATION_RULE) && model.getOwlWrapper().isProgressionCombinationRule(item)) {
-				alternativeMembers.addAll(model.getOwlWrapper().getValues(item, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
+				alternativeMembers.addAll(model.getModelWrapper().getKnowledge().getValues(item, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
 			}
 		}
 		for (ClinicalProgressionWrapper progressionWrapper : progressionsAndStages) {

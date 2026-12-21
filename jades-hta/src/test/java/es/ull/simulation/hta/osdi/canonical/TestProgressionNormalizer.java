@@ -7,19 +7,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.semanticweb.owlapi.io.StreamDocumentSource;
 import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
@@ -161,6 +165,40 @@ public class TestProgressionNormalizer {
 		assertEquals(Optional.of(s1), normalization.sourceOf(IRI.create(s1.toString() + "_RiskPathway")), normalization.toString());
 		assertTrue(normalization.getDerivedIndividuals().stream().anyMatch(d -> d.individual().equals(fromS1ToS2) && d.form() == ProgressionShortForm.A11));
 		assertEquals(Optional.empty(), normalization.sourceOf(s1));
+	}
+
+	/** The pathways towards an element that a model sees, with the properties of each one that it sees */
+	private static Map<String, String> pathwaysTowards(OSDiWrapper wrap, String model, String element) {
+		final ModelKnowledge knowledge = new ModelKnowledge(wrap, wrap.toIRI(model));
+		final Map<String, String> result = new TreeMap<>();
+		for (IRI risk : knowledge.getValues(wrap.toIRI(element), OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+			if (wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
+				final StringBuilder properties = new StringBuilder();
+				for (OSDiObjectProperty property : new OSDiObjectProperty[] { OSDiObjectProperty.REQUIRES, OSDiObjectProperty.HAS_TRANSITION_RISK, OSDiObjectProperty.OVERRIDES_PATHWAY }) {
+					final Set<String> values = new TreeSet<>();
+					knowledge.getValues(risk, property).forEach(value -> values.add(value.getShortForm()));
+					properties.append(property.getShortName()).append(values);
+				}
+				result.put(risk.getShortForm(), properties.toString());
+			}
+		}
+		return result;
+	}
+
+	@ParameterizedTest(name = "{0}, then {1}")
+	@CsvSource({ "TT_R30_Model, TT_R31_Model", "TT_R31_Model, TT_R30_Model" })
+	@DisplayName("The canonical form of a model does not depend on the models that share its elements, nor on the order of the normalizations (P-86)")
+	void modelsThatShareElementsDoNotInterfere(String first, String second) throws MalformedOSDiModelException {
+		final OSDiWrapper wrap = load("/OSDi_test_tree_pathways.ttl");
+		ProgressionNormalizer.normalize(wrap, wrap.toIRI(first));
+		ProgressionNormalizer.normalize(wrap, wrap.toIRI(second));
+		// R30: the only parent of ManZ is DevB, with the risk of R30
+		assertEquals(Map.of("TT_R30_ManZ_RiskPathway", "requires[TT_R30_DevB]hasTransitionRisk[TT_R30_ManZ_Risk]overridesPathway[]"),
+			pathwaysTowards(wrap, "TT_R30_Model", "TT_R30_ManZ"));
+		// R31: a pathway for each parent, DevA and DevB, with the risk of R31 (OSDi-A8)
+		assertEquals(Map.of("TT_R30_ManZ_RiskPathway", "requires[TT_R30_DevA]hasTransitionRisk[TT_R31_ManZ_Risk]overridesPathway[]",
+			"TT_R30_ManZ_RiskPathway_In_TT_R30_DevB", "requires[TT_R30_DevB]hasTransitionRisk[TT_R31_ManZ_Risk]overridesPathway[TT_R30_ManZ_RiskPathway]"),
+			pathwaysTowards(wrap, "TT_R31_Model", "TT_R30_ManZ"));
 	}
 
 	@Test

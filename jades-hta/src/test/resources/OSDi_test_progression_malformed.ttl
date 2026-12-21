@@ -2185,3 +2185,38 @@ osdi:TV_OK9_Model rdf:type owl:NamedIndividual , osdi:Model ;
         osdi:TV_OK9_C_Pathway ,
         osdi:TV_OK9_C_Proportion ,
         osdi:TV_OK9_Disease .
+
+#  V17. The only pathway towards A belongs to the other model, OK10, so A would be read as an element without risk.
+
+osdi:TV_V17_A_Probability rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.1"^^xsd:double .
+
+osdi:TV_V17_A_Pathway rdf:type owl:NamedIndividual , osdi:Pathway ;
+    osdi:hasTransitionRisk osdi:TV_V17_A_Probability .
+
+osdi:TV_V17_A rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TV_V17_A_Pathway .
+
+#  B has no risk in any model: it is always present
+
+osdi:TV_V17_B rdf:type owl:NamedIndividual , osdi:ChronicManifestation .
+
+osdi:TV_V17_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasProgressionElement osdi:TV_V17_A , osdi:TV_V17_B .
+
+osdi:TV_V17_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "V17. The only pathway towards A belongs to the other model, OK10, so A would be read as an element without risk." ;
+    osdi:includesModelItem osdi:TV_V17_A ,
+        osdi:TV_V17_B ,
+        osdi:TV_V17_Disease .
+
+#  OK10. The same knowledge as V17, with the pathway towards A.
+
+osdi:TV_OK10_Model rdf:type owl:NamedIndividual , osdi:Model ;
+    osdi:hasDescription "OK10. The same knowledge as V17, with the pathway towards A." ;
+    osdi:includesModelItem osdi:TV_V17_A ,
+        osdi:TV_V17_A_Pathway ,
+        osdi:TV_V17_A_Probability ,
+        osdi:TV_V17_B ,
+        osdi:TV_V17_Disease .

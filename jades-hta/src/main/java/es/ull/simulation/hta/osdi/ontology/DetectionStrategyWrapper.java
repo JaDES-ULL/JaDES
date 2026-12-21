@@ -86,7 +86,7 @@ public class DetectionStrategyWrapper extends StrategyWrapper {
      * @return true if this strategy declares explicit outcomes.
      */
     public boolean hasExplicitOutcomes() {
-        return !getOSDiWrapper().getValues(getIndividualIRI(), OSDiObjectProperty.HAS_STRATEGY_OUTCOME).isEmpty();
+        return !getModelWrapper().getKnowledge().getValues(getIndividualIRI(), OSDiObjectProperty.HAS_STRATEGY_OUTCOME).isEmpty();
     }
 
     /**

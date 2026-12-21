@@ -105,6 +105,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The tree failed if the disease had a death transition that the model did not include (e.g., an ontology with several models of the same disease); it is now ignored (R27)
 - The tests of the DES did not fix the seed of their experiments, so their results depended on the order of the test classes, and `TestDESPopulationDefaults` failed in the continuous integration (Linux) but not in Windows
 - A pathway towards a sub-progression with several parents that requires one of them was also applied with the others, so it competed with their own pathways (e.g., the hearing loss of a partial deficiency in the profound cases); it now only applies with the parent it requires, in the tree and in the DES (P-87, OSDi-A8)
+- A model that shared elements with other models of its ontology also read their pathways, risks and death transitions, so it could not be generated, and its canonical form depended on the models normalized before; it now only reads the items it includes (`ModelKnowledge`). An element whose pathways and risks belong only to other models is rejected (new rule V17) (P-86, ADR-024)
 
 ### Security
 - Added security policy and reporting guidelines

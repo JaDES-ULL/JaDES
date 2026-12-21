@@ -45,4 +45,4 @@ The plan and the commits only record the chosen options. The labels C1 and E2 sh
 
 - Section 7.1 of `docs/archive/osdi-1.4-transitions-plan.md`
 - Commits `3ec09dc` and `5a15ef9` (7.1, E2), `cc9f564` and `dbd59cb` (7.2), `cd89b0c` (7.3, C1), `978b556` (7.4), `7bf1b19`, `3934fc9` and `1ce26e9` (7.5), `5149fa2` and `7257b02` (7.6)
-- Tests: R01–R29 of `OSDi_test_tree_pathways.ttl`
+- Tests: R01–R31 of `OSDi_test_tree_pathways.ttl`

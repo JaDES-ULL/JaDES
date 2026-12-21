@@ -142,8 +142,8 @@ public record NextStrategy(List<Alternative> alternatives, Optional<IModelItemWr
         boolean deterministic = true;
         for (StrategyWrapper strategy : StrategyCombination.members(modelWrapper, item, source)) {
             final IRI strategyIRI = strategy.getIndividualIRI();
-            if (!wrap.getValues(strategyIRI, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty() || !wrap.getValues(strategyIRI, OSDiObjectProperty.HAS_MIN_APPLICATION_AGE).isEmpty()
-                    || !wrap.getValues(strategyIRI, OSDiObjectProperty.HAS_MAX_APPLICATION_AGE).isEmpty()) {
+            if (!modelWrapper.getKnowledge().getValues(strategyIRI, OSDiObjectProperty.HAS_CONDITION_EXPRESSION).isEmpty() || !modelWrapper.getKnowledge().getValues(strategyIRI, OSDiObjectProperty.HAS_MIN_APPLICATION_AGE).isEmpty()
+                    || !modelWrapper.getKnowledge().getValues(strategyIRI, OSDiObjectProperty.HAS_MAX_APPLICATION_AGE).isEmpty()) {
                 throw new UnsupportedOSDiFeatureException(ruleName + ", includes " + strategy.getShortName() + ", which declares applicability conditions. "
                     + "Alternatives chosen by their applicability conditions are not supported yet.");
             }

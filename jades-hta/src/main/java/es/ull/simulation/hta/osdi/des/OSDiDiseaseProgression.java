@@ -178,9 +178,9 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 		final Set<org.semanticweb.owlapi.model.IRI> parents = new java.util.TreeSet<>();
 		if (DiseaseProgression.Type.DEVELOPMENT.equals(getType())) {
 			final es.ull.simulation.hta.osdi.ontology.OSDiWrapper wrap = getModel().getOwlWrapper();
-			for (org.semanticweb.owlapi.model.IRI parent : wrap.getSubjectsForObjectProperty(es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
-				if (wrap.isInstanceOf(parent, es.ull.simulation.hta.osdi.ontology.OSDiClass.DEVELOPMENT)
-					&& wrap.getValues(parent, es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(progressionWrapper.getIndividualIRI())) {
+			for (org.semanticweb.owlapi.model.IRI parent : progressionWrapper.getModelWrapper().getKnowledge()
+					.getSubjects(es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_SUB_PROGRESSION, progressionWrapper.getIndividualIRI())) {
+				if (wrap.isInstanceOf(parent, es.ull.simulation.hta.osdi.ontology.OSDiClass.DEVELOPMENT)) {
 					parents.add(parent);
 				}
 			}
@@ -201,7 +201,7 @@ public class OSDiDiseaseProgression extends DiseaseProgression {
 		ParameterWrapper initialProportionParam = initialProportions.get(this.progressionWrapper);
 		// The initial proportion declared from the element: the normalization (A20) relates it to the population after the wrappers were built
 		if (initialProportionParam == null) {
-			final java.util.Set<org.semanticweb.owlapi.model.IRI> declared = getModel().getOwlWrapper().getValues(progressionWrapper.getIndividualIRI(),
+			final java.util.Set<org.semanticweb.owlapi.model.IRI> declared = progressionWrapper.getModelWrapper().getKnowledge().getValues(progressionWrapper.getIndividualIRI(),
 				es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty.HAS_INITIAL_PROPORTION);
 			if (!declared.isEmpty()) {
 				try {

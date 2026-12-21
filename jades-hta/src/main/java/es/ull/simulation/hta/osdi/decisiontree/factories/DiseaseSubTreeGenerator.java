@@ -27,6 +27,7 @@ import es.ull.simulation.hta.osdi.ontology.EffectWrapper;
 import es.ull.simulation.hta.osdi.ontology.HealthConditionWrapper;
 import es.ull.simulation.hta.osdi.ontology.IModelItemWrapper;
 import es.ull.simulation.hta.osdi.ontology.InterventionTargets;
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataItemType;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
@@ -519,7 +520,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If the frequency is used and the acute manifestation has an effect on the life expectancy
      */
     private Optional<ParameterWrapper> getEpisodeFrequency(ClinicalProgressionWrapper manifestation) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        final Optional<IRI> frequencyIRI = CanonicalProgressionRisk.of(getOSDiWrapper(), manifestation.getIndividualIRI()).frequency();
+        final Optional<IRI> frequencyIRI = CanonicalProgressionRisk.of(getKnowledge(), manifestation.getIndividualIRI()).frequency();
         final Optional<ParameterWrapper> frequency = frequencyIRI.isEmpty() ? Optional.empty() : Optional.of(getParameter(frequencyIRI.get(), manifestation));
         if (frequency.isPresent() && targetProgression.isPresent() && targetProgression.get().getIndividualIRI().equals(manifestation.getIndividualIRI())) {
             parentTreeModel.warnOnce(log, "The acute manifestation " + manifestation.getShortName() + ", the target of the interventions, defines a frequency (" + frequency.get().getShortName()
@@ -545,6 +546,14 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      */
     private OSDiWrapper getOSDiWrapper() {
         return parentTreeModel.getExperimentWrapper().getModelWrapper().getOSDiWrapper();
+    }
+
+    /**
+     * Returns the ontology as the model sees it: other models may share its disease and the elements of its progression
+     * @return the knowledge of the model
+     */
+    private ModelKnowledge getKnowledge() {
+        return parentTreeModel.getExperimentWrapper().getModelWrapper().getKnowledge();
     }
 
     /**
@@ -587,7 +596,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      */
     private Optional<TemporalConstraint> getAppearanceWindow(ClinicalProgressionWrapper progression) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         final Optional<TemporalConstraint> own = progression.getTemporalConstraintForProgression();
-        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI());
+        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getKnowledge(), progression.getIndividualIRI());
         Optional<ParameterWrapper> onset = own.flatMap(TemporalConstraint::startTime);
         Optional<ParameterWrapper> end = own.flatMap(TemporalConstraint::endTime);
         if (onset.isEmpty() && risk.windowOnset().isPresent()) {
@@ -708,32 +717,30 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      */
     private void attachDeathTransitions(BranchDestinationNode rootNode) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException, MalformedSimulationModelException {
         final OSDiWrapper wrap = getOSDiWrapper();
-        final List<IRI> deaths = new ArrayList<>(new TreeSet<>(wrap.getValues(diseaseWrapper.getIndividualIRI(), OSDiObjectProperty.HAS_DEATH_TRANSITION)));
-        // The disease may be shared with other models of the ontology: only the death transitions included in this model count
-        deaths.retainAll(parentTreeModel.getExperimentWrapper().getModelWrapper().getModelItemIRIs());
+        final List<IRI> deaths = new ArrayList<>(new TreeSet<>(getKnowledge().getValues(diseaseWrapper.getIndividualIRI(), OSDiObjectProperty.HAS_DEATH_TRANSITION)));
         final Map<IRI, BranchDestinationNode.DeathRate> rates = new java.util.TreeMap<>();
         final Map<IRI, WindowDeath> windowDeaths = new java.util.TreeMap<>();
         for (IRI death : deaths) {
-            if (!wrap.getValues(death, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
+            if (!getKnowledge().getValues(death, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
                 if (es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.isDerived(wrap, death)) {
                     continue;
                 }
                 throw new UnsupportedOSDiFeatureException("The death transition " + death.getShortForm() + " is triggered by an event, which is not supported yet in decision trees (use an instant death effect).");
             }
-            final Set<IRI> risks = wrap.getValues(death, OSDiObjectProperty.HAS_TRANSITION_RISK);
+            final Set<IRI> risks = getKnowledge().getValues(death, OSDiObjectProperty.HAS_TRANSITION_RISK);
             if (risks.size() != 1) {
                 throw new MalformedOSDiModelException("The death transition " + death.getShortForm() + " must have a single risk (hasTransitionRisk).");
             }
             final ParameterWrapper risk = getParameter(risks.iterator().next(), diseaseWrapper.getShortName(), death);
             final Optional<ParameterWrapper> period = risk.getModelWrapper().getWrapperForPropertyAs(risk.getIndividualIRI(), OSDiObjectProperty.HAS_REFERENCE_PERIOD, ParameterWrapper.class);
             if (OSDiDataItemType.DI_LIFETIME_PROBABILITY.equals(risk.getDataItemType())) {
-                if (!wrap.getValues(death, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
+                if (!getKnowledge().getValues(death, OSDiObjectProperty.HAS_RISK_MODIFIER).isEmpty()) {
                     throw new UnsupportedOSDiFeatureException("The death transition " + death.getShortForm() + " has a lifetime probability with risk modifiers, which is not supported yet in decision trees.");
                 }
-                final Set<IRI> onsets = wrap.getValues(death, OSDiObjectProperty.HAS_ONSET_AGE);
+                final Set<IRI> onsets = getKnowledge().getValues(death, OSDiObjectProperty.HAS_ONSET_AGE);
                 final Optional<ParameterWrapper> onset = onsets.isEmpty() ? Optional.empty() : Optional.of(getParameter(onsets.iterator().next(), diseaseWrapper.getShortName(), death));
                 final List<ParameterWrapper> costs = new ArrayList<>();
-                for (IRI cost : wrap.getValues(death, OSDiObjectProperty.HAS_COST)) {
+                for (IRI cost : getKnowledge().getValues(death, OSDiObjectProperty.HAS_COST)) {
                     costs.add(getParameter(cost, diseaseWrapper.getShortName(), death));
                 }
                 windowDeaths.put(death, new WindowDeath(risk, onset, costs));
@@ -744,7 +751,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
                     + " Decision trees add the constant rate of a death transition to the mortality, so they only support such risks.");
             }
             final List<ParameterWrapper> modifiers = new ArrayList<>();
-            for (IRI modifier : wrap.getValues(death, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
+            for (IRI modifier : getKnowledge().getValues(death, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
                 modifiers.add(getParameter(modifier, diseaseWrapper.getShortName(), death));
             }
             final ParameterWrapper modified = modifiers.isEmpty() ? risk : AbstractModelFactory.getModifiedRiskParameter(risk, modifiers);
@@ -784,17 +791,16 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             }
             return;
         }
-        final OSDiWrapper wrap = getOSDiWrapper();
         final Set<IRI> present = getPresentElements(node);
         final Set<IRI> history = getHistory(node);
         BranchDestinationNode leaf = node;
         for (Map.Entry<IRI, WindowDeath> entry : deaths.entrySet()) {
             final IRI death = entry.getKey();
-            final Set<IRI> presences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES));
-            presences.addAll(wrap.getValues(death, OSDiObjectProperty.HAS_ORIGIN));
-            final Set<IRI> absences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
-            absences.addAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
-            if (!present.containsAll(presences) || !history.containsAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_HISTORY_OF))
+            final Set<IRI> presences = new TreeSet<>(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES));
+            presences.addAll(getKnowledge().getValues(death, OSDiObjectProperty.HAS_ORIGIN));
+            final Set<IRI> absences = new TreeSet<>(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+            absences.addAll(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+            if (!present.containsAll(presences) || !history.containsAll(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES_HISTORY_OF))
                 || absences.stream().anyMatch(history::contains)) {
                 continue;
             }
@@ -825,16 +831,15 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             }
             return;
         }
-        final OSDiWrapper wrap = getOSDiWrapper();
         final Set<IRI> present = getPresentElements(node);
         final Set<IRI> history = getHistory(node);
         for (Map.Entry<IRI, BranchDestinationNode.DeathRate> entry : rates.entrySet()) {
             final IRI death = entry.getKey();
-            final Set<IRI> presences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES));
-            presences.addAll(wrap.getValues(death, OSDiObjectProperty.HAS_ORIGIN));
-            final Set<IRI> absences = new TreeSet<>(wrap.getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
-            absences.addAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
-            if (present.containsAll(presences) && history.containsAll(wrap.getValues(death, OSDiObjectProperty.REQUIRES_HISTORY_OF))
+            final Set<IRI> presences = new TreeSet<>(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES));
+            presences.addAll(getKnowledge().getValues(death, OSDiObjectProperty.HAS_ORIGIN));
+            final Set<IRI> absences = new TreeSet<>(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF));
+            absences.addAll(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF));
+            if (present.containsAll(presences) && history.containsAll(getKnowledge().getValues(death, OSDiObjectProperty.REQUIRES_HISTORY_OF))
                 && absences.stream().noneMatch(history::contains)) {
                 node.getDeathRates().add(entry.getValue());
             }
@@ -852,7 +857,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         final Set<IRI> pendingIRIs = new TreeSet<>();
         pending.forEach(element -> pendingIRIs.add(element.getIndividualIRI()));
         for (ClinicalProgressionWrapper element : pending) {
-            final Set<IRI> dependencies = CanonicalProgressionRisk.of(getOSDiWrapper(), element.getIndividualIRI()).dependencies();
+            final Set<IRI> dependencies = CanonicalProgressionRisk.of(getKnowledge(), element.getIndividualIRI()).dependencies();
             dependencies.retainAll(pendingIRIs);
             if (dependencies.isEmpty()) {
                 return element;
@@ -861,7 +866,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         // An element that only requires the absence of pending elements, which can only appear after it (e.g., the first step of a sequence, or
         // an element superseded by the elements that come from it): it is decided first, when the pending elements are still absent
         for (ClinicalProgressionWrapper element : pending) {
-            final Set<IRI> dependencies = CanonicalProgressionRisk.of(getOSDiWrapper(), element.getIndividualIRI()).positiveDependencies();
+            final Set<IRI> dependencies = CanonicalProgressionRisk.of(getKnowledge(), element.getIndividualIRI()).positiveDependencies();
             dependencies.retainAll(pendingIRIs);
             if (dependencies.isEmpty()) {
                 return element;
@@ -880,7 +885,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * an element present in the branch
      */
     private CanonicalProgressionRisk.BranchRisk getBranchRisk(ClinicalProgressionWrapper progression, BranchDestinationNode parent) throws UnsupportedOSDiFeatureException {
-        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI());
+        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getKnowledge(), progression.getIndividualIRI());
         if (risk.initialProportion().isPresent()) {
             checkInitialProportionSupported(progression);
         }
@@ -897,14 +902,13 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      */
     private void checkInitialProportionSupported(ClinicalProgressionWrapper progression) throws UnsupportedOSDiFeatureException {
         // The initial proportion of a sub-development is a proportion within its parent, which is decided before it (OSDi-A22, P-73)
-        for (IRI candidate : getOSDiWrapper().getSubjectsForObjectProperty(OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
-            if (!ClinicalProgressionType.DEVELOPMENT.equals(progression.getClinicalProgressionType())
-                    && getOSDiWrapper().getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(progression.getIndividualIRI())) {
+        for (IRI candidate : getKnowledge().getSubjects(OSDiObjectProperty.HAS_SUB_PROGRESSION, progression.getIndividualIRI())) {
+            if (!ClinicalProgressionType.DEVELOPMENT.equals(progression.getClinicalProgressionType())) {
                 throw new UnsupportedOSDiFeatureException("The sub-progression " + progression.getShortName() + " of " + candidate.getShortForm()
                     + " has an initial proportion (hasInitialProportion), which is conditional on its context. It is not supported yet in decision trees.");
             }
         }
-        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI());
+        final CanonicalProgressionRisk risk = CanonicalProgressionRisk.of(getKnowledge(), progression.getIndividualIRI());
         if (progression.getTemporalConstraintForProgression().isPresent() || risk.windowOnset().isPresent() || risk.windowEnd().isPresent()) {
             throw new UnsupportedOSDiFeatureException(progression.getShortName() + " has an initial proportion (hasInitialProportion) and an onset or end age."
                 + " A prevalent case would start at time 0, not at its onset age, which is not supported yet in decision trees.");
@@ -950,11 +954,11 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
      * @throws UnsupportedOSDiFeatureException If an unsupported OSDi feature is encountered
      */
     private ParameterWrapper getAdaptedProportionWithinRule(ClinicalProgressionWrapper member) throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
-        if (!getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
+        if (!getKnowledge().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
             throw new UnsupportedOSDiFeatureException("The member " + member.getShortName() + " of an alternative combination rule has an initial proportion (hasInitialProportion),"
                 + " which is not supported yet in decision trees.");
         }
-        final Set<IRI> proportions = getOSDiWrapper().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
+        final Set<IRI> proportions = getKnowledge().getValues(member.getIndividualIRI(), OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP);
         return proportions.isEmpty() ? null : adaptRiskParameter(getParameter(proportions.iterator().next(), member), List.of(), member);
     }
 
@@ -1093,7 +1097,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
         altDevelopmentCombinationRules.forEach(rule -> rule.getProgressions().forEach(member -> pendingIRIs.add(member.getIndividualIRI())));
         if (!pendingDevelopments.isEmpty()) {
             for (ClinicalProgressionWrapper development : pendingDevelopments) {
-                final Set<IRI> dependencies = CanonicalProgressionRisk.of(getOSDiWrapper(), development.getIndividualIRI()).dependencies();
+                final Set<IRI> dependencies = CanonicalProgressionRisk.of(getKnowledge(), development.getIndividualIRI()).dependencies();
                 dependencies.retainAll(pendingIRIs);
                 if (dependencies.isEmpty()) {
                     generateCoexistentDevelopmentSubTree(node, development, pendingDevelopments, altDevelopmentCombinationRules, defaultCoexistentManifestations, pendingManifestations);
@@ -1368,7 +1372,7 @@ public class DiseaseSubTreeGenerator implements SubTreeGenerator {
             if (frequency.isPresent()) {
                 node.setEpisodeFrequency(frequency.get());
                 // The first episode according to the risk (or the alternative rule), and the next ones according to the frequency (decision 3b of phase 5)
-                node.setFirstEpisodeByRisk(CanonicalProgressionRisk.of(getOSDiWrapper(), progression.getIndividualIRI()).recurrence());
+                node.setFirstEpisodeByRisk(CanonicalProgressionRisk.of(getKnowledge(), progression.getIndividualIRI()).recurrence());
             }
         }
         return node;

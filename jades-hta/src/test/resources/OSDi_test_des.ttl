@@ -14047,3 +14047,226 @@ osdi:TD_D74_InterventionTreat rdf:type owl:NamedIndividual ,
     osdi:isInterventionOf osdi:TD_D74_Disease ;
     osdi:hasDescription "Assessed: an intervention without effects" ;
     osdi:includedByModel osdi:TD_D74_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_Experiment
+osdi:TD_D75_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D75_Model ;
+    osdi:hasDescription "D75. DevC is a sub-development of DevA (0.5) with a pathway of 0.5, and the disease has a death transition of 0.5 per year. The disease, DevA and DevC are shared with D76, whose pathway towards DevC does not belong to this model (P-86)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_Model
+osdi:TD_D75_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D75_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D75_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D75_Death ,
+        osdi:TD_D75_Death_Rate ,
+        osdi:TD_D75_DevA ,
+        osdi:TD_D75_DevA_Risk ,
+        osdi:TD_D75_DevC ,
+        osdi:TD_D75_DevC_Pathway ,
+        osdi:TD_D75_DevC_Pathway_Risk ,
+        osdi:TD_D75_Disease ,
+        osdi:TD_D75_InterventionNone ,
+        osdi:TD_D75_InterventionTreat ,
+        osdi:TD_D75_LifeExpectancy ,
+        osdi:TD_D75_Population ,
+        osdi:TD_D75_PopulationAge ,
+        osdi:TD_D75_PopulationBaseUtility ,
+        osdi:TD_D75_PopulationSex ;
+    osdi:hasDescription "D75. DevC is a sub-development of DevA (0.5) with a pathway of 0.5, and the disease has a death transition of 0.5 per year. The disease, DevA and DevC are shared with D76, whose pathway towards DevC does not belong to this model (P-86)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_Population
+osdi:TD_D75_Population rdf:type owl:NamedIndividual ,
+        osdi:Population ;
+    osdi:hasAge osdi:TD_D75_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasLifeExpectancy osdi:TD_D75_LifeExpectancy ;
+    osdi:hasSex osdi:TD_D75_PopulationSex ;
+    osdi:hasUtility osdi:TD_D75_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 2000 ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_LifeExpectancy
+osdi:TD_D75_LifeExpectancy rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy ;
+    osdi:hasDescription "Remaining life expectancy, longer than the time horizon: only the death transition of D75 causes deaths" ;
+    osdi:hasExpectedValue "65.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_PopulationAge
+osdi:TD_D75_PopulationAge rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:isValueOfAttribute osdi:Attribute_Age ;
+    osdi:hasExpectedValue "20.0"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_PopulationSex
+osdi:TD_D75_PopulationSex rdf:type owl:NamedIndividual ,
+        osdi:AttributeValueParameter ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:isValueOfAttribute osdi:Attribute_Sex ;
+    osdi:hasDescription "Proportion of women" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_PopulationBaseUtility
+osdi:TD_D75_PopulationBaseUtility rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ,
+        osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Base utility for the studied population" ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_DevA_Risk
+osdi:TD_D75_DevA_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the context of DevA that presents it" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_DevA
+osdi:TD_D75_DevA rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TD_D75_DevA_Risk ;
+    osdi:hasSubProgression osdi:TD_D75_DevC ;
+    osdi:hasDescription "Development DevA" ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_DevC
+osdi:TD_D75_DevC rdf:type owl:NamedIndividual ,
+        osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TD_D75_DevC_Pathway , osdi:TD_D76_DevC_Pathway ;
+    osdi:hasDescription "Development DevC" ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_Death_Rate
+osdi:TD_D75_Death_Rate rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Rate ;
+    osdi:hasDescription "Annual rate of death of the patients with the disease" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D75_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_Death
+osdi:TD_D75_Death rdf:type owl:NamedIndividual ,
+        osdi:DeathTransition ;
+    osdi:hasTransitionRisk osdi:TD_D75_Death_Rate ;
+    osdi:includedByModel osdi:TD_D75_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_Disease
+osdi:TD_D75_Disease rdf:type owl:NamedIndividual ,
+        osdi:Disease ;
+    osdi:hasDeathTransition osdi:TD_D75_Death ;
+    osdi:hasProgressionElement osdi:TD_D75_DevA , osdi:TD_D75_DevC ;
+    osdi:includedByModel osdi:TD_D75_Model , osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_DevC_Pathway_Risk
+osdi:TD_D75_DevC_Pathway_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevA that present DevC in D75" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D75_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_DevC_Pathway
+osdi:TD_D75_DevC_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:requires osdi:TD_D75_DevA ;
+    osdi:hasTransitionRisk osdi:TD_D75_DevC_Pathway_Risk ;
+    osdi:includedByModel osdi:TD_D75_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_InterventionNone
+osdi:TD_D75_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D75_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D75_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D75_InterventionTreat
+osdi:TD_D75_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D75_Disease ;
+    osdi:hasDescription "Assessed: an intervention without effects" ;
+    osdi:includedByModel osdi:TD_D75_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D76_Experiment
+osdi:TD_D76_Experiment rdf:type owl:NamedIndividual ,
+        osdi:Experiment ;
+    osdi:usesModel osdi:TD_D76_Model ;
+    osdi:hasDescription "D76. The disease, DevA (0.5) and DevC of D75 with another pathway towards DevC, of 0.9. The pathway and the death transition of D75 do not belong to this model (P-86)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 2000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D76_Model
+osdi:TD_D76_Model rdf:type owl:NamedIndividual ,
+        osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_D76_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_D76_InterventionNone ;
+    osdi:includesModelItem osdi:TD_D75_DevA ,
+        osdi:TD_D75_DevA_Risk ,
+        osdi:TD_D75_DevC ,
+        osdi:TD_D75_Disease ,
+        osdi:TD_D75_LifeExpectancy ,
+        osdi:TD_D75_Population ,
+        osdi:TD_D75_PopulationAge ,
+        osdi:TD_D75_PopulationBaseUtility ,
+        osdi:TD_D75_PopulationSex ,
+        osdi:TD_D76_DevC_Pathway ,
+        osdi:TD_D76_DevC_Pathway_Risk ,
+        osdi:TD_D76_InterventionNone ,
+        osdi:TD_D76_InterventionTreat ;
+    osdi:hasDescription "D76. The disease, DevA (0.5) and DevC of D75 with another pathway towards DevC, of 0.9. The pathway and the death transition of D75 do not belong to this model (P-86)." .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D76_DevC_Pathway_Risk
+osdi:TD_D76_DevC_Pathway_Risk rdf:type owl:NamedIndividual ,
+        osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasDescription "Proportion of the patients with DevA that present DevC in D76" ;
+    osdi:hasExpectedValue "0.9"^^xsd:double ;
+    osdi:includedByModel osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D76_DevC_Pathway
+osdi:TD_D76_DevC_Pathway rdf:type owl:NamedIndividual ,
+        osdi:Pathway ;
+    osdi:requires osdi:TD_D75_DevA ;
+    osdi:hasTransitionRisk osdi:TD_D76_DevC_Pathway_Risk ;
+    osdi:includedByModel osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D76_InterventionNone
+osdi:TD_D76_InterventionNone rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D75_Disease ;
+    osdi:hasDescription "Comparator: do nothing" ;
+    osdi:includedByModel osdi:TD_D76_Model .
+
+###  https://w3id.org/ontologies-ULL/OSDi#TD_D76_InterventionTreat
+osdi:TD_D76_InterventionTreat rdf:type owl:NamedIndividual ,
+        osdi:TherapeuticIntervention ;
+    osdi:isInterventionOf osdi:TD_D75_Disease ;
+    osdi:hasDescription "Assessed: an intervention without effects" ;
+    osdi:includedByModel osdi:TD_D76_Model .

@@ -26,8 +26,8 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [ADR-011](adr-011-java-25.md) | Java 25 as target | Accepted | 2026-04-17 |
 | [ADR-012](adr-012-osdi-conceptual-model.md) | OSDi is a conceptual model, with three levels that do not mix | Accepted | 2026-11-29 |
 | [ADR-013](adr-013-osdi-reference-copy.md) | The OSDi repository is the reference; JaDES uses an identical copy of a published version | Accepted | 2026-11-25 |
-| [ADR-014](adr-014-two-kinds-of-diagnostics.md) | Two kinds of diagnostics: conceptual validator and adequacy analyzer | Accepted | 2026-11-30 |
-| [ADR-015](adr-015-canonical-form.md) | Canonical form in the ontology and normalization in memory | Accepted | 2026-11-30 |
+| [ADR-014](adr-014-two-kinds-of-diagnostics.md) | Two kinds of diagnostics: conceptual validator and adequacy analyzer | Accepted (amended by ADR-024) | 2026-11-30 |
+| [ADR-015](adr-015-canonical-form.md) | Canonical form in the ontology and normalization in memory | Accepted (amended by ADR-024) | 2026-11-30 |
 | [ADR-016](adr-016-capability-profiles.md) | Capability profiles of the generators, and the type of model | Accepted | 2026-12-01 |
 | [ADR-017](adr-017-cumulative-hazard-scheduler.md) | Scheduling of the progression by cumulative hazard in the DES | Accepted | 2026-12-02 |
 | [ADR-018](adr-018-decision-tree-approximations.md) | Approximations of the decision tree when reading the canonical form | Accepted | 2026-12-01 |
@@ -36,6 +36,7 @@ Each file records one decision: its context, what was decided, the alternatives 
 | [ADR-021](adr-021-extreme-value-verification.md) | Extreme value verification of the decision trees | Accepted (amended by ADR-023) | 2026-12-11 |
 | [ADR-022](adr-022-random-streams-per-replication.md) | Random number streams per replication | Accepted | 2026-12-11 |
 | [ADR-023](adr-023-extreme-values-of-strategy-results.md) | Extreme values of the results of the strategies | Accepted | 2026-12-21 |
+| [ADR-024](adr-024-knowledge-of-a-model.md) | A model only reads its own knowledge | Accepted | 2026-12-21 |
 
 ### Semantics of OSDi
 

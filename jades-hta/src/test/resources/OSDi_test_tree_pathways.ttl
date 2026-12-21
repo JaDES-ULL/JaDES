@@ -2034,3 +2034,116 @@ osdi:TT_R29_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
         osdi:TT_R29_ManZ_Risk ,
         osdi:TT_TreatAnnualCost ;
     osdi:hasDescription "R29. ManZ is a sub-progression of three alternative developments (DevA 0.3, DevB 0.5, DevC 0.2): its risk is 0.1, but 0.4 with DevB, the only parent that its pathway requires." .
+
+#  R30. ManZ (100 per year), a sub-progression of DevB (0.5) with a risk of 0.4. The disease, DevB and ManZ are shared with R31, which also includes DevA and declares another risk for ManZ: the parent and the risk of R31 do not belong to this model (P-86).
+
+osdi:TT_R30_DevA_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of DevA" ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TT_R30_DevB_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of DevB" ;
+    osdi:hasExpectedValue "0.5"^^xsd:double .
+
+osdi:TT_R30_DevA rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R30_DevA_Risk ;
+    osdi:hasSubProgression osdi:TT_R30_ManZ .
+
+osdi:TT_R30_DevB rdf:type owl:NamedIndividual , osdi:Development ;
+    osdi:hasRiskCharacterization osdi:TT_R30_DevB_Risk ;
+    osdi:hasSubProgression osdi:TT_R30_ManZ .
+
+osdi:TT_R30_ManZ_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManZ in R30" ;
+    osdi:hasExpectedValue "0.4"^^xsd:double .
+
+osdi:TT_R31_ManZ_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasDescription "Probability of ManZ in R31" ;
+    osdi:hasExpectedValue "0.2"^^xsd:double .
+
+osdi:TT_R30_ManZ_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasDescription "Annual cost of ManZ" ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R30_ManZ rdf:type owl:NamedIndividual , osdi:ChronicManifestation ;
+    osdi:hasRiskCharacterization osdi:TT_R30_ManZ_Risk , osdi:TT_R31_ManZ_Risk ;
+    osdi:hasCost osdi:TT_R30_ManZ_Cost .
+
+osdi:TT_R30_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TT_BaseAnnualCost ;
+    osdi:hasIntervention osdi:TT_R30_InterventionTreat , osdi:TT_R30_InterventionNone ;
+    osdi:hasProgressionElement osdi:TT_R30_DevA , osdi:TT_R30_DevB , osdi:TT_R30_ManZ .
+
+osdi:TT_R30_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TT_R30_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasCost osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "Assessed intervention: it only adds an annual cost of 100" .
+
+osdi:TT_R30_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R30_Model ;
+    osdi:hasDescription "ManZ (100 per year), a sub-progression of DevB (0.5) with a risk of 0.4. The disease, DevB and ManZ are shared with R31, which also includes DevA and declares another risk for ManZ: the parent and the risk of R31 do not belong to this model (P-86)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R30_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R30_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R30_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R30_DevB ,
+        osdi:TT_R30_DevB_Risk ,
+        osdi:TT_R30_Disease ,
+        osdi:TT_R30_InterventionNone ,
+        osdi:TT_R30_InterventionTreat ,
+        osdi:TT_R30_ManZ ,
+        osdi:TT_R30_ManZ_Cost ,
+        osdi:TT_R30_ManZ_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R30. ManZ (100 per year), a sub-progression of DevB (0.5) with a risk of 0.4. The disease, DevB and ManZ are shared with R31, which also includes DevA and declares another risk for ManZ: the parent and the risk of R31 do not belong to this model (P-86)." .
+
+#  R31. ManZ (100 per year), a sub-progression of DevA (0.3) and DevB (0.5) with a risk of 0.2, which applies once with any of them. The disease, DevB and ManZ are shared with R30, which declares another risk for ManZ: it does not belong to this model (P-86).
+
+osdi:TT_R31_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TT_R31_Model ;
+    osdi:hasDescription "ManZ (100 per year), a sub-progression of DevA (0.3) and DevB (0.5) with a risk of 0.2, which applies once with any of them. The disease, DevB and ManZ are shared with R30, which declares another risk for ManZ: it does not belong to this model (P-86)." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TT_R31_Model rdf:type owl:NamedIndividual , osdi:DecisionTreeModel ;
+    osdi:hasAssessedIntervention osdi:TT_R30_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TT_R30_InterventionNone ;
+    osdi:includesModelItem osdi:TT_BaseAnnualCost ,
+        osdi:TT_LifeExpectancy ,
+        osdi:TT_Population ,
+        osdi:TT_PopulationAge ,
+        osdi:TT_PopulationBaseUtility ,
+        osdi:TT_PopulationSex ,
+        osdi:TT_R30_DevA ,
+        osdi:TT_R30_DevA_Risk ,
+        osdi:TT_R30_DevB ,
+        osdi:TT_R30_DevB_Risk ,
+        osdi:TT_R30_Disease ,
+        osdi:TT_R30_InterventionNone ,
+        osdi:TT_R30_InterventionTreat ,
+        osdi:TT_R30_ManZ ,
+        osdi:TT_R30_ManZ_Cost ,
+        osdi:TT_R31_ManZ_Risk ,
+        osdi:TT_TreatAnnualCost ;
+    osdi:hasDescription "R31. ManZ (100 per year), a sub-progression of DevA (0.3) and DevB (0.5) with a risk of 0.2, which applies once with any of them. The disease, DevB and ManZ are shared with R30, which declares another risk for ManZ: it does not belong to this model (P-86)." .

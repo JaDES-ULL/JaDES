@@ -34,7 +34,7 @@ public class DetectionInterventionWrapper extends InterventionWrapper {
     public void doInitialize() throws MalformedOSDiModelException, UnsupportedOSDiFeatureException {
         super.doInitialize();
         for (OSDiObjectProperty property : STRATEGY_PROPERTIES) {
-            if (!getOSDiWrapper().getValues(getIndividualIRI(), property).isEmpty()) {
+            if (!getModelWrapper().getKnowledge().getValues(getIndividualIRI(), property).isEmpty()) {
                 throw new MalformedOSDiModelException("The detection intervention " + getShortName() + " declares " + property.getShortName()
                     + ". Detection properties are declared by the detection strategies: a screening intervention replaces the detection strategies of the disease"
                     + " through a strategy replacement effect, and the disease detected by an intervention is its target (isInterventionOf).");

@@ -120,7 +120,10 @@ public class TestConceptualValidator {
 			Arguments.of("TV_V16g", Map.of(ConceptualRule.V16, 1)),
 			Arguments.of("TV_V16h", Map.of(ConceptualRule.V16, 1)),
 			// W3 and W8 do not apply to developments
-			Arguments.of("TV_OK9", Map.of()));
+			Arguments.of("TV_OK9", Map.of()),
+			// The pathway towards A only belongs to TV_OK10_Model (P-86). B has no risk in any model, so it is always present in both
+			Arguments.of("TV_V17", Map.of(ConceptualRule.V17, 1)),
+			Arguments.of("TV_OK10", Map.of()));
 	}
 
 	@ParameterizedTest(name = "{0}")
@@ -165,6 +168,17 @@ public class TestConceptualValidator {
 		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, wrap.toIRI("TV_V15s_ModelA"));
 		final ValidationReport report = ConceptualValidator.validate(wrap, wrap.toIRI("TV_V15s_ModelB"));
 		assertTrue(report.getDiagnostics().isEmpty(), report.toString());
+	}
+
+	@Test
+	@DisplayName("A pathway derived for an element without risk in another model is not a declared one (V17)")
+	void ignoresThePathwaysDerivedForAnotherModel() throws Exception {
+		final OSDiWrapper wrap = new OSDiWrapper.Builder().build(new StreamDocumentSource(Objects.requireNonNull(TestConceptualValidator.class.getResourceAsStream(MALFORMED))));
+		es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer.normalize(wrap, wrap.toIRI("TV_OK10_Model"));
+		final ValidationReport report = ConceptualValidator.validate(wrap, wrap.toIRI("TV_V17_Model"));
+		// Only A, whose declared pathway belongs to the other model; not B, although it has a derived pathway in the other model
+		assertEquals(1, report.getDiagnostics().size(), report.toString());
+		assertTrue(report.getDiagnostics().get(0).individuals().contains(wrap.toIRI("TV_V17_A")), report.toString());
 	}
 
 	static Stream<Arguments> inventory() {

@@ -14,6 +14,7 @@ import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.osdi.canonical.ProgressionNormalizer;
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiDataProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
@@ -50,25 +51,26 @@ public final class FeatureExtractor {
 		/** The elements that must be absent: the ones whose absence it requires and its destinations, if they are chronic */
 		final Set<IRI> blocked;
 
-		CanonicalPathway(OSDiWrapper wrap, IRI iri, Set<IRI> destinations) {
+		CanonicalPathway(ModelKnowledge knowledge, IRI iri, Set<IRI> destinations) {
+			final OSDiWrapper wrap = knowledge.getOSDiWrapper();
 			this.iri = iri;
 			this.death = wrap.isInstanceOf(iri, OSDiClass.DEATH_TRANSITION);
 			this.destinations = destinations;
-			this.origins = values(wrap, iri, OSDiObjectProperty.HAS_ORIGIN);
-			this.requires = values(wrap, iri, OSDiObjectProperty.REQUIRES);
-			this.absences = values(wrap, iri, OSDiObjectProperty.REQUIRES_ABSENCE_OF);
-			this.histories = values(wrap, iri, OSDiObjectProperty.REQUIRES_HISTORY_OF);
-			this.noHistories = values(wrap, iri, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF);
-			this.triggers = values(wrap, iri, OSDiObjectProperty.IS_TRIGGERED_BY);
-			this.ends = values(wrap, iri, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION);
-			this.overrides = values(wrap, iri, OSDiObjectProperty.OVERRIDES_PATHWAY);
-			this.durations = values(wrap, iri, OSDiObjectProperty.HAS_DURATION);
-			this.parameters = values(wrap, iri, OSDiObjectProperty.HAS_TRANSITION_RISK);
-			this.parameters.addAll(wrap.getValues(iri, OSDiObjectProperty.HAS_FREQUENCY));
+			this.origins = values(knowledge, iri, OSDiObjectProperty.HAS_ORIGIN);
+			this.requires = values(knowledge, iri, OSDiObjectProperty.REQUIRES);
+			this.absences = values(knowledge, iri, OSDiObjectProperty.REQUIRES_ABSENCE_OF);
+			this.histories = values(knowledge, iri, OSDiObjectProperty.REQUIRES_HISTORY_OF);
+			this.noHistories = values(knowledge, iri, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF);
+			this.triggers = values(knowledge, iri, OSDiObjectProperty.IS_TRIGGERED_BY);
+			this.ends = values(knowledge, iri, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION);
+			this.overrides = values(knowledge, iri, OSDiObjectProperty.OVERRIDES_PATHWAY);
+			this.durations = values(knowledge, iri, OSDiObjectProperty.HAS_DURATION);
+			this.parameters = values(knowledge, iri, OSDiObjectProperty.HAS_TRANSITION_RISK);
+			this.parameters.addAll(knowledge.getValues(iri, OSDiObjectProperty.HAS_FREQUENCY));
 			this.parameters.addAll(durations);
-			this.parameters.addAll(wrap.getValues(iri, OSDiObjectProperty.HAS_RISK_MODIFIER));
-			this.ages = values(wrap, iri, OSDiObjectProperty.HAS_ONSET_AGE);
-			this.ages.addAll(wrap.getValues(iri, OSDiObjectProperty.HAS_END_AGE));
+			this.parameters.addAll(knowledge.getValues(iri, OSDiObjectProperty.HAS_RISK_MODIFIER));
+			this.ages = values(knowledge, iri, OSDiObjectProperty.HAS_ONSET_AGE);
+			this.ages.addAll(knowledge.getValues(iri, OSDiObjectProperty.HAS_END_AGE));
 			this.blocked = new TreeSet<>(absences);
 			for (IRI destination : destinations) {
 				if (!wrap.isInstanceOf(destination, OSDiClass.ACUTE_MANIFESTATION)) {
@@ -77,8 +79,8 @@ public final class FeatureExtractor {
 			}
 		}
 
-		private static Set<IRI> values(OSDiWrapper wrap, IRI iri, OSDiObjectProperty property) {
-			return new TreeSet<>(wrap.getValues(iri, property));
+		private static Set<IRI> values(ModelKnowledge knowledge, IRI iri, OSDiObjectProperty property) {
+			return new TreeSet<>(knowledge.getValues(iri, property));
 		}
 
 		boolean isTriggered() {
@@ -101,6 +103,8 @@ public final class FeatureExtractor {
 	}
 
 	private final OSDiWrapper wrap;
+	/** The ontology as the model sees it: other models may share its items */
+	private final ModelKnowledge knowledge;
 	private final FeatureReport report;
 	/** The items included in the model */
 	private final Set<IRI> items;
@@ -111,8 +115,9 @@ public final class FeatureExtractor {
 
 	private FeatureExtractor(OSDiWrapper wrap, IRI modelIRI) {
 		this.wrap = wrap;
+		this.knowledge = new ModelKnowledge(wrap, modelIRI);
 		this.report = new FeatureReport(modelIRI);
-		this.items = new TreeSet<>(wrap.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
+		this.items = new TreeSet<>(knowledge.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
 		final TreeMap<IRI, Set<IRI>> destinations = new TreeMap<>();
 		for (IRI item : items) {
 			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT)) {
@@ -122,19 +127,19 @@ public final class FeatureExtractor {
 				destinations.putIfAbsent(item, new TreeSet<>());
 			}
 			else if (wrap.isInstanceOf(item, OSDiClass.DISEASE)) {
-				for (IRI death : wrap.getValues(item, OSDiObjectProperty.HAS_DEATH_TRANSITION)) {
+				for (IRI death : knowledge.getValues(item, OSDiObjectProperty.HAS_DEATH_TRANSITION)) {
 					destinations.putIfAbsent(death, new TreeSet<>());
 				}
 			}
 		}
 		for (IRI element : elements) {
-			for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+			for (IRI risk : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 				if (wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
 					destinations.computeIfAbsent(risk, k -> new TreeSet<>()).add(element);
 				}
 			}
 		}
-		destinations.forEach((iri, towards) -> pathways.put(iri, new CanonicalPathway(wrap, iri, towards)));
+		destinations.forEach((iri, towards) -> pathways.put(iri, new CanonicalPathway(knowledge, iri, towards)));
 	}
 
 	/**
@@ -198,7 +203,7 @@ public final class FeatureExtractor {
 	private void findInitialHeterogeneity() {
 		for (IRI item : items) {
 			if (wrap.isInstanceOf(item, OSDiClass.ALTERNATIVE_COMBINATION_RULE) && wrap.isProgressionCombinationRule(item)) {
-				final int members = wrap.getValues(item, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT).size();
+				final int members = knowledge.getValues(item, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT).size();
 				final boolean nullProgression = wrap.getNullOption(item).orElse(false);
 				if (members + (nullProgression ? 1 : 0) >= 2) {
 					add(KnowledgeFeature.F1, "The alternative combination rule " + name(item) + " has " + members + " members"
@@ -207,7 +212,7 @@ public final class FeatureExtractor {
 			}
 		}
 		for (IRI element : elements) {
-			for (IRI param : wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+			for (IRI param : knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
 				add(KnowledgeFeature.F1, name(element) + " has an initial proportion", element, param);
 			}
 		}
@@ -378,20 +383,20 @@ public final class FeatureExtractor {
 				return true;
 			}
 		}
-		if (!wrap.getValues(element, OSDiObjectProperty.HAS_EFFECT).isEmpty() || hasAnnualPayoffs(element)) {
+		if (!knowledge.getValues(element, OSDiObjectProperty.HAS_EFFECT).isEmpty() || hasAnnualPayoffs(element)) {
 			return true;
 		}
-		final Set<IRI> strategies = new TreeSet<>(wrap.getValues(element, OSDiObjectProperty.HAS_STRATEGY));
+		final Set<IRI> strategies = new TreeSet<>(knowledge.getValues(element, OSDiObjectProperty.HAS_STRATEGY));
 		for (IRI item : items) {
-			if (wrap.isInstanceOf(item, OSDiClass.STRATEGY_REPLACEMENT_EFFECT) && wrap.getValues(item, OSDiObjectProperty.AFFECTS).contains(element)) {
-				strategies.addAll(wrap.getValues(item, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY));
+			if (wrap.isInstanceOf(item, OSDiClass.STRATEGY_REPLACEMENT_EFFECT) && knowledge.getValues(item, OSDiObjectProperty.AFFECTS).contains(element)) {
+				strategies.addAll(knowledge.getValues(item, OSDiObjectProperty.HAS_REPLACEMENT_STRATEGY));
 			}
 		}
 		for (IRI strategy : strategies) {
-			final Set<IRI> all = new TreeSet<>(wrap.getValues(strategy, OSDiObjectProperty.HAS_COMBINED_ITEM));
+			final Set<IRI> all = new TreeSet<>(knowledge.getValues(strategy, OSDiObjectProperty.HAS_COMBINED_ITEM));
 			all.add(strategy);
 			for (IRI s : all) {
-				if (hasAnnualPayoffs(s) || !wrap.getValues(s, OSDiObjectProperty.HAS_GUIDELINE).isEmpty()) {
+				if (hasAnnualPayoffs(s) || !knowledge.getValues(s, OSDiObjectProperty.HAS_GUIDELINE).isEmpty()) {
 					return true;
 				}
 			}
@@ -401,8 +406,8 @@ public final class FeatureExtractor {
 
 	/** True if an item has a cost or a utility that is not one-time (appliesOneTime is false or not declared) */
 	private boolean hasAnnualPayoffs(IRI item) {
-		final Set<IRI> payoffs = new TreeSet<>(wrap.getValues(item, OSDiObjectProperty.HAS_COST));
-		payoffs.addAll(wrap.getValues(item, OSDiObjectProperty.HAS_UTILITY));
+		final Set<IRI> payoffs = new TreeSet<>(knowledge.getValues(item, OSDiObjectProperty.HAS_COST));
+		payoffs.addAll(knowledge.getValues(item, OSDiObjectProperty.HAS_UTILITY));
 		return payoffs.stream().anyMatch(p -> !wrap.getBooleanValue(p, OSDiDataProperty.APPLIES_ONE_TIME).orElse(false));
 	}
 
@@ -432,7 +437,7 @@ public final class FeatureExtractor {
 			if (wrap.isInstanceOf(current, OSDiClass.ATTRIBUTE) || wrap.isInstanceOf(current, OSDiClass.ATTRIBUTE_VALUE_PARAMETER)) {
 				return true;
 			}
-			final Set<IRI> dependencies = wrap.getValues(current, OSDiObjectProperty.DEPENDS_ON);
+			final Set<IRI> dependencies = knowledge.getValues(current, OSDiObjectProperty.DEPENDS_ON);
 			if (dependencies.isEmpty() && wrap.isInstanceOf(current, OSDiClass.CALCULATED_PARAMETER)) {
 				return true;
 			}

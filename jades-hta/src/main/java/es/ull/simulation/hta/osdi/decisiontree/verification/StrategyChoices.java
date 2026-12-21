@@ -468,7 +468,7 @@ final class StrategyChoices {
             final Set<IRI> used = new HashSet<>();
             for (OSDiObjectProperty property : OSDiObjectProperty.values()) {
                 if (property.isCore() && !NOT_USES.contains(property) && !property.name().startsWith(INVERSE_PREFIX)) {
-                    used.addAll(modelWrapper.getOSDiWrapper().getValues(item.getIndividualIRI(), property));
+                    used.addAll(modelWrapper.getKnowledge().getValues(item.getIndividualIRI(), property));
                 }
             }
             if (item instanceof ParameterWrapper parameter && parameter.getParameterNatureData() instanceof ParameterWrapper.CalculatedParameterData data) {

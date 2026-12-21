@@ -17,6 +17,7 @@ import java.util.WeakHashMap;
 import org.semanticweb.owlapi.model.IRI;
 
 import es.ull.simulation.hta.osdi.exceptions.MalformedOSDiModelException;
+import es.ull.simulation.hta.osdi.ontology.ModelKnowledge;
 import es.ull.simulation.hta.osdi.ontology.OSDiClass;
 import es.ull.simulation.hta.osdi.ontology.OSDiObjectProperty;
 import es.ull.simulation.hta.osdi.ontology.OSDiWrapper;
@@ -49,13 +50,15 @@ public final class ProgressionNormalizer {
 	private static final List<String> DERIVED_SUFFIXES = List.of("_RiskPathway", "_RecurrencePathway", "_FrequencyPathway", "_ContextPathway");
 	/** The models already normalized in each ontology */
 	private static final Map<OSDiWrapper, Set<IRI>> NORMALIZED = Collections.synchronizedMap(new WeakHashMap<>());
-	/** What the normalization derived in each ontology: the derived individuals and the derived triples (subject, property, object) */
-	private static final Map<OSDiWrapper, Set<List<Object>>> DERIVED = Collections.synchronizedMap(new WeakHashMap<>());
+	/** The individuals that the normalization created in each ontology (the derived triples are recorded by {@link OSDiWrapper}) */
+	private static final Map<OSDiWrapper, Set<IRI>> DERIVED = Collections.synchronizedMap(new WeakHashMap<>());
 	/** The validation of every model of each ontology, made before normalizing any of them */
 	private static final Map<OSDiWrapper, Map<IRI, ValidationReport>> VALIDATIONS = Collections.synchronizedMap(new WeakHashMap<>());
 
 	private final OSDiWrapper wrap;
 	private final IRI modelIRI;
+	/** The ontology as the model sees it: other models may share its items */
+	private final ModelKnowledge knowledge;
 	private final Normalization result;
 	/** The items included in the model */
 	private final Set<IRI> items;
@@ -73,8 +76,9 @@ public final class ProgressionNormalizer {
 	private ProgressionNormalizer(OSDiWrapper wrap, IRI modelIRI) {
 		this.wrap = wrap;
 		this.modelIRI = modelIRI;
+		this.knowledge = new ModelKnowledge(wrap, modelIRI);
 		this.result = new Normalization(modelIRI);
-		this.items = new TreeSet<>(wrap.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
+		this.items = new TreeSet<>(knowledge.getValues(modelIRI, OSDiObjectProperty.INCLUDES_MODEL_ITEM));
 		for (IRI item : items) {
 			if (wrap.isInstanceOf(item, OSDiClass.CLINICAL_PROGRESSION_ELEMENT)) {
 				elements.add(item);
@@ -117,19 +121,7 @@ public final class ProgressionNormalizer {
 	 * @return true if the normalization created the individual
 	 */
 	public static boolean isDerived(OSDiWrapper wrap, IRI individual) {
-		return DERIVED.getOrDefault(wrap, Set.of()).contains(List.of(individual));
-	}
-
-	/**
-	 * Returns true if the normalization added a triple to an ontology
-	 * @param wrap The wrapper of the ontology
-	 * @param subject The subject of the triple
-	 * @param property The property of the triple
-	 * @param object The object of the triple
-	 * @return true if the normalization added the triple
-	 */
-	public static boolean isDerived(OSDiWrapper wrap, IRI subject, OSDiObjectProperty property, IRI object) {
-		return DERIVED.getOrDefault(wrap, Set.of()).contains(List.of(subject, property, object));
+		return DERIVED.getOrDefault(wrap, Set.of()).contains(individual);
 	}
 
 	/**
@@ -160,10 +152,8 @@ public final class ProgressionNormalizer {
 	// ------------------------------------------------------------------------------------------------ helpers
 
 	private void assertTriple(IRI subject, OSDiObjectProperty property, IRI object, ProgressionShortForm form, IRI source) {
-		if (!wrap.getValues(subject, property).contains(object)) {
-			wrap.assertObjectProperty(subject, property, object);
+		if (wrap.assertDerivedObjectProperty(modelIRI, subject, property, object)) {
 			result.add(new Normalization.DerivedTriple(subject, property, object, form, source));
-			DERIVED.computeIfAbsent(wrap, k -> Collections.synchronizedSet(new HashSet<>())).add(List.of(subject, property, object));
 		}
 	}
 
@@ -173,7 +163,7 @@ public final class ProgressionNormalizer {
 		if (!wrap.isInstanceOf(derived, clazz)) {
 			wrap.createIndividual(clazz, derived);
 			result.add(new Normalization.DerivedIndividual(derived, clazz, form, source));
-			DERIVED.computeIfAbsent(wrap, k -> Collections.synchronizedSet(new HashSet<>())).add(List.of(derived));
+			DERIVED.computeIfAbsent(wrap, k -> Collections.synchronizedSet(new HashSet<>())).add(derived);
 		}
 		if (!items.contains(derived)) {
 			wrap.includeInModel(modelIRI, derived);
@@ -210,13 +200,13 @@ public final class ProgressionNormalizer {
 	}
 
 	private Set<IRI> members(IRI rule) {
-		return new TreeSet<>(wrap.getValues(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
+		return new TreeSet<>(knowledge.getValues(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT));
 	}
 
 	/** The risk parameters (not pathways) of an element */
 	private Set<IRI> riskParameters(IRI element) {
 		final Set<IRI> params = new TreeSet<>();
-		for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+		for (IRI risk : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (!wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
 				params.add(risk);
 			}
@@ -227,7 +217,7 @@ public final class ProgressionNormalizer {
 	/** The pathways towards an element, at this moment of the normalization */
 	private Set<IRI> pathwaysTowards(IRI element) {
 		final Set<IRI> result = new TreeSet<>();
-		for (IRI risk : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
+		for (IRI risk : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_CHARACTERIZATION)) {
 			if (wrap.isInstanceOf(risk, OSDiClass.PATHWAY)) {
 				result.add(risk);
 			}
@@ -242,7 +232,7 @@ public final class ProgressionNormalizer {
 			result.addAll(pathwaysTowards(element));
 		}
 		for (IRI disease : itemsOfClass(OSDiClass.DISEASE)) {
-			result.addAll(wrap.getValues(disease, OSDiObjectProperty.HAS_DEATH_TRANSITION));
+			result.addAll(knowledge.getValues(disease, OSDiObjectProperty.HAS_DEATH_TRANSITION));
 		}
 		return result;
 	}
@@ -250,7 +240,7 @@ public final class ProgressionNormalizer {
 	private Set<IRI> parents(IRI element) {
 		final Set<IRI> parents = new TreeSet<>();
 		for (IRI candidate : elements) {
-			if (wrap.getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(element)) {
+			if (knowledge.getValues(candidate, OSDiObjectProperty.HAS_SUB_PROGRESSION).contains(element)) {
 				parents.add(candidate);
 			}
 		}
@@ -261,7 +251,7 @@ public final class ProgressionNormalizer {
 	private Optional<IRI> diseaseOf(IRI element) {
 		final Set<IRI> diseases = itemsOfClass(OSDiClass.DISEASE);
 		for (IRI disease : diseases) {
-			if (wrap.getValues(disease, OSDiObjectProperty.HAS_PROGRESSION_ELEMENT).contains(element)) {
+			if (knowledge.getValues(disease, OSDiObjectProperty.HAS_PROGRESSION_ELEMENT).contains(element)) {
 				return Optional.of(disease);
 			}
 		}
@@ -269,7 +259,7 @@ public final class ProgressionNormalizer {
 	}
 
 	private boolean supersedes(IRI a, IRI b) {
-		return wrap.getValues(a, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION).contains(b);
+		return knowledge.getValues(a, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION).contains(b);
 	}
 
 	private boolean isAcute(IRI element) {
@@ -284,13 +274,13 @@ public final class ProgressionNormalizer {
 	private Set<IRI> elementsWithInitialProportion() {
 		final Set<IRI> result = new TreeSet<>();
 		for (IRI element : elements) {
-			if (!wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
+			if (!knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION).isEmpty()) {
 				result.add(element);
 			}
 		}
 		for (IRI population : itemsOfClass(OSDiClass.POPULATION)) {
-			for (IRI param : wrap.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
-				for (IRI owner : wrap.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
+			for (IRI param : knowledge.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+				for (IRI owner : knowledge.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
 					if (elements.contains(owner)) {
 						result.add(owner);
 					}
@@ -305,18 +295,18 @@ public final class ProgressionNormalizer {
 	/** A18 and A19: inverse properties and the deprecated members of the combination rules */
 	private void normalizeInverses() {
 		for (IRI element : elements) {
-			for (IRI parent : wrap.getValues(element, OSDiObjectProperty.IS_SUB_PROGRESSION_OF)) {
+			for (IRI parent : knowledge.getValues(element, OSDiObjectProperty.IS_SUB_PROGRESSION_OF)) {
 				assertTriple(parent, OSDiObjectProperty.HAS_SUB_PROGRESSION, element, ProgressionShortForm.A18, element);
 			}
-			for (IRI previous : wrap.getValues(element, OSDiObjectProperty.HAS_PREVIOUS)) {
+			for (IRI previous : knowledge.getValues(element, OSDiObjectProperty.HAS_PREVIOUS)) {
 				assertTriple(previous, OSDiObjectProperty.HAS_NEXT, element, ProgressionShortForm.A18, element);
 			}
-			for (IRI superseding : wrap.getValues(element, OSDiObjectProperty.IS_SUPERSEDED_BY_CLINICAL_PROGRESSION)) {
+			for (IRI superseding : knowledge.getValues(element, OSDiObjectProperty.IS_SUPERSEDED_BY_CLINICAL_PROGRESSION)) {
 				assertTriple(superseding, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION, element, ProgressionShortForm.A18, element);
 			}
 		}
 		for (IRI rule : itemsOfClass(OSDiClass.PROGRESSION_COMBINATION_RULE)) {
-			for (IRI member : wrap.getValues(rule, OSDiObjectProperty.HAS_PROGRESSION_ELEMENT)) {
+			for (IRI member : knowledge.getValues(rule, OSDiObjectProperty.HAS_PROGRESSION_ELEMENT)) {
 				assertTriple(rule, OSDiObjectProperty.AFFECTS_PROGRESSION_ELEMENT, member, ProgressionShortForm.A19, rule);
 			}
 		}
@@ -325,8 +315,8 @@ public final class ProgressionNormalizer {
 	/** A2: a pathway with a single parameter and without hasTransitionRisk */
 	private void normalizeParametersOfPathways() {
 		for (IRI pathway : allPathways()) {
-			if (wrap.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK).isEmpty()) {
-				single(wrap.getValues(pathway, OSDiObjectProperty.HAS_PARAMETER)).ifPresent(
+			if (knowledge.getValues(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK).isEmpty()) {
+				single(knowledge.getValues(pathway, OSDiObjectProperty.HAS_PARAMETER)).ifPresent(
 					param -> assertTriple(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK, param, ProgressionShortForm.A2, pathway));
 			}
 		}
@@ -337,7 +327,7 @@ public final class ProgressionNormalizer {
 		for (IRI rule : itemsOfClass(OSDiClass.ALTERNATIVE_COMBINATION_RULE)) {
 			for (IRI member : members(rule)) {
 				alternativeMembers.add(member);
-				if (wrap.getValues(member, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
+				if (knowledge.getValues(member, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP).isEmpty()) {
 					single(riskParameters(member)).ifPresent(
 						param -> assertTriple(member, OSDiObjectProperty.HAS_PROPORTION_WITHIN_GROUP, param, ProgressionShortForm.A17, member));
 				}
@@ -374,7 +364,7 @@ public final class ProgressionNormalizer {
 		for (IRI rule : itemsOfClass(OSDiClass.SEQUENTIAL_COMBINATION_RULE)) {
 			final Set<IRI> members = members(rule);
 			steps.addAll(members);
-			final Optional<IRI> first = single(wrap.getValues(rule, OSDiObjectProperty.HAS_FIRST));
+			final Optional<IRI> first = single(knowledge.getValues(rule, OSDiObjectProperty.HAS_FIRST));
 			if (first.isEmpty()) {
 				continue;
 			}
@@ -382,10 +372,10 @@ public final class ProgressionNormalizer {
 			IRI current = first.get();
 			final Set<IRI> visited = new HashSet<>();
 			while (current != null && visited.add(current)) {
-				final Set<IRI> nexts = new TreeSet<>(wrap.getValues(current, OSDiObjectProperty.HAS_NEXT));
+				final Set<IRI> nexts = new TreeSet<>(knowledge.getValues(current, OSDiObjectProperty.HAS_NEXT));
 				nexts.retainAll(members);
 				final IRI next = nexts.isEmpty() ? null : nexts.iterator().next();
-				final Optional<IRI> duration = single(wrap.getValues(current, OSDiObjectProperty.HAS_DURATION));
+				final Optional<IRI> duration = single(knowledge.getValues(current, OSDiObjectProperty.HAS_DURATION));
 				final String exitSuffix = "_" + current.getShortForm() + "_Exit";
 				final String fromTo = "_" + current.getShortForm() + (next == null ? "" : "_" + next.getShortForm());
 				if (next != null) {
@@ -424,7 +414,7 @@ public final class ProgressionNormalizer {
 		for (IRI element : elements) {
 			if (alternativeMembers.contains(element) && isAcute(element)) {
 				// The first episode of an acute member is the one of the rule, when the individual enters its context; the next ones happen with its frequency
-				single(wrap.getValues(element, OSDiObjectProperty.HAS_FREQUENCY)).ifPresent(frequency -> {
+				single(knowledge.getValues(element, OSDiObjectProperty.HAS_FREQUENCY)).ifPresent(frequency -> {
 					final IRI recurrence = derivePathwayTowards(element, element, "_RecurrencePathway", OSDiClass.PATHWAY, ProgressionShortForm.A15);
 					assertTriple(recurrence, OSDiObjectProperty.REQUIRES_HISTORY_OF, element, ProgressionShortForm.A15, element);
 					assertTriple(recurrence, OSDiObjectProperty.HAS_FREQUENCY, frequency, ProgressionShortForm.A15, element);
@@ -434,7 +424,7 @@ public final class ProgressionNormalizer {
 				continue;
 			}
 			final Optional<IRI> risk = single(riskParameters(element));
-			final Optional<IRI> frequency = isAcute(element) ? single(wrap.getValues(element, OSDiObjectProperty.HAS_FREQUENCY)) : Optional.empty();
+			final Optional<IRI> frequency = isAcute(element) ? single(knowledge.getValues(element, OSDiObjectProperty.HAS_FREQUENCY)) : Optional.empty();
 			if (risk.isPresent()) {
 				final IRI pathway = derivePathwayTowards(element, element, "_RiskPathway", OSDiClass.PATHWAY, ProgressionShortForm.A1);
 				assertTriple(pathway, OSDiObjectProperty.HAS_TRANSITION_RISK, risk.get(), ProgressionShortForm.A1, element);
@@ -463,12 +453,12 @@ public final class ProgressionNormalizer {
 	private void normalizeSequenceEntries() {
 		for (IRI rule : itemsOfClass(OSDiClass.SEQUENTIAL_COMBINATION_RULE)) {
 			final Set<IRI> members = members(rule);
-			final Optional<IRI> first = single(wrap.getValues(rule, OSDiObjectProperty.HAS_FIRST));
+			final Optional<IRI> first = single(knowledge.getValues(rule, OSDiObjectProperty.HAS_FIRST));
 			if (first.isEmpty() || !members.contains(first.get())) {
 				continue;
 			}
 			for (IRI pathway : pathwaysTowards(first.get())) {
-				if (!Collections.disjoint(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN), members)) {
+				if (!Collections.disjoint(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN), members)) {
 					continue;
 				}
 				for (IRI other : members) {
@@ -486,7 +476,7 @@ public final class ProgressionNormalizer {
 		for (IRI element : elements) {
 			if (alternativeMembers.contains(element) || laterSteps.contains(element) || withInitialProportion.contains(element)
 				|| !riskParameters(element).isEmpty() || !declaredPathways.getOrDefault(element, Set.of()).isEmpty()
-				|| (isAcute(element) && !wrap.getValues(element, OSDiObjectProperty.HAS_FREQUENCY).isEmpty())) {
+				|| (isAcute(element) && !knowledge.getValues(element, OSDiObjectProperty.HAS_FREQUENCY).isEmpty())) {
 				continue;
 			}
 			// Once, as soon as the pathway applies (its context, through A8, and its ages, through A16); not again when the element ends
@@ -502,7 +492,7 @@ public final class ProgressionNormalizer {
 			if (steps.contains(element)) {
 				continue;
 			}
-			single(wrap.getValues(element, OSDiObjectProperty.HAS_DURATION)).ifPresent(duration -> {
+			single(knowledge.getValues(element, OSDiObjectProperty.HAS_DURATION)).ifPresent(duration -> {
 				final IRI exit = derive(element, "_DurationExit", OSDiClass.EXIT_TRANSITION, ProgressionShortForm.A14);
 				assertTriple(exit, OSDiObjectProperty.HAS_ORIGIN, element, ProgressionShortForm.A14, element);
 				assertTriple(exit, OSDiObjectProperty.HAS_DURATION, duration, ProgressionShortForm.A14, element);
@@ -513,11 +503,11 @@ public final class ProgressionNormalizer {
 	/** A6: an instant death effect is a death transition triggered by the onset of its element */
 	private void normalizeInstantDeaths() {
 		for (IRI element : elements) {
-			for (IRI effect : wrap.getValues(element, OSDiObjectProperty.HAS_EFFECT)) {
+			for (IRI effect : knowledge.getValues(element, OSDiObjectProperty.HAS_EFFECT)) {
 				if (!wrap.isInstanceOf(effect, OSDiClass.INSTANT_DEATH_EFFECT)) {
 					continue;
 				}
-				final Optional<IRI> magnitude = single(wrap.getValues(effect, OSDiObjectProperty.HAS_EFFECT_MAGNITUDE));
+				final Optional<IRI> magnitude = single(knowledge.getValues(effect, OSDiObjectProperty.HAS_EFFECT_MAGNITUDE));
 				final Optional<IRI> disease = diseaseOf(element);
 				if (magnitude.isPresent() && disease.isPresent()) {
 					final IRI death = derive(effect, "_DeathTransition", OSDiClass.DEATH_TRANSITION, ProgressionShortForm.A6);
@@ -547,8 +537,8 @@ public final class ProgressionNormalizer {
 
 	/** True if a pathway requires any of the parents of its element by itself, not because of the normalization */
 	private boolean declaresParent(IRI pathway, List<IRI> parents) {
-		return wrap.getValues(pathway, OSDiObjectProperty.REQUIRES).stream()
-			.anyMatch(required -> parents.contains(required) && !isDerived(wrap, pathway, OSDiObjectProperty.REQUIRES, required));
+		return knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES).stream()
+			.anyMatch(required -> parents.contains(required) && !wrap.isDerived(pathway, OSDiObjectProperty.REQUIRES, required));
 	}
 
 	/**
@@ -577,7 +567,7 @@ public final class ProgressionNormalizer {
 				for (IRI parent : parents.subList(1, parents.size())) {
 					final IRI copy = derivePathwayTowards(element, base, copySuffix(parent), OSDiClass.PATHWAY, ProgressionShortForm.A8);
 					for (OSDiObjectProperty property : COPIED_PROPERTIES) {
-						for (IRI value : wrap.getValues(base, property)) {
+						for (IRI value : knowledge.getValues(base, property)) {
 							if (!(OSDiObjectProperty.REQUIRES.equals(property) && parents.contains(value))) {
 								assertTriple(copy, property, value, ProgressionShortForm.A8, base);
 							}
@@ -594,7 +584,7 @@ public final class ProgressionNormalizer {
 			// The pathways that override a pathway also override its copies
 			for (IRI pathway : pathwaysTowards(element)) {
 				for (IRI base : bases) {
-					if (wrap.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY).contains(base) && !copies.get(base).contains(pathway)) {
+					if (knowledge.getValues(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY).contains(base) && !copies.get(base).contains(pathway)) {
 						for (IRI copy : copies.get(base)) {
 							if (!copy.equals(pathway)) {
 								assertTriple(pathway, OSDiObjectProperty.OVERRIDES_PATHWAY, copy, ProgressionShortForm.A8, element);
@@ -609,11 +599,11 @@ public final class ProgressionNormalizer {
 	/** A5: requiring an acute manifestation is being triggered by it */
 	private void normalizeAcuteRequirements() {
 		for (IRI pathway : allPathways()) {
-			if (!wrap.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
+			if (!knowledge.getValues(pathway, OSDiObjectProperty.IS_TRIGGERED_BY).isEmpty()) {
 				continue;
 			}
 			final Set<IRI> acutes = new TreeSet<>();
-			for (IRI required : wrap.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
+			for (IRI required : knowledge.getValues(pathway, OSDiObjectProperty.REQUIRES)) {
 				if (isAcute(required)) {
 					acutes.add(required);
 				}
@@ -627,14 +617,14 @@ public final class ProgressionNormalizer {
 	private void normalizeModifiersAndAges() {
 		for (IRI element : elements) {
 			final Set<IRI> towards = pathwaysTowards(element);
-			for (IRI modifier : wrap.getValues(element, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
+			for (IRI modifier : knowledge.getValues(element, OSDiObjectProperty.HAS_RISK_MODIFIER)) {
 				for (IRI pathway : towards) {
 					assertTriple(pathway, OSDiObjectProperty.HAS_RISK_MODIFIER, modifier, ProgressionShortForm.A3, element);
 				}
 			}
 			for (OSDiObjectProperty age : new OSDiObjectProperty[] { OSDiObjectProperty.HAS_ONSET_AGE, OSDiObjectProperty.HAS_END_AGE }) {
 				// The validator ensures that the element and its pathways do not both declare the same age (V15)
-				for (IRI value : wrap.getValues(element, age)) {
+				for (IRI value : knowledge.getValues(element, age)) {
 					for (IRI pathway : towards) {
 						assertTriple(pathway, age, value, ProgressionShortForm.A16, element);
 					}
@@ -646,7 +636,7 @@ public final class ProgressionNormalizer {
 	/** A9: E supersedes F */
 	private void normalizeSupersedes() {
 		for (IRI superseding : elements) {
-			for (IRI superseded : wrap.getValues(superseding, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION)) {
+			for (IRI superseded : knowledge.getValues(superseding, OSDiObjectProperty.SUPERSEDES_CLINICAL_PROGRESSION)) {
 				for (IRI pathway : pathwaysTowards(superseding)) {
 					assertTriple(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION, superseded, ProgressionShortForm.A9, superseding);
 				}
@@ -666,13 +656,13 @@ public final class ProgressionNormalizer {
 			if (wrap.isInstanceOf(pathway, OSDiClass.DEATH_TRANSITION)) {
 				continue;
 			}
-			final Set<IRI> ended = new TreeSet<>(wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
-			ended.addAll(wrap.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
+			final Set<IRI> ended = new TreeSet<>(knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN));
+			ended.addAll(knowledge.getValues(pathway, OSDiObjectProperty.ENDS_CLINICAL_PROGRESSION));
 			final Deque<IRI> pending = new ArrayDeque<>(ended);
-			final Set<IRI> origins = wrap.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN);
+			final Set<IRI> origins = knowledge.getValues(pathway, OSDiObjectProperty.HAS_ORIGIN);
 			while (!pending.isEmpty()) {
 				final IRI parent = pending.pop();
-				for (IRI child : wrap.getValues(parent, OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
+				for (IRI child : knowledge.getValues(parent, OSDiObjectProperty.HAS_SUB_PROGRESSION)) {
 					if (ended.add(child)) {
 						pending.push(child);
 						if (!origins.contains(child)) {
@@ -689,13 +679,13 @@ public final class ProgressionNormalizer {
 		final Set<IRI> populations = itemsOfClass(OSDiClass.POPULATION);
 		final Set<IRI> declaredByPopulations = new TreeSet<>();
 		for (IRI population : populations) {
-			declaredByPopulations.addAll(wrap.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
+			declaredByPopulations.addAll(knowledge.getValues(population, OSDiObjectProperty.HAS_INITIAL_PROPORTION));
 		}
 		// From the element: the population is the only one of the model (otherwise, V14)
 		final Optional<IRI> population = single(populations);
 		final List<IRI[]> pending = new ArrayList<>();
 		for (IRI element : elements) {
-			for (IRI param : wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
+			for (IRI param : knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION)) {
 				if (!declaredByPopulations.contains(param) && population.isPresent()) {
 					pending.add(new IRI[] { population.get(), param, element });
 				}
@@ -706,9 +696,9 @@ public final class ProgressionNormalizer {
 			final Set<IRI> owners = new TreeSet<>();
 			boolean declaredByElement = false;
 			for (IRI element : elements) {
-				declaredByElement |= wrap.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION).contains(param);
+				declaredByElement |= knowledge.getValues(element, OSDiObjectProperty.HAS_INITIAL_PROPORTION).contains(param);
 			}
-			for (IRI owner : wrap.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
+			for (IRI owner : knowledge.getValues(param, OSDiObjectProperty.IS_PARAMETER_OF)) {
 				if (elements.contains(owner)) {
 					owners.add(owner);
 				}

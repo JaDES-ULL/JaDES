@@ -945,6 +945,17 @@ public final class DecisionTreeCatalog {
                 leaves("TT_R29_", leaf(0.03, "DevA", "ManZ"), leaf(0.27, "DevA"), leaf(0.2, "DevB", "ManZ"), leaf(0.3, "DevB"),
                         leaf(0.02, "DevC", "ManZ"), leaf(0.18, "DevC")),
                 outcomes(73125.0, 65.0, 55.25), outcomes(66625.0, 65.0, 55.25)));
+        // R30 and R31: two models share the disease, DevB (0.5) and ManZ (100 per year), each one with its own risk of ManZ (P-86); R31 also includes DevA
+        // (0.3), another parent of ManZ. R30: P(ManZ) = 0.5 * 0.4 = 0.2. Comparator: 65000 + 0.2 * 6500 = 66300. Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R30_Experiment", "Elements shared with another model, which has another risk and another parent for one of them",
+                leaves("TT_R30_", leaf(0.2, "DevB", "ManZ"), leaf(0.3, "DevB"), leaf(0.5)),
+                outcomes(72800.0, 65.0, 55.25), outcomes(66300.0, 65.0, 55.25)));
+        // R31: the risk of ManZ applies once with any of its parents: P(ManZ) = (1 - 0.7 * 0.5) * 0.2 = 0.13. Comparator: 65000 + 0.13 * 6500 = 65845.
+        // Assessed: + 6500
+        cases.add(tc(PATHWAYS, "TT_R31_Experiment", "Elements shared with another model, which has another risk for one of them and lacks one of its parents",
+                leaves("TT_R30_", leaf(0.03, "DevA", "ManZ"), leaf(0.12, "DevA"), leaf(0.07, "DevB", "ManZ"), leaf(0.28, "DevB"),
+                        leaf(0.03, "DevA", "DevB", "ManZ"), leaf(0.12, "DevA", "DevB"), leaf(0.35)),
+                outcomes(72345.0, 65.0, 55.25), outcomes(65845.0, 65.0, 55.25)));
         // Pathways triggered by the episodes of an acute manifestation with a frequency f, each one with probability p (phase 7.6): rate p * f.
         // R19: ManM always present with 3 episodes per year; ManB (100 per year) with p = 0.01: P = 1 - exp(-0.03 * 65) = 0.8577259284.
         // Comparator: 65000 + P * 6500 = 70575.21853. Assessed: + 6500
