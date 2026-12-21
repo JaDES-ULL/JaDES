@@ -3834,3 +3834,119 @@ osdi:TD_H41_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationMod
         osdi:TD_H41_PopulationBaseUtility ,
         osdi:TD_H41_PopulationSex ;
     osdi:hasDescription "H41. ManA has a pathway with a duration of 0 and its own onset age (22): every patient has it from 2 years on." .
+
+#  H42. The disease has a death transition with a lifetime probability of 0.3 between the ages of 21 and 23 and a cost of 7000, paid once by those who die from it; its annual cost is ignored.
+
+osdi:TD_H42_Death_Risk rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_LifetimeProbability ;
+    osdi:hasExpectedValue "0.3"^^xsd:double .
+
+osdi:TD_H42_Death_OnsetAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "21.0"^^xsd:double .
+
+osdi:TD_H42_Death_EndAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "23.0"^^xsd:double .
+
+osdi:TD_H42_Death_Cost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "true"^^xsd:boolean ;
+    osdi:hasExpectedValue "7000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H42_Death_AnnualCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "100.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H42_Death rdf:type owl:NamedIndividual , osdi:DeathTransition ;
+    osdi:hasTransitionRisk osdi:TD_H42_Death_Risk ;
+    osdi:hasOnsetAge osdi:TD_H42_Death_OnsetAge ;
+    osdi:hasEndAge osdi:TD_H42_Death_EndAge ;
+    osdi:hasCost osdi:TD_H42_Death_Cost , osdi:TD_H42_Death_AnnualCost .
+
+osdi:TD_H42_LifeExpectancy rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Continuous_Variable ;
+    osdi:hasExpectedValue "60.0"^^xsd:double .
+
+osdi:TD_H42_LifeExpectancy rdf:type osdi:AttributeValueParameter ; osdi:isValueOfAttribute osdi:Attribute_LifeExpectancy .
+
+osdi:TD_H42_PopulationAge rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Other ;
+    osdi:hasExpectedValue "20.0"^^xsd:double .
+
+osdi:TD_H42_PopulationAge osdi:isValueOfAttribute osdi:Attribute_Age ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H42_PopulationSex rdf:type owl:NamedIndividual , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:DI_Proportion ;
+    osdi:hasExpectedValue "0.5"^^xsd:double ;
+    osdi:hasDescription "Proportion of women" .
+
+osdi:TD_H42_PopulationSex osdi:isValueOfAttribute osdi:Attribute_Sex ; rdf:type osdi:AttributeValueParameter .
+
+osdi:TD_H42_PopulationBaseUtility rdf:type owl:NamedIndividual , osdi:DeterministicParameter , osdi:Utility ;
+    osdi:hasDataItemType osdi:DI_Generic_Utility ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "0.85"^^xsd:double ;
+    osdi:isDisutility "false"^^xsd:boolean .
+
+osdi:TD_H42_Population rdf:type owl:NamedIndividual , osdi:Population ;
+    osdi:hasAge osdi:TD_H42_PopulationAge ;
+    osdi:hasEpidemiologicalParameter osdi:Constant_Prevalence1 ;
+    osdi:hasSex osdi:TD_H42_PopulationSex ;
+    osdi:hasUtility osdi:TD_H42_PopulationBaseUtility ;
+    osdi:hasDescription "Everyone has the disease and starts at 20 years old" ;
+    osdi:hasGeographicalContext "Spain" ;
+    osdi:hasMaxAge "100.0"^^xsd:double ;
+    osdi:hasMinAge "18.0"^^xsd:double ;
+    osdi:hasSize 5000 ;
+    osdi:hasLifeExpectancy osdi:TD_H42_LifeExpectancy .
+
+osdi:TD_H42_DiseaseCost rdf:type owl:NamedIndividual , osdi:Cost , osdi:DeterministicParameter ;
+    osdi:hasDataItemType osdi:Currency_Euro ;
+    osdi:appliesOneTime "false"^^xsd:boolean ;
+    osdi:hasExpectedValue "1000.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H42_InterventionNone rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Comparator: do nothing" .
+
+osdi:TD_H42_InterventionTreat rdf:type owl:NamedIndividual , osdi:TherapeuticIntervention ;
+    osdi:hasDescription "Assessed intervention" .
+
+osdi:TD_H42_Disease rdf:type owl:NamedIndividual , osdi:Disease ;
+    osdi:hasCost osdi:TD_H42_DiseaseCost ;
+    osdi:hasIntervention osdi:TD_H42_InterventionTreat , osdi:TD_H42_InterventionNone ;
+    osdi:hasDeathTransition osdi:TD_H42_Death .
+
+osdi:TD_H42_Experiment rdf:type owl:NamedIndividual , osdi:Experiment ;
+    osdi:usesModel osdi:TD_H42_Model ;
+    osdi:hasDescription "H42. The disease has a death transition with a lifetime probability of 0.3 between the ages of 21 and 23 and a cost of 7000, paid once by those who die from it; its annual cost is ignored." ;
+    osdi:hasDiscountForCosts "0.0"^^xsd:double ;
+    osdi:hasDiscountForEffects "0.0"^^xsd:double ;
+    osdi:hasDisutilityCombinationMethod "ADD" ;
+    osdi:hasNumberOfSimulatedIndividuals 5000 ;
+    osdi:hasTimeHorizon "5.0"^^xsd:double ;
+    osdi:hasYear "2026"^^xsd:short .
+
+osdi:TD_H42_Model rdf:type owl:NamedIndividual , osdi:DiscreteEventSimulationModel ;
+    osdi:hasAssessedIntervention osdi:TD_H42_InterventionTreat ;
+    osdi:hasComparatorIntervention osdi:TD_H42_InterventionNone ;
+    osdi:includesModelItem osdi:TD_H42_Disease ,
+        osdi:TD_H42_DiseaseCost ,
+        osdi:TD_H42_InterventionNone ,
+        osdi:TD_H42_InterventionTreat ,
+        osdi:TD_H42_LifeExpectancy ,
+        osdi:TD_H42_Death ,
+        osdi:TD_H42_Death_AnnualCost ,
+        osdi:TD_H42_Death_Cost ,
+        osdi:TD_H42_Death_EndAge ,
+        osdi:TD_H42_Death_OnsetAge ,
+        osdi:TD_H42_Death_Risk ,
+        osdi:TD_H42_Population ,
+        osdi:TD_H42_PopulationAge ,
+        osdi:TD_H42_PopulationBaseUtility ,
+        osdi:TD_H42_PopulationSex ;
+    osdi:hasDescription "H42. The disease has a death transition with a lifetime probability of 0.3 between the ages of 21 and 23 and a cost of 7000, paid once by those who die from it; its annual cost is ignored." .

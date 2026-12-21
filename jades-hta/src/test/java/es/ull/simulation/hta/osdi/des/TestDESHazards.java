@@ -7,8 +7,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import es.ull.simulation.hta.DiseaseProgressionSimulation;
 import es.ull.simulation.hta.Patient;
+import es.ull.simulation.hta.inforeceiver.CostCollector;
+import es.ull.simulation.hta.inforeceiver.CostListener;
+import es.ull.simulation.hta.interventions.Intervention;
+import es.ull.simulation.hta.osdi.LogCapture;
 import es.ull.simulation.hta.osdi.ontology.OSDiTest;
+import es.ull.simulation.hta.params.Discount;
 import es.ull.simulation.hta.progression.DiseaseProgression;
 
 /**
@@ -542,6 +548,41 @@ public class TestDESHazards {
 		final DiseaseProgression manA = run.model().getDiseaseProgression("TD_H41_ManA");
 		assertEquals(1.0, proportionWith(run.comparatorPatients(), manA), 1e-9, "Proportion of patients with ManA after 5 years");
 		assertOnsetsBetween(run, manA, 2.0, 2.0);
+	}
+
+	@Test
+	@DisplayName("H42. The one-time costs of a death transition are paid at the death by those who die from it (P-89)")
+	public void costOfADeathTransition() throws Exception {
+		final OSDiExperiment experiment = DESTestSupport.createExperiment(PATH, "H42");
+		final java.util.List<String> messages;
+		try (LogCapture log = LogCapture.start()) {
+			experiment.initializeModel();
+			messages = java.util.List.copyOf(log.getMessages());
+		}
+		final OSDiDESModel model = (OSDiDESModel) experiment.getModel();
+		final Discount discount = new Discount(0.03);
+		final CostListener costs = new CostListener(experiment, new CostCollector(experiment, true, "Costs", Discount.ZERO_DISCOUNT), Discount.ZERO_DISCOUNT);
+		final CostListener discountedCosts = new CostListener(experiment, new CostCollector(experiment, true, "Discounted costs", discount), discount);
+		final Intervention arm = model.getIntervention("TD_H42_InterventionNone");
+		final DiseaseProgressionSimulation simulation = new DiseaseProgressionSimulation(0, arm, model);
+		simulation.registerListener(costs);
+		simulation.registerListener(discountedCosts);
+		simulation.run(model.getSimulationTimeUnit().convert(experiment.getYearsHorizon(), es.ull.simulation.model.TimeUnit.YEAR));
+		int dead = 0;
+		for (Patient pat : simulation.getGeneratedPatients()) {
+			// The disease costs 1000 per year of life. The rest of the patients die after the horizon of 5 years, so they do not pay the cost of the death
+			final boolean dies = pat.isDead();
+			final double years = dies ? DESTestSupport.toYears(model, pat, pat.getTimeToDeath()) : 5.0;
+			dead += dies ? 1 : 0;
+			assertEquals(1000.0 * years + (dies ? 7000.0 : 0.0), costs.getValues()[arm.ordinal()][pat.getIdentifier()], 0.01, "Cost of patient " + pat.getIdentifier());
+			// Discounted continuously, the annual cost; at the moment of the death, that of the death
+			final double factor = Math.pow(1.03, -years);
+			assertEquals(1000.0 * (1.0 - factor) / Math.log(1.03) + (dies ? 7000.0 * factor : 0.0), discountedCosts.getValues()[arm.ordinal()][pat.getIdentifier()], 0.01,
+				"Discounted cost of patient " + pat.getIdentifier());
+		}
+		assertEquals(0.3, (double) dead / simulation.getGeneratedPatients().length, 0.02, "Proportion of patients dead after 5 years");
+		assertTrue(messages.stream().anyMatch(message -> message.startsWith("WARN ") && message.contains("The death transition TD_H42_Death defines annual costs")),
+			"A warning must be logged: " + messages);
 	}
 
 	/**

@@ -13,6 +13,8 @@ import org.semanticweb.owlapi.model.IRI;
 import org.slf4j.Logger;
 
 import es.ull.simulation.hta.osdi.des.CanonicalPathwayCondition;
+import es.ull.simulation.hta.osdi.des.DESStrategyPayoffs;
+import es.ull.simulation.hta.osdi.des.DeathCostPayoff;
 import es.ull.simulation.hta.osdi.des.OSDiDESModel;
 import es.ull.simulation.hta.osdi.des.OSDiDiseaseProgression;
 import es.ull.simulation.hta.osdi.des.OSDiHazardCalculator;
@@ -289,12 +291,13 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 				getProgressions(wrap, disease, knowledge.getValues(death, OSDiObjectProperty.REQUIRES_ABSENCE_OF), death),
 				getProgressions(wrap, disease, knowledge.getValues(death, OSDiObjectProperty.REQUIRES_NO_HISTORY_OF), death), interventions);
 			final ArrayList<ParameterWrapper> params = new ArrayList<>(java.util.List.of(risk));
+			final es.ull.simulation.hta.progression.DiseaseProgressionExit exit;
 			if (!triggers.isEmpty()) {
 				final IRI trigger = triggers.iterator().next();
 				if (wrap.isInstanceOf(trigger, OSDiClass.DISEASE)) {
 					throw new UnsupportedOSDiFeatureException("The death transition " + death.getShortForm() + " is triggered by the disease, which discrete event simulation models do not support.");
 				}
-				new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, death.getShortForm(), "Death transition " + death.getShortForm(), disease,
+				exit = new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, death.getShortForm(), "Death transition " + death.getShortForm(), disease,
 					OSDiHazardCalculator.instant(model), new es.ull.simulation.hta.osdi.des.TriggeredCondition(death.getShortForm(), getProgression(wrap, disease, trigger, death), null,
 						risk.getShortName(), own));
 			}
@@ -310,12 +313,38 @@ public interface DiseaseProgressionRiskFactory extends DESModelComponentFactory 
 				}
 				params.addAll(modifiers);
 				final OSDiHazardCalculator.Ages ages = getAges(model, death, params);
-				new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, death.getShortForm(), "Death transition " + death.getShortForm(), disease,
+				exit = new es.ull.simulation.hta.progression.DiseaseProgressionExit(model, death.getShortForm(), "Death transition " + death.getShortForm(), disease,
 					OSDiHazardCalculator.create(model, null, risk, false, period, modifiers, ages), own);
 			}
 			for (ParameterWrapper param : params) {
 				model.addParameter(ParameterFactory.getParameterInstance(model, param, es.ull.simulation.hta.params.ParameterGroup.RISK));
 			}
+			addDeathCosts(model, death, exit);
+		}
+	}
+
+	/**
+	 * Reads the costs of a death transition, which are paid once, at the death, by the patients who die from it, as in the tree. The annual ones are
+	 * ignored with a warning: the patient has no life left to pay them
+	 */
+	private static void addDeathCosts(OSDiDESModel model, IRI death, es.ull.simulation.hta.progression.DiseaseProgressionExit exit) throws MalformedOSDiModelException {
+		final ArrayList<ParameterWrapper> costs = new ArrayList<>();
+		final ArrayList<String> ignored = new ArrayList<>();
+		for (IRI item : new TreeSet<>(model.getModelWrapper().getKnowledge().getValues(death, OSDiObjectProperty.HAS_COST))) {
+			final ParameterWrapper cost = getParameter(model, item, death);
+			if (DESStrategyPayoffs.appliesOneTime(model.getModelWrapper(), cost)) {
+				costs.add(cost);
+				model.addParameter(ParameterFactory.getParameterInstance(model, cost, es.ull.simulation.hta.params.ParameterGroup.COST));
+			}
+			else {
+				ignored.add(cost.getShortName());
+			}
+		}
+		if (!ignored.isEmpty()) {
+			log.warn("The death transition " + death.getShortForm() + " defines annual costs (" + ignored + "), which are ignored: its costs apply once, at the death.");
+		}
+		if (!costs.isEmpty()) {
+			exit.setDeathPayoff(new DeathCostPayoff(costs));
 		}
 	}
 

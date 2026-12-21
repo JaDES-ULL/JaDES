@@ -108,6 +108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A model that shared elements with other models of its ontology also read their pathways, risks and death transitions, so it could not be generated, and its canonical form depended on the models normalized before; it now only reads the items it includes (`ModelKnowledge`). An element whose pathways and risks belong only to other models is rejected (new rule V17) (P-86, ADR-024)
 - The DES raised the age of the population to 18 years if it did not declare a minimum age, even if it declared its own age, so newborns entered as adults and nothing that happens in childhood happened (e.g., the seizures of the biotinidase example); without `hasMinAge` there is now no lower limit other than 0 (H38, P-84)
 - The DES ignored the onset and end ages declared in a pathway or in a death transition, so their risk was spread over the whole life; it now applies within their window (H39–H41, P-84)
+- The DES ignored the costs of a death transition; those that apply once are now paid at the death by the patients who die from it, as in the tree, and the annual ones are ignored with a warning (H42, P-89)
 
 ### Security
 - Added security policy and reporting guidelines

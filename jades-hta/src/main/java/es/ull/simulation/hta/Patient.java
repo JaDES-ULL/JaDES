@@ -250,6 +250,9 @@ public class Patient extends VariableStoreSimulationObject implements IEventSour
 				if (deathEvent != null) {
 					deathEvent.cancel();
 				}
+				if (exit.getDeathPayoff() != OneTimePayoff.NONE) {
+					addPayoff(exit.getDeathPayoff());
+				}
 				setDead(null);
 				return;
 			}

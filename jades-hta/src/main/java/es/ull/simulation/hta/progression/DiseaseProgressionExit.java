@@ -2,6 +2,7 @@ package es.ull.simulation.hta.progression;
 
 import es.ull.simulation.condition.AbstractCondition;
 import es.ull.simulation.hta.HTAModel;
+import es.ull.simulation.hta.outcomes.OneTimePayoff;
 import es.ull.simulation.hta.progression.calculator.TimeToEventCalculator;
 
 /**
@@ -31,6 +32,8 @@ public class DiseaseProgressionExit extends DiseaseProgressionPathway {
 
 	/** True if the transition is a death transition: the patient dies when it happens */
 	private final boolean death;
+	/** The one-time payoffs that apply when the patient dies from the transition */
+	private OneTimePayoff deathPayoff = OneTimePayoff.NONE;
 
 	/**
 	 * Creates a death transition of a disease (a DeathTransition of OSDi, phase 8.5): the patient dies when it happens
@@ -54,6 +57,25 @@ public class DiseaseProgressionExit extends DiseaseProgressionPathway {
 	 */
 	public boolean isDeath() {
 		return death;
+	}
+
+	/**
+	 * Returns the one-time payoffs that apply when the patient dies from the transition
+	 * @return the payoffs of the death ({@link OneTimePayoff#NONE} by default)
+	 */
+	public OneTimePayoff getDeathPayoff() {
+		return deathPayoff;
+	}
+
+	/**
+	 * Sets the one-time payoffs that apply when the patient dies from the transition, valued at that moment. Only for death transitions
+	 * @param deathPayoff The payoffs of the death
+	 */
+	public void setDeathPayoff(OneTimePayoff deathPayoff) {
+		if (!death) {
+			throw new IllegalStateException("The transition " + name() + " is not a death transition.");
+		}
+		this.deathPayoff = deathPayoff;
 	}
 
 	/**
