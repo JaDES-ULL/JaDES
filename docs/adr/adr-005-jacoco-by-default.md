@@ -66,7 +66,7 @@ The decision holds, with differences from the text above:
 
 - JaCoCo is configured in the `pluginManagement` of the parent POM and enabled in each module that has tests (`jades-core`, `jades-utils`, `jades-random`, `jades-hta`), not in `jades-api` or `jades-examples`.
 - The report is generated in the `test` phase, so `mvn test` already produces it.
-- The CI (`build.yml`) only uploads to Codecov the `jacoco.exec` of `jades-core` and `jades-utils`, not the XML report nor `jades-hta` (P-56 in [pending.md](../pending.md)).
+- The CI (`build.yml`) only uploads to Codecov the `jacoco.exec` of `jades-core` and `jades-utils`, not the XML report nor `jades-hta`. Since 2026-12-21, it uploads nothing to Codecov: SonarCloud, in the same workflow, reads the XML reports of the modules.
 
 ## References
 

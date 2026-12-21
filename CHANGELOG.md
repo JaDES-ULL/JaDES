@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Excel file shows `NONE` as the distribution of a second-order parameter whose uncertainty cannot be represented by a distribution, and warns that its probabilistic analysis uses the expected value, instead of leaving the distribution blank (P-50)
 - The group of a parameter read from OSDi follows its data item type: rates, lifetime probabilities and times to event are risks; relative risks (before, risks), hazard and odds ratios, risk and mean differences, ratios and factors are modifiers; sensitivities, specificities, standard deviations, confidence limits, counts, continuous variables and `DI_Other` are other parameters; only those without data item type stay `UNKNOWN` (P-50). The extreme value verification lists as unclassified every parameter that no scenario changes, whatever its group, instead of only those with an `UNKNOWN` group
 - Biotinidase example: the costs of the models of the article (`BD_ModelArticle`, `BD_ModelKnowledge`) are in USD of 2013, as in the article, instead of EUR
+- The CI builds and tests once per push: the SonarCloud analysis is a step of `build.yml`, after the tests, instead of a workflow of its own (`sonarcloud.yml`) that repeated them. The upload of the coverage to Codecov, incomplete, is removed
 
 ### Deprecated
 - ClassPathHacker.java (Java 9+ incompatible, will be removed in 2.0)
